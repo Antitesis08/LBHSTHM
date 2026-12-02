@@ -11,3 +11,8 @@ public/uploads/*
 
 ~$*
 *.tmp
+docs/docx/
+docs/ppt/
+*.docx
+*.ppt
+*.pptx

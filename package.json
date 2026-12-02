@@ -19,6 +19,7 @@
     "@supabase/ssr": "latest",
     "@supabase/supabase-js": "latest",
     "bcryptjs": "latest",
+    "docx": "^9.15.0",
     "jose": "latest",
     "lucide-react": "latest",
     "next": "latest",
