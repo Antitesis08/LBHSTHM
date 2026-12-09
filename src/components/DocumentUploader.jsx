@@ -1,6 +1,8 @@
 'use client';
 
 import { useState } from 'react';
+import { isAdvocateRole, isLeadershipRole } from '../../lib/roles';
+import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../lib/fileLimits';
 
 export default function DocumentUploader({ caseId, role, onUploaded, onNotify }) {
   const [uploading, setUploading] = useState(false);
@@ -15,6 +17,16 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify })
     const file = form.get('file');
     if (!file || !file.name) {
       onNotify('Pilih file untuk diunggah.');
+      return;
+    }
+    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      onNotify('Ketentuan sistem: berkas yang diunggah wajib berformat PDF (.pdf).');
+      return;
+    }
+    const sizeErr = validateClientFileSize(file, { kind: 'document' });
+    if (sizeErr) {
+      onNotify(sizeErr);
       return;
     }
     const uploadData = new FormData();
@@ -46,10 +58,10 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify })
       style={{ display: 'flex', gap: 10, alignItems: 'flex-end', marginBottom: 20, flexWrap: 'wrap' }}
     >
       <label style={{ flex: 1, minWidth: 200, fontSize: 11, color: '#657068' }}>
-        Unggah dokumen
-        <input type="file" name="file" required style={{ display: 'block', marginTop: 6, fontSize: 12 }} id="doc-file-input" />
+        Unggah dokumen (wajib PDF, maks. {MAX_DOCUMENT_SIZE_MB} MB)
+        <input type="file" name="file" accept="application/pdf,.pdf" required style={{ display: 'block', marginTop: 6, fontSize: 12 }} id="doc-file-input" />
       </label>
-      {(role === 'CONSULTANT' || role === 'ADMIN') && (
+      {(role === 'CONSULTANT' || role === 'ADMIN' || isAdvocateRole(role) || isLeadershipRole(role)) && (
         <label style={{ minWidth: 180, fontSize: 11, color: '#657068' }}>
           Sumber
           <select
@@ -57,11 +69,11 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify })
             style={{ display: 'block', width: '100%', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', marginTop: 6, fontSize: 12 }}
             id="doc-source-select"
           >
-            {role === 'CONSULTANT' && <option value="CONSULTANT_GENERATED">Dibuat Konsultan</option>}
-            {role === 'CONSULTANT' && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
-            {role === 'ADMIN' && <option value="CLIENT">Klien</option>}
-            {role === 'ADMIN' && <option value="CONSULTANT_GENERATED">Dibuat Konsultan</option>}
-            {role === 'ADMIN' && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
+            {(role === 'CONSULTANT' || isAdvocateRole(role)) && <option value="CONSULTANT_GENERATED">Dibuat Petugas</option>}
+            {(role === 'CONSULTANT' || isAdvocateRole(role)) && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
+            {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="CLIENT">Klien</option>}
+            {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="CONSULTANT_GENERATED">Dibuat Petugas</option>}
+            {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
           </select>
         </label>
       )}

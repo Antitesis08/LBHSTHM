@@ -1,5 +1,6 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
 import { generateDocSchema } from '../../../../../lib/validators';
 import { saveFileBuffer } from '../../../../../lib/storage';
 import { renderRingkasanKonsultasi } from '../../../../../lib/pdf/templates/ringkasanKonsultasi.jsx';
@@ -22,7 +23,7 @@ const PENDING_TEMPLATES = [];
  * Template pending: SURAT_KUASA, SOMASI (return 501)
  */
 export async function POST(request, { params }) {
-  const { user, error } = await requireRole(['CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole([...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
@@ -66,7 +67,7 @@ export async function POST(request, { params }) {
   }
 
   // RBAC: konsultan hanya case yang ditugaskan
-  if (user.role === 'CONSULTANT' && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 

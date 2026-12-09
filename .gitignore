@@ -11,8 +11,34 @@ public/uploads/*
 
 ~$*
 *.tmp
+.tmp-cookie
+.agents/
+tsconfig.tsbuildinfo
+.DS_Store
+Thumbs.db
+
+# Dokumentasi non-kode, transkrip, diagram, wawancara & laporan TA
+docs/notes/
+docs/diagrams/
+docs/transcripts/
+docs/interview/
+docs/laporan TA/
 docs/docx/
 docs/ppt/
 *.docx
+!public/templates/*.docx
 *.ppt
 *.pptx
+*.srt
+*.mpeg
+
+# File sensitif, kredensial, log & backup database lokal
+/backups/
+*.pem
+*.key
+*.p12
+*.crt
+*.sql
+*.dump
+*.bak
+*.log

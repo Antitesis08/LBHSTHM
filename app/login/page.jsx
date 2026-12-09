@@ -5,15 +5,30 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowUpRight, ShieldCheck, Zap } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../../lib/supabase/browserClient';
+import { getRoleHome } from '../../lib/roles';
+import {
+  filterSafeTextInput,
+  filterSafePhoneInput,
+  filterSafeEmailInput,
+  validateSafeText,
+  validateSafePhone,
+  validateSafeEmail,
+  showValidationAlert,
+} from '../../lib/inputSanitizer';
 
 const DEMO_ROLES = [
-  { label: 'Klien Pemohon', email: 'customer@gmail.com', role: 'CUSTOMER', color: '#16a34a' },
-  { label: 'Kepala LKBH', email: 'admin@sthm.ac.id', role: 'ADMIN', color: '#b45309' },
-  { label: 'Sekretariat (SOP-01 & 06)', email: 'sekretaris@sthm.ac.id', role: 'SEKRETARIS', color: '#0369a1' },
-  { label: 'Bendahara (Lampiran F)', email: 'bendahara@sthm.ac.id', role: 'BENDAHARA', color: '#b91c1c' },
-  { label: 'Advokat / Konsultan', email: 'konsultan@sthm.ac.id', role: 'CONSULTANT', color: '#4338ca' },
-  { label: 'Mahasiswa Paralegal', email: 'paralegal@sthm.ac.id', role: 'PARALEGAL', color: '#047857' },
+  { label: 'TIM IT STHM', email: 'superadmin@sthm.ac.id', role: 'SUPER_ADMIN', color: '#7c3aed' },
+  { label: 'Ketua Pembina (STHM)', email: 'pembina@sthm.ac.id', role: 'PEMBINA', color: '#1e3a8a' },
   { label: 'Dewan Pengawas', email: 'pengawas@sthm.ac.id', role: 'PENGAWAS', color: '#334155' },
+  { label: 'Penasihat LKBH', email: 'penasihat@sthm.ac.id', role: 'PENASIHAT', color: '#0f766e' },
+  { label: 'Kepala LKBH STHM', email: 'kepala@sthm.ac.id', role: 'KEPALA_LKBH', color: '#b45309' },
+  { label: 'Sekretaris LKBH', email: 'sekretaris@sthm.ac.id', role: 'SEKRETARIS', color: '#0369a1' },
+  { label: 'Bendahara LKBH', email: 'bendahara@sthm.ac.id', role: 'BENDAHARA', color: '#b91c1c' },
+  { label: 'Petugas Litigasi (Dian Pratama)', email: 'konsultan@sthm.ac.id', role: 'CONSULTANT', color: '#4338ca' },
+  { label: 'Petugas (Non-Litigasi)', email: 'nonlitigasi@sthm.ac.id', role: 'CONSULTANT', color: '#0f766e' },
+  { label: 'Divisi Klinik Hukum', email: 'klinik@sthm.ac.id', role: 'DIVISI_KLINIK_HUKUM', color: '#9333ea' },
+  { label: 'Paralegal Tersertifikasi', email: 'paralegal@sthm.ac.id', role: 'PARALEGAL', color: '#047857' },
+  { label: 'Klien / Luar STHM', email: 'customer@gmail.com', role: 'CUSTOMER', color: '#16a34a' },
 ];
 
 export default function LoginPage() {
@@ -23,16 +38,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('customer@gmail.com');
   const [password, setPassword] = useState('password123');
-
-  const roleDestinations = {
-    CUSTOMER: '/customer/dashboard',
-    CONSULTANT: '/consultant/dashboard',
-    ADMIN: '/admin/dashboard',
-    SEKRETARIS: '/sekretaris/dashboard',
-    BENDAHARA: '/bendahara/dashboard',
-    PARALEGAL: '/paralegal/dashboard',
-    PENGAWAS: '/pengawas/dashboard',
-  };
 
   async function performLogin(targetEmail, targetPassword) {
     setError('');
@@ -53,7 +58,7 @@ export default function LoginPage() {
       }
 
       const role = result.user?.role;
-      const dest = roleDestinations[role] || '/';
+      const dest = getRoleHome(role);
       window.location.assign(dest);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan jaringan.');
@@ -64,14 +69,57 @@ export default function LoginPage() {
   async function submit(event) {
     event.preventDefault();
     if (mode === 'login') {
+      const emailErr = validateSafeEmail(email, { label: 'Email' });
+      if (emailErr) {
+        showValidationAlert(emailErr);
+        setError(emailErr);
+        return;
+      }
+      if (!password || password.length < 8) {
+        const m = 'Kata sandi masih kurang dari syarat minimal 8 karakter.';
+        showValidationAlert(m);
+        setError(m);
+        return;
+      }
       await performLogin(email, password);
       return;
     }
 
     setError('');
-    setLoading(true);
     const data = Object.fromEntries(new FormData(event.currentTarget));
     data.confirmPassword = data.confirmPassword || '';
+
+    const rawPhoneDigits = String(data.phone || '').replace(/\D/g, '').replace(/^62/, '').replace(/^0+/, '');
+    if (!/^8\d{7,12}$/.test(rawPhoneDigits)) {
+      const m = 'Nomor HP wajib nomor Indonesia (+62) dimulai dari angka 8 (contoh: 81234567890, 8–13 digit).';
+      showValidationAlert(m);
+      setError(m);
+      return;
+    }
+    data.phone = `+62${rawPhoneDigits}`;
+
+    const nameErr = validateSafeText(data.name, { label: 'Nama lengkap', minLength: 3 });
+    const emailErr = validateSafeEmail(data.email, { label: 'Email' });
+    if (nameErr || emailErr) {
+      const m = nameErr || emailErr;
+      showValidationAlert(m);
+      setError(m);
+      return;
+    }
+    if (!data.password || data.password.length < 8) {
+      const m = 'Kata sandi masih kurang dari syarat minimal 8 karakter.';
+      showValidationAlert(m);
+      setError(m);
+      return;
+    }
+    if (data.password !== data.confirmPassword) {
+      const m = 'Konfirmasi kata sandi tidak cocok.';
+      showValidationAlert(m);
+      setError(m);
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const response = await fetch('/api/auth/register', {
@@ -88,7 +136,7 @@ export default function LoginPage() {
       }
 
       const role = result.user?.role;
-      const dest = roleDestinations[role] || '/';
+      const dest = getRoleHome(role);
       window.location.assign(dest);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Terjadi kesalahan jaringan.');
@@ -159,16 +207,41 @@ export default function LoginPage() {
           </p>
         </div>
 
-        <form onSubmit={submit}>
+        <form onSubmit={submit} noValidate>
           {mode === 'register' && (
             <>
               <label>
                 Nama Lengkap
-                <input name="name" required placeholder="Nama sesuai identitas" />
+                <input name="name" required placeholder="Nama sesuai identitas" onInput={(e) => { e.target.value = filterSafeTextInput(e.target.value, setError); }} />
               </label>
               <label>
-                No. HP / WhatsApp
-                <input name="phone" required placeholder="08xxxxxxxxxx" />
+                No. HP / WhatsApp (Khusus Indonesia +62)
+                <div style={{ display: 'flex', alignItems: 'center', gap: 0, marginTop: 4 }}>
+                  <span
+                    style={{
+                      padding: '10px 12px',
+                      background: '#f1f5f9',
+                      border: '1px solid var(--line, #cbd5e1)',
+                      borderRight: 'none',
+                      borderRadius: '8px 0 0 8px',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      color: '#0f172a',
+                    }}
+                  >
+                    +62
+                  </span>
+                  <input
+                    name="phone"
+                    required
+                    placeholder="81234567890 (tanpa angka 0 di depan)"
+                    style={{ borderRadius: '0 8px 8px 0', marginTop: 0, flex: 1 }}
+                    onInput={(e) => {
+                      const cleaned = e.target.value.replace(/\D/g, '').replace(/^62/, '').replace(/^0+/, '');
+                      e.target.value = cleaned.slice(0, 13);
+                    }}
+                  />
+                </div>
               </label>
             </>
           )}
@@ -181,7 +254,7 @@ export default function LoginPage() {
               required
               placeholder="nama@email.com"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => setEmail(filterSafeEmailInput(e.target.value, setError))}
             />
           </label>
 
@@ -319,7 +392,7 @@ export default function LoginPage() {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
           <Zap size={16} color="#fbbf24" />
           <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#fbbf24' }}>
-            Akses Cepat Pengujian 7 Role AD/ART (1-Click)
+            Akses Cepat Pengujian 11 Role AD/ART (1-Click)
           </span>
         </div>
         <p style={{ margin: '0 0 12px', fontSize: '11px', color: '#cbd5e1' }}>
@@ -329,7 +402,7 @@ export default function LoginPage() {
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
           {DEMO_ROLES.map((r) => (
             <button
-              key={r.role}
+              key={r.email}
               type="button"
               disabled={loading}
               onClick={() => handleQuickLogin(r)}

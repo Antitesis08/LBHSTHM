@@ -1,5 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
 /**
  * PATCH /api/cases/:id/process
@@ -10,7 +12,7 @@ import { requireRole } from '../../../../../lib/auth';
  * - Memperbarui status ke 'PROSES' atau 'SELESAI'
  */
 export async function PATCH(request, { params }) {
-  const { user, error } = await requireRole(['CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole([...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
@@ -25,14 +27,21 @@ export async function PATCH(request, { params }) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
   }
 
-  if (user.role === 'CONSULTANT' && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
   const updateData = {};
 
   if (body.consultationNotes !== undefined) {
-    updateData.consultationNotes = body.consultationNotes;
+    const notesErr = validateSafeText(body.consultationNotes, {
+      label: 'Catatan rekomendasi konsultan',
+      minLength: 20,
+    });
+    if (notesErr) {
+      return Response.json({ error: notesErr }, { status: 400 });
+    }
+    updateData.consultationNotes = body.consultationNotes.trim();
     // Otomatis ubah status ke PROSES jika sebelumnya DITUGASKAN
     if (caseRecord.status === 'DITUGASKAN') {
       updateData.status = 'PROSES';
@@ -51,7 +60,7 @@ export async function PATCH(request, { params }) {
   }
 
   if (body.status !== undefined) {
-    if (body.status === 'SELESAI' && user.role === 'CONSULTANT') {
+    if (body.status === 'SELESAI' && isAdvocateRole(user.role)) {
       return Response.json({
         error: 'Penyelesaian perkara oleh konsultan wajib melalui pengunggahan dokumen hasil dan verifikasi Sekretaris LKBH.'
       }, { status: 400 });

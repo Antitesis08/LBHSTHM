@@ -3,10 +3,21 @@
 import { useState } from 'react';
 import { Pencil, Trash2, X, AlertTriangle, UserX } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { ALL_ROLES, CONSULTANT_DIVISIONS, CONSULTANT_DIVISION_LABELS, ROLE_LABELS, isAdvocateRole } from '../../lib/roles';
+import {
+  filterSafeTextInput,
+  filterSafePhoneInput,
+  filterSafeEmailInput,
+  validateSafeText,
+  validateSafePhone,
+  validateSafeEmail,
+  showValidationAlert,
+} from '../../lib/inputSanitizer';
 
 export default function UserActions({ user }) {
   const router = useRouter();
   const [editModal, setEditModal] = useState(false);
+  const [editRole, setEditRole] = useState(user.role);
   const [deleteModal, setDeleteModal] = useState(false);
   const [googleEmailWarningModal, setGoogleEmailWarningModal] = useState(false);
   const [pendingGoogleUpdatePayload, setPendingGoogleUpdatePayload] = useState(null);
@@ -18,18 +29,47 @@ export default function UserActions({ user }) {
 
   async function handleEdit(e) {
     e.preventDefault();
-    setLoading(true);
     setError('');
     
     const formData = new FormData(e.currentTarget);
+    const selectedRole = formData.get('role') || user.role;
+    const rawName = (formData.get('name') || '').toString();
+    const rawEmail = (formData.get('email') || '').toString();
+    const rawPhone = (formData.get('phone') || '').toString();
+    const rawNewPass = (formData.get('newPassword') || '').toString();
+    const rawBio = (formData.get('bio') || '').toString();
+
+    const nameErr = validateSafeText(rawName, { label: 'Nama lengkap', minLength: 3 });
+    const emailErr = validateSafeEmail(rawEmail, { label: 'Email' });
+    const phoneErr = validateSafePhone(rawPhone, { label: 'Nomor telepon', minLength: 8, required: false });
+    const bioErr = isAdvocateRole(selectedRole)
+      ? validateSafeText(rawBio, { label: 'Bio konsultan', minLength: 10, required: false })
+      : null;
+    if (nameErr || emailErr || phoneErr || bioErr) {
+      const m = nameErr || emailErr || phoneErr || bioErr;
+      showValidationAlert(m);
+      setError(m);
+      return;
+    }
+    if (rawNewPass && rawNewPass.length < 8) {
+      const m = 'Password baru masih kurang dari syarat minimal 8 karakter.';
+      showValidationAlert(m);
+      setError(m);
+      return;
+    }
+
+    setLoading(true);
     const payload = {
-      name: formData.get('name'),
-      email: formData.get('email'),
-      phone: formData.get('phone') || undefined,
-      newPassword: formData.get('newPassword') || undefined,
+      name: rawName.trim(),
+      email: rawEmail.trim(),
+      phone: rawPhone.trim() || undefined,
+      role: selectedRole,
+      newPassword: rawNewPass || undefined,
     };
-    
-    if (user.role === 'CONSULTANT') {
+
+    if (isAdvocateRole(selectedRole)) {
+      const division = formData.get('division');
+      if (division) payload.division = division;
       payload.bio = formData.get('bio') || undefined;
       const specs = formData.get('specialization');
       if (specs) payload.specialization = specs.split(',').map(s => s.trim()).filter(Boolean);
@@ -86,7 +126,7 @@ export default function UserActions({ user }) {
   return (
     <div style={{ display: 'flex', gap: 8 }}>
       <button 
-        onClick={() => setEditModal(true)} 
+        onClick={() => { setEditRole(user.role); setEditModal(true); }} 
         style={{ padding: '6px 12px', borderRadius: 6, background: '#f3f4f6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 500, color: '#374151' }}
       >
         <Pencil size={14} /> Edit
@@ -112,15 +152,15 @@ export default function UserActions({ user }) {
             
             {error && <div style={{ padding: 12, background: '#fee2e2', color: '#991b1b', borderRadius: 8, marginBottom: 16, fontSize: 14 }}>{error}</div>}
 
-            <form onSubmit={handleEdit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <form onSubmit={handleEdit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
                 Nama Lengkap
-                <input name="name" defaultValue={user.name} required style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
+                <input name="name" defaultValue={user.name} onInput={(e) => { e.target.value = filterSafeTextInput(e.target.value, setError); }} required style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
               </label>
               
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
                 Email Baru (Admin Override)
-                <input name="email" type="email" defaultValue={user.email} required style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
+                <input name="email" type="email" defaultValue={user.email} onInput={(e) => { e.target.value = filterSafeEmailInput(e.target.value, setError); }} required style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
               </label>
 
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
@@ -129,14 +169,32 @@ export default function UserActions({ user }) {
               </label>
 
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
-                Nomor Telepon
-                <input name="phone" defaultValue={user.phone || ''} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
+                Peran (Role)
+                <select name="role" value={editRole} onChange={(e) => setEditRole(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }}>
+                  {ALL_ROLES.map((r) => (
+                    <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+                  ))}
+                </select>
               </label>
 
-              {user.role === 'CONSULTANT' && (
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+                Nomor Telepon
+                <input name="phone" defaultValue={user.phone || ''} onInput={(e) => { e.target.value = filterSafePhoneInput(e.target.value, setError); }} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
+              </label>
+
+              {isAdvocateRole(editRole) && (
                 <>
                   <div style={{ height: 1, background: '#e5e7eb', margin: '8px 0' }} />
-                  <p style={{ fontWeight: 600, fontSize: 14 }}>Profil Konsultan</p>
+                  <p style={{ fontWeight: 600, fontSize: 14 }}>Profil Konsultan / Advokat</p>
+
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+                    Kategori Divisi Konsultan
+                    <select name="division" defaultValue={user.consultantProfile?.division || 'NON_LITIGASI'} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }}>
+                      {CONSULTANT_DIVISIONS.map((div) => (
+                        <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>
+                      ))}
+                    </select>
+                  </label>
                   
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
                     Spesialisasi (pisahkan dengan koma)
@@ -145,7 +203,7 @@ export default function UserActions({ user }) {
                   
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
                     Bio
-                    <textarea name="bio" defaultValue={user.consultantProfile?.bio || ''} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db', minHeight: 80 }} />
+                    <textarea name="bio" defaultValue={user.consultantProfile?.bio || ''} onInput={(e) => { e.target.value = filterSafeTextInput(e.target.value, setError); }} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db', minHeight: 80 }} />
                   </label>
 
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>

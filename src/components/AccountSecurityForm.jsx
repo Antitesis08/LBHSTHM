@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle } from 'lucide-react';
+import { validateSafeEmail, showValidationAlert } from '../../lib/inputSanitizer';
 
 export default function AccountSecurityForm({ user }) {
   const router = useRouter();
@@ -27,23 +28,38 @@ export default function AccountSecurityForm({ user }) {
   const handleEmailSubmit = async (e) => {
     e.preventDefault();
     setEmailMessage({ type: '', text: '' });
+
+    const emailErr = validateSafeEmail(newEmail, { label: 'Email baru' });
+    if (emailErr) {
+      showValidationAlert(emailErr);
+      setEmailMessage({ type: 'error', text: emailErr });
+      return;
+    }
     
     if (isGoogleNoPassword) {
       if (!emailNewPassword || !emailConfirmPassword) {
-        setEmailMessage({ type: 'error', text: 'Password baru wajib diisi untuk keamanan akun Anda.' });
+        const m = 'Password baru wajib diisi untuk keamanan akun Anda.';
+        showValidationAlert(m);
+        setEmailMessage({ type: 'error', text: m });
         return;
       }
       if (emailNewPassword !== emailConfirmPassword) {
-        setEmailMessage({ type: 'error', text: 'Konfirmasi password tidak cocok.' });
+        const m = 'Konfirmasi password tidak cocok.';
+        showValidationAlert(m);
+        setEmailMessage({ type: 'error', text: m });
         return;
       }
       if (emailNewPassword.length < 8) {
-        setEmailMessage({ type: 'error', text: 'Password minimal 8 karakter.' });
+        const m = 'Password masih kurang dari syarat minimal 8 karakter.';
+        showValidationAlert(m);
+        setEmailMessage({ type: 'error', text: m });
         return;
       }
     } else {
       if (!emailCurrentPassword) {
-        setEmailMessage({ type: 'error', text: 'Password saat ini wajib diisi untuk keamanan.' });
+        const m = 'Password saat ini wajib diisi untuk keamanan.';
+        showValidationAlert(m);
+        setEmailMessage({ type: 'error', text: m });
         return;
       }
     }
@@ -79,15 +95,21 @@ export default function AccountSecurityForm({ user }) {
     setPasswordMessage({ type: '', text: '' });
 
     if (!passwordCurrent || !passwordNew || !passwordConfirm) {
-      setPasswordMessage({ type: 'error', text: 'Semua field wajib diisi.' });
+      const m = 'Semua field password wajib diisi.';
+      showValidationAlert(m);
+      setPasswordMessage({ type: 'error', text: m });
       return;
     }
     if (passwordNew !== passwordConfirm) {
-      setPasswordMessage({ type: 'error', text: 'Konfirmasi password baru tidak cocok.' });
+      const m = 'Konfirmasi password baru tidak cocok.';
+      showValidationAlert(m);
+      setPasswordMessage({ type: 'error', text: m });
       return;
     }
     if (passwordNew.length < 8) {
-      setPasswordMessage({ type: 'error', text: 'Password minimal 8 karakter.' });
+      const m = 'Password baru masih kurang dari syarat minimal 8 karakter.';
+      showValidationAlert(m);
+      setPasswordMessage({ type: 'error', text: m });
       return;
     }
 

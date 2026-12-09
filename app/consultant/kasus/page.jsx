@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
+import { ADVOCATE_ROLES } from '../../../lib/roles';
 import ConsultantCasesClient from './ConsultantCasesClient';
 
 export const metadata = {
@@ -9,7 +10,7 @@ export const metadata = {
 };
 
 export default async function ConsultantCasesPage() {
-  const { user, error } = await requireRole(['CONSULTANT']);
+  const { user, error } = await requireRole(ADVOCATE_ROLES);
   if (error) redirect('/unauthorized');
 
   const consultantProfile = await prisma.consultantProfile.findUnique({
@@ -20,7 +21,10 @@ export default async function ConsultantCasesPage() {
   if (!consultantProfile) redirect('/unauthorized');
 
   const cases = await prisma.case.findMany({
-    where: { consultantId: consultantProfile.id },
+    where: {
+      consultantId: consultantProfile.id,
+      status: { in: ['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'] },
+    },
     include: {
       client: { select: { id: true, name: true, email: true, phone: true } },
       documents: { select: { id: true, fileName: true, source: true, isGenerated: true } },

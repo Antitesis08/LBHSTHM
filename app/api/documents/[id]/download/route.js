@@ -1,5 +1,6 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { ALL_ROLES, isAdvocateRole } from '../../../../../lib/roles';
 import { s3, isS3Configured } from '../../../../../lib/storage';
 import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -12,7 +13,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
  *   ADMIN → bebas semua
  */
 export async function GET(request, { params }) {
-  const { user, error } = await requireRole(['CUSTOMER', 'CONSULTANT', 'ADMIN', 'SEKRETARIS', 'PARALEGAL', 'PENGAWAS']);
+  const { user, error } = await requireRole(ALL_ROLES);
   if (error) return error;
 
   const { id: documentId } = await params;
@@ -21,7 +22,7 @@ export async function GET(request, { params }) {
     where: { id: documentId },
     include: {
       case: {
-        include: { consultant: { select: { userId: true } } },
+        include: { consultant: { select: { userId: true, division: true } } },
       },
     },
   });
@@ -31,12 +32,15 @@ export async function GET(request, { params }) {
   }
 
   // RBAC: cek kepemilikan via case
+  if (user.role === 'SUPER_ADMIN') {
+    return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+  }
   if (user.role === 'CUSTOMER') {
     if (document.case.clientId !== user.id) {
       return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
     }
   }
-  if (user.role === 'CONSULTANT') {
+  if (isAdvocateRole(user.role)) {
     if (document.case.consultant?.userId !== user.id) {
       return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
     }

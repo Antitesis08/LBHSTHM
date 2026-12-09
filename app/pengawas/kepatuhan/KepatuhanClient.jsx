@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   FileCheck
 } from 'lucide-react';
+import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 
 export default function KepatuhanClient({ cases }) {
   const [search, setSearch] = useState('');
@@ -130,76 +131,48 @@ export default function KepatuhanClient({ cases }) {
         </select>
       </div>
 
-      {/* Audit Checklist Table */}
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13, minWidth: 800 }}>
-          <thead>
-            <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', textAlign: 'left' }}>
-              <th style={{ padding: '12px 14px', fontWeight: 700 }}>Perkara & Klien</th>
-              <th style={{ padding: '12px 10px', fontWeight: 700 }}>SOP-01 (Buku Induk)</th>
-              <th style={{ padding: '12px 10px', fontWeight: 700 }}>SOP-02 (BAGK Gelar)</th>
-              <th style={{ padding: '12px 10px', fontWeight: 700 }}>SOP-02 (Uji Konflik)</th>
-              <th style={{ padding: '12px 10px', fontWeight: 700 }}>SOP-03 (Tim Advokat)</th>
-              <th style={{ padding: '12px 10px', fontWeight: 700 }}>SOP-06 (Dossier)</th>
-              <th style={{ padding: '12px 14px', fontWeight: 700, textAlign: 'center' }}>Status Akhir</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredCases.map((c) => {
-              const hasReg = !!c.registrationNumber;
-              const hasBagk = !!c.bagkNumber;
-              const hasConflict = !!c.conflictOfInterestCheck;
-              const hasConsultant = !!c.consultantId;
-              const hasDossier = !!c.isArchived;
-
-              return (
-                <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '12px 14px' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--olive, #3b4a2e)' }}>{c.code}</div>
-                    <div style={{ fontSize: 13, color: '#0f172a', margin: '2px 0' }}>{c.title}</div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>Klien: {c.client?.name}</div>
-                  </td>
-
-                  <td style={{ padding: '12px 10px' }}>
-                    {checkBadge(hasReg, c.registrationNumber ? 'No. ' + c.registrationNumber.slice(-6) : null)}
-                  </td>
-
-                  <td style={{ padding: '12px 10px' }}>
-                    {checkBadge(hasBagk, c.bagkNumber ? 'BAGK Ada' : null)}
-                  </td>
-
-                  <td style={{ padding: '12px 10px' }}>
-                    {checkBadge(hasConflict, 'Bebas Konflik')}
-                  </td>
-
-                  <td style={{ padding: '12px 10px' }}>
-                    {checkBadge(hasConsultant, c.consultant ? c.consultant.user.name : null)}
-                  </td>
-
-                  <td style={{ padding: '12px 10px' }}>
-                    {checkBadge(hasDossier, c.dossierNumber || 'Arsip Siap')}
-                  </td>
-
-                  <td style={{ padding: '12px 14px', textAlign: 'center' }}>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        padding: '3px 8px',
-                        borderRadius: 4,
-                        background: c.isArchived ? '#f0fdf4' : '#eff6ff',
-                        color: c.isArchived ? '#15803d' : '#1d4ed8'
-                      }}
-                    >
-                      {c.isArchived ? 'TERARSIP' : c.status}
-                    </span>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      {/* Audit Checklist — 2-level Grouped by Client */}
+      <GroupedCaseAccordion
+        cases={filteredCases}
+        groupByUser={true}
+        enableFilters={false}
+        pendingMode="PENGAWAS"
+        emptyMessage="Tidak ada perkara yang sesuai filter audit."
+        renderRightSummary={(c) => {
+          const passed = [
+            !!c.registrationNumber,
+            !!c.bagkNumber,
+            !!c.conflictOfInterestCheck,
+            !!c.consultantId,
+            !!c.isArchived,
+          ].filter(Boolean).length;
+          return `${passed}/5 SOP`;
+        }}
+        renderDetail={(c) => (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10 }}>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>
+              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600, marginBottom: 4 }}>SOP-01 Buku Induk</div>
+              {checkBadge(!!c.registrationNumber, c.registrationNumber ? 'No. ' + c.registrationNumber.slice(-6) : null)}
+            </div>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>
+              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600, marginBottom: 4 }}>SOP-02 BAGK Gelar</div>
+              {checkBadge(!!c.bagkNumber, c.bagkNumber ? 'BAGK Ada' : null)}
+            </div>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>
+              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600, marginBottom: 4 }}>SOP-02 Uji Konflik</div>
+              {checkBadge(!!c.conflictOfInterestCheck, 'Bebas Konflik')}
+            </div>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>
+              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600, marginBottom: 4 }}>SOP-03 Tim Advokat</div>
+              {checkBadge(!!c.consultantId, c.consultant ? c.consultant.user.name : null)}
+            </div>
+            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>
+              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600, marginBottom: 4 }}>SOP-06 Dossier</div>
+              {checkBadge(!!c.isArchived, c.dossierNumber || 'Arsip Siap')}
+            </div>
+          </div>
+        )}
+      />
     </div>
   );
 }

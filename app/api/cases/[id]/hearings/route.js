@@ -1,12 +1,15 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { validateSafeText } from '../../../../../lib/inputSanitizer';
+import { COURT_LEVELS, getCourtLevelLabel } from '../../../../../lib/litigationStages';
 
 /**
  * GET /api/cases/:id/hearings
  * RBAC: CLIENT (pemilik), CONSULTANT (yang ditugaskan), ADMIN
  */
 export async function GET(request, { params }) {
-  const { user, error } = await requireRole(['CUSTOMER', 'CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole(['CUSTOMER', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
@@ -27,7 +30,7 @@ export async function GET(request, { params }) {
   if (user.role === 'CUSTOMER' && caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (user.role === 'CONSULTANT' && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
@@ -40,29 +43,64 @@ export async function GET(request, { params }) {
  * RBAC: CONSULTANT (yang ditugaskan) atau ADMIN
  */
 export async function POST(request, { params }) {
-  const { user, error } = await requireRole(['CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole([...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
   const body = await request.json().catch(() => ({}));
 
-  const { title, date, stage, location, notes, documentUrl, documentName } = body;
+  const { title, date, stage, courtLevel, caseTrack, location, notes, documentUrl, documentName } = body;
+
+  const validCourtLevels = COURT_LEVELS.map((l) => l.key);
+  const normalizedCourtLevel = validCourtLevels.includes(courtLevel) ? courtLevel : 'TINGKAT_PERTAMA';
+  const normalizedCaseTrack = caseTrack === 'PIDANA' ? 'PIDANA' : 'PERDATA';
 
   if (!title || !date) {
     return Response.json({ error: 'Judul agenda dan tanggal wajib diisi.' }, { status: 400 });
   }
+  const titleErr = validateSafeText(title, { label: 'Judul agenda sidang', minLength: 5 });
+  const locErr = validateSafeText(location, { label: 'Lokasi sidang', minLength: 5, required: false });
+  const notesErr = validateSafeText(notes, { label: 'Catatan sidang', minLength: 5, required: false });
+  if (titleErr || locErr || notesErr) {
+    return Response.json({ error: titleErr || locErr || notesErr }, { status: 400 });
+  }
 
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { consultant: true, client: true },
+    include: {
+      consultant: true,
+      client: true,
+      hearings: {
+        where: { NOT: { stage: 'GELAR_KASUS_SELESAI' } },
+        orderBy: { date: 'desc' },
+        take: 1,
+      },
+    },
   });
 
   if (!caseRecord) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
   }
 
-  if (user.role === 'CONSULTANT' && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+  }
+
+  // Tanggal agenda baru wajib di atas (setelah) tanggal agenda sebelumnya agar kronologis
+  const newDateObj = new Date(date);
+  const latestHearing = caseRecord.hearings?.[0];
+  if (latestHearing) {
+    const prevDay = new Date(latestHearing.date);
+    prevDay.setHours(0, 0, 0, 0);
+    const candidateDay = new Date(newDateObj);
+    candidateDay.setHours(0, 0, 0, 0);
+    if (candidateDay <= prevDay) {
+      const prevFmt = new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(prevDay);
+      return Response.json(
+        { error: `Tanggal agenda baru harus setelah tanggal agenda terakhir (${prevFmt}). Tidak dapat menjadwalkan mundur ke masa lalu.` },
+        { status: 400 }
+      );
+    }
   }
 
   const hearing = await prisma.caseHearing.create({
@@ -71,6 +109,8 @@ export async function POST(request, { params }) {
       title: title.trim(),
       date: new Date(date),
       stage: stage?.trim() || null,
+      courtLevel: normalizedCourtLevel,
+      caseTrack: normalizedCaseTrack,
       location: location?.trim() || null,
       notes: notes?.trim() || null,
       documentUrl: documentUrl || null,
@@ -80,7 +120,9 @@ export async function POST(request, { params }) {
 
   // Update case status to PROSES if still DITUGASKAN, and update litigationStage
   const updateData = {};
-  if (stage) updateData.litigationStage = stage.trim();
+  if (stage) {
+    updateData.litigationStage = `${getCourtLevelLabel(normalizedCourtLevel)} — ${stage.trim()}`;
+  }
   if (caseRecord.status === 'DITUGASKAN') updateData.status = 'PROSES';
 
   if (Object.keys(updateData).length > 0) {

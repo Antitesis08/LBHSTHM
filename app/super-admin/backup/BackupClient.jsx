@@ -1,0 +1,379 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Database, Download, RotateCcw, UploadCloud, Clock, Trash2, CheckCircle2, AlertTriangle } from 'lucide-react';
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
+function formatDate(iso) {
+  if (!iso) return 'Belum pernah';
+  return new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+}
+
+export default function BackupClient({ initialBackups, initialSchedule, autoBackupJustRan = false }) {
+  const router = useRouter();
+  const [backups, setBackups] = useState(initialBackups);
+  const [schedule, setSchedule] = useState(initialSchedule);
+  const [uploadFile, setUploadFile] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const [msg, setMsg] = useState(
+    autoBackupJustRan
+      ? { type: 'success', text: 'Backup otomatis berkala 2 minggu baru saja dijalankan oleh sistem.' }
+      : { type: '', text: '' }
+  );
+
+  const refreshList = async () => {
+    const res = await fetch('/api/super-admin/backups', { credentials: 'include' });
+    if (res.ok) {
+      const data = await res.json();
+      setBackups(data.backups || []);
+      setSchedule(data.schedule || schedule);
+    }
+    router.refresh();
+  };
+
+  const handleManualBackup = async () => {
+    setLoading(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const res = await fetch('/api/super-admin/backups', { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membuat backup.');
+      setMsg({ type: 'success', text: `Backup manual berhasil dibuat: ${data.backup.fileName}` });
+      await refreshList();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleToggleAuto = async () => {
+    setLoading(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const res = await fetch('/api/super-admin/backups', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ enabled: !schedule.enabled }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal mengubah jadwal.');
+      setSchedule(data.schedule);
+      setMsg({ type: 'success', text: data.message });
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRestoreFromExisting = async (fileName) => {
+    const ok = window.confirm(
+      `PERINGATAN: Restore dari "${fileName}" akan mengganti seluruh data database saat ini (sistem akan membuat safety backup otomatis sebelum restore). Lanjutkan?`
+    );
+    if (!ok) return;
+
+    setLoading(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const res = await fetch('/api/super-admin/backups/restore', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileName }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal melakukan restore.');
+      setMsg({ type: 'success', text: data.message });
+      await refreshList();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRestoreUpload = async (e) => {
+    e.preventDefault();
+    if (!uploadFile) {
+      setMsg({ type: 'error', text: 'Pilih file backup (.json) terlebih dahulu.' });
+      return;
+    }
+    const ok = window.confirm(
+      `PERINGATAN: Restore dari file "${uploadFile.name}" akan mengganti seluruh data database saat ini (sistem akan membuat safety backup otomatis sebelum restore). Lanjutkan?`
+    );
+    if (!ok) return;
+
+    setLoading(true);
+    setMsg({ type: '', text: '' });
+    try {
+      const fd = new FormData();
+      fd.set('file', uploadFile);
+      const res = await fetch('/api/super-admin/backups/restore', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal melakukan restore dari file.');
+      setMsg({ type: 'success', text: data.message });
+      setUploadFile(null);
+      await refreshList();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = async (fileName) => {
+    if (!window.confirm(`Hapus file backup "${fileName}"?`)) return;
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/super-admin/backups?file=${encodeURIComponent(fileName)}`, {
+        method: 'DELETE',
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus file.');
+      setMsg({ type: 'success', text: data.message });
+      await refreshList();
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 22 }}>
+        <div>
+          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 4px', color: '#0f172a' }}>
+            Backup & Restore Data Sistem
+          </h1>
+          <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
+            Kelola backup otomatis berkala setiap 2 minggu sekali (14 hari) serta backup & restore data secara manual khusus Super Admin TI.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={loading}
+          onClick={handleManualBackup}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '10px 18px',
+            borderRadius: 8,
+            border: 'none',
+            background: 'var(--primary, #3b4a2e)',
+            color: '#fff',
+            fontSize: 13,
+            fontWeight: 700,
+            cursor: loading ? 'wait' : 'pointer',
+          }}
+        >
+          <Database size={16} /> {loading ? 'Memproses...' : 'Backup Data Manual Sekarang'}
+        </button>
+      </div>
+
+      {msg.text && (
+        <div
+          style={{
+            padding: '12px 16px',
+            borderRadius: 8,
+            marginBottom: 18,
+            fontSize: 13,
+            fontWeight: 600,
+            background: msg.type === 'error' ? '#fee2e2' : '#dcfce7',
+            color: msg.type === 'error' ? '#991b1b' : '#166534',
+          }}
+        >
+          {msg.text}
+        </div>
+      )}
+
+      {/* Panel Jadwal Backup Otomatis 2 Minggu Sekali + Restore Manual via Upload */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, marginBottom: 22 }}>
+        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700 }}>
+              <Clock size={18} color="#1d4ed8" /> Backup Otomatis Berkala (2 Minggu)
+            </div>
+            <span
+              style={{
+                padding: '3px 10px',
+                borderRadius: 999,
+                fontSize: 11,
+                fontWeight: 700,
+                background: schedule.enabled ? '#dcfce7' : '#f1f5f9',
+                color: schedule.enabled ? '#166534' : '#64748b',
+              }}
+            >
+              {schedule.enabled ? 'Aktif (Setiap 14 Hari)' : 'Nonaktif'}
+            </span>
+          </div>
+
+          <div style={{ fontSize: 13, color: '#475569', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+            <div>Backup Otomatis Terakhir: <strong>{formatDate(schedule.lastAutoBackupAt)}</strong></div>
+            <div>Jadwal Otomatis Berikutnya: <strong>{schedule.enabled ? formatDate(schedule.nextAutoBackupAt) : '-'}</strong></div>
+          </div>
+
+          <button
+            type="button"
+            disabled={loading}
+            onClick={handleToggleAuto}
+            style={{
+              padding: '8px 14px',
+              borderRadius: 8,
+              border: '1px solid #cbd5e1',
+              background: schedule.enabled ? '#fef2f2' : '#f0fdf4',
+              color: schedule.enabled ? '#991b1b' : '#166534',
+              fontSize: 12,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            {schedule.enabled ? 'Nonaktifkan Backup Otomatis 2 Minggu' : 'Aktifkan Backup Otomatis 2 Minggu'}
+          </button>
+        </div>
+
+        <form onSubmit={handleRestoreUpload} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, marginBottom: 8 }}>
+            <UploadCloud size={18} color="#b45309" /> Restore Manual dari File Backup (.json)
+          </div>
+          <p style={{ margin: '0 0 12px', fontSize: 12, color: '#64748b', lineHeight: 1.5 }}>
+            Unggah file backup JSON untuk memulihkan seluruh data sistem. Sebelum menimpa database, sistem otomatis membuat safety backup terlebih dahulu.
+          </p>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input
+              type="file"
+              accept="application/json,.json"
+              onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+              style={{ fontSize: 12 }}
+            />
+            <button
+              type="submit"
+              disabled={loading || !uploadFile}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '8px 14px',
+                borderRadius: 8,
+                border: 'none',
+                background: '#b45309',
+                color: '#fff',
+                fontSize: 12,
+                fontWeight: 700,
+                cursor: loading || !uploadFile ? 'not-allowed' : 'pointer',
+              }}
+            >
+              <RotateCcw size={14} /> Restore dari File
+            </button>
+          </div>
+        </form>
+      </div>
+
+      {/* Daftar Riwayat Backup */}
+      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
+        <div style={{ padding: '14px 18px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 700, fontSize: 15 }}>
+          Riwayat File Backup Tersimpan ({backups.length})
+        </div>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <thead>
+            <tr style={{ background: '#fafafa', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#475569' }}>
+              <th style={{ padding: '10px 14px' }}>Nama File & Ringkasan</th>
+              <th style={{ padding: '10px 14px' }}>Tipe</th>
+              <th style={{ padding: '10px 14px' }}>Waktu Dibuat</th>
+              <th style={{ padding: '10px 14px' }}>Ukuran</th>
+              <th style={{ padding: '10px 14px', textAlign: 'right' }}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {backups.length === 0 ? (
+              <tr>
+                <td colSpan="5" style={{ padding: 28, textAlign: 'center', color: '#64748b' }}>
+                  Belum ada file backup. Klik "Backup Data Manual Sekarang" untuk membuat snapshot pertama.
+                </td>
+              </tr>
+            ) : (
+              backups.map((b) => (
+                <tr key={b.fileName} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                  <td style={{ padding: '12px 14px' }}>
+                    <div style={{ fontWeight: 700, color: '#0f172a' }}>{b.fileName}</div>
+                    <div style={{ fontSize: 11, color: '#64748b' }}>
+                      Oleh: {b.createdBy}
+                      {b.counts ? ` • ${b.counts.users} user, ${b.counts.cases} kasus, ${b.counts.documents} dok` : ''}
+                    </div>
+                  </td>
+                  <td style={{ padding: '12px 14px' }}>
+                    <span
+                      style={{
+                        padding: '3px 8px',
+                        borderRadius: 999,
+                        fontSize: 11,
+                        fontWeight: 700,
+                        background: b.trigger === 'AUTO' ? '#dbeafe' : '#f1f5f9',
+                        color: b.trigger === 'AUTO' ? '#1e40af' : '#334155',
+                      }}
+                    >
+                      {b.trigger === 'AUTO' ? 'Otomatis (2 Minggu)' : 'Manual'}
+                    </span>
+                  </td>
+                  <td style={{ padding: '12px 14px', fontSize: 12, color: '#475569' }}>
+                    {formatDate(b.createdAt)}
+                  </td>
+                  <td style={{ padding: '12px 14px', fontSize: 12, color: '#475569' }}>
+                    {formatBytes(b.sizeBytes)}
+                  </td>
+                  <td style={{ padding: '12px 14px', textAlign: 'right' }}>
+                    <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      <a
+                        href={`/api/super-admin/backups/download?file=${encodeURIComponent(b.fileName)}`}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 4,
+                          padding: '6px 10px', borderRadius: 6, border: '1px solid #cbd5e1',
+                          background: '#fff', color: '#0f172a', textDecoration: 'none', fontSize: 12, fontWeight: 600,
+                        }}
+                      >
+                        <Download size={13} /> Unduh
+                      </a>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => handleRestoreFromExisting(b.fileName)}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 4,
+                          padding: '6px 10px', borderRadius: 6, border: 'none',
+                          background: '#b45309', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                        }}
+                      >
+                        <RotateCcw size={13} /> Restore
+                      </button>
+                      <button
+                        type="button"
+                        disabled={loading}
+                        onClick={() => handleDelete(b.fileName)}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 4,
+                          padding: '6px 8px', borderRadius: 6, border: '1px solid #fecaca',
+                          background: '#fef2f2', color: '#b91c1c', fontSize: 12, cursor: 'pointer',
+                        }}
+                        title="Hapus file backup"
+                      >
+                        <Trash2 size={13} />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

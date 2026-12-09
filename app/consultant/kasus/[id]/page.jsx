@@ -1,11 +1,14 @@
 import { redirect } from 'next/navigation';
 import { getSessionUser, requireRole } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/prisma';
+import { ADVOCATE_ROLES } from '../../../../lib/roles';
+import FileActionButtons from '../../../../src/components/FileActionButtons';
+import PageBreadcrumbs from '../../../../src/components/PageBreadcrumbs';
 import CaseDetailClient from './CaseDetailClient';
 
 export default async function ConsultantCaseDetailPage({ params }) {
   // Defense in depth: check role even though middleware already checked
-  const { user, error } = await requireRole(['CONSULTANT']);
+  const { user, error } = await requireRole(ADVOCATE_ROLES);
   if (error) redirect('/unauthorized');
 
   const { id } = await params;
@@ -28,6 +31,7 @@ export default async function ConsultantCaseDetailPage({ params }) {
           user: { select: { name: true, email: true } },
         },
       },
+      practitioner: { select: { id: true, name: true, nim: true, selectionStatus: true } },
       documents: {
         include: { uploader: { select: { name: true } } },
         orderBy: { createdAt: 'desc' },
@@ -41,8 +45,11 @@ export default async function ConsultantCaseDetailPage({ params }) {
   // Case not found
   if (!caseData) redirect('/unauthorized');
 
-  // Ownership check: consultant can only access cases assigned to them
-  if (caseData.consultantId !== consultantProfile.id) {
+  // Ownership check: consultant can only access formally assigned cases
+  if (
+    caseData.consultantId !== consultantProfile.id ||
+    !['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'].includes(caseData.status)
+  ) {
     redirect('/unauthorized');
   }
 
@@ -70,5 +77,66 @@ export default async function ConsultantCaseDetailPage({ params }) {
     })),
   };
 
-  return <CaseDetailClient caseData={serializedCase} user={user} role="CONSULTANT" />;
+  const suratTugasUrl = caseData.powerOfAttorneyUrl
+    ? caseData.powerOfAttorneyUrl.startsWith('/') || caseData.powerOfAttorneyUrl.startsWith('http')
+      ? caseData.powerOfAttorneyUrl
+      : `/${caseData.powerOfAttorneyUrl}`
+    : '';
+
+  return (
+    <div>
+      <div style={{ maxWidth: 1100, margin: '0 auto', padding: '16px 20px 0' }}>
+        <PageBreadcrumbs
+          items={[
+            { label: 'Dashboard Petugas', href: '/consultant/dashboard' },
+            { label: 'Kasus Ditugaskan', href: '/consultant/kasus' },
+            { label: caseData.code },
+          ]}
+          backHref="/consultant/kasus"
+          backLabel="Kembali ke Daftar Kasus"
+        />
+        {caseData.practitioner && (
+          <div style={{ marginBottom: 14, padding: '10px 14px', borderRadius: 10, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 13, color: '#0f766e', fontWeight: 600 }}>
+            Mahasiswa Praktikan Klinik Hukum yang Ditempatkan: <strong>{caseData.practitioner.name}</strong> (NIM {caseData.practitioner.nim}) — ditugaskan oleh Divisi Klinik Hukum.
+          </div>
+        )}
+      </div>
+      {suratTugasUrl && (
+        <div
+          style={{
+            maxWidth: 1100,
+            margin: '0 auto 20px',
+            background: '#f0fdf4',
+            border: '1.5px solid #86efac',
+            borderRadius: 12,
+            padding: 18,
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 800, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                Acuan Resmi Penugasan — Khusus Pihak yang Ditugaskan
+              </div>
+              <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a', marginTop: 2 }}>
+                Surat Perintah / Surat Kuasa ({caseData.sprinNumber || 'SPRIN'})
+              </div>
+            </div>
+            <FileActionButtons
+              fileUrl={suratTugasUrl}
+              fileName={`Surat_Tugas_${caseData.sprinNumber || caseData.code}.pdf`}
+              previewLabel="Preview Layar Penuh"
+              downloadLabel="Unduh PDF"
+              variant="green"
+            />
+          </div>
+          <iframe
+            src={suratTugasUrl}
+            title="Preview PDF Surat Perintah / Surat Kuasa"
+            style={{ width: '100%', height: 340, border: '1px solid #bbf7d0', borderRadius: 8, background: '#fff' }}
+          />
+        </div>
+      )}
+      <CaseDetailClient caseData={serializedCase} user={user} role="CONSULTANT" />
+    </div>
+  );
 }

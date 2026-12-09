@@ -1,25 +1,23 @@
 import { NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
+import { ADVOCATE_ROLES } from './lib/roles';
 
 const secret = new TextEncoder().encode(process.env.NEXTAUTH_SECRET || process.env.AUTH_SECRET || 'development-only-change-me');
 const cookieName = 'lbh_session';
 
 /**
- * Middleware that protects top‑level route namespaces based on user role.
- * It runs before any page/component rendering. If the user is not logged in
- * or their role does not match the requested prefix, they are redirected to
- * `/unauthorized` (or `/login` when not authenticated).
+ * Middleware that protects top-level route namespaces based on user role.
+ * SUPER_ADMIN is strictly scoped to user management (/super-admin, /admin/users, /admin/konsultan).
  */
 export async function middleware(request) {
   const { pathname } = request.nextUrl;
 
-  // Public routes that should bypass protection
   if (
     pathname.startsWith('/login') ||
     pathname.startsWith('/unauthorized') ||
     pathname.startsWith('/api') ||
     pathname.startsWith('/_next') ||
-    pathname.includes('.') // static files, favicon, etc.
+    pathname.includes('.')
   ) {
     return NextResponse.next();
   }
@@ -36,55 +34,81 @@ export async function middleware(request) {
     }
   }
 
-  // Not logged in → redirect to login page
   if (!user) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
-  // Role‑based checks for namespaces
-  if (pathname.startsWith('/customer')) {
-    if (user.role !== 'CUSTOMER' && user.role !== 'ADMIN') {
+  const { role } = user;
+
+  if (pathname.startsWith('/super-admin')) {
+    if (role !== 'SUPER_ADMIN') {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
+  } else if (pathname.startsWith('/pembina')) {
+    if (role !== 'PEMBINA') {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
+  } else if (pathname.startsWith('/customer')) {
+    if (role !== 'CUSTOMER') {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/consultant')) {
-    if (user.role !== 'CONSULTANT' && user.role !== 'ADMIN' && user.role !== 'PARALEGAL') {
+    if (![...ADVOCATE_ROLES, 'KEPALA_LKBH'].includes(role)) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
+  } else if (pathname.startsWith('/admin/users') || pathname.startsWith('/admin/konsultan/tambah')) {
+    if (role !== 'SUPER_ADMIN') {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
+  } else if (pathname.startsWith('/admin/konsultan')) {
+    if (!['SUPER_ADMIN', 'KEPALA_LKBH'].includes(role)) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/admin')) {
-    if (user.role !== 'ADMIN') {
+    if (role !== 'KEPALA_LKBH') {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/sekretaris')) {
-    if (user.role !== 'SEKRETARIS' && user.role !== 'ADMIN') {
+    if (role !== 'SEKRETARIS') {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/bendahara')) {
-    if (user.role !== 'BENDAHARA' && user.role !== 'ADMIN') {
+    if (!['BENDAHARA', 'KEPALA_LKBH', 'PEMBINA'].includes(role)) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/paralegal')) {
-    if (user.role !== 'PARALEGAL' && user.role !== 'CONSULTANT' && user.role !== 'ADMIN') {
+    if (!['PARALEGAL', 'DIVISI_KLINIK_HUKUM', 'KEPALA_LKBH'].includes(role)) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
+  } else if (pathname.startsWith('/jadwal-gelar-kasus')) {
+    if (['CUSTOMER', 'SUPER_ADMIN', 'PENASIHAT'].includes(role)) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
+  } else if (pathname.startsWith('/penasihat')) {
+    if (role !== 'PENASIHAT') {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/pengawas')) {
-    if (user.role !== 'PENGAWAS' && user.role !== 'ADMIN') {
+    if (role !== 'PENGAWAS') {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   }
 
-  // All checks passed – allow the request to continue
   return NextResponse.next();
 }
 
-// Apply middleware only to protected route groups
 export const config = {
   matcher: [
+    '/super-admin/:path*',
+    '/pembina/:path*',
     '/customer/:path*',
     '/consultant/:path*',
     '/admin/:path*',
     '/sekretaris/:path*',
     '/bendahara/:path*',
     '/paralegal/:path*',
+    '/jadwal-gelar-kasus/:path*',
+    '/penasihat/:path*',
     '/pengawas/:path*',
   ],
 };

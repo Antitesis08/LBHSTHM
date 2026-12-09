@@ -27,6 +27,7 @@ export default async function CustomerCaseDetailPage({ params }) {
       hearings: {
         orderBy: { date: 'asc' },
       },
+      clientRating: true,
     },
   });
 
@@ -60,6 +61,7 @@ export default async function CustomerCaseDetailPage({ params }) {
       date: h.date.toISOString(),
       createdAt: h.createdAt.toISOString(),
     })),
+    hasRating: Boolean(caseData.clientRating),
   };
 
   return <CaseDetailClient caseData={serializedCase} user={user} role="CUSTOMER" />;

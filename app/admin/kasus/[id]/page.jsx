@@ -3,11 +3,14 @@ import Link from 'next/link';
 import { ArrowLeft, FileText, Download, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
 import { requireRole } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/prisma';
+import { LEADERSHIP_ROLES } from '../../../../lib/roles';
+import FileActionButtons from '../../../../src/components/FileActionButtons';
+import PageBreadcrumbs from '../../../../src/components/PageBreadcrumbs';
 import AdminCaseActions from './AdminCaseActions';
 
 async function getConsultants() {
   return prisma.consultantProfile.findMany({
-    select: { id: true, type: true, specialization: true, user: { select: { id: true, name: true } } },
+    select: { id: true, type: true, division: true, specialization: true, user: { select: { id: true, name: true } } },
     orderBy: { user: { name: 'asc' } },
   });
 }
@@ -21,7 +24,7 @@ async function getParalegals() {
 }
 
 export default async function AdminCaseDetailPage({ params }) {
-  const { user, error } = await requireRole(['ADMIN']);
+  const { user, error } = await requireRole(LEADERSHIP_ROLES);
   if (error) redirect('/unauthorized');
 
   const { id } = await params;
@@ -31,6 +34,7 @@ export default async function AdminCaseDetailPage({ params }) {
       client: { select: { id: true, name: true, email: true, phone: true } },
       consultant: { select: { id: true, type: true, user: { select: { id: true, name: true } } } },
       paralegal: { select: { id: true, name: true, email: true } },
+      practitioner: { select: { id: true, name: true, nim: true, selectionStatus: true } },
       documents: {
         include: { uploader: { select: { name: true } } },
         orderBy: { createdAt: 'desc' },
@@ -47,12 +51,15 @@ export default async function AdminCaseDetailPage({ params }) {
 
   return (
     <div style={{ maxWidth: 1000, margin: '0 auto', padding: '24px 20px 80px' }}>
-      <Link
-        href="/admin/kasus"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#6b7280', textDecoration: 'none', fontSize: 13, marginBottom: 16 }}
-      >
-        <ArrowLeft size={16} /> Kembali ke Manajemen Kasus
-      </Link>
+      <PageBreadcrumbs
+        items={[
+          { label: 'Dashboard Kepala', href: '/admin/dashboard' },
+          { label: 'Manajemen Perkara', href: '/admin/kasus' },
+          { label: caseData.code },
+        ]}
+        backHref="/admin/kasus"
+        backLabel="Kembali ke Manajemen Perkara"
+      />
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
         <div>
@@ -248,27 +255,11 @@ export default async function AdminCaseDetailPage({ params }) {
                     </div>
                   </div>
 
-                  <a
-                    href={downloadUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    style={{
-                      background: 'none',
-                      border: '1px solid #d1d5db',
-                      borderRadius: 6,
-                      padding: '6px 10px',
-                      color: '#374151',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontSize: 12,
-                      textDecoration: 'none',
-                      flexShrink: 0,
-                      marginLeft: 8,
-                    }}
-                  >
-                    <Download size={14} /> Unduh
-                  </a>
+                  <FileActionButtons
+                    docId={doc.id}
+                    fileUrl={doc.fileUrl}
+                    fileName={doc.fileName}
+                  />
                 </div>
               );
             })}

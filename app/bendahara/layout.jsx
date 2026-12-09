@@ -1,17 +1,15 @@
 import { requireRole } from '../../lib/auth';
+import { LEADERSHIP_ROLES } from '../../lib/roles';
 import { redirect } from 'next/navigation';
-import TopNavbar from '../../src/components/TopNavbar';
+import PortalShell from '../../src/components/PortalShell';
 
 export default async function BendaharaLayout({ children }) {
-  const { user, error } = await requireRole(['BENDAHARA', 'ADMIN']);
+  const { user, error } = await requireRole(['BENDAHARA', 'PEMBINA', ...LEADERSHIP_ROLES]);
   if (error) redirect('/unauthorized');
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg, #f4f6f4)' }}>
-      <TopNavbar role={user.role} userName={user.name} />
-      <main style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 20px 80px' }}>
-        {children}
-      </main>
-    </div>
+    <PortalShell role={user.role} userName={user.name}>
+      {children}
+    </PortalShell>
   );
 }

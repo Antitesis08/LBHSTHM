@@ -1,6 +1,8 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
 import { saveFileBuffer } from '../../../../../lib/storage';
+import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
 /**
  * POST /api/cases/:id/submit-completion
@@ -13,7 +15,7 @@ import { saveFileBuffer } from '../../../../../lib/storage';
  * - closingNotes: string (wajib, minimal 5 karakter)
  */
 export async function POST(request, { params }) {
-  const { user, error } = await requireRole(['CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole([...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
@@ -31,7 +33,7 @@ export async function POST(request, { params }) {
   }
 
   // RBAC check untuk konsultan
-  if (user.role === 'CONSULTANT' && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak. Anda bukan konsultan yang ditugaskan.' }, { status: 403 });
   }
 
@@ -45,10 +47,17 @@ export async function POST(request, { params }) {
 
   const closingNotes = (formData.get('closingNotes') || '').toString().trim();
   const selectedDocId = (formData.get('selectedDocId') || '').toString().trim();
-  const file = formData.get('file');
+  const uploadedFiles = [
+    ...formData.getAll('files'),
+    ...formData.getAll('file'),
+  ].filter((f) => f && typeof f !== 'string' && f.size > 0);
 
-  if (!closingNotes || closingNotes.length < 5) {
-    return Response.json({ error: 'Catatan ringkasan hasil perkara minimal 5 karakter.' }, { status: 400 });
+  const notesErr = validateSafeText(closingNotes, {
+    label: 'Catatan ringkasan hasil perkara',
+    minLength: 10,
+  });
+  if (notesErr) {
+    return Response.json({ error: notesErr }, { status: 400 });
   }
 
   let finalDocUrl = '';
@@ -65,33 +74,50 @@ export async function POST(request, { params }) {
     finalDocUrl = existingDoc.fileUrl;
     finalDocName = existingDoc.fileName;
   }
-  // Opsi B: Mengunggah berkas baru (misal: PDF Berita Acara / Laporan Akhir / Putusan)
-  else if (file && typeof file !== 'string') {
-    const buffer = Buffer.from(await file.arrayBuffer());
-    const ext = file.name.split('.').pop() || 'pdf';
-    const fileKey = `cases/${caseId}/closing/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+  // Opsi B: Mengunggah 1 atau lebih berkas baru (PDF Berita Acara / Laporan Akhir / Putusan)
+  else if (uploadedFiles.length > 0) {
+    for (const f of uploadedFiles) {
+      const isPdf = f.type === 'application/pdf' || f.name?.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        return Response.json(
+          { error: `Ketentuan sistem: berkas "${f.name}" wajib berformat PDF (.pdf).` },
+          { status: 400 }
+        );
+      }
+    }
 
+    const savedDocs = [];
     try {
-      finalDocUrl = await saveFileBuffer({
-        bucketName: process.env.S3_BUCKET_NAME || 'lbh-sthm-docs',
-        key: fileKey,
-        body: buffer,
-        contentType: file.type || 'application/pdf',
-      });
-      finalDocName = file.name;
+      for (const f of uploadedFiles) {
+        const buffer = Buffer.from(await f.arrayBuffer());
+        const ext = f.name.split('.').pop() || 'pdf';
+        const fileKey = `cases/${caseId}/closing/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`;
+        const url = await saveFileBuffer({
+          bucketName: process.env.S3_BUCKET_NAME || 'lbh-sthm-docs',
+          key: fileKey,
+          body: buffer,
+          contentType: f.type || 'application/pdf',
+        });
 
-      // Catat sebagai dokumen resmi hasil konsultan
-      await prisma.document.create({
-        data: {
-          caseId,
-          uploaderId: user.id,
-          fileUrl: finalDocUrl,
-          fileName: finalDocName,
-          fileType: file.type || 'application/pdf',
-          source: 'CONSULTANT_GENERATED',
-          isGenerated: false,
-        },
-      });
+        await prisma.document.create({
+          data: {
+            caseId,
+            uploaderId: user.id,
+            fileUrl: url,
+            fileName: f.name,
+            fileType: f.type || 'application/pdf',
+            source: 'CONSULTANT_GENERATED',
+            isGenerated: false,
+          },
+        });
+
+        savedDocs.push({ fileUrl: url, fileName: f.name });
+      }
+      finalDocUrl = savedDocs[0].fileUrl;
+      finalDocName =
+        savedDocs.length > 1
+          ? `${savedDocs[0].fileName} (+${savedDocs.length - 1} berkas lainnya)`
+          : savedDocs[0].fileName;
     } catch (uploadErr) {
       console.error('Closing document upload failed:', uploadErr);
       return Response.json({ error: 'Gagal mengunggah berkas dokumen hasil ke storage.' }, { status: 500 });

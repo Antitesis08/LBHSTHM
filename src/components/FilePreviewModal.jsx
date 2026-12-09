@@ -1,0 +1,273 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Download, ExternalLink, X, FileText, Loader2, AlertCircle } from 'lucide-react';
+
+function normalizeDirectUrl(url) {
+  if (!url) return '';
+  if (url.startsWith('/') || url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:')) {
+    return url;
+  }
+  if (url.startsWith('uploads/')) {
+    return `/${url}`;
+  }
+  return '';
+}
+
+function isImageFile(name, url) {
+  const target = `${name || ''} ${url || ''}`.toLowerCase();
+  return /\.(png|jpe?g|webp|gif)(\?|$|\s)/.test(target);
+}
+
+export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileName = 'Dokumen.pdf' }) {
+  const [resolvedUrl, setResolvedUrl] = useState('');
+  const [resolvedName, setResolvedName] = useState(fileName);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+  const [closing, setClosing] = useState(false);
+
+  const handleClose = () => {
+    if (closing) return;
+    setClosing(true);
+    setTimeout(() => {
+      setClosing(false);
+      onClose?.();
+    }, 170);
+  };
+
+  useEffect(() => {
+    if (!open) return;
+
+    let cancelled = false;
+    setError('');
+    setResolvedName(fileName || 'Dokumen.pdf');
+
+    const direct = normalizeDirectUrl(fileUrl);
+    if (direct) {
+      setResolvedUrl(direct);
+      setLoading(false);
+    } else if (docId) {
+      setLoading(true);
+      setResolvedUrl('');
+      fetch(`/api/documents/${docId}/download`)
+        .then(async (res) => {
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Gagal memuat pratinjau dokumen.');
+          if (!cancelled) {
+            setResolvedUrl(data.url);
+            if (data.fileName) setResolvedName(data.fileName);
+          }
+        })
+        .catch((err) => {
+          if (!cancelled) setError(err.message || 'Gagal memuat pratinjau dokumen.');
+        })
+        .finally(() => {
+          if (!cancelled) setLoading(false);
+        });
+    } else {
+      setResolvedUrl('');
+      setError('Tautan dokumen tidak tersedia.');
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, [open, fileUrl, docId, fileName]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  if (!open || typeof document === 'undefined') return null;
+
+  const isBlob = resolvedUrl.startsWith('blob:');
+  const showAsImage = resolvedUrl && !isBlob && isImageFile(resolvedName, resolvedUrl);
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Pratinjau ${resolvedName}`}
+      className={`ui-modal-backdrop${closing ? ' is-closing' : ''}`}
+      onMouseDown={handleClose}
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        background: 'rgba(15, 23, 42, 0.72)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: 16,
+      }}
+    >
+      <div
+        className={`ui-modal-card${closing ? ' is-closing' : ''}`}
+        onMouseDown={(e) => e.stopPropagation()}
+        style={{
+          width: '95vw',
+          maxWidth: 980,
+          height: '88vh',
+          background: '#fff',
+          borderRadius: 12,
+          overflow: 'hidden',
+          display: 'flex',
+          flexDirection: 'column',
+          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35)',
+        }}
+      >
+        {/* Header */}
+        <div
+          style={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            gap: 12,
+            padding: '12px 16px',
+            background: '#0f172a',
+            color: '#fff',
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
+            <div
+              style={{
+                width: 34,
+                height: 34,
+                borderRadius: 8,
+                background: 'rgba(255,255,255,0.12)',
+                display: 'grid',
+                placeItems: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <FileText size={18} />
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <div
+                style={{
+                  fontSize: 14,
+                  fontWeight: 700,
+                  whiteSpace: 'nowrap',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                }}
+              >
+                {resolvedName}
+              </div>
+              <div style={{ fontSize: 11, color: '#94a3b8' }}>
+                Pratinjau Dokumen — Periksa isi berkas sebelum memutuskan untuk mengunduh
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+            {resolvedUrl && !isBlob && (
+              <>
+                <a
+                  href={resolvedUrl}
+                  download={resolvedName || true}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '7px 12px',
+                    borderRadius: 7,
+                    background: '#16a34a',
+                    color: '#fff',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <Download size={14} /> Unduh PDF
+                </a>
+                <a
+                  href={resolvedUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    padding: '7px 10px',
+                    borderRadius: 7,
+                    background: 'rgba(255,255,255,0.12)',
+                    color: '#fff',
+                    fontSize: 12,
+                    fontWeight: 600,
+                    textDecoration: 'none',
+                  }}
+                >
+                  <ExternalLink size={13} /> Tab Baru
+                </a>
+              </>
+            )}
+            <button
+              type="button"
+              onClick={handleClose}
+              aria-label="Tutup Pratinjau"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: 32,
+                height: 32,
+                borderRadius: 7,
+                border: 'none',
+                background: 'rgba(255,255,255,0.12)',
+                color: '#fff',
+                cursor: 'pointer',
+              }}
+            >
+              <X size={18} />
+            </button>
+          </div>
+        </div>
+
+        {/* Viewer Body */}
+        <div
+          style={{
+            flex: 1,
+            minHeight: 0,
+            background: '#e2e8f0',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'auto',
+          }}
+        >
+          {loading ? (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontSize: 13, fontWeight: 600 }}>
+              <Loader2 size={18} /> Memuat pratinjau dokumen...
+            </div>
+          ) : error ? (
+            <div style={{ padding: 24, textAlign: 'center', color: '#991b1b', fontSize: 13 }}>
+              <AlertCircle size={28} style={{ margin: '0 auto 8px', display: 'block' }} />
+              {error}
+            </div>
+          ) : showAsImage ? (
+            <img
+              src={resolvedUrl}
+              alt={resolvedName}
+              style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', padding: 12 }}
+            />
+          ) : resolvedUrl ? (
+            <iframe
+              src={resolvedUrl}
+              title={`Pratinjau ${resolvedName}`}
+              style={{ width: '100%', height: '100%', border: 'none', background: '#fff' }}
+            />
+          ) : null}
+        </div>
+      </div>
+    </div>,
+    document.body
+  );
+}

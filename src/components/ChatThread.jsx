@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SendHorizonal } from 'lucide-react';
+import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../lib/inputSanitizer';
 
 export default function ChatThread({ caseId, user, role }) {
   const [messages, setMessages] = useState([]);
@@ -62,7 +63,13 @@ export default function ChatThread({ caseId, user, role }) {
 
   const sendMessage = async (e) => {
     e.preventDefault();
-    if (!draft.trim() || sending) return;
+    if (sending) return;
+    const msgErr = validateSafeText(draft, { label: 'Pesan diskusi', minLength: 2 });
+    if (msgErr) {
+      showValidationAlert(msgErr);
+      setError(msgErr);
+      return;
+    }
 
     const content = draft.trim();
     setSending(true);
@@ -119,11 +126,11 @@ export default function ChatThread({ caseId, user, role }) {
         <div ref={endRef} />
       </div>
       {error ? <div style={{ padding: '0 14px 12px', color: '#b91c1c', fontSize: 12 }}>{error}</div> : null}
-      <form onSubmit={sendMessage} style={{ display: 'flex', gap: 8, padding: '0 14px 14px' }}>
+      <form onSubmit={sendMessage} noValidate style={{ display: 'flex', gap: 8, padding: '0 14px 14px' }}>
         <input
           value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ketik pesan..."
+          onChange={(e) => setDraft(filterSafeTextInput(e.target.value, setError))}
+          placeholder="Ketik pesan (hanya huruf, angka, titik, koma)..."
           style={{ flex: 1, border: '1px solid #d1d5db', borderRadius: 999, padding: '10px 12px', fontSize: 13 }}
         />
         <button type="submit" disabled={sending} style={{ border: 'none', width: 40, height: 40, borderRadius: '50%', background: '#3b4a2e', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

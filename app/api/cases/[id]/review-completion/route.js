@@ -1,6 +1,8 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { reviewCompletionSchema } from '../../../../../lib/validators';
+import { LEADERSHIP_ROLES } from '../../../../../lib/roles';
+import { notifyPengawas } from '../../../../../lib/pengawasNotify';
 
 /**
  * POST /api/cases/:id/review-completion
@@ -9,7 +11,7 @@ import { reviewCompletionSchema } from '../../../../../lib/validators';
  * - action = 'REJECT'-> Perkara dikembalikan ke PROSES dengan catatan alasan penolakan
  */
 export async function POST(request, { params }) {
-  const { user, error } = await requireRole(['SEKRETARIS', 'ADMIN']);
+  const { user, error } = await requireRole(['SEKRETARIS', ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
@@ -82,6 +84,11 @@ export async function POST(request, { params }) {
       });
     }
 
+    await notifyPengawas({
+      title: `[SOP-05 Sesuai] Verifikasi Akhir Perkara [${caseRecord.code}]`,
+      body: `Sekretaris menyetujui (ACC) berkas penyelesaian perkara "${caseRecord.title}" — status resmi SELESAI.`,
+    });
+
     return Response.json({
       message: 'Berkas hasil penanganan perkara berhasil disetujui (ACC). Perkara resmi SELESAI.',
       case: updatedCase,
@@ -115,6 +122,11 @@ export async function POST(request, { params }) {
         },
       });
     }
+
+    await notifyPengawas({
+      title: `[SOP-05 Tidak Sesuai] Revisi Berkas Akhir [${caseRecord.code}]`,
+      body: `Sekretaris mengembalikan berkas hasil perkara "${caseRecord.title}" ke konsultan untuk revisi. Catatan: "${reasonText}".`,
+    });
 
     return Response.json({
       message: 'Pengajuan berkas ditolak dan dikembalikan ke konsultan untuk direvisi.',

@@ -18,11 +18,31 @@ import {
   HeartHandshake,
   Briefcase,
   Check,
-  FileSpreadsheet
+  FileSpreadsheet,
+  Eye,
+  Download
 } from 'lucide-react';
+import FilePreviewModal from '../../../src/components/FilePreviewModal';
+import DocxToPdfButton from '../../../src/components/DocxToPdfButton';
+import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
+import { showToast } from '../../../src/components/GlobalToast';
+import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
+import { MAX_DOCUMENT_SIZE_BYTES, MAX_DOCUMENT_SIZE_MB, MAX_IMAGE_SIZE_BYTES, MAX_IMAGE_SIZE_MB } from '../../../lib/fileLimits';
+
+const isPdfFile = (file) =>
+  Boolean(file && (file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf')));
+
+const isImageFile = (file) =>
+  Boolean(
+    file &&
+      ((file.type && file.type.startsWith('image/')) ||
+        /\.(png|jpe?g|webp)$/i.test(file.name || ''))
+  );
+
+const isPdfOrImageFile = (file) => isPdfFile(file) || isImageFile(file);
 
 const MAX_SUPPORTING_FILES = 5;
-const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB per file
+const MAX_FILE_SIZE = MAX_DOCUMENT_SIZE_BYTES; // 5 MB per file
 
 export default function WizardClient({ user }) {
   const router = useRouter();
@@ -30,21 +50,31 @@ export default function WizardClient({ user }) {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState({ text: '', type: 'info' });
 
-  // 1. Kategori Permohonan: 'PRO_BONO' (Tidak Mampu) atau 'UMUM' (Mampu)
-  const [category, setCategory] = useState('PRO_BONO');
-
-  // 2. Kronologi & Pokok Masalah
+  // Seluruh permohonan bantuan hukum LKBH STHM bersifat Pro Bono (Cuma-Cuma) sesuai AD/ART
+  // 1. Kronologi & Pokok Masalah
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
 
   // 3. Berkas Persyaratan Terpisah
+  const [formulirFile, setFormulirFile] = useState(null);
   const [ktpFile, setKtpFile] = useState(null);
   const [sktmFile, setSktmFile] = useState(null);
   const [supportingFiles, setSupportingFiles] = useState([]); // Max 5 supporting files
+  const [previewBlob, setPreviewBlob] = useState(null);
+
+  const openLocalPreview = (file) => {
+    if (!file) return;
+    if (previewBlob?.url) URL.revokeObjectURL(previewBlob.url);
+    setPreviewBlob({ url: URL.createObjectURL(file), name: file.name });
+  };
+
+  const closeLocalPreview = () => {
+    if (previewBlob?.url) URL.revokeObjectURL(previewBlob.url);
+    setPreviewBlob(null);
+  };
 
   const notify = (text, type = 'info') => {
-    setNotice({ text, type });
-    setTimeout(() => setNotice({ text: '', type: 'info' }), 5000);
+    showToast(text, type, 4500);
   };
 
   const formatFileSize = (bytes) => {
@@ -54,11 +84,36 @@ export default function WizardClient({ user }) {
     return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
   };
 
+  const handleFormulirChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!isPdfFile(file)) {
+      notify('Ketentuan sistem: berkas Formulir Bantuan Hukum wajib berformat PDF (.pdf).', 'error');
+      e.target.value = '';
+      return;
+    }
+    if (file.size > MAX_FILE_SIZE) {
+      notify(`Berkas Formulir Bantuan Hukum melebihi batas maksimal ${MAX_DOCUMENT_SIZE_MB} MB.`, 'error');
+      e.target.value = '';
+      return;
+    }
+    setFormulirFile(file);
+    e.target.value = '';
+  };
+
   const handleKtpChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > MAX_FILE_SIZE) {
-      notify('Berkas KTP melebihi batas 25MB.', 'error');
+    if (!isPdfOrImageFile(file)) {
+      notify('Ketentuan sistem: berkas KTP dapat berformat PDF atau gambar (PNG, JPG, JPEG, WEBP).', 'error');
+      e.target.value = '';
+      return;
+    }
+    const maxBytes = isImageFile(file) ? MAX_IMAGE_SIZE_BYTES : MAX_FILE_SIZE;
+    const maxLabel = isImageFile(file) ? MAX_IMAGE_SIZE_MB : MAX_DOCUMENT_SIZE_MB;
+    if (file.size > maxBytes) {
+      notify(`Berkas KTP melebihi batas maksimal ${maxLabel} MB.`, 'error');
+      e.target.value = '';
       return;
     }
     setKtpFile(file);
@@ -68,8 +123,16 @@ export default function WizardClient({ user }) {
   const handleSktmChange = (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > MAX_FILE_SIZE) {
-      notify('Berkas SKTM melebihi batas 25MB.', 'error');
+    if (!isPdfOrImageFile(file)) {
+      notify('Ketentuan sistem: berkas SKTM dapat berformat PDF atau gambar (PNG, JPG, JPEG, WEBP).', 'error');
+      e.target.value = '';
+      return;
+    }
+    const maxBytes = isImageFile(file) ? MAX_IMAGE_SIZE_BYTES : MAX_FILE_SIZE;
+    const maxLabel = isImageFile(file) ? MAX_IMAGE_SIZE_MB : MAX_DOCUMENT_SIZE_MB;
+    if (file.size > maxBytes) {
+      notify(`Berkas SKTM melebihi batas maksimal ${maxLabel} MB.`, 'error');
+      e.target.value = '';
       return;
     }
     setSktmFile(file);
@@ -87,6 +150,10 @@ export default function WizardClient({ user }) {
 
     const valid = [];
     for (const f of selected) {
+      if (!isPdfFile(f)) {
+        notify(`Berkas "${f.name}" ditolak — ketentuan sistem wajib berformat PDF (.pdf).`, 'error');
+        continue;
+      }
       if (f.size > MAX_FILE_SIZE) {
         notify(`Berkas "${f.name}" melebihi batas 25MB.`, 'error');
         continue;
@@ -105,32 +172,87 @@ export default function WizardClient({ user }) {
   };
 
   const canProceed = () => {
-    if (step === 1) return category === 'PRO_BONO' || category === 'UMUM';
-    if (step === 2) return title.trim().length >= 5 && description.trim().length >= 20;
-    if (step === 3) {
-      if (!ktpFile) return false;
-      if (category === 'PRO_BONO' && !sktmFile) return false;
-      return true;
-    }
+    if (step === 1) return title.trim().length >= 5 && description.trim().length >= 20;
+    if (step === 2) return Boolean(formulirFile && ktpFile && sktmFile);
     return true;
   };
 
+  const handleNextStep = () => {
+    if (step === 1) {
+      const titleErr = validateSafeText(title, { label: 'Judul Perkara', minLength: 5 });
+      if (titleErr) {
+        showValidationAlert(titleErr);
+        notify(titleErr, 'error');
+        return;
+      }
+      const descErr = validateSafeText(description, { label: 'Kronologi Perkara', minLength: 20 });
+      if (descErr) {
+        showValidationAlert(descErr);
+        notify(descErr, 'error');
+        return;
+      }
+    }
+    if (step === 2) {
+      if (!formulirFile) {
+        const msg = 'Formulir Bantuan Hukum (Lampiran E — Formulir 1) berformat PDF wajib diunggah sebelum melanjutkan.';
+        showValidationAlert(msg);
+        notify(msg, 'error');
+        return;
+      }
+      if (!ktpFile) {
+        const msg = 'Kartu Tanda Penduduk (KTP) berformat PDF atau gambar (PNG/JPG/WEBP) wajib diunggah sebelum melanjutkan.';
+        showValidationAlert(msg);
+        notify(msg, 'error');
+        return;
+      }
+      if (!sktmFile) {
+        const msg = 'Surat Keterangan Tidak Mampu (SKTM) berformat PDF atau gambar (PNG/JPG/WEBP) wajib diunggah sebelum melanjutkan.';
+        showValidationAlert(msg);
+        notify(msg, 'error');
+        return;
+      }
+    }
+    setStep((s) => s + 1);
+  };
+
   const handleSubmit = async () => {
-    if (!ktpFile) {
-      notify('Kartu Tanda Penduduk (KTP) wajib diunggah.', 'error');
+    const titleErr = validateSafeText(title, { label: 'Judul Perkara', minLength: 5 });
+    if (titleErr) {
+      showValidationAlert(titleErr);
+      notify(titleErr, 'error');
       return;
     }
-    if (category === 'PRO_BONO' && !sktmFile) {
-      notify('Surat Keterangan Tidak Mampu (SKTM) wajib diunggah untuk permohonan Pro Bono.', 'error');
+    const descErr = validateSafeText(description, { label: 'Kronologi Perkara', minLength: 20 });
+    if (descErr) {
+      showValidationAlert(descErr);
+      notify(descErr, 'error');
+      return;
+    }
+    if (!formulirFile) {
+      const msg = 'Formulir Bantuan Hukum (Lampiran E — Formulir 1) wajib diunggah.';
+      showValidationAlert(msg);
+      notify(msg, 'error');
+      return;
+    }
+    if (!ktpFile) {
+      const msg = 'Kartu Tanda Penduduk (KTP) wajib diunggah.';
+      showValidationAlert(msg);
+      notify(msg, 'error');
+      return;
+    }
+    if (!sktmFile) {
+      const msg = 'Surat Keterangan Tidak Mampu (SKTM) wajib diunggah untuk permohonan Pro Bono.';
+      showValidationAlert(msg);
+      notify(msg, 'error');
       return;
     }
 
     setSubmitting(true);
-    setNotice({ text: 'Sedang mendaftarkan permohonan bantuan hukum...', type: 'info' });
+    setNotice({ text: 'Sedang mendaftarkan permohonan bantuan hukum Pro Bono...', type: 'info' });
 
     try {
-      // 1. Buat Kasus Baru dengan status isProBono
-      const isProBono = category === 'PRO_BONO';
+      // 1. Buat Kasus Baru (seluruh layanan Pro Bono sesuai AD/ART)
+      const isProBono = true;
       const caseRes = await fetch('/api/cases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -150,6 +272,12 @@ export default function WizardClient({ user }) {
 
       // 2. Siapkan Berkas-berkas untuk Diunggah
       const filesToUpload = [];
+
+      // 0. Formulir Bantuan Hukum (Lampiran E — Formulir 1)
+      filesToUpload.push({
+        file: new File([formulirFile], `[Formulir Bantuan Hukum] ${formulirFile.name}`, { type: formulirFile.type }),
+        label: 'Formulir Bantuan Hukum',
+      });
 
       // A. KTP
       filesToUpload.push({
@@ -203,10 +331,9 @@ export default function WizardClient({ user }) {
   };
 
   const STEPS = [
-    { num: 1, label: 'Kategori Pemohon' },
-    { num: 2, label: 'Kronologi Kasus' },
-    { num: 3, label: 'Unggah Berkas' },
-    { num: 4, label: 'Konfirmasi' },
+    { num: 1, label: 'Kronologi Kasus' },
+    { num: 2, label: 'Unggah Berkas (Formulir, KTP & SKTM)' },
+    { num: 3, label: 'Konfirmasi' },
   ];
 
   return (
@@ -214,13 +341,13 @@ export default function WizardClient({ user }) {
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
         <p className="eyebrow" style={{ color: 'var(--olive, #3b4a2e)', margin: 0, fontWeight: 700 }}>
-          PENGAJUAN BANTUAN HUKUM LBH STHM
+          PENGAJUAN BANTUAN HUKUM PRO BONO (CUMA-CUMA) — LKBH STHM
         </p>
         <h1 style={{ fontSize: 26, fontWeight: 700, margin: '6px 0', fontFamily: 'Space Grotesk, sans-serif' }}>
-          Formulir Permohonan & Kelayakan Perkara
+          Formulir Permohonan Bantuan Hukum Pro Bono
         </h1>
         <p style={{ color: '#657068', fontSize: 14, margin: 0 }}>
-          Pilih kategori pemohon bantuan hukum, sampaikan pokok permasalahan kronologi, serta lampirkan berkas kelayakan sesuai standar operasional prosedur LBH STHM.
+          Sesuai AD/ART LKBH STHM, seluruh layanan bantuan hukum bersifat <strong>Pro Bono (Cuma-Cuma / Bebas Biaya)</strong>. Sampaikan kronologi perkara dan lampirkan KTP serta SKTM Anda.
         </p>
       </div>
 
@@ -301,167 +428,12 @@ export default function WizardClient({ user }) {
         </div>
       )}
 
-      {/* STEP 1: Pilih Kategori Pemohon (Pro Bono vs Umum) */}
+      {/* STEP 1: Kronologi Kasus (Khusus Pro Bono) */}
       {step === 1 && (
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 28 }}>
           <div style={{ marginBottom: 20 }}>
             <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Langkah 1 dari 4
-            </span>
-            <h2 style={{ fontSize: 20, fontWeight: 700, margin: '4px 0 6px', fontFamily: 'Space Grotesk' }}>
-              Pilih Kategori Permohonan Bantuan Hukum
-            </h2>
-            <p style={{ color: '#657068', fontSize: 14, margin: 0 }}>
-              Sesuai amanat Undang-Undang Bantuan Hukum dan Pedoman LKBH STHM, tentukan kategori permohonan yang sesuai dengan kondisi Anda. Pilihan ini menentukan berkas administrasi yang wajib disertakan.
-            </p>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
-            {/* CARD 1: PRO BONO */}
-            <div
-              onClick={() => setCategory('PRO_BONO')}
-              style={{
-                border: '2px solid',
-                borderColor: category === 'PRO_BONO' ? '#16a34a' : '#e2e8f0',
-                background: category === 'PRO_BONO' ? '#f0fdf4' : '#fff',
-                borderRadius: 12,
-                padding: '24px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                position: 'relative',
-                boxShadow: category === 'PRO_BONO' ? '0 4px 14px rgba(22, 163, 74, 0.12)' : 'none',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
-                <div style={{
-                  width: 44, height: 44, borderRadius: 10,
-                  background: category === 'PRO_BONO' ? '#16a34a' : '#f1f5f9',
-                  color: category === 'PRO_BONO' ? '#fff' : '#475569',
-                  display: 'grid', placeItems: 'center'
-                }}>
-                  <HeartHandshake size={24} />
-                </div>
-
-                <span style={{
-                  fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999,
-                  background: '#dcfce7', color: '#15803d', border: '1px solid #bbf7d0'
-                }}>
-                  Cuma-Cuma / Bebas Biaya
-                </span>
-              </div>
-
-              <h3 style={{ fontSize: 17, fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>
-                Bantuan Hukum Pro Bono (Tidak Mampu)
-              </h3>
-
-              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.5, margin: '0 0 16px' }}>
-                Layanan konsultasi dan pendampingan hukum cuma-cuma khusus bagi masyarakat sipil atau keluarga militer yang <strong>kurang mampu secara ekonomi</strong>.
-              </p>
-
-              <div style={{
-                background: '#fff', borderRadius: 8, padding: '12px 14px',
-                border: '1px solid #cbd5e1', fontSize: 12, color: '#334155'
-              }}>
-                <strong style={{ color: '#0f172a', display: 'block', marginBottom: 6 }}>
-                  Persyaratan Berkas Wajib:
-                </strong>
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-                  <li><strong>KTP / Identitas Diri Pemohon</strong> (Wajib)</li>
-                  <li><strong style={{ color: '#dc2626' }}>Surat Keterangan Tidak Mampu (SKTM)</strong> dari Kelurahan/Desa atau kartu bansos (Wajib)</li>
-                  <li>Dokumen Pendukung Perkara (Jika ada)</li>
-                  <li>Penjelasan Uraian Kronologi Kasus</li>
-                </ul>
-              </div>
-
-              <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 8, color: category === 'PRO_BONO' ? '#16a34a' : '#64748b', fontSize: 13, fontWeight: 600 }}>
-                <div style={{
-                  width: 18, height: 18, borderRadius: '50%', border: '2px solid',
-                  borderColor: category === 'PRO_BONO' ? '#16a34a' : '#cbd5e1',
-                  display: 'grid', placeItems: 'center', background: category === 'PRO_BONO' ? '#16a34a' : 'transparent'
-                }}>
-                  {category === 'PRO_BONO' && <Check size={12} color="#fff" strokeWidth={3} />}
-                </div>
-                <span>{category === 'PRO_BONO' ? 'Kategori Dipilih' : 'Pilih Kategori Ini'}</span>
-              </div>
-            </div>
-
-            {/* CARD 2: UMUM / REGULER */}
-            <div
-              onClick={() => setCategory('UMUM')}
-              style={{
-                border: '2px solid',
-                borderColor: category === 'UMUM' ? '#1e40af' : '#e2e8f0',
-                background: category === 'UMUM' ? '#eff6ff' : '#fff',
-                borderRadius: 12,
-                padding: '24px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                position: 'relative',
-                boxShadow: category === 'UMUM' ? '0 4px 14px rgba(30, 64, 175, 0.12)' : 'none',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
-                <div style={{
-                  width: 44, height: 44, borderRadius: 10,
-                  background: category === 'UMUM' ? '#1e40af' : '#f1f5f9',
-                  color: category === 'UMUM' ? '#fff' : '#475569',
-                  display: 'grid', placeItems: 'center'
-                }}>
-                  <Briefcase size={24} />
-                </div>
-
-                <span style={{
-                  fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999,
-                  background: '#dbeafe', color: '#1e40af', border: '1px solid #bfdbfe'
-                }}>
-                  Layanan Reguler / Mampu
-                </span>
-              </div>
-
-              <h3 style={{ fontSize: 17, fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>
-                Layanan Hukum Umum / Mampu
-              </h3>
-
-              <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.5, margin: '0 0 16px' }}>
-                Layanan bantuan hukum profesional bagi masyarakat umum atau keluarga yang <strong>tergolong mampu secara finansial</strong> tanpa pembebasan syarat ekonomi.
-              </p>
-
-              <div style={{
-                background: '#fff', borderRadius: 8, padding: '12px 14px',
-                border: '1px solid #cbd5e1', fontSize: 12, color: '#334155'
-              }}>
-                <strong style={{ color: '#0f172a', display: 'block', marginBottom: 6 }}>
-                  Persyaratan Berkas Wajib:
-                </strong>
-                <ul style={{ margin: 0, paddingLeft: 18, lineHeight: 1.6 }}>
-                  <li><strong>KTP / Identitas Diri Pemohon</strong> (Wajib)</li>
-                  <li>Dokumen Bukti Pendukung Perkara (Jika ada)</li>
-                  <li>Penjelasan Uraian Kronologi Kasus</li>
-                  <li style={{ color: '#16a34a' }}><em>Tidak memerlukan SKTM</em></li>
-                </ul>
-              </div>
-
-              <div style={{ marginTop: 16, display: 'flex', alignItems: 'center', gap: 8, color: category === 'UMUM' ? '#1e40af' : '#64748b', fontSize: 13, fontWeight: 600 }}>
-                <div style={{
-                  width: 18, height: 18, borderRadius: '50%', border: '2px solid',
-                  borderColor: category === 'UMUM' ? '#1e40af' : '#cbd5e1',
-                  display: 'grid', placeItems: 'center', background: category === 'UMUM' ? '#1e40af' : 'transparent'
-                }}>
-                  {category === 'UMUM' && <Check size={12} color="#fff" strokeWidth={3} />}
-                </div>
-                <span>{category === 'UMUM' ? 'Kategori Dipilih' : 'Pilih Kategori Ini'}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* STEP 2: Kronologi Kasus */}
-      {step === 2 && (
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 28 }}>
-          <div style={{ marginBottom: 20 }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Langkah 2 dari 4 · Kategori: {category === 'PRO_BONO' ? 'Pro Bono (Tidak Mampu)' : 'Umum (Mampu)'}
+              Langkah 1 dari 3 · Layanan Bantuan Hukum Pro Bono (Cuma-Cuma)
             </span>
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: '4px 0 6px', fontFamily: 'Space Grotesk' }}>
               Kronologi & Uraian Permasalahan Hukum
@@ -479,7 +451,7 @@ export default function WizardClient({ user }) {
               <input
                 type="text"
                 value={title}
-                onChange={(e) => setTitle(e.target.value)}
+                onChange={(e) => setTitle(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
                 placeholder="Contoh: Sengketa Batas Tanah Waris Keluarga di Jakarta Timur"
                 style={{
                   width: '100%',
@@ -491,8 +463,8 @@ export default function WizardClient({ user }) {
                   boxSizing: 'border-box'
                 }}
               />
-              <span style={{ fontSize: 12, color: '#9ca3af', marginTop: 4, display: 'block' }}>
-                Minimal 5 karakter ({title.trim().length} karakter).
+              <span style={{ fontSize: 12, color: title.trim().length < 5 ? '#dc2626' : '#16a34a', marginTop: 4, display: 'block' }}>
+                Minimal 5 karakter ({title.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
               </span>
             </div>
 
@@ -502,9 +474,9 @@ export default function WizardClient({ user }) {
               </label>
               <textarea
                 value={description}
-                onChange={(e) => setDescription(e.target.value)}
+                onChange={(e) => setDescription(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
                 rows={8}
-                placeholder="Ceritakan secara runtut: awal mula permasalahan, pihak-pihak terkait, dokumen yang Anda miliki, dan bentuk bantuan hukum apa yang Anda harapkan dari LBH STHM..."
+                placeholder="Ceritakan secara runtut: awal mula permasalahan, pihak terkait, dokumen yang Anda miliki, dan bentuk bantuan hukum yang diharapkan dari LBH STHM."
                 style={{
                   width: '100%',
                   padding: '12px 14px',
@@ -517,30 +489,130 @@ export default function WizardClient({ user }) {
                   boxSizing: 'border-box'
                 }}
               />
-              <span style={{ fontSize: 12, color: '#9ca3af', marginTop: 4, display: 'block' }}>
-                Minimal 20 karakter ({description.trim().length} karakter dimasukkan).
+              <span style={{ fontSize: 12, color: description.trim().length < 20 ? '#dc2626' : '#16a34a', marginTop: 4, display: 'block' }}>
+                Minimal 20 karakter ({description.trim().length} karakter dimasukkan) · Hanya huruf, angka, titik (.), dan koma (,).
               </span>
             </div>
           </div>
         </div>
       )}
 
-      {/* STEP 3: Unggah Berkas Persyaratan Terpisah */}
-      {step === 3 && (
+      {/* STEP 2: Unggah Berkas Persyaratan Pro Bono */}
+      {step === 2 && (
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 28 }}>
           <div style={{ marginBottom: 24 }}>
             <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Langkah 3 dari 4 · Kategori: {category === 'PRO_BONO' ? 'Pro Bono (Tidak Mampu)' : 'Umum (Mampu)'}
+              Langkah 2 dari 3 · Kategori: Pro Bono (Cuma-Cuma)
             </span>
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: '4px 0 6px', fontFamily: 'Space Grotesk' }}>
               Unggah Berkas Persyaratan Permohonan
             </h2>
             <p style={{ color: '#657068', fontSize: 14, margin: 0 }}>
-              Lampirkan dokumen bukti identitas dan kelayakan sesuai kategori permohonan Anda. Format yang didukung: PDF, DOCX, JPG, PNG (maksimal 25MB per berkas).
+              Unduh dan isi <strong>Formulir Bantuan Hukum (Lampiran E — Formulir 1)</strong>, lalu unggah dalam format PDF bersamaan dengan KTP dan SKTM Anda. <strong>Ketentuan sistem: seluruh berkas wajib berformat PDF (.pdf)</strong>, maksimal {MAX_DOCUMENT_SIZE_MB} MB per berkas.
             </p>
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            {/* SLOT 0: Unduh & Unggah Formulir Bantuan Hukum (Lampiran E — Formulir 1) */}
+            <div style={{
+              background: '#eff6ff', borderRadius: 10, padding: '18px 20px',
+              border: formulirFile ? '1px solid #bbf7d0' : '1px dashed #60a5fa'
+            }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, flexWrap: 'wrap', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <FileSpreadsheet size={18} color="#1d4ed8" />
+                  <strong style={{ fontSize: 14, color: '#1e3a8a' }}>
+                    1. Formulir Bantuan Hukum (Lampiran E — Formulir 1)
+                  </strong>
+                </div>
+                <span style={{
+                  fontSize: 11, fontWeight: 700, background: '#fee2e2', color: '#991b1b',
+                  padding: '2px 8px', borderRadius: 4
+                }}>
+                  Wajib Diunggah
+                </span>
+              </div>
+              <p style={{ margin: '0 0 12px', fontSize: 12, color: '#1e40af', lineHeight: 1.5 }}>
+                Unduh format resmi Formulir Bantuan Hukum (.docx), lengkapi identitas, jenis kasus, kronologi, saran yang diminta, serta pilih jenis bantuan hukum (<strong>Konsultasi Hukum</strong> atau <strong>Membutuhkan Pendampingan Hukum</strong>), lalu simpan/ekspor ke PDF dan unggah di bawah ini.
+              </p>
+
+              <div style={{ marginBottom: 12, display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                <a
+                  href="/templates/Template_Formulir_Bantuan_Hukum_LKBH_STHM.docx"
+                  download
+                  style={{
+                    display: 'inline-flex', alignItems: 'center', gap: 6,
+                    background: '#1d4ed8', color: '#fff', padding: '8px 14px',
+                    borderRadius: 6, fontSize: 12.5, fontWeight: 700, textDecoration: 'none'
+                  }}
+                >
+                  <Download size={15} /> Unduh Format Formulir Bantuan Hukum (.docx)
+                </a>
+                <DocxToPdfButton
+                  label="Convert DOCX → PDF & Lampirkan"
+                  onConvertedFile={(pdf) => setFormulirFile(pdf)}
+                  autoDownload={true}
+                />
+              </div>
+
+              {formulirFile ? (
+                <div style={{
+                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                  background: '#f0fdf4', padding: '10px 14px', borderRadius: 6, border: '1px solid #86efac'
+                }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <CheckCircle2 size={18} color="#16a34a" />
+                    <div>
+                      <strong style={{ fontSize: 13, color: '#166534' }}>{formulirFile.name}</strong>
+                      <span style={{ fontSize: 11, color: '#64748b', display: 'block' }}>{formatFileSize(formulirFile.size)}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => openLocalPreview(formulirFile)}
+                      style={{
+                        display: 'inline-flex', alignItems: 'center', gap: 4,
+                        padding: '5px 10px', borderRadius: 6, border: '1px solid #bfdbfe',
+                        background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 600, cursor: 'pointer'
+                      }}
+                    >
+                      <Eye size={14} /> Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormulirFile(null)}
+                      style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
+                      title="Hapus Formulir Bantuan Hukum"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById('formulir-input-file')?.click()}
+                    style={{
+                      display: 'inline-flex', alignItems: 'center', gap: 6,
+                      background: '#fff', border: '1px solid #93c5fd', padding: '8px 14px',
+                      borderRadius: 6, fontSize: 13, fontWeight: 600, color: '#1e40af', cursor: 'pointer'
+                    }}
+                  >
+                    <UploadCloud size={16} /> Pilih Berkas Formulir Bantuan Hukum (PDF)
+                  </button>
+                  <input
+                    id="formulir-input-file"
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    onChange={handleFormulirChange}
+                    style={{ display: 'none' }}
+                  />
+                </div>
+              )}
+            </div>
+
             {/* SLOT 1: KTP (Wajib untuk semua pemohon) */}
             <div style={{
               background: '#f8fafc', borderRadius: 10, padding: '18px 20px',
@@ -550,7 +622,7 @@ export default function WizardClient({ user }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <FileText size={18} color="#0f172a" />
                   <strong style={{ fontSize: 14, color: '#0f172a' }}>
-                    1. Kartu Tanda Penduduk (KTP / Identitas Diri Pemohon)
+                    2. Kartu Tanda Penduduk (KTP / Identitas Diri Pemohon)
                   </strong>
                 </div>
                 <span style={{
@@ -576,14 +648,27 @@ export default function WizardClient({ user }) {
                       <span style={{ fontSize: 11, color: '#64748b', display: 'block' }}>{formatFileSize(ktpFile.size)}</span>
                     </div>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => setKtpFile(null)}
-                    style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
-                    title="Hapus KTP"
-                  >
-                    <Trash2 size={16} />
-                  </button>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => openLocalPreview(ktpFile)}
+                      style={{
+                        display: 'inline-flex', alignItems: 'center', gap: 4,
+                        padding: '5px 10px', borderRadius: 6, border: '1px solid #bfdbfe',
+                        background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 600, cursor: 'pointer'
+                      }}
+                    >
+                      <Eye size={14} /> Preview
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setKtpFile(null)}
+                      style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
+                      title="Hapus KTP"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  </div>
                 </div>
               ) : (
                 <div>
@@ -596,12 +681,12 @@ export default function WizardClient({ user }) {
                       borderRadius: 6, fontSize: 13, fontWeight: 600, color: '#334155', cursor: 'pointer'
                     }}
                   >
-                    <UploadCloud size={16} /> Pilih Berkas KTP
+                    <UploadCloud size={16} /> Pilih Berkas KTP (PDF / PNG / JPG)
                   </button>
                   <input
                     id="ktp-input-file"
                     type="file"
-                    accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                    accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
                     onChange={handleKtpChange}
                     style={{ display: 'none' }}
                   />
@@ -609,8 +694,8 @@ export default function WizardClient({ user }) {
               )}
             </div>
 
-            {/* SLOT 2: SKTM (HANYA MUNCUL JIKA PRO BONO) */}
-            {category === 'PRO_BONO' && (
+            {/* SLOT 2: SKTM (Wajib Pro Bono) */}
+            {true && (
               <div style={{
                 background: '#fefce8', borderRadius: 10, padding: '18px 20px',
                 border: sktmFile ? '1px solid #bbf7d0' : '1px dashed #facc15'
@@ -619,7 +704,7 @@ export default function WizardClient({ user }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Scale size={18} color="#854d0e" />
                     <strong style={{ fontSize: 14, color: '#713f12' }}>
-                      2. Surat Keterangan Tidak Mampu (SKTM) dari Kelurahan / Desa
+                      3. Surat Keterangan Tidak Mampu (SKTM) dari Kelurahan / Desa
                     </strong>
                   </div>
                   <span style={{
@@ -645,14 +730,27 @@ export default function WizardClient({ user }) {
                         <span style={{ fontSize: 11, color: '#64748b', display: 'block' }}>{formatFileSize(sktmFile.size)}</span>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => setSktmFile(null)}
-                      style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
-                      title="Hapus SKTM"
-                    >
-                      <Trash2 size={16} />
-                    </button>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <button
+                        type="button"
+                        onClick={() => openLocalPreview(sktmFile)}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 4,
+                          padding: '5px 10px', borderRadius: 6, border: '1px solid #bfdbfe',
+                          background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 600, cursor: 'pointer'
+                        }}
+                      >
+                        <Eye size={14} /> Preview
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSktmFile(null)}
+                        style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
+                        title="Hapus SKTM"
+                      >
+                        <Trash2 size={16} />
+                      </button>
+                    </div>
                   </div>
                 ) : (
                   <div>
@@ -665,12 +763,12 @@ export default function WizardClient({ user }) {
                         borderRadius: 6, fontSize: 13, fontWeight: 600, color: '#854d0e', cursor: 'pointer'
                       }}
                     >
-                      <UploadCloud size={16} /> Pilih Berkas SKTM (Surat Keterangan Tidak Mampu)
+                      <UploadCloud size={16} /> Pilih Berkas SKTM (PDF / PNG / JPG)
                     </button>
                     <input
                       id="sktm-input-file"
                       type="file"
-                      accept=".pdf,.jpg,.jpeg,.png,.doc,.docx"
+                      accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
                       onChange={handleSktmChange}
                       style={{ display: 'none' }}
                     />
@@ -688,7 +786,7 @@ export default function WizardClient({ user }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <FileSpreadsheet size={18} color="#0f172a" />
                   <strong style={{ fontSize: 14, color: '#0f172a' }}>
-                    {category === 'PRO_BONO' ? '3' : '2'}. Dokumen Pendukung Perkara (Opsional)
+                    3. Dokumen Pendukung Perkara (Opsional)
                   </strong>
                 </div>
                 <span style={{
@@ -713,13 +811,13 @@ export default function WizardClient({ user }) {
                       borderRadius: 6, fontSize: 13, fontWeight: 600, color: '#334155', cursor: 'pointer'
                     }}
                   >
-                    <UploadCloud size={16} /> Tambah Dokumen Pendukung
+                    <UploadCloud size={16} /> Tambah Dokumen Pendukung (PDF)
                   </button>
                   <input
                     id="supporting-input-file"
                     type="file"
                     multiple
-                    accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.zip"
+                    accept="application/pdf,.pdf"
                     onChange={handleSupportingChange}
                     style={{ display: 'none' }}
                   />
@@ -743,14 +841,27 @@ export default function WizardClient({ user }) {
                           <span style={{ fontSize: 11, color: '#64748b', display: 'block' }}>{formatFileSize(f.size)}</span>
                         </div>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => removeSupportingFile(i)}
-                        style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
-                        title="Hapus berkas"
-                      >
-                        <Trash2 size={16} />
-                      </button>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                        <button
+                          type="button"
+                          onClick={() => openLocalPreview(f)}
+                          style={{
+                            display: 'inline-flex', alignItems: 'center', gap: 4,
+                            padding: '5px 10px', borderRadius: 6, border: '1px solid #bfdbfe',
+                            background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 600, cursor: 'pointer'
+                          }}
+                        >
+                          <Eye size={14} /> Preview
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeSupportingFile(i)}
+                          style={{ background: 'none', border: 'none', color: '#dc2626', cursor: 'pointer' }}
+                          title="Hapus berkas"
+                        >
+                          <Trash2 size={16} />
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -760,18 +871,18 @@ export default function WizardClient({ user }) {
         </div>
       )}
 
-      {/* STEP 4: Konfirmasi */}
-      {step === 4 && (
+      {/* STEP 3: Konfirmasi */}
+      {step === 3 && (
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 28 }}>
           <div style={{ marginBottom: 20 }}>
             <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Langkah 4 dari 4
+              Langkah 3 dari 3
             </span>
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: '4px 0 6px', fontFamily: 'Space Grotesk' }}>
-              Konfirmasi & Pengiriman Permohonan
+              Konfirmasi & Pengiriman Permohonan Pro Bono
             </h2>
             <p style={{ color: '#657068', fontSize: 14, margin: 0 }}>
-              Periksa kembali kelengkapan kategori, kronologi kasus, dan berkas yang akan dikirim ke tim LBH STHM.
+              Periksa kembali kelengkapan kronologi kasus dan berkas kelayakan Pro Bono (KTP & SKTM) sebelum dikirim ke tim LKBH STHM.
             </p>
           </div>
 
@@ -782,12 +893,12 @@ export default function WizardClient({ user }) {
               </span>
               <strong style={{
                 fontSize: 15,
-                color: category === 'PRO_BONO' ? '#16a34a' : '#1e40af',
-                background: category === 'PRO_BONO' ? '#f0fdf4' : '#eff6ff',
+                color: '#16a34a',
+                background: '#f0fdf4',
                 padding: '4px 10px', borderRadius: 6, display: 'inline-block', marginTop: 4,
-                border: `1px solid ${category === 'PRO_BONO' ? '#bbf7d0' : '#bfdbfe'}`
+                border: '1px solid #bbf7d0'
               }}>
-                {category === 'PRO_BONO' ? 'Bantuan Hukum Pro Bono (Cuma-Cuma / Tidak Mampu)' : 'Layanan Hukum Umum / Mampu'}
+                Bantuan Hukum Pro Bono (Cuma-Cuma / Bebas Biaya)
               </strong>
             </div>
 
@@ -812,10 +923,9 @@ export default function WizardClient({ user }) {
                 Berkas Kelayakan yang Akan Diunggah:
               </span>
               <ul style={{ margin: 0, paddingLeft: 20, fontSize: 13, color: '#334155', lineHeight: 1.6 }}>
+                <li><strong>Formulir Bantuan Hukum:</strong> {formulirFile?.name} ({formatFileSize(formulirFile?.size)})</li>
                 <li><strong>KTP:</strong> {ktpFile?.name} ({formatFileSize(ktpFile?.size)})</li>
-                {category === 'PRO_BONO' && (
-                  <li><strong>SKTM:</strong> {sktmFile?.name} ({formatFileSize(sktmFile?.size)})</li>
-                )}
+                <li><strong>SKTM:</strong> {sktmFile?.name} ({formatFileSize(sktmFile?.size)})</li>
                 {supportingFiles.map((f, i) => (
                   <li key={i}><strong>Dokumen Pendukung:</strong> {f.name} ({formatFileSize(f.size)})</li>
                 ))}
@@ -836,7 +946,7 @@ export default function WizardClient({ user }) {
               <ol style={{ margin: '4px 0 0', paddingLeft: 18 }}>
                 <li>Status awal adalah <strong>DIAJUKAN</strong> (menunggu rapat evaluasi kelayakan oleh tim LBH STHM).</li>
                 <li>Setelah rapat LBH menyatakan perkara Anda layak, Admin akan meng-ACC permohonan dan menerbitkan dokumen <strong>Legal Opinion</strong> resmi.</li>
-                <li>Kepala LKBH menunjuk <strong>Konsultan Hukum / Advokat</strong> melalui Surat Perintah (SPRIN) untuk menangani perkara Anda.</li>
+                <li>Kepala LKBH menunjuk <strong>Petugas / Advokat Publik</strong> melalui Surat Perintah (SPRIN) untuk menangani perkara Anda.</li>
               </ol>
             </div>
           </div>
@@ -858,12 +968,12 @@ export default function WizardClient({ user }) {
           <div />
         )}
 
-        {step < 4 ? (
+        {step < 3 ? (
           <button
             type="button"
             className="button primary"
-            onClick={() => setStep((s) => s + 1)}
-            disabled={!canProceed()}
+            onClick={handleNextStep}
+            disabled={submitting}
             style={{ background: 'var(--primary, #3b4a2e)' }}
           >
             Lanjut <ArrowRight size={16} />
@@ -873,13 +983,20 @@ export default function WizardClient({ user }) {
             type="button"
             className="button primary"
             onClick={handleSubmit}
-            disabled={submitting || !ktpFile || (category === 'PRO_BONO' && !sktmFile)}
+            disabled={submitting}
             style={{ background: '#16a34a', borderColor: '#16a34a' }}
           >
-            {submitting ? 'Mengirimkan Permohonan...' : 'Kirim Permohonan Kasus'} <CheckCircle2 size={16} />
+            {submitting ? 'Mengirimkan Permohonan...' : 'Kirim Permohonan Pro Bono'} <CheckCircle2 size={16} />
           </button>
         )}
       </div>
+
+      <FilePreviewModal
+        open={Boolean(previewBlob)}
+        onClose={closeLocalPreview}
+        fileUrl={previewBlob?.url}
+        fileName={previewBlob?.name || 'Pratinjau.pdf'}
+      />
     </div>
   );
 }

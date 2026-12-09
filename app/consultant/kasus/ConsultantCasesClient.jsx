@@ -16,8 +16,10 @@ import {
   Calendar,
   ArrowRight,
   ShieldCheck,
-  FileCheck
+  FileCheck,
+  Download
 } from 'lucide-react';
+import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 
 const SERVICE_LABELS = {
   KONSULTASI_HUKUM: 'Konsultasi Hukum',
@@ -93,9 +95,9 @@ export default function ConsultantCasesClient({ cases = [], user }) {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto', paddingBottom: 60 }}>
       {/* Page Header */}
-      <div style={{ marginBottom: 24 }}>
+      <div style={{ marginBottom: 20 }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          SOP-02: Manajemen Penugasan Advokat & Pelayanan Hukum
+          SOP-02: Manajemen Penugasan Petugas / Advokat Publik & Pelayanan Hukum
         </span>
         <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0f172a', margin: '4px 0 8px' }}>
           Daftar Kasus Ditugaskan oleh Kepala LKBH
@@ -103,6 +105,34 @@ export default function ConsultantCasesClient({ cases = [], user }) {
         <p style={{ margin: 0, fontSize: 14, color: '#64748b' }}>
           Daftar perkara resmi yang telah didisposisikan oleh Kepala LKBH STHM melalui Surat Perintah (SPRIN). Klik perkara untuk membuka workspace penanganan, menyusun arahan, dan mengunggah dokumen hasil penyelesaian perkara.
         </p>
+      </div>
+
+      {/* Template Surat Kuasa Khusus (SKK) — Lampiran E */}
+      <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 12, padding: '14px 18px', marginBottom: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+        <div>
+          <div style={{ fontSize: 13.5, fontWeight: 700, color: '#166534' }}>
+            Template Resmi Surat Kuasa Khusus (SKK) — Lampiran E LKBH STHM
+          </div>
+          <div style={{ fontSize: 12, color: '#15803d', marginTop: 2 }}>
+            Unduh format baku Surat Kuasa Khusus (.docx) untuk pendampingan perkara Perdata maupun Pidana/Militer.
+          </div>
+        </div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <a
+            href="/templates/Template_Surat_Kuasa_Khusus_Perdata_LKBH_STHM.docx"
+            download
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 12px', borderRadius: 8, background: '#15803d', color: '#fff', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}
+          >
+            <Download size={14} /> Unduh Template SKK Perdata (.docx)
+          </a>
+          <a
+            href="/templates/Template_Surat_Kuasa_Khusus_Pidana_LKBH_STHM.docx"
+            download
+            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 12px', borderRadius: 8, background: '#fff', border: '1px solid #15803d', color: '#15803d', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}
+          >
+            <Download size={14} /> Unduh Template SKK Pidana (.docx)
+          </a>
+        </div>
       </div>
 
       {/* Control Bar: Search & Filter Tabs */}
@@ -171,200 +201,62 @@ export default function ConsultantCasesClient({ cases = [], user }) {
         </div>
       </div>
 
-      {/* Cases List */}
-      {filteredCases.length === 0 ? (
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: '60px 20px', textAlign: 'center' }}>
-          <ClipboardList size={40} style={{ margin: '0 auto 12px', color: '#94a3b8' }} />
-          <h3 style={{ fontSize: 16, fontWeight: 700, color: '#1e293b', marginBottom: 4 }}>
-            Tidak ada perkara pada kategori ini
-          </h3>
-          <p style={{ fontSize: 13, color: '#64748b', maxWidth: 460, margin: '0 auto' }}>
-            {searchTerm
-              ? 'Tidak ditemukan perkara yang sesuai dengan kata kunci pencarian Anda.'
-              : 'Belum ada kasus yang masuk dalam kriteria filter status yang dipilih.'}
-          </p>
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {filteredCases.map((item) => {
-            const badge = statusBadge(item.status);
-            return (
-              <div
-                key={item.id}
+      {/* Cases List — 2-level Grouped by Client */}
+      <GroupedCaseAccordion
+        cases={filteredCases}
+        groupByUser={true}
+        enableFilters={false}
+        pendingMode="CONSULTANT"
+        emptyMessage={
+          searchTerm
+            ? 'Tidak ditemukan perkara yang sesuai dengan kata kunci pencarian Anda.'
+            : 'Belum ada kasus pada kategori filter ini.'
+        }
+        renderDetail={(item) => (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#475569' }}>
+              {item.sprinNumber && <span><strong>SPRIN:</strong> {item.sprinNumber}</span>}
+              <span><strong>Layanan:</strong> {SERVICE_LABELS[item.serviceType] || item.serviceType || 'Pendampingan'}</span>
+              <span><strong>Diajukan:</strong> {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(item.createdAt))}</span>
+              {item.documents?.length > 0 && <span><strong>Berkas:</strong> {item.documents.length} Dokumen</span>}
+            </div>
+            {item.description && (
+              <p style={{ margin: 0, fontSize: 12, color: '#475569', lineHeight: 1.55 }}>{item.description}</p>
+            )}
+            {item.closingRejectionReason && item.status === 'PROSES' && (
+              <div style={{ padding: '8px 12px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: 6, fontSize: 12, color: '#991b1b' }}>
+                <strong>Catatan Revisi Sekretaris:</strong> &ldquo;{item.closingRejectionReason}&rdquo;
+              </div>
+            )}
+            {item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' && (
+              <div style={{ padding: '8px 12px', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 6, fontSize: 12, color: '#9a3412' }}>
+                Dokumen hasil <strong>&ldquo;{item.closingDocName || 'Dokumen Hasil'}&rdquo;</strong> sedang ditelaah Sekretariat.
+              </div>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              <button
+                type="button"
                 onClick={() => router.push(`/consultant/kasus/${item.id}`)}
                 style={{
-                  background: '#fff',
-                  borderRadius: 12,
-                  border: '1px solid #e2e8f0',
-                  padding: '20px 24px',
-                  cursor: 'pointer',
-                  transition: 'all 0.2s ease',
-                  boxShadow: '0 1px 3px rgba(0,0,0,0.02)',
-                  display: 'flex',
-                  justifyContent: 'space-between',
+                  display: 'inline-flex',
                   alignItems: 'center',
-                  flexWrap: 'wrap',
-                  gap: 16,
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--primary, #3b4a2e)';
-                  e.currentTarget.style.boxShadow = '0 6px 16px rgba(0,0,0,0.06)';
-                  e.currentTarget.style.transform = 'translateY(-1px)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = '#e2e8f0';
-                  e.currentTarget.style.boxShadow = '0 1px 3px rgba(0,0,0,0.02)';
-                  e.currentTarget.style.transform = 'none';
+                  gap: 6,
+                  padding: '8px 14px',
+                  borderRadius: 6,
+                  border: 'none',
+                  background: 'var(--primary, #3b4a2e)',
+                  color: '#fff',
+                  fontSize: 12,
+                  fontWeight: 700,
+                  cursor: 'pointer',
                 }}
               >
-                {/* Left side info */}
-                <div style={{ flex: '1 1 500px', minWidth: 280 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
-                    <span style={{
-                      fontWeight: 800,
-                      fontSize: 13,
-                      color: 'var(--primary, #3b4a2e)',
-                      background: '#f0fdf4',
-                      padding: '4px 10px',
-                      borderRadius: 6,
-                      border: '1px solid #bbf7d0',
-                    }}>
-                      {item.code}
-                    </span>
-
-                    {item.sprinNumber && (
-                      <span style={{
-                        fontSize: 12,
-                        background: '#f8fafc',
-                        color: '#475569',
-                        padding: '4px 10px',
-                        borderRadius: 6,
-                        border: '1px solid #cbd5e1',
-                        fontWeight: 600,
-                      }}>
-                        Dasar: {item.sprinNumber}
-                      </span>
-                    )}
-
-                    <span style={{
-                      fontSize: 12,
-                      fontWeight: 600,
-                      padding: '4px 10px',
-                      borderRadius: 999,
-                      background: badge.bg,
-                      color: badge.color,
-                      border: `1px solid ${badge.border}`,
-                    }}>
-                      {badge.label}
-                    </span>
-                  </div>
-
-                  <h3 style={{ fontSize: 17, fontWeight: 700, color: '#0f172a', margin: '0 0 6px' }}>
-                    {item.title}
-                  </h3>
-
-                  <p style={{
-                    margin: '0 0 12px',
-                    fontSize: 13,
-                    color: '#64748b',
-                    lineHeight: 1.5,
-                    overflow: 'hidden',
-                    textOverflow: 'ellipsis',
-                    display: '-webkit-box',
-                    WebkitLineClamp: 2,
-                    WebkitBoxOrient: 'vertical',
-                  }}>
-                    {item.description}
-                  </p>
-
-                  <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: '#475569' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <User size={14} color="#64748b" />
-                      <span>Klien: <strong>{item.client?.name || '-'}</strong> {item.client?.phone ? `(${item.client.phone})` : ''}</span>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Scale size={14} color="#64748b" />
-                      <span>Layanan: <strong>{SERVICE_LABELS[item.serviceType] || item.serviceType || 'Pendampingan'}</strong></span>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Calendar size={14} color="#64748b" />
-                      <span>Diajukan: {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(item.createdAt))}</span>
-                    </div>
-
-                    {item.documents?.length > 0 && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                        <FileText size={14} color="#64748b" />
-                        <span>{item.documents.length} Dokumen Berkas</span>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Rejection notice if previously rejected by Sekretariat */}
-                  {item.closingRejectionReason && item.status === 'PROSES' && (
-                    <div style={{
-                      marginTop: 12,
-                      padding: '8px 12px',
-                      background: '#fef2f2',
-                      border: '1px solid #fecaca',
-                      borderRadius: 6,
-                      fontSize: 12,
-                      color: '#991b1b',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                      <AlertCircle size={15} style={{ flexShrink: 0 }} />
-                      <span>
-                        <strong>Catatan Revisi dari Sekretaris:</strong> "{item.closingRejectionReason}"
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Waiting review banner */}
-                  {item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' && (
-                    <div style={{
-                      marginTop: 12,
-                      padding: '8px 12px',
-                      background: '#fff7ed',
-                      border: '1px solid #fed7aa',
-                      borderRadius: 6,
-                      fontSize: 12,
-                      color: '#9a3412',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}>
-                      <FileCheck size={15} style={{ flexShrink: 0 }} />
-                      <span>
-                        Dokumen hasil <strong>"{item.closingDocName || 'Dokumen Hasil'}"</strong> sedang ditelaah oleh Sekretariat LKBH.
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                {/* Right side action button */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <span style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '8px 16px',
-                    borderRadius: 8,
-                    background: 'var(--primary, #3b4a2e)',
-                    color: '#fff',
-                    fontSize: 13,
-                    fontWeight: 600,
-                  }}>
-                    Buka Kasus <ArrowRight size={15} />
-                  </span>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
+                Buka Kasus <ArrowRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+      />
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { prisma } from '../../../../lib/prisma';
 import { requireRole } from '../../../../lib/auth';
+import { LEADERSHIP_ROLES } from '../../../../lib/roles';
 
 export async function GET(request) {
-  const { user, error } = await requireRole(['ADMIN']);
+  const { user, error } = await requireRole(LEADERSHIP_ROLES);
   if (error) return error;
 
   const { searchParams } = new URL(request.url);

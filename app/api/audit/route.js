@@ -1,13 +1,14 @@
 import { prisma } from '../../../lib/prisma';
 import { requireRole } from '../../../lib/auth';
+import { LEADERSHIP_ROLES, OVERSIGHT_ROLES } from '../../../lib/roles';
 
 /**
  * GET /api/audit
  * Dashboard Pengawasan & Kepatuhan Etika / SOP sesuai AD/ART Bab II & VII
- * RBAC: PENGAWAS atau ADMIN
+ * RBAC: khusus PENGAWAS
  */
 export async function GET(request) {
-  const { user, error } = await requireRole(['PENGAWAS', 'ADMIN']);
+  const { user, error } = await requireRole(['PENGAWAS']);
   if (error) return error;
 
   const totalCases = await prisma.case.count();

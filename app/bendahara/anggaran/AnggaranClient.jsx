@@ -14,6 +14,17 @@ import {
   X,
   CreditCard
 } from 'lucide-react';
+import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
+import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
+import { showToast } from '../../../src/components/GlobalToast';
+import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
+
+const formatNominalInput = (raw) => {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (!digits) return '';
+  return digits.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+};
+const parseNominalDigits = (val) => String(val || '').replace(/\D/g, '');
 
 export default function AnggaranClient({ initialCases }) {
   const [cases, setCases] = useState(initialCases);
@@ -41,8 +52,7 @@ export default function AnggaranClient({ initialCases }) {
   ];
 
   const notify = (text, type = 'info') => {
-    setFeedback({ text, type });
-    setTimeout(() => setFeedback({ text: '', type: '' }), 5000);
+    showToast(text, type, 4500);
   };
 
   const filteredCases = cases.filter(
@@ -71,8 +81,26 @@ export default function AnggaranClient({ initialCases }) {
 
   const handleAddExpense = async (e) => {
     e.preventDefault();
-    if (!formData.caseId || !formData.amount || !formData.description) {
-      notify('Harap lengkapi semua isian formulir.', 'error');
+    if (!formData.caseId) {
+      const msg = 'Silakan pilih perkara terkait terlebih dahulu.';
+      showValidationAlert(msg);
+      notify(msg, 'error');
+      return;
+    }
+    const numericAmount = Number(parseNominalDigits(formData.amount));
+    if (!numericAmount || numericAmount < 1000) {
+      const msg = 'Nominal biaya operasional masih kurang dari syarat minimal Rp 1.000.';
+      showValidationAlert(msg);
+      notify(msg, 'error');
+      return;
+    }
+    const descErr = validateSafeText(formData.description, {
+      label: 'Uraian keperluan operasional',
+      minLength: 10,
+    });
+    if (descErr) {
+      showValidationAlert(descErr);
+      notify(descErr, 'error');
       return;
     }
 
@@ -81,7 +109,7 @@ export default function AnggaranClient({ initialCases }) {
       const res = await fetch('/api/finances/cases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
+        body: JSON.stringify({ ...formData, amount: numericAmount })
       });
       const data = await res.json();
 
@@ -103,6 +131,7 @@ export default function AnggaranClient({ initialCases }) {
       );
 
       setIsModalOpen(false);
+      window.dispatchEvent(new Event('lbh:refresh-badges'));
       notify('Biaya operasional perkara berhasil dicatat dan disinkronkan ke Buku Kas!', 'success');
     } catch (err) {
       notify(err.message, 'error');
@@ -120,6 +149,13 @@ export default function AnggaranClient({ initialCases }) {
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 20px 80px' }}>
+      <PageBreadcrumbs
+        items={[
+          { label: 'Ikhtisar Keuangan', href: '/bendahara/dashboard' },
+          { label: 'Anggaran Biaya Operasional Perkara' },
+        ]}
+        backHref="/bendahara/dashboard"
+      />
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         <div>
@@ -222,91 +258,56 @@ export default function AnggaranClient({ initialCases }) {
         </div>
       </div>
 
-      {/* Case List with Operational Expenses */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        {filteredCases.map((c) => {
+      {/* Case List with Operational Expenses — 2-level Grouped by Client */}
+      <GroupedCaseAccordion
+        cases={filteredCases}
+        groupByUser={true}
+        enableFilters={false}
+        pendingMode="BENDAHARA"
+        emptyMessage="Tidak ada perkara yang sesuai pencarian."
+        renderRightSummary={(c) => {
+          const total = (c.expenses || []).reduce((sum, e) => sum + e.amount, 0);
+          return formatRupiah(total);
+        }}
+        renderDetail={(c) => {
           const caseExpenses = c.expenses || [];
           const caseTotal = caseExpenses.reduce((sum, e) => sum + e.amount, 0);
-
           return (
-            <div
-              key={c.id}
-              style={{
-                background: '#fff',
-                border: '1px solid #e5e7eb',
-                borderRadius: 10,
-                padding: 20,
-                boxShadow: '0 1px 3px rgba(0,0,0,0.03)'
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 12 }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--olive, #3b4a2e)', background: '#f5f7f2', padding: '2px 8px', borderRadius: 4 }}>
-                      {c.code}
-                    </span>
-                    <span style={{ fontSize: 12, color: '#657068' }}>· Klien: <strong>{c.client.name}</strong></span>
-                    {c.consultant && (
-                      <span style={{ fontSize: 12, color: '#2563eb', background: '#eff6ff', padding: '2px 8px', borderRadius: 4 }}>
-                        Advokat: {c.consultant.user.name}
-                      </span>
-                    )}
-                  </div>
-                  <h3 style={{ fontSize: 16, fontWeight: 700, margin: '6px 0 2px' }}>{c.title}</h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ fontSize: 12, color: '#475569' }}>
+                  Advokat: <strong>{c.consultant?.user?.name || 'Belum ditugaskan'}</strong> · Total Alokasi: <strong style={{ color: '#0f172a' }}>{formatRupiah(caseTotal)}</strong>
                 </div>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ textAlign: 'right' }}>
-                    <div style={{ fontSize: 11, color: '#657068', fontWeight: 600 }}>Alokasi Kasus</div>
-                    <div style={{ fontSize: 16, fontWeight: 800, color: '#0f172a' }}>{formatRupiah(caseTotal)}</div>
-                  </div>
-                  <button
-                    onClick={() => openExpenseModal(c)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      background: '#f8fafc',
-                      border: '1px solid #cbd5e1',
-                      padding: '6px 12px',
-                      borderRadius: 6,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <Plus size={14} /> Biaya
-                  </button>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => openExpenseModal(c)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                >
+                  <Plus size={13} /> Catat Biaya
+                </button>
               </div>
-
-              {/* Expense Items Table */}
               {caseExpenses.length === 0 ? (
-                <div style={{ padding: '12px', background: '#f9fafb', borderRadius: 6, fontSize: 12, color: '#6b7280', textAlign: 'center' }}>
+                <div style={{ padding: 12, background: '#fff', borderRadius: 6, fontSize: 12, color: '#64748b', textAlign: 'center', border: '1px solid #e2e8f0' }}>
                   Belum ada catatan pengeluaran operasional untuk perkara ini.
                 </div>
               ) : (
-                <div style={{ overflowX: 'auto' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+                <div style={{ overflowX: 'auto', background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
                     <thead>
-                      <tr style={{ borderBottom: '1px solid #e5e7eb', color: '#657068', textAlign: 'left' }}>
-                        <th style={{ padding: '8px 10px', fontWeight: 600 }}>Kategori</th>
-                        <th style={{ padding: '8px 10px', fontWeight: 600 }}>Uraian Pengeluaran</th>
-                        <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'right' }}>Nominal</th>
-                        <th style={{ padding: '8px 10px', fontWeight: 600, textAlign: 'right' }}>Tanggal</th>
+                      <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', textAlign: 'left' }}>
+                        <th style={{ padding: '8px 10px' }}>Kategori</th>
+                        <th style={{ padding: '8px 10px' }}>Uraian</th>
+                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Nominal</th>
+                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Tanggal</th>
                       </tr>
                     </thead>
                     <tbody>
                       {caseExpenses.map((exp) => (
                         <tr key={exp.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                          <td style={{ padding: '8px 10px', fontWeight: 600, color: '#334155' }}>{exp.category}</td>
+                          <td style={{ padding: '8px 10px', fontWeight: 600 }}>{exp.category}</td>
                           <td style={{ padding: '8px 10px', color: '#475569' }}>{exp.description}</td>
-                          <td style={{ padding: '8px 10px', fontWeight: 700, color: '#991b1b', textAlign: 'right' }}>
-                            {formatRupiah(exp.amount)}
-                          </td>
-                          <td style={{ padding: '8px 10px', color: '#94a3b8', fontSize: 12, textAlign: 'right' }}>
-                            {new Date(exp.createdAt).toLocaleDateString('id-ID')}
-                          </td>
+                          <td style={{ padding: '8px 10px', fontWeight: 700, color: '#991b1b', textAlign: 'right' }}>{formatRupiah(exp.amount)}</td>
+                          <td style={{ padding: '8px 10px', color: '#94a3b8', textAlign: 'right' }}>{new Date(exp.createdAt).toLocaleDateString('id-ID')}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -315,8 +316,8 @@ export default function AnggaranClient({ initialCases }) {
               )}
             </div>
           );
-        })}
-      </div>
+        }}
+      />
 
       {/* Modal Add Expense */}
       {isModalOpen && (
@@ -352,7 +353,7 @@ export default function AnggaranClient({ initialCases }) {
               </button>
             </div>
 
-            <form onSubmit={handleAddExpense} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <form onSubmit={handleAddExpense} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
                   Perkara Terkait
@@ -395,12 +396,12 @@ export default function AnggaranClient({ initialCases }) {
                   Nominal Biaya (Rp)
                 </label>
                 <input
-                  type="number"
-                  placeholder="Contoh: 150000"
-                  value={formData.amount}
-                  onChange={(e) => setFormData({ ...formData, amount: e.target.value })}
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="Contoh: 150.000"
+                  value={formatNominalInput(formData.amount)}
+                  onChange={(e) => setFormData({ ...formData, amount: parseNominalDigits(e.target.value) })}
                   required
-                  min="1000"
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13 }}
                 />
               </div>
@@ -411,12 +412,15 @@ export default function AnggaranClient({ initialCases }) {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Contoh: Tiket KRL & transport advokat menghadiri sidang pembacaan gugatan di PN Jaktim"
+                  placeholder="Contoh: Tiket KRL dan transport advokat menghadiri sidang pembacaan gugatan di PN Jaktim."
                   value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  onChange={(e) => setFormData({ ...formData, description: filterSafeTextInput(e.target.value, (m) => notify(m, 'error')) })}
                   required
                   style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13 }}
                 />
+                <span style={{ fontSize: 11, color: formData.description.trim().length < 10 ? '#dc2626' : '#16a34a', display: 'block', marginTop: 3 }}>
+                  Minimal 10 karakter ({formData.description.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
+                </span>
               </div>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>

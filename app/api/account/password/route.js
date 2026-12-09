@@ -1,5 +1,6 @@
 import { requireRole } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/prisma';
+import { ALL_ROLES } from '../../../../lib/roles';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 
@@ -9,7 +10,7 @@ const passwordUpdateSchema = z.object({
 });
 
 export async function PATCH(request) {
-  const auth = await requireRole(['CUSTOMER', 'CONSULTANT', 'ADMIN']);
+  const auth = await requireRole(ALL_ROLES);
   if (auth.error) return auth.error;
 
   const user = auth.user;

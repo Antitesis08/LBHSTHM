@@ -3,34 +3,47 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Archive, CheckCircle2, FileText, Download, Building2, ShieldCheck, ArrowUpRight } from 'lucide-react';
+import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
+import FileActionButtons from '../../../src/components/FileActionButtons';
+import InlineNotice from '../../../src/components/InlineNotice';
+import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 
 export default function DossierClient({ cases }) {
   const router = useRouter();
   const [archivingId, setArchivingId] = useState(null);
-  const [notice, setNotice] = useState('');
+  const [dossierNumbers, setDossierNumbers] = useState({});
+  const [caseNotices, setCaseNotices] = useState({});
+  const [lppmNotice, setLppmNotice] = useState(null);
   const [syncLppm, setSyncLppm] = useState(false);
 
-  const notify = (msg) => {
-    setNotice(msg);
-    setTimeout(() => setNotice(''), 4500);
+  const showCaseNotice = (caseId, type, message) => {
+    setCaseNotices((prev) => ({ ...prev, [caseId]: { type, message, ts: Date.now() } }));
   };
 
   const handleArchive = async (caseId) => {
+    const manualNumber = (dossierNumbers[caseId] || '').trim();
+    if (manualNumber.length < 5) {
+      showCaseNotice(caseId, 'error', 'Nomor Dossier wajib diisi secara manual (minimal 5 karakter).');
+      return;
+    }
+
     setArchivingId(caseId);
     try {
       const res = await fetch(`/api/cases/${caseId}/dossier`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dossierNumber: manualNumber }),
       });
       const data = await res.json();
       if (res.ok) {
-        notify(`Perkara berhasil diarsipkan ke Buku Induk Dossier (${data.dossierNumber}).`);
+        showCaseNotice(caseId, 'success', `Perkara berhasil diarsipkan ke Buku Induk Dossier (${data.dossierNumber}).`);
+        window.dispatchEvent(new Event('lbh:refresh-badges'));
         router.refresh();
       } else {
-        notify(`Gagal: ${data.error}`);
+        showCaseNotice(caseId, 'error', data.error || 'Gagal mengarsipkan dossier.');
       }
     } catch {
-      notify('Terjadi kesalahan jaringan.');
+      showCaseNotice(caseId, 'error', 'Terjadi kesalahan jaringan.');
     } finally {
       setArchivingId(null);
     }
@@ -40,12 +53,22 @@ export default function DossierClient({ cases }) {
     setSyncLppm(true);
     setTimeout(() => {
       setSyncLppm(false);
-      notify('Sinkronisasi data perkara inkracht ke LPPM STHM berhasil (Anonimisasi & Kajian Tridarma siap).');
+      setLppmNotice({
+        type: 'success',
+        message: 'Sinkronisasi data perkara inkracht ke LPPM STHM berhasil (Anonimisasi & Kajian Tridarma siap).',
+      });
     }, 1200);
   };
 
   return (
     <div>
+      <PageBreadcrumbs
+        items={[
+          { label: 'Dashboard Sekretaris', href: '/sekretaris/dashboard' },
+          { label: 'Arsip Buku Induk Dossier' },
+        ]}
+        backHref="/sekretaris/dashboard"
+      />
       {/* Title */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14, marginBottom: 24 }}>
         <div>
@@ -60,97 +83,114 @@ export default function DossierClient({ cases }) {
           </p>
         </div>
 
-        <button
-          onClick={handleSyncLppm}
-          disabled={syncLppm}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            background: '#0f172a', color: '#fff', padding: '10px 18px',
-            borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer'
-          }}
-        >
-          <Building2 size={16} /> {syncLppm ? 'Sinkronisasi...' : 'Sinkronkan Data ke LPPM STHM'}
-        </button>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8 }}>
+          <button
+            onClick={handleSyncLppm}
+            disabled={syncLppm}
+            style={{
+              display: 'inline-flex', alignItems: 'center', gap: 8,
+              background: '#0f172a', color: '#fff', padding: '10px 18px',
+              borderRadius: 8, fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer'
+            }}
+          >
+            <Building2 size={16} /> {syncLppm ? 'Sinkronisasi...' : 'Sinkronkan Data ke LPPM STHM'}
+          </button>
+          <InlineNotice
+            notice={lppmNotice}
+            onClear={() => setLppmNotice(null)}
+            duration={5000}
+            style={{ marginBottom: 0, maxWidth: 420 }}
+          />
+        </div>
       </div>
 
-      {/* Cases list */}
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 24 }}>
-        <h3 style={{ margin: '0 0 16px', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+      {/* Cases list — 2-level Grouped by Client */}
+      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 20 }}>
+        <h3 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
           Daftar Perkara Siap Arsip Dossier ({cases.length})
         </h3>
-
-        {cases.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '40px 20px', color: '#94a3b8' }}>
-            <Archive size={32} style={{ margin: '0 auto 8px' }} />
-            <p style={{ margin: 0, fontSize: 14 }}>Belum ada perkara yang selesai untuk diarsipkan.</p>
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {cases.map((c) => (
-              <div
-                key={c.id}
-                style={{
-                  display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                  padding: '16px 20px', borderRadius: 8, border: '1px solid #e2e8f0',
-                  background: c.isArchived ? '#f0fdf4' : '#fff', flexWrap: 'wrap', gap: 14
-                }}
-              >
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <strong style={{ fontSize: 15, color: '#0f172a' }}>{c.code}</strong>
-                    {c.isArchived ? (
-                      <span style={{ fontSize: 11, fontWeight: 700, background: '#bbf7d0', color: '#15803d', padding: '2px 8px', borderRadius: 4 }}>
-                        {c.dossierNumber}
-                      </span>
-                    ) : (
-                      <span style={{ fontSize: 11, fontWeight: 700, background: '#fef3c7', color: '#b45309', padding: '2px 8px', borderRadius: 4 }}>
-                        Menunggu Nomor Dossier
-                      </span>
-                    )}
+        <GroupedCaseAccordion
+          cases={cases}
+          groupByUser={true}
+          pendingMode="DOSSIER"
+          emptyMessage="Belum ada perkara yang selesai untuk diarsipkan."
+          renderRightSummary={(c) => (c.isArchived ? c.dossierNumber || 'Terarsip' : 'Menunggu Dossier')}
+          renderDetail={(c) => (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                <div style={{ fontSize: 12, color: '#475569', display: 'flex', flexDirection: 'column', gap: 4 }}>
+                  <div>
+                    Klien: <strong>{c.client?.name || '-'}</strong> · Kuasa Hukum: <strong>{c.consultant?.user?.name || '-'}</strong>
                   </div>
-
-                  <h4 style={{ margin: '4px 0 2px', fontSize: 14, fontWeight: 600, color: '#334155' }}>
-                    {c.title}
-                  </h4>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>
-                    Klien: <strong>{c.client?.name}</strong> · Kuasa Hukum: <strong>{c.consultant?.user?.name || '-'}</strong> · {c.documents.length} Dokumen · {c.hearings.length} Sidang
-                  </span>
+                  <div>
+                    Kelengkapan: <strong>{c.documents?.length || 0} Dokumen</strong> · <strong>{c.hearings?.length || 0} Sidang</strong>
+                  </div>
                 </div>
-
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center' }}>
-                  {c.isArchived ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#15803d', fontWeight: 600 }}>
-                      <CheckCircle2 size={16} /> Berkas Diarsipkan
-                    </span>
-                  ) : (
+                {c.isArchived ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#15803d', fontWeight: 700 }}>
+                    <CheckCircle2 size={16} /> Terarsip ({c.dossierNumber})
+                  </span>
+                ) : (
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <input
+                      type="text"
+                      placeholder={`Misal: DOSSIER/001/X/${new Date().getFullYear()}/LKBH-STHM`}
+                      value={dossierNumbers[c.id] || ''}
+                      onChange={(e) =>
+                        setDossierNumbers((prev) => ({ ...prev, [c.id]: e.target.value }))
+                      }
+                      style={{
+                        padding: '8px 12px',
+                        borderRadius: 6,
+                        border: '1px solid #cbd5e1',
+                        fontSize: 12,
+                        minWidth: 250,
+                        background: '#fff',
+                        color: '#0f172a',
+                      }}
+                    />
                     <button
+                      type="button"
                       onClick={() => handleArchive(c.id)}
                       disabled={archivingId === c.id}
                       style={{
                         display: 'inline-flex', alignItems: 'center', gap: 6,
-                        background: '#16a34a', color: '#fff', padding: '8px 16px',
-                        borderRadius: 6, fontSize: 13, fontWeight: 600, border: 'none', cursor: 'pointer'
+                        background: '#16a34a', color: '#fff', padding: '8px 14px',
+                        borderRadius: 6, fontSize: 12, fontWeight: 700, border: 'none', cursor: 'pointer',
                       }}
                     >
-                      <Archive size={15} /> {archivingId === c.id ? 'Mengarsipkan...' : 'Terbitkan Nomor Dossier'}
+                      <Archive size={14} /> {archivingId === c.id ? 'Mengarsipkan...' : 'Simpan & Arsipkan Dossier'}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
-        )}
-      </div>
 
-      {notice && (
-        <div style={{
-          position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
-          background: '#0f172a', color: '#fff', padding: '12px 20px',
-          borderRadius: 10, fontSize: 13, fontWeight: 500, boxShadow: '0 4px 20px rgba(0,0,0,0.15)'
-        }}>
-          {notice}
-        </div>
-      )}
+              <InlineNotice
+                notice={caseNotices[c.id]}
+                onClear={() => setCaseNotices((prev) => ({ ...prev, [c.id]: null }))}
+                duration={5000}
+                style={{ marginBottom: 0 }}
+              />
+
+              {c.documents?.length > 0 && (
+                <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>
+                  <div style={{ fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 8 }}>
+                    Berkas Dossier ({c.documents.length})
+                  </div>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    {c.documents.map((d) => (
+                      <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12 }}>
+                        <span style={{ color: '#0f172a', fontWeight: 500 }}>{d.fileName}</span>
+                        <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+        />
+      </div>
     </div>
   );
 }

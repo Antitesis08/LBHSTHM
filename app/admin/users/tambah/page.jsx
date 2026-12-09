@@ -2,6 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { ALL_ROLES, CONSULTANT_DIVISIONS, CONSULTANT_DIVISION_LABELS, ROLE_LABELS, isAdvocateRole } from '../../../../lib/roles';
+import {
+  filterSafeTextInput,
+  filterSafePhoneInput,
+  filterSafeEmailInput,
+  validateSafeText,
+  validateSafePhone,
+  validateSafeEmail,
+  showValidationAlert,
+} from '../../../../lib/inputSanitizer';
 
 const specializationOptions = [
   'KONSULTASI_HUKUM',
@@ -22,6 +32,7 @@ export default function AdminUserCreatePage() {
   const [phone, setPhone] = useState('');
   
   // Consultant Specifics
+  const [division, setDivision] = useState('LITIGASI');
   const [type, setType] = useState('PENGACARA_PUBLIK');
   const [bio, setBio] = useState('');
   const [specialization, setSpecialization] = useState([]);
@@ -35,20 +46,35 @@ export default function AdminUserCreatePage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
     setMessage({ type: '', text: '' });
 
+    const nameErr = validateSafeText(name, { label: 'Nama lengkap', minLength: 3 });
+    const emailErr = validateSafeEmail(email, { label: 'Alamat email' });
+    const phoneErr = validateSafePhone(phone, { label: 'Nomor telepon', minLength: 8, required: false });
+    const bioErr = isAdvocateRole(role)
+      ? validateSafeText(bio, { label: 'Bio konsultan', minLength: 10, required: false })
+      : null;
+    if (nameErr || emailErr || phoneErr || bioErr) {
+      const m = nameErr || emailErr || phoneErr || bioErr;
+      showValidationAlert(m);
+      setMessage({ type: 'error', text: m });
+      return;
+    }
     if (password.length < 8) {
-      setMessage({ type: 'error', text: 'Password minimal 8 karakter.' });
-      setLoading(false);
+      const m = 'Password masih kurang dari syarat minimal 8 karakter.';
+      showValidationAlert(m);
+      setMessage({ type: 'error', text: m });
       return;
     }
 
+    setLoading(true);
+
     try {
       const payload = { role, name, email, password, phone: phone || undefined };
-      if (role === 'CONSULTANT') {
+      if (isAdvocateRole(role)) {
         payload.consultantData = {
           type,
+          division,
           bio: bio || undefined,
           specialization
         };
@@ -82,24 +108,24 @@ export default function AdminUserCreatePage() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} style={{ background: '#fff', borderRadius: 16, padding: 24, border: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 24, border: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
           Peran (Role)
           <select value={role} onChange={e => setRole(e.target.value)} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
-            <option value="CUSTOMER">Klien (Customer)</option>
-            <option value="CONSULTANT">Konsultan (Consultant)</option>
-            <option value="ADMIN">Administrator (Admin)</option>
+            {ALL_ROLES.map((r) => (
+              <option key={r} value={r}>{ROLE_LABELS[r]} ({r})</option>
+            ))}
           </select>
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
           Nama Lengkap
-          <input value={name} onChange={e => setName(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+          <input value={name} onChange={e => setName(filterSafeTextInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
         </label>
         
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
           Alamat Email
-          <input type="email" value={email} onChange={e => setEmail(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+          <input type="email" value={email} onChange={e => setEmail(filterSafeEmailInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
@@ -109,12 +135,20 @@ export default function AdminUserCreatePage() {
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
           Nomor Telepon (opsional)
-          <input value={phone} onChange={e => setPhone(e.target.value)} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+          <input value={phone} onChange={e => setPhone(filterSafePhoneInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
         </label>
 
-        {role === 'CONSULTANT' && (
+        {isAdvocateRole(role) && (
           <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 600 }}>Profil Konsultan</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 600 }}>Profil Konsultan / Advokat</h2>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+              Kategori Divisi Konsultan / Advokat *
+              <select value={division} onChange={e => setDivision(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
+                {CONSULTANT_DIVISIONS.map((div) => (
+                  <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>
+                ))}
+              </select>
+            </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
               Tipe Konsultan
               <select value={type} onChange={e => setType(e.target.value)} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
@@ -134,7 +168,7 @@ export default function AdminUserCreatePage() {
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
               Bio
-              <textarea value={bio} onChange={e => setBio(e.target.value)} rows={4} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+              <textarea value={bio} onChange={e => setBio(filterSafeTextInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} rows={4} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
             </label>
           </div>
         )}

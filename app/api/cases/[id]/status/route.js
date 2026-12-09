@@ -1,5 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
 const VALID_TRANSITIONS = {
   DIAJUKAN: ['DIVERIFIKASI', 'DITUGASKAN', 'DITOLAK'],
@@ -13,7 +15,7 @@ const VALID_TRANSITIONS = {
 const ALLOWED_STATUSES = ['DIVERIFIKASI', 'DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI', 'DITOLAK'];
 
 export async function PATCH(request, { params }) {
-  const { user, error } = await requireRole(['ADMIN', 'CONSULTANT', 'SEKRETARIS']);
+  const { user, error } = await requireRole([...LEADERSHIP_ROLES, ...ADVOCATE_ROLES, 'SEKRETARIS']);
   if (error) return error;
 
   const { id } = await params;
@@ -47,7 +49,7 @@ export async function PATCH(request, { params }) {
   }
 
   // RBAC: Consultant only can update to PROSES, MENUNGGU_DOKUMEN, SELESAI for assigned cases
-  if (user.role === 'CONSULTANT') {
+  if (isAdvocateRole(user.role)) {
     if (caseRecord.consultant?.userId !== user.id) {
       return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
     }
@@ -62,8 +64,9 @@ export async function PATCH(request, { params }) {
 
   if (status === 'DITOLAK') {
     const reason = (body.reason || '').toString().trim();
-    if (!reason) {
-      return Response.json({ error: 'Alasan penolakan wajib diisi.' }, { status: 400 });
+    const reasonErr = validateSafeText(reason, { label: 'Alasan penolakan', minLength: 10 });
+    if (reasonErr) {
+      return Response.json({ error: reasonErr }, { status: 400 });
     }
   }
 

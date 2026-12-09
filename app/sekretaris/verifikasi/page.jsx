@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
+import { LEADERSHIP_ROLES } from '../../../lib/roles';
 import VerifikasiBerkasClient from './VerifikasiBerkasClient';
 
 export const metadata = {
@@ -9,7 +10,7 @@ export const metadata = {
 };
 
 export default async function VerifikasiBerkasPage() {
-  const { user, error } = await requireRole(['SEKRETARIS', 'ADMIN']);
+  const { user, error } = await requireRole(['SEKRETARIS']);
   if (error) redirect('/unauthorized');
 
   // Ambil kasus yang sedang menunggu verifikasi sekretaris

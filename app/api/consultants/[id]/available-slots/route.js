@@ -1,5 +1,6 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { LEADERSHIP_ROLES } from '../../../../../lib/roles';
 
 /**
  * GET /api/consultants/:id/available-slots?date=YYYY-MM-DD
@@ -8,7 +9,7 @@ import { requireRole } from '../../../../../lib/auth';
  * Excludes slots already booked by active cases (status != DITOLAK).
  */
 export async function GET(request, { params }) {
-  const { user, error } = await requireRole(['CUSTOMER', 'ADMIN']);
+  const { user, error } = await requireRole(['CUSTOMER', ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: consultantId } = await params;

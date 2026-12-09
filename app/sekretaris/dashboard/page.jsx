@@ -1,6 +1,8 @@
 import { prisma } from '../../../lib/prisma';
 import Link from 'next/link';
 import { BookOpen, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowUpRight } from 'lucide-react';
+import DashboardChartSection from '../../../src/components/DashboardChartSection';
+import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 
 export default async function SekretarisDashboardPage() {
   const cases = await prisma.case.findMany({
@@ -30,33 +32,35 @@ export default async function SekretarisDashboardPage() {
           Buku Induk Registrasi Perkara LKBH STHM
         </h1>
         <p style={{ margin: 0, fontSize: 14, color: '#64748b' }}>
-          Pencatatan resmi nomor agenda permohonan bantuan hukum masuk, verifikasi syarat administratif, dan disposisi gelar kasus.
+          Pencatatan resmi nomor agenda permohonan bantuan hukum masuk dan validasi kelengkapan berkas sebelum diteruskan ke Kepala LKBH untuk tahapan Gelar Kasus.
         </p>
       </div>
 
-      {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14, marginBottom: 28 }}>
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-          <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Total Buku Registrasi</span>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>{totalRegistered}</div>
-        </div>
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-          <span style={{ fontSize: 12, color: '#f59e0b', fontWeight: 600 }}>Menunggu Gelar Kasus</span>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#f59e0b', marginTop: 4 }}>{pendingScreening}</div>
-        </div>
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-          <span style={{ fontSize: 12, color: '#3b82f6', fontWeight: 600 }}>Dalam Penanganan</span>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#3b82f6', marginTop: 4 }}>{activeCases}</div>
-        </div>
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 10, border: '1px solid #fed7aa' }}>
-          <span style={{ fontSize: 12, color: '#c2410c', fontWeight: 700 }}>Verifikasi Berkas Hasil</span>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#c2410c', marginTop: 4 }}>{pendingVerification}</div>
-        </div>
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-          <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 600 }}>Telah Diarsipkan (Dossier)</span>
-          <div style={{ fontSize: 26, fontWeight: 800, color: '#16a34a', marginTop: 4 }}>{archivedCount}</div>
-        </div>
-      </div>
+      {/* Chart.js Administrasi */}
+      <DashboardChartSection
+        title="Statistik Registrasi & Pengarsipan Perkara"
+        charts={[
+          {
+            title: 'Tahapan Administrasi Perkara',
+            type: 'bar',
+            labels: ['Validasi Awal', 'Tervalidasi', 'Penanganan', 'Verifikasi Akhir', 'Dossier'],
+            values: [pendingScreening, verifiedScreening, activeCases, pendingVerification, archivedCount],
+            colors: ['#f59e0b', '#3b82f6', '#0ea5e9', '#c2410c', '#16a34a'],
+          },
+          {
+            title: 'Status Arsip Dossier',
+            type: 'doughnut',
+            labels: ['Sudah Dossier', 'Belum Dossier'],
+            values: [archivedCount, Math.max(0, totalRegistered - archivedCount)],
+            colors: ['#16a34a', '#e2e8f0'],
+          },
+        ]}
+        highlights={[
+          { label: 'Total Registrasi', value: totalRegistered, accent: '#0f172a' },
+          { label: 'Validasi Awal', value: pendingScreening, accent: '#b45309', href: '/sekretaris/gelar-kasus' },
+          { label: 'Verifikasi Akhir', value: pendingVerification, accent: '#c2410c', href: '/sekretaris/verifikasi' },
+        ]}
+      />
 
       {/* Table Buku Induk */}
       <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
@@ -86,95 +90,43 @@ export default async function SekretarisDashboardPage() {
                 borderRadius: 6, fontSize: 13, fontWeight: 600, textDecoration: 'none'
               }}
             >
-              Agenda Gelar Kasus (BAGK) <ArrowUpRight size={15} />
+              Validasi Berkas Masuk ({pendingScreening}) <ArrowUpRight size={15} />
             </Link>
           </div>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: 13 }}>
-            <thead>
-              <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', fontWeight: 600 }}>
-                <th style={{ padding: '12px 18px' }}>No. Registrasi / Kode</th>
-                <th style={{ padding: '12px 18px' }}>Pemohon (Klien)</th>
-                <th style={{ padding: '12px 18px' }}>Uraian Perkara</th>
-                <th style={{ padding: '12px 18px' }}>Bukti Formil</th>
-                <th style={{ padding: '12px 18px' }}>Status SOP</th>
-                <th style={{ padding: '12px 18px', textAlign: 'right' }}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cases.map((c, idx) => (
-                <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '14px 18px', verticalAlign: 'top' }}>
-                    <strong style={{ color: '#0f172a', display: 'block' }}>{c.code}</strong>
-                    <span style={{ fontSize: 11, color: '#64748b' }}>
-                      Reg: {c.registrationNumber || `REG-${100 + idx}/LKBH`}
-                    </span>
-                    <span style={{ fontSize: 11, color: '#94a3b8', display: 'block' }}>
-                      {new Intl.DateTimeFormat('id-ID', { dateStyle: 'short' }).format(new Date(c.createdAt))}
-                    </span>
-                  </td>
-
-                  <td style={{ padding: '14px 18px', verticalAlign: 'top' }}>
-                    <strong style={{ color: '#1e293b' }}>{c.client?.name || '-'}</strong>
-                    <span style={{ fontSize: 11, color: '#64748b', display: 'block' }}>{c.client?.email}</span>
-                    <span style={{ fontSize: 11, color: '#64748b' }}>{c.client?.phone || '-'}</span>
-                  </td>
-
-                  <td style={{ padding: '14px 18px', verticalAlign: 'top', maxWidth: 300 }}>
-                    <div style={{ fontWeight: 600, color: '#0f172a', marginBottom: 2 }}>{c.title}</div>
-                    <p style={{ margin: 0, fontSize: 12, color: '#475569', lineHeight: 1.4, overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                      {c.description}
-                    </p>
-                  </td>
-
-                  <td style={{ padding: '14px 18px', verticalAlign: 'top' }}>
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, background: '#f0fdf4', color: '#16a34a', padding: '3px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600 }}>
-                      <FileCheck size={13} /> {c.documents.length} Berkas
-                    </span>
-                  </td>
-
-                  <td style={{ padding: '14px 18px', verticalAlign: 'top' }}>
-                    <span style={{
-                      display: 'inline-block', padding: '3px 8px', borderRadius: 6, fontSize: 11, fontWeight: 700,
-                      background:
-                        c.status === 'DIAJUKAN' ? '#fef3c7' :
-                        c.status === 'DIVERIFIKASI' ? '#eff6ff' :
-                        c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ? '#fff7ed' :
-                        c.status === 'SELESAI' ? '#f0fdf4' : '#f1f5f9',
-                      color:
-                        c.status === 'DIAJUKAN' ? '#b45309' :
-                        c.status === 'DIVERIFIKASI' ? '#1d4ed8' :
-                        c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ? '#c2410c' :
-                        c.status === 'SELESAI' ? '#15803d' : '#475569'
-                    }}>
-                      {c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ? 'VERIFIKASI BERKAS' : c.status}
-                    </span>
-                  </td>
-
-                  <td style={{ padding: '14px 18px', verticalAlign: 'top', textAlign: 'right' }}>
-                    <Link
-                      href={
-                        c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS'
-                          ? '/sekretaris/verifikasi'
-                          : c.status === 'SELESAI'
-                          ? '/sekretaris/dossier'
-                          : '/sekretaris/gelar-kasus'
-                      }
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 4,
-                        padding: '6px 12px', background: '#f8fafc', border: '1px solid #cbd5e1',
-                        borderRadius: 6, fontSize: 12, fontWeight: 600, color: '#334155', textDecoration: 'none'
-                      }}
-                    >
-                      {c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ? 'Telaah Berkas' : 'Buka Detail'}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div style={{ padding: 18 }}>
+          <GroupedCaseAccordion
+            cases={cases.map((c, idx) => ({
+              id: c.id,
+              code: c.code,
+              title: c.title,
+              description: c.description,
+              status: c.status,
+              registrationNumber: c.registrationNumber || `REG-${100 + idx}/LKBH`,
+              isArchived: c.isArchived,
+              dossierNumber: c.dossierNumber,
+              createdAt: c.createdAt.toISOString(),
+              clientName: c.client?.name || 'Pemohon Umum',
+              clientEmail: c.client?.email || '',
+              consultantName: c.consultant?.user?.name || 'Belum ditugaskan',
+              documentsCount: c.documents.length,
+              actionHref:
+                c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS'
+                  ? '/sekretaris/verifikasi'
+                  : c.status === 'SELESAI'
+                  ? '/sekretaris/dossier'
+                  : '/sekretaris/gelar-kasus',
+              actionLabel:
+                c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS'
+                  ? 'Telaah Berkas Akhir'
+                  : c.status === 'SELESAI'
+                  ? 'Buka Dossier'
+                  : 'Validasi Berkas',
+            }))}
+            groupByUser={true}
+            emptyMessage="Belum ada perkara tercatat pada Buku Induk Registrasi."
+          />
         </div>
       </div>
     </div>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import FileActionButtons from '../../../src/components/FileActionButtons';
 import {
   GraduationCap,
   Scale,
@@ -15,9 +16,15 @@ import {
   AlertCircle,
   ExternalLink
 } from 'lucide-react';
+import DashboardChartSection from '../../../src/components/DashboardChartSection';
+import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 
 export default function ParalegalDashboardClient({ cases, user }) {
   const [selectedCase, setSelectedCase] = useState(null);
+  const completedCount = cases.filter((c) => c.status === 'SELESAI').length;
+  const activeCount = Math.max(0, cases.length - completedCount);
+  const totalHearings = cases.reduce((sum, c) => sum + (c.hearings?.length || 0), 0);
+  const totalDocs = cases.reduce((sum, c) => sum + (c.documents?.length || 0), 0);
 
   const statusBadge = (st) => {
     switch (st) {
@@ -50,154 +57,100 @@ export default function ParalegalDashboardClient({ cases, user }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
           <GraduationCap size={22} color="#93c5fd" />
           <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#93c5fd' }}>
-            Klinik Hukum & Laboratorium Kemahiran Hukum STHM
+            Portal Paralegal Tersertifikasi LKBH STHM
           </span>
         </div>
         <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px', fontFamily: 'Space Grotesk' }}>
-          Selamat Datang, {user?.name || 'Mahasiswa Praktikan'}
+          Selamat Datang, {user?.name || 'Paralegal Tersertifikasi'}
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#e0e7ff', maxWidth: 650, lineHeight: 1.5 }}>
-          Ruang kerja asistensi advokasi, penelaahan alat bukti, dan pendampingan sidang pengadilan sesuai SOP Klinik Hukum Edukasi (Lampiran C & D).
+        <p style={{ margin: 0, fontSize: 13, color: '#e0e7ff', maxWidth: 680, lineHeight: 1.5 }}>
+          Ruang kerja paralegal tersertifikasi (tenaga bantuan hukum non-sarjana yang memiliki sertifikasi hukum sah dan pengetahuan hukum) untuk asistensi advokasi, penelaahan alat bukti, dan pendampingan sidang di bawah supervisi advokat LKBH STHM.
         </p>
       </div>
 
-      {/* Metrics */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 16 }}>
-          <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Perkara Asistensi Aktif</span>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#1e3a8a', marginTop: 6 }}>
-            {cases.length} Perkara
-          </div>
-        </div>
+      {/* Chart.js Metrics */}
+      <DashboardChartSection
+        title="Ringkasan Aktivitas Asistensi Paralegal"
+        charts={[
+          {
+            title: 'Aktivitas Asistensi Paralegal Tersertifikasi',
+            type: 'bar',
+            labels: ['Kasus Aktif', 'Kasus Selesai', 'Agenda Sidang', 'Berkas Perkara'],
+            values: [activeCount, completedCount, totalHearings, totalDocs],
+            colors: ['#1d4ed8', '#16a34a', '#d97706', '#7c3aed'],
+          },
+        ]}
+        highlights={[
+          { label: 'Perkara Asistensi', value: cases.length, accent: '#1e3a8a' },
+          { label: 'Agenda Sidang', value: totalHearings, accent: '#d97706' },
+          { label: 'Status Sertifikasi', value: 'Aktif', accent: '#15803d' },
+        ]}
+      />
 
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 16 }}>
-          <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Jadwal Sidang & Agenda</span>
-          <div style={{ fontSize: 24, fontWeight: 800, color: '#d97706', marginTop: 6 }}>
-            {cases.reduce((sum, c) => sum + (c.hearings?.length || 0), 0)} Agenda
-          </div>
-        </div>
-
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 16 }}>
-          <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Status Magang Klinik</span>
-          <div style={{ fontSize: 16, fontWeight: 700, color: '#15803d', marginTop: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <CheckCircle2 size={18} /> Aktif Terverifikasi
-          </div>
-        </div>
-      </div>
-
-      {/* Case List */}
-      <h2 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 16px', fontFamily: 'Space Grotesk' }}>
+      {/* Case List — 2-level Grouped by Client */}
+      <h2 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 14px', fontFamily: 'Space Grotesk' }}>
         Daftar Perkara yang Ditugaskan
       </h2>
 
-      {cases.length === 0 ? (
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 36, textAlign: 'center' }}>
-          <Scale size={36} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
-          <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700 }}>Belum Ada Perkara yang Ditugaskan</h3>
-          <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-            Kepala LKBH atau Advokat Publik akan menugaskan Anda ke perkara baru melalui Surat Perintah Asistensi.
-          </p>
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          {cases.map((c) => {
-            const badge = statusBadge(c.status);
-            return (
-              <div
-                key={c.id}
-                style={{
-                  background: '#fff',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 10,
-                  padding: 20,
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'flex-start',
-                  flexWrap: 'wrap',
-                  gap: 16
-                }}
-              >
-                <div style={{ flex: '1 1 500px' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--olive, #3b4a2e)', background: '#f5f7f2', padding: '2px 8px', borderRadius: 4 }}>
-                      {c.code}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: 11,
-                        fontWeight: 700,
-                        backgroundColor: badge.bg,
-                        color: badge.color,
-                        padding: '2px 8px',
-                        borderRadius: 4
-                      }}
-                    >
-                      {badge.label}
-                    </span>
-                    <span style={{ fontSize: 12, color: '#64748b' }}>
-                      Kategori: <strong>{c.category}</strong>
-                    </span>
-                  </div>
-
-                  <h3 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 8px' }}>{c.title}</h3>
-
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 12, color: '#475569' }}>
-                    <div>
-                      Klien: <strong>{c.client?.name}</strong> ({c.client?.phone || '-'})
-                    </div>
-                    {c.consultant && (
-                      <div>
-                        Advokat Pembimbing: <strong>{c.consultant.user.name}</strong>
-                      </div>
-                    )}
-                    <div>
-                      Dokumen Terlampir: <strong>{c.documents?.length || 0} Berkas</strong>
-                    </div>
-                  </div>
-                </div>
-
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                  <button
-                    onClick={() => setSelectedCase(c)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      background: '#f8fafc',
-                      border: '1px solid #cbd5e1',
-                      padding: '8px 14px',
-                      borderRadius: 6,
-                      fontSize: 13,
-                      fontWeight: 600,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    <Eye size={15} /> Telaah Berkas ({c.documents?.length || 0})
-                  </button>
-
-                  <Link
-                    href="/paralegal/observasi"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      background: 'var(--olive, #3b4a2e)',
-                      color: '#fff',
-                      textDecoration: 'none',
-                      padding: '8px 14px',
-                      borderRadius: 6,
-                      fontSize: 13,
-                      fontWeight: 600
-                    }}
-                  >
-                    <Calendar size={15} /> Catatan Sidang
-                  </Link>
-                </div>
+      <GroupedCaseAccordion
+        cases={cases}
+        groupByUser={true}
+        pendingMode="PARALEGAL"
+        emptyMessage="Belum ada perkara yang ditugaskan kepada Anda."
+        renderRightSummary={(c) => `${c.documents?.length || 0} Berkas`}
+        renderDetail={(c) => {
+          const pdfUrl = c.powerOfAttorneyUrl
+            ? c.powerOfAttorneyUrl.startsWith('/') || c.powerOfAttorneyUrl.startsWith('http')
+              ? c.powerOfAttorneyUrl
+              : `/${c.powerOfAttorneyUrl}`
+            : '';
+          return (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 12, color: '#475569' }}>
+                <div>Klien: <strong>{c.client?.name}</strong> ({c.client?.phone || '-'})</div>
+                {c.consultant && <div>Advokat Pembimbing: <strong>{c.consultant.user.name}</strong></div>}
+                <div>Dokumen: <strong>{c.documents?.length || 0} Berkas</strong></div>
               </div>
-            );
-          })}
-        </div>
-      )}
+              {pdfUrl && (
+                <details style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 8, padding: '8px 12px' }}>
+                  <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#15803d', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    <span>Preview PDF Surat Perintah / Surat Kuasa ({c.sprinNumber || 'SPRIN'})</span>
+                    <FileActionButtons
+                      fileUrl={pdfUrl}
+                      fileName={`Surat_Tugas_${c.sprinNumber || c.code}.pdf`}
+                      previewLabel="Preview Layar Penuh"
+                      downloadLabel="Unduh PDF"
+                      variant="green"
+                    />
+                  </summary>
+                  <div style={{ marginTop: 10 }}>
+                    <iframe
+                      src={pdfUrl}
+                      title={`Surat Tugas ${c.code}`}
+                      style={{ width: '100%', height: 280, border: '1px solid #bbf7d0', borderRadius: 8, background: '#fff' }}
+                    />
+                  </div>
+                </details>
+              )}
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                <button
+                  type="button"
+                  onClick={() => setSelectedCase(c)}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1px solid #cbd5e1', padding: '7px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                >
+                  <Eye size={14} /> Telaah Berkas ({c.documents?.length || 0})
+                </button>
+                <Link
+                  href="/paralegal/observasi"
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--olive, #3b4a2e)', color: '#fff', textDecoration: 'none', padding: '7px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}
+                >
+                  <Calendar size={14} /> Catatan Sidang
+                </Link>
+              </div>
+            </div>
+          );
+        }}
+      />
 
       {/* Modal Telaah Berkas */}
       {selectedCase && (
@@ -282,22 +235,11 @@ export default function ParalegalDashboardClient({ cases, user }) {
                       </div>
                     </div>
 
-                    <a
-                      href={doc.fileUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        color: 'var(--olive, #3b4a2e)',
-                        textDecoration: 'none'
-                      }}
-                    >
-                      <Download size={14} /> Unduh
-                    </a>
+                    <FileActionButtons
+                      docId={doc.id}
+                      fileUrl={doc.fileUrl}
+                      fileName={doc.fileName}
+                    />
                   </div>
                 ))}
               </div>

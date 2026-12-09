@@ -3,6 +3,9 @@ import Link from 'next/link';
 import { Eye } from 'lucide-react';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
+import DashboardChartSection from '../../../src/components/DashboardChartSection';
+import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
+import CaseStepper from '../../../src/components/CaseStepper';
 
 const SERVICE_LABELS = {
   KONSULTASI_HUKUM: 'Konsultasi Hukum',
@@ -17,9 +20,9 @@ function statusBadge(status) {
   const map = {
     DIAJUKAN: { label: 'Diajukan', bg: '#fef3c7', color: '#92400e' },
     DIVERIFIKASI: { label: 'Diverifikasi', bg: '#dbeafe', color: '#1e40af' },
-    DITUGASKAN: { label: 'Ditugaskan', bg: '#dcfce7', color: '#166534' },
+    DITUGASKAN: { label: 'Penugasan Advokat/Penasehat', bg: '#dcfce7', color: '#166534' },
     PROSES: { label: 'Proses', bg: '#dbeafe', color: '#1e40af' },
-    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: '#fef3c7', color: '#92400e' },
+    MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#fee2e2', color: '#991b1b' },
     MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Berkas', bg: '#fff7ed', color: '#c2410c' },
     SELESAI: { label: 'Selesai', bg: '#dcfce7', color: '#166534' },
     DITOLAK: { label: 'Ditolak', bg: '#fee2e2', color: '#991b1b' },
@@ -35,6 +38,7 @@ export default async function CustomerDashboardPage() {
     where: { clientId: user.id },
     include: {
       consultant: { include: { user: { select: { name: true } } } },
+      clientRating: true,
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -42,6 +46,7 @@ export default async function CustomerDashboardPage() {
   const countByStatus = {
     active: cases.filter((c) => !['SELESAI', 'DITOLAK'].includes(c.status)).length,
     completed: cases.filter((c) => c.status === 'SELESAI').length,
+    rejected: cases.filter((c) => c.status === 'DITOLAK').length,
     total: cases.length,
   };
 
@@ -64,88 +69,83 @@ export default async function CustomerDashboardPage() {
         </Link>
       </div>
 
-      {/* Summary cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 16, marginBottom: 28 }}>
-        {[
-          { label: 'Total Kasus', value: countByStatus.total, accent: '#3b4a2e' },
+      {/* Chart.js Summary */}
+      <DashboardChartSection
+        title="Ringkasan Permohonan Bantuan Hukum"
+        charts={[
+          {
+            title: 'Status Permohonan Anda',
+            type: 'doughnut',
+            labels: ['Aktif Diproses', 'Selesai', 'Ditolak'],
+            values: [countByStatus.active, countByStatus.completed, countByStatus.rejected],
+            colors: ['#2563eb', '#16a34a', '#dc2626'],
+          },
+        ]}
+        highlights={[
+          { label: 'Total Pengajuan', value: countByStatus.total, accent: '#3b4a2e' },
           { label: 'Kasus Aktif', value: countByStatus.active, accent: '#1e40af' },
           { label: 'Selesai', value: countByStatus.completed, accent: '#166534' },
-        ].map((card) => (
-          <div key={card.label} style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: '20px 24px' }}>
-            <p style={{ fontSize: 13, color: '#657068', marginBottom: 4 }}>{card.label}</p>
-            <p style={{ fontSize: 28, fontWeight: 700, color: card.accent }}>{card.value}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      />
 
-      {/* Cases table */}
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f0f0' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 600 }}>Daftar Kasus</h2>
+      {/* Cases list — langsung terbuka beserta Timeline progres (tanpa dropdown) */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <h2 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Kasus Saya ({cases.length})</h2>
+          <span style={{ fontSize: 12, color: '#64748b' }}>Seluruh perkara dan alur perkembangan tampil langsung di bawah ini</span>
         </div>
+
         {cases.length === 0 ? (
-          <div style={{ padding: 40, textAlign: 'center', color: '#657068' }}>
-            <p style={{ marginBottom: 12 }}>Anda belum memiliki kasus.</p>
-            <Link href="/customer/pengajuan" style={{ color: 'var(--primary, #3b4a2e)', fontWeight: 600 }}>
-              Ajukan layanan pertama Anda →
-            </Link>
+          <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 36, textAlign: 'center', color: '#64748b', fontSize: 13 }}>
+            Anda belum memiliki pengajuan perkara. Klik <strong>+ Ajukan Layanan Baru</strong> untuk memulai.
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead style={{ background: '#f9fafb' }}>
-              <tr>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Kode Kasus</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Jenis Layanan</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Status</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Tanggal Diajukan</th>
-                <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Konsultan</th>
-                <th style={{ textAlign: 'right', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cases.map((item) => {
-                const badge = statusBadge(item.status);
-                return (
-                  <tr key={item.id} style={{ borderTop: '1px solid #f0f0f0' }}>
-                    <td style={{ padding: '14px 16px' }}>
-                      <Link href={`/customer/kasus/${item.id}`} style={{ color: 'var(--primary, #3b4a2e)', fontWeight: 600, textDecoration: 'none' }}>
-                        {item.code}
-                      </Link>
-                    </td>
-                    <td style={{ padding: '14px 16px', fontSize: 14 }}>
-                      {item.serviceType ? (SERVICE_LABELS[item.serviceType] || item.serviceType) : (
-                        <span style={{ color: '#92400e', background: '#fef3c7', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontWeight: 600 }}>
-                          Menunggu Rapat LBH
-                        </span>
-                      )}
-                    </td>
-                    <td style={{ padding: '14px 16px' }}>
-                      <span style={{ padding: '4px 10px', borderRadius: 999, background: badge.bg, color: badge.color, fontSize: 12, fontWeight: 500 }}>
-                        {badge.label}
+          cases.map((c) => {
+            const badge = statusBadge(c.status);
+            const hasRating = Boolean(c.clientRating);
+            return (
+              <div key={c.id} style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 20 }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: '#3b4a2e', background: '#f5f7f2', padding: '2px 8px', borderRadius: 5 }}>
+                        {c.code}
                       </span>
-                    </td>
-                    <td style={{ padding: '14px 16px', fontSize: 14, color: '#657068' }}>
-                      {new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
-                    </td>
-                    <td style={{ padding: '14px 16px', fontSize: 14 }}>{item.consultant?.user?.name || '-'}</td>
-                    <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                      <Link 
-                        href={`/customer/kasus/${item.id}`}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 6,
-                          padding: '6px 12px', borderRadius: 6, border: '1px solid #d1d5db',
-                          background: '#fff', color: '#374151', fontSize: 13, fontWeight: 500,
-                          textDecoration: 'none', transition: 'all 0.2s', cursor: 'pointer'
-                        }}
+                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 9px', borderRadius: 999, background: badge.bg, color: badge.color }}>
+                        {c.status === 'SELESAI' && hasRating ? 'Selesai ✓' : badge.label}
+                      </span>
+                      <span style={{ fontSize: 11.5, color: '#64748b' }}>
+                        Diajukan {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(c.createdAt))}
+                      </span>
+                    </div>
+                    <h3 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: '#0f172a' }}>{c.title}</h3>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {c.status === 'SELESAI' && !hasRating && (
+                      <Link
+                        href="/customer/rating"
+                        style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 7, background: '#d97706', color: '#fff', fontSize: 12, fontWeight: 700, textDecoration: 'none' }}
                       >
-                        <Eye size={14} /> Lihat Detail
+                        Isi Rating Kepuasan
                       </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                    )}
+                    <Link
+                      href={`/customer/kasus/${c.id}`}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 7, border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f172a', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}
+                    >
+                      <Eye size={14} /> Buka Detail & Dokumen
+                    </Link>
+                  </div>
+                </div>
+
+                <CaseStepper
+                  status={c.status}
+                  hasRating={hasRating}
+                  consultant={c.consultant ? { name: c.consultant.user.name, type: c.consultant.type } : null}
+                />
+              </div>
+            );
+          })
         )}
       </div>
     </div>

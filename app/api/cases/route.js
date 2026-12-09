@@ -1,11 +1,20 @@
 import { prisma } from '../../../lib/prisma';
 import { createCaseSchema, wizardCaseSchema, readJsonBody } from '../../../lib/validators';
 import { requireRole } from '../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES, OVERSIGHT_ROLES, isAdvocateRole } from '../../../lib/roles';
 
 export async function GET() {
-  const auth = await requireRole(['CUSTOMER', 'CONSULTANT', 'ADMIN']);
+  const auth = await requireRole(['CUSTOMER', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES, ...OVERSIGHT_ROLES, 'SEKRETARIS']);
   if (auth.error) return auth.error;
-  const where = auth.user.role === 'CUSTOMER' ? { clientId: auth.user.id } : auth.user.role === 'CONSULTANT' ? { consultant: { userId: auth.user.id } } : {};
+  const where =
+    auth.user.role === 'CUSTOMER'
+      ? { clientId: auth.user.id }
+      : isAdvocateRole(auth.user.role)
+        ? {
+            consultant: { userId: auth.user.id },
+            status: { in: ['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'] },
+          }
+        : {};
   const cases = await prisma.case.findMany({
     where,
     include: {
@@ -53,14 +62,14 @@ export async function POST(request) {
       // 1. Generate unique case code
       const code = await generateCaseCode(tx);
 
-      // 2. Create Case (without initial consultant & serviceType decided later in LBH meeting)
-      const isProBono = Boolean(data.isProBono);
+      // 2. Create Case — seluruh layanan LKBH STHM bersifat Pro Bono (Cuma-Cuma) sesuai AD/ART
+      const isProBono = true;
       const caseRecord = await tx.case.create({
         data: {
           code,
           title: data.title,
           description: data.description,
-          serviceType: data.serviceType || (isProBono ? 'PRO_BONO' : null),
+          serviceType: data.serviceType || 'PRO_BONO',
           isProBono,
           clientId: auth.user.id,
           consultantId: null, // Konsultan akan ditentukan oleh Admin setelah rapat & Legal Opinion
@@ -68,9 +77,9 @@ export async function POST(request) {
         },
       });
 
-      // 3. Notify all admins
+      // 3. Notify Kepala LKBH, Sekretaris & Dewan Pengawas (SOP-01)
       const admins = await tx.user.findMany({
-        where: { role: 'ADMIN' },
+        where: { role: { in: ['KEPALA_LKBH', 'SEKRETARIS', 'PENGAWAS'] }, isActive: true },
         select: { id: true },
       });
       if (admins.length > 0) {

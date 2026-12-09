@@ -1,7 +1,10 @@
 import { prisma } from '../../../lib/prisma';
+import { getSessionUser } from '../../../lib/auth';
 import BendaharaDashboardClient from './BendaharaDashboardClient';
 
 export default async function BendaharaDashboardPage() {
+  const user = await getSessionUser();
+  const readOnly = user?.role !== 'BENDAHARA';
   const records = await prisma.financialRecord.findMany({
     orderBy: { date: 'desc' },
   });
@@ -22,6 +25,7 @@ export default async function BendaharaDashboardPage() {
   return (
     <BendaharaDashboardClient
       initialRecords={serializedRecords}
+      readOnly={readOnly}
       summary={{
         totalIncome,
         totalExpense,

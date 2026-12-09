@@ -2,6 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { CONSULTANT_DIVISIONS, CONSULTANT_DIVISION_LABELS } from '../../lib/roles';
+import {
+  filterSafeTextInput,
+  filterSafeEmailInput,
+  validateSafeText,
+  validateSafeEmail,
+  showValidationAlert,
+} from '../../lib/inputSanitizer';
 
 const specializationOptions = [
   'KONSULTASI_HUKUM',
@@ -16,6 +24,7 @@ export default function AdminConsultantCreateForm() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [division, setDivision] = useState('LITIGASI');
   const [type, setType] = useState('PENGACARA_PUBLIK');
   const [bio, setBio] = useState('');
   const [specialization, setSpecialization] = useState([]);
@@ -29,13 +38,25 @@ export default function AdminConsultantCreateForm() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    setSaving(true);
     setMessage('');
+
+    const nameErr = validateSafeText(name, { label: 'Nama konsultan', minLength: 3 });
+    const emailErr = validateSafeEmail(email, { label: 'Email konsultan' });
+    const bioErr = validateSafeText(bio, { label: 'Bio konsultan', minLength: 10, required: false });
+    if (nameErr || emailErr || bioErr) {
+      const m = nameErr || emailErr || bioErr;
+      showValidationAlert(m);
+      setMessage(m);
+      return;
+    }
+
+    setSaving(true);
 
     try {
       const formData = new FormData();
       formData.set('name', name);
       formData.set('email', email);
+      formData.set('division', division);
       formData.set('type', type);
       formData.set('bio', bio);
       formData.set('specialization', JSON.stringify(specialization));
@@ -61,14 +82,22 @@ export default function AdminConsultantCreateForm() {
     <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Tambah Konsultan Baru</h1>
       <p style={{ color: '#657068', marginBottom: 20 }}>Buat akun konsultan dan profil terkait dalam satu proses.</p>
-      <form onSubmit={handleSubmit} style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e5e7eb' }}>
+      <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e5e7eb' }}>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Nama</div>
-          <input value={name} onChange={(event) => setName(event.target.value)} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
+          <input value={name} onChange={(event) => setName(filterSafeTextInput(event.target.value, setMessage))} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Email</div>
-          <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
+          <input type="email" value={email} onChange={(event) => setEmail(filterSafeEmailInput(event.target.value, setMessage))} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
+        </label>
+        <label style={{ display: 'block', marginBottom: 12 }}>
+          <div style={{ fontWeight: 600, marginBottom: 6 }}>Kategori Divisi Konsultan / Advokat *</div>
+          <select value={division} onChange={(event) => setDivision(event.target.value)} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }}>
+            {CONSULTANT_DIVISIONS.map((div) => (
+              <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>
+            ))}
+          </select>
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Tipe</div>
@@ -79,7 +108,7 @@ export default function AdminConsultantCreateForm() {
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Bio</div>
-          <textarea value={bio} onChange={(event) => setBio(event.target.value)} rows={5} style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
+          <textarea value={bio} onChange={(event) => setBio(filterSafeTextInput(event.target.value, setMessage))} rows={5} style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Spesialisasi</div>
@@ -95,7 +124,16 @@ export default function AdminConsultantCreateForm() {
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Foto Profil</div>
           <input type="file" accept="image/*" onChange={(event) => setPhotoFile(event.target.files?.[0] || null)} />
         </label>
-        {message && <div style={{ marginBottom: 12, color: '#3b4a2e' }}>{message}</div>}
+        {message && (
+          <div style={{
+            marginBottom: 12, padding: '10px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600,
+            background: /berhasil/i.test(message) ? '#dcfce7' : '#fee2e2',
+            border: `1px solid ${/berhasil/i.test(message) ? '#86efac' : '#f87171'}`,
+            color: /berhasil/i.test(message) ? '#166534' : '#991b1b',
+          }}>
+            {message}
+          </div>
+        )}
         <button type="submit" disabled={saving} style={{ background: '#3b4a2e', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 16px', cursor: 'pointer' }}>
           {saving ? 'Menyimpan...' : 'Simpan Konsultan'}
         </button>

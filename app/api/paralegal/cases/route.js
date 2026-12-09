@@ -1,12 +1,13 @@
 import { prisma } from '../../../../lib/prisma';
 import { requireRole } from '../../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES } from '../../../../lib/roles';
 
 /**
  * GET /api/paralegal/cases
  * Mengambil daftar kasus yang dibantu oleh paralegal
  */
 export async function GET(request) {
-  const { user, error } = await requireRole(['PARALEGAL', 'CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole(['PARALEGAL', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const whereClause =
@@ -31,11 +32,11 @@ export async function GET(request) {
 
 /**
  * POST /api/paralegal/cases
- * Menugaskan paralegal / mahasiswa praktikan ke perkara
+ * Menugaskan paralegal tersertifikasi ke perkara
  * RBAC: ADMIN atau CONSULTANT
  */
 export async function POST(request) {
-  const { user, error } = await requireRole(['ADMIN', 'CONSULTANT']);
+  const { user, error } = await requireRole([...LEADERSHIP_ROLES, ...ADVOCATE_ROLES]);
   if (error) return error;
 
   const body = await request.json().catch(() => ({}));
@@ -43,6 +44,20 @@ export async function POST(request) {
 
   if (!caseId || !paralegalId) {
     return Response.json({ error: 'ID Kasus dan ID Paralegal wajib disediakan.' }, { status: 400 });
+  }
+
+  const caseCheck = await prisma.case.findUnique({
+    where: { id: caseId },
+    select: { id: true, powerOfAttorneyUrl: true, sprinNumber: true },
+  });
+  if (!caseCheck) {
+    return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
+  }
+  if (!caseCheck.powerOfAttorneyUrl) {
+    return Response.json(
+      { error: 'Akses penugasan terkunci. Menunggu Sekretaris mengunggah PDF Surat Perintah / Surat Kuasa terlebih dahulu.' },
+      { status: 400 }
+    );
   }
 
   const paralegalUser = await prisma.user.findFirst({
@@ -62,7 +77,7 @@ export async function POST(request) {
     },
   });
 
-  // Notifikasi ke mahasiswa praktikan
+  // Notifikasi ke paralegal tersertifikasi
   await prisma.notification.create({
     data: {
       userId: paralegalId,

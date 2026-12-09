@@ -1,8 +1,9 @@
 import { prisma } from '../../../../lib/prisma';
 import { requireRole } from '../../../../lib/auth';
+import { ADVOCATE_ROLES } from '../../../../lib/roles';
 
 export async function GET(request) {
-  const { user, error } = await requireRole(['CONSULTANT']);
+  const { user, error } = await requireRole(ADVOCATE_ROLES);
   if (error) return error;
 
   const profile = await prisma.consultantProfile.findUnique({

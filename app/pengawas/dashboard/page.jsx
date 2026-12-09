@@ -8,6 +8,7 @@ export default async function PengawasDashboardPage() {
       consultant: { include: { user: { select: { name: true } } } },
       paralegal: { select: { name: true } },
       documents: { select: { id: true, fileType: true, fileName: true } },
+      expenses: { select: { id: true, receiptUrl: true } },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -27,6 +28,30 @@ export default async function PengawasDashboardPage() {
     else if (r.type === 'EXPENSE') totalExpense += r.amount;
   });
 
+  const clientRatings = await prisma.clientRating.findMany({
+    include: {
+      client: { select: { name: true } },
+      case: { select: { code: true, title: true } },
+    },
+    orderBy: { createdAt: 'desc' },
+  });
+
+  const ratingCount = clientRatings.length;
+  const averageRating =
+    ratingCount > 0
+      ? Number((clientRatings.reduce((acc, r) => acc + r.rating, 0) / ratingCount).toFixed(2))
+      : 0;
+
+  const serializedRatings = clientRatings.map((r) => ({
+    id: r.id,
+    rating: r.rating,
+    comment: r.comment || '',
+    createdAt: r.createdAt.toISOString(),
+    clientName: r.client?.name || 'Klien',
+    caseCode: r.case?.code || '-',
+    caseTitle: r.case?.title || '-',
+  }));
+
   const serializedCases = cases.map((c) => ({
     ...c,
     createdAt: c.createdAt.toISOString(),
@@ -43,8 +68,10 @@ export default async function PengawasDashboardPage() {
     totalIncome,
     totalExpense,
     netBalance: totalIncome - totalExpense,
+    ratingCount,
+    averageRating,
     sopCompliancePct: totalCases > 0 ? Math.round(((registeredCases + bagkCases + conflictCheckedCases) / (totalCases * 3)) * 100) : 100,
   };
 
-  return <PengawasDashboardClient metrics={metrics} cases={serializedCases} />;
+  return <PengawasDashboardClient metrics={metrics} cases={serializedCases} ratings={serializedRatings} />;
 }

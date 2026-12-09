@@ -1,28 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  GraduationCap,
-  Download,
-  Printer,
-  Building,
-  CheckCircle2,
-  FileSpreadsheet,
-  Users
-} from 'lucide-react';
+import { ArrowLeft, Printer } from 'lucide-react';
+import DashboardChartSection from '../../../src/components/DashboardChartSection';
 
 export default function LppmClient({ cases }) {
   const totalCases = cases.length;
   const closedCases = cases.filter((c) => c.isArchived || c.status === 'SELESAI').length;
+  const archivedCases = cases.filter((c) => c.isArchived).length;
   const paralegalAssisted = cases.filter((c) => c.assignedParalegalId).length;
 
-  // Breakdown per Category
-  const categoriesMap = {};
+  // Breakdown per jenis layanan / kategori pengabdian
+  const serviceMap = {};
   cases.forEach((c) => {
-    const cat = c.category || 'LAINNYA';
-    categoriesMap[cat] = (categoriesMap[cat] || 0) + 1;
+    const label = (c.serviceType || c.category || 'PRO_BONO').replaceAll('_', ' ');
+    serviceMap[label] = (serviceMap[label] || 0) + 1;
   });
+  const serviceLabels = Object.keys(serviceMap);
+  const serviceValues = Object.values(serviceMap);
 
   return (
     <div style={{ maxWidth: 1050, margin: '0 auto', padding: '24px 20px 80px' }}>
@@ -65,38 +60,30 @@ export default function LppmClient({ cases }) {
         </button>
       </div>
 
-      {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 18 }}>
-          <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Total Pengabdian Bantuan Hukum</span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#0f172a', marginTop: 8 }}>
-            {totalCases} Perkara
-          </div>
-          <div style={{ fontSize: 12, color: '#16a34a', marginTop: 4 }}>
-            Pro Bono bagi masyarakat kurang mampu
-          </div>
-        </div>
-
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 18 }}>
-          <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Penyelesaian Perkara & Inkracht</span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#15803d', marginTop: 8 }}>
-            {closedCases} Perkara
-          </div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
-            Telah tuntas & diterbitkan Berita Acara
-          </div>
-        </div>
-
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 18 }}>
-          <span style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Keterlibatan Praktik Mahasiswa</span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#2563eb', marginTop: 8 }}>
-            {paralegalAssisted} Perkara
-          </div>
-          <div style={{ fontSize: 12, color: '#64748b', marginTop: 4 }}>
-            Pemenuhan jam terbang Kemahiran Hukum
-          </div>
-        </div>
-      </div>
+      {/* Visualisasi Chart.js LPPM */}
+      <DashboardChartSection
+        title="Ringkasan Statistik Pengabdian Masyarakat (LPPM STHM)"
+        charts={[
+          {
+            title: 'Capaian Pengabdian & Praktik Klinik Hukum',
+            type: 'bar',
+            labels: ['Total Pengabdian', 'Selesai / Inkracht', 'Asistensi Paralegal', 'Terarsip Dossier'],
+            values: [totalCases, closedCases, paralegalAssisted, archivedCases],
+            colors: ['#0f172a', '#16a34a', '#2563eb', '#7c3aed'],
+          },
+          {
+            title: 'Distribusi Jenis Layanan Pengabdian',
+            type: 'doughnut',
+            labels: serviceLabels.length > 0 ? serviceLabels : ['Belum Ada Data'],
+            values: serviceValues.length > 0 ? serviceValues : [0],
+          },
+        ]}
+        highlights={[
+          { label: 'Total Pengabdian', value: `${totalCases} Perkara`, accent: '#0f172a' },
+          { label: 'Selesai / Inkracht', value: `${closedCases} Perkara`, accent: '#15803d' },
+          { label: 'Asistensi Paralegal', value: `${paralegalAssisted} Perkara`, accent: '#2563eb' },
+        ]}
+      />
 
       {/* Table of Disseminated Cases */}
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, overflow: 'hidden' }}>
@@ -111,7 +98,7 @@ export default function LppmClient({ cases }) {
                 <th style={{ padding: '10px 14px', fontWeight: 600 }}>No. Registrasi</th>
                 <th style={{ padding: '10px 14px', fontWeight: 600 }}>Judul Perkara & Bidang</th>
                 <th style={{ padding: '10px 14px', fontWeight: 600 }}>Advokat Pembimbing</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Mahasiswa Asisten</th>
+                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Paralegal Asisten</th>
                 <th style={{ padding: '10px 14px', fontWeight: 600, textAlign: 'center' }}>No. Dossier</th>
               </tr>
             </thead>
@@ -123,7 +110,9 @@ export default function LppmClient({ cases }) {
                   </td>
                   <td style={{ padding: '10px 14px' }}>
                     <div style={{ fontWeight: 600, color: '#0f172a' }}>{c.title}</div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>Kategori: {c.category}</div>
+                    <div style={{ fontSize: 11, color: '#64748b' }}>
+                      Layanan: {(c.serviceType || c.category || 'PRO_BONO').replaceAll('_', ' ')}
+                    </div>
                   </td>
                   <td style={{ padding: '10px 14px', color: '#334155' }}>
                     {c.consultant ? c.consultant.user.name : '-'}
