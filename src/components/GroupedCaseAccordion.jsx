@@ -276,7 +276,7 @@ export default function GroupedCaseAccordion({
                     {getUserEmail(item) && <div style={{ fontSize: 11, color: '#64748b' }}>{getUserEmail(item)}</div>}
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Konsultan / Advokat</div>
+                    <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Petugas</div>
                     <div style={{ fontWeight: 600, color: '#0f172a' }}>{getConsultantName(item)}</div>
                   </div>
                   <div>

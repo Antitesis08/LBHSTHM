@@ -185,10 +185,10 @@ export default function UserActions({ user }) {
               {isAdvocateRole(editRole) && (
                 <>
                   <div style={{ height: 1, background: '#e5e7eb', margin: '8px 0' }} />
-                  <p style={{ fontWeight: 600, fontSize: 14 }}>Profil Konsultan / Advokat</p>
+                  <p style={{ fontWeight: 600, fontSize: 14 }}>Profil Petugas</p>
 
                   <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
-                    Kategori Divisi Konsultan
+                    Kategori Divisi Petugas
                     <select name="division" defaultValue={user.consultantProfile?.division || 'NON_LITIGASI'} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }}>
                       {CONSULTANT_DIVISIONS.map((div) => (
                         <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>

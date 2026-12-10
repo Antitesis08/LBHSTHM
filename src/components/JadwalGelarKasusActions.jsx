@@ -306,8 +306,8 @@ export default function JadwalGelarKasusActions({
         </div>
       )}
 
-      {/* KEPALA LKBH: Tombol Hapus Jadwal Gelar Kasus (ikut terhapus di seluruh pejabat) */}
-      {role === 'KEPALA_LKBH' && (
+      {/* KEPALA LKBH: Tombol Hapus hanya tampil jika Legal Opinion belum keluar */}
+      {role === 'KEPALA_LKBH' && !loFileUrl && stage !== 'GELAR_KASUS_SELESAI' && (
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button
             type="button"

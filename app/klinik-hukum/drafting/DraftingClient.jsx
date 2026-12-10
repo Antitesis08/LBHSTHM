@@ -14,7 +14,7 @@ const DRAFT_TYPES = [
 ];
 
 const STATUS_BADGE = {
-  MENUNGGU_EVALUASI: { label: 'Menunggu Evaluasi Advokat', bg: '#fef3c7', color: '#92400e' },
+  MENUNGGU_EVALUASI: { label: 'Menunggu Evaluasi Petugas', bg: '#fef3c7', color: '#92400e' },
   REVISI: { label: 'Perlu Revisi', bg: '#fee2e2', color: '#991b1b' },
   DISETUJUI: { label: 'Disetujui Pembimbing', bg: '#dcfce7', color: '#166534' },
 };
@@ -47,7 +47,7 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan draf.');
       setDrafts((prev) => [data.draft, ...prev]);
       setForm({ caseId: '', draftType: 'LEGAL_OPINION', title: '', content: '' });
-      showMsg('Draf berhasil dikirim untuk evaluasi Advokat Pembimbing.');
+      showMsg('Draf berhasil dikirim untuk evaluasi Petugas Pembimbing.');
     } catch (err) {
       showMsg(`Gagal: ${err.message}`);
     } finally {
@@ -82,10 +82,10 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
           SOP-KH-03, SOP-KH-04 & SOP-KH-05 · Legal Research, Drafting & Evaluasi
         </span>
         <h1 style={{ fontSize: 22, fontWeight: 800, margin: '6px 0 4px', fontFamily: 'Space Grotesk' }}>
-          Penyusunan Draf Hukum & Lembar Evaluasi Advokat Pembimbing
+          Penyusunan Draf Hukum & Lembar Evaluasi Petugas Pembimbing
         </h1>
         <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-          Ruang penyusunan Resume Kasus Awal, Draf Legal Opinion, Somasi, Kontrak, Materi Mediasi, hingga Draf Dokumen Persidangan di bawah supervisi dan koreksi Advokat Pembimbing.
+          Ruang penyusunan Resume Kasus Awal, Draf Legal Opinion, Somasi, Kontrak, Materi Mediasi, hingga Draf Dokumen Persidangan di bawah supervisi dan koreksi Petugas Pembimbing.
         </p>
       </div>
 
@@ -148,7 +148,7 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
                 </p>
                 {d.evaluationNotes && (
                   <div style={{ marginTop: 8, padding: 10, borderRadius: 8, background: '#eff6ff', border: '1px solid #bfdbfe', fontSize: 12.5, color: '#1e3a8a' }}>
-                    <strong>Lembar Evaluasi ({d.evaluatorName || 'Advokat Pembimbing'}):</strong> {d.evaluationNotes}
+                    <strong>Lembar Evaluasi ({d.evaluatorName || 'Petugas Pembimbing'}):</strong> {d.evaluationNotes}
                   </div>
                 )}
                 {canEvaluate && (
@@ -163,7 +163,7 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
                       className="button outline"
                       style={{ fontSize: 12, padding: '6px 12px' }}
                     >
-                      Isi Lembar Evaluasi Advokat
+                      Isi Lembar Evaluasi Petugas
                     </button>
                   </div>
                 )}

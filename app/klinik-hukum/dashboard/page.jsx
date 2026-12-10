@@ -84,7 +84,7 @@ export default async function KlinikHukumDashboardPage() {
     {
       code: 'SOP-KH-03 & 04',
       title: 'Analisis Gelar Kasus & Legal Drafting',
-      desc: 'Resume Kasus Awal, draf Legal Opinion, Somasi, Kontrak, materi Mediasi, draf sidang & Lembar Evaluasi Advokat.',
+      desc: 'Resume Kasus Awal, draf Legal Opinion, Somasi, Kontrak, materi Mediasi, draf sidang & Lembar Evaluasi Petugas.',
       href: '/klinik-hukum/drafting',
       count: `${draftCount} Draf`,
       color: '#7c3aed',
@@ -135,7 +135,7 @@ export default async function KlinikHukumDashboardPage() {
           Portal Divisi Klinik Hukum LKBH STHM
         </h1>
         <p style={{ margin: 0, fontSize: 13, color: '#e2e8f0', maxWidth: 780, lineHeight: 1.55 }}>
-          Selamat datang, <strong>{user?.name}</strong>. Seluruh 5 pilar operasional dan 7 prosedur baku (SOP-KH-01 s.d. SOP-KH-07) Klinik Hukum terintegrasi di sini untuk pembinaan mahasiswa praktikan STHM di bawah supervisi Advokat Publik & Pengurus LKBH.
+          Selamat datang, <strong>{user?.name}</strong>. Seluruh 5 pilar operasional dan 7 prosedur baku (SOP-KH-01 s.d. SOP-KH-07) Klinik Hukum terintegrasi di sini untuk pembinaan mahasiswa praktikan STHM di bawah supervisi Petugas & Pengurus LKBH.
         </p>
       </div>
 

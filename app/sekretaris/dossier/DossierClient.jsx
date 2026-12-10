@@ -130,6 +130,10 @@ export default function DossierClient({ cases }) {
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, color: '#15803d', fontWeight: 700 }}>
                     <CheckCircle2 size={16} /> Terarsip ({c.dossierNumber})
                   </span>
+                ) : !c.isAnonymized ? (
+                  <span style={{ fontSize: 12, fontWeight: 700, padding: '6px 10px', borderRadius: 6, background: '#fffbeb', border: '1px solid #f59e0b', color: '#92400e' }}>
+                    Terkunci — Menunggu Anonimisasi oleh Mahasiswa Praktikan / Klinik Hukum (SOP-KH-07)
+                  </span>
                 ) : (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                     <input

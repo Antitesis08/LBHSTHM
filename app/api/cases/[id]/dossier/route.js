@@ -17,11 +17,19 @@ export async function POST(request, { params }) {
 
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { client: true },
+    include: { client: true, clinicLppmReport: true },
   });
 
   if (!caseRecord) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
+  }
+
+  // Gerbang strict: wajib sudah dianonimisasi oleh Mahasiswa Praktikan / Divisi Klinik Hukum (SOP-KH-07)
+  if (!caseRecord.clinicLppmReport) {
+    return Response.json(
+      { error: 'Pengarsipan Dossier terkunci. Perkara wajib melalui proses Anonimisasi (SOP-KH-07) oleh Mahasiswa Praktikan / Divisi Klinik Hukum terlebih dahulu.' },
+      { status: 400 }
+    );
   }
 
   const dossierNumber = (body.dossierNumber || '').toString().trim();

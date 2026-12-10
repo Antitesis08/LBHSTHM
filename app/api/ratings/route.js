@@ -6,6 +6,7 @@ export async function GET() {
   const { user, error } = await requireRole([
     'CUSTOMER',
     'SEKRETARIS',
+    'PENASIHAT',
     ...SYSTEM_ADMIN_ROLES,
     ...LEADERSHIP_ROLES,
     ...OVERSIGHT_ROLES,
@@ -48,21 +49,22 @@ export async function POST(request) {
 
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    select: { id: true, clientId: true },
+    select: { id: true, clientId: true, status: true, clientRating: { select: { id: true } } },
   });
   if (!caseRecord || caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Perkara tidak ditemukan atau bukan milik Anda.' }, { status: 403 });
   }
+  if (caseRecord.status !== 'SELESAI') {
+    return Response.json({ error: 'Rating hanya dapat diisi setelah seluruh proses perkara selesai.' }, { status: 400 });
+  }
+  if (caseRecord.clientRating) {
+    return Response.json({ error: 'Anda sudah memberikan penilaian untuk perkara ini.' }, { status: 409 });
+  }
 
-  const saved = await prisma.clientRating.upsert({
-    where: { caseId },
-    create: {
+  const saved = await prisma.clientRating.create({
+    data: {
       caseId,
       clientId: user.id,
-      rating,
-      comment: comment || null,
-    },
-    update: {
       rating,
       comment: comment || null,
     },
@@ -71,15 +73,15 @@ export async function POST(request) {
     },
   });
 
-  // Kirim notifikasi ke Super Admin saat rating kepuasan klien masuk
-  const superAdmins = await prisma.user.findMany({
-    where: { role: 'SUPER_ADMIN', isActive: true },
+  // Kirim notifikasi ke Super Admin, Dewan Pengawas, dan Penasehat saat rating kepuasan klien masuk
+  const recipients = await prisma.user.findMany({
+    where: { role: { in: ['SUPER_ADMIN', 'PENGAWAS', 'PENASIHAT'] }, isActive: true },
     select: { id: true },
   });
-  if (superAdmins.length > 0) {
+  if (recipients.length > 0) {
     await prisma.notification.createMany({
-      data: superAdmins.map((sa) => ({
-        userId: sa.id,
+      data: recipients.map((u) => ({
+        userId: u.id,
         title: `Rating Kepuasan Baru [${saved.case?.code || caseId}]`,
         body: `${user.name} memberikan rating ${rating}/5 bintang.${comment ? ` Komentar: "${comment.slice(0, 120)}"` : ''}`,
       })),

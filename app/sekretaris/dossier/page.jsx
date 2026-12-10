@@ -11,6 +11,7 @@ export default async function DossierPage() {
       consultant: { include: { user: { select: { name: true } } } },
       documents: true,
       hearings: true,
+      clinicLppmReport: { select: { id: true, anonymizedCode: true } },
     },
     orderBy: { updatedAt: 'desc' },
   });
@@ -20,6 +21,8 @@ export default async function DossierPage() {
     createdAt: c.createdAt.toISOString(),
     updatedAt: c.updatedAt.toISOString(),
     archivedAt: c.archivedAt ? c.archivedAt.toISOString() : null,
+    isAnonymized: Boolean(c.clinicLppmReport),
+    anonymizedCode: c.clinicLppmReport?.anonymizedCode || null,
     documents: c.documents.map((d) => ({
       ...d,
       createdAt: d.createdAt.toISOString(),

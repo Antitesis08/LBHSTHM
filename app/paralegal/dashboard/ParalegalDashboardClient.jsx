@@ -33,7 +33,7 @@ export default function ParalegalDashboardClient({ cases, user }) {
       case 'SELESAI':
         return { label: 'Perkara Selesai', bg: '#f0fdf4', color: '#15803d' };
       case 'DITUGASKAN':
-        return { label: 'Advokat Ditugaskan', bg: '#fefce8', color: '#a16207' };
+        return { label: 'Petugas Ditugaskan', bg: '#fefce8', color: '#a16207' };
       case 'DIVERIFIKASI':
         return { label: 'Terverifikasi (LO Siap)', bg: '#faf5ff', color: '#7e22ce' };
       default:
@@ -64,7 +64,7 @@ export default function ParalegalDashboardClient({ cases, user }) {
           Selamat Datang, {user?.name || 'Paralegal Tersertifikasi'}
         </h1>
         <p style={{ margin: 0, fontSize: 13, color: '#e0e7ff', maxWidth: 680, lineHeight: 1.5 }}>
-          Ruang kerja paralegal tersertifikasi (tenaga bantuan hukum non-sarjana yang memiliki sertifikasi hukum sah dan pengetahuan hukum) untuk asistensi advokasi, penelaahan alat bukti, dan pendampingan sidang di bawah supervisi advokat LKBH STHM.
+          Ruang kerja paralegal tersertifikasi (tenaga bantuan hukum non-sarjana yang memiliki sertifikasi hukum sah dan pengetahuan hukum) untuk asistensi advokasi, penelaahan alat bukti, dan pendampingan sidang di bawah supervisi petugas LKBH STHM.
         </p>
       </div>
 
@@ -108,7 +108,7 @@ export default function ParalegalDashboardClient({ cases, user }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, fontSize: 12, color: '#475569' }}>
                 <div>Klien: <strong>{c.client?.name}</strong> ({c.client?.phone || '-'})</div>
-                {c.consultant && <div>Advokat Pembimbing: <strong>{c.consultant.user.name}</strong></div>}
+                {c.consultant && <div>Petugas Pembimbing: <strong>{c.consultant.user.name}</strong></div>}
                 <div>Dokumen: <strong>{c.documents?.length || 0} Berkas</strong></div>
               </div>
               {pdfUrl && (

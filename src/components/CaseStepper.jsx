@@ -7,7 +7,7 @@ const STEPS = [
   { key: 'DIAJUKAN', label: 'Diajukan' },
   { key: 'DIVERIFIKASI', label: 'Diverifikasi' },
   { key: 'MENUNGGU_LO_ST', label: 'Menunggu Legal Opinion dan Surat Tugas' },
-  { key: 'DITUGASKAN', label: 'Penugasan Advokat/Penasehat' },
+  { key: 'DITUGASKAN', label: 'Penugasan Petugas/Penasehat' },
   { key: 'PROSES', label: 'Dalam Proses' },
   { key: 'MENUNGGU_VERIFIKASI_SEKRETARIS', label: 'Verifikasi Berkas' },
   { key: 'SELESAI', label: 'Selesai' },
@@ -31,7 +31,7 @@ const statusIndex = {
  *  - status: CaseStatus enum string
  *  - consultant: { name, type } or null
  */
-export default function CaseStepper({ status, consultant, hasRating = false }) {
+export default function CaseStepper({ status, consultant, hasRating = false, showRatingPrompt = true }) {
   const currentIdx = statusIndex[status] ?? 0;
   const isDitolak = status === 'DITOLAK';
   const isRevision = status === 'MENUNGGU_DOKUMEN';
@@ -113,7 +113,7 @@ export default function CaseStepper({ status, consultant, hasRating = false }) {
           padding: '12px 16px', color: '#1e40af', fontSize: 13,
         }}>
           <CheckCircle2 size={18} />
-          <span>Permohonan telah diverifikasi. Saat ini sedang dalam tahap <strong>Menunggu Legal Opinion dan Surat Tugas</strong> sebelum Penugasan Advokat/Penasehat.</span>
+          <span>Permohonan telah diverifikasi. Saat ini sedang dalam tahap <strong>Menunggu Legal Opinion dan Surat Tugas</strong> sebelum Penugasan Petugas/Penasehat.</span>
         </div>
       )}
 
@@ -139,7 +139,7 @@ export default function CaseStepper({ status, consultant, hasRating = false }) {
         </div>
       )}
 
-      {status === 'SELESAI' && !hasRating && (
+      {status === 'SELESAI' && !hasRating && showRatingPrompt && (
         <div style={{
           display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'center', flexWrap: 'wrap', marginTop: 14,
           background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 8,

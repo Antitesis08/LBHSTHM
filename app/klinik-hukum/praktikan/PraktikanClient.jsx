@@ -141,7 +141,7 @@ export default function PraktikanClient({ initialPractitioners, initialCases = [
             Penempatan Mahasiswa Praktikan ke Perkara (Penugasan Berjenjang Klinik Hukum)
           </h3>
           <p style={{ margin: '0 0 12px', fontSize: 12.5, color: '#15803d' }}>
-            Kepala LKBH menetapkan Advokat/Petugas &amp; Paralegal pada perkara; Divisi Klinik Hukum menempatkan Mahasiswa Praktikan Aktif (yang telah lulus pembekalan CLE &amp; menyetujui Kode Etik) untuk membantu tim di lapangan.
+            Kepala LKBH menetapkan Petugas/Petugas &amp; Paralegal pada perkara; Divisi Klinik Hukum menempatkan Mahasiswa Praktikan Aktif (yang telah lulus pembekalan CLE &amp; menyetujui Kode Etik) untuk membantu tim di lapangan.
           </p>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
             <select
@@ -152,7 +152,7 @@ export default function PraktikanClient({ initialPractitioners, initialCases = [
               <option value="">-- Pilih Perkara Berjalan ({cases.length}) --</option>
               {cases.map((c) => (
                 <option key={c.id} value={c.id}>
-                  {c.code} — {c.title} (Advokat: {c.advocateName} | Paralegal: {c.paralegalName}{c.practitioner ? ` | Praktikan: ${c.practitioner.name}` : ''})
+                  {c.code} — {c.title} (Petugas: {c.advocateName} | Paralegal: {c.paralegalName}{c.practitioner ? ` | Praktikan: ${c.practitioner.name}` : ''})
                 </option>
               ))}
             </select>

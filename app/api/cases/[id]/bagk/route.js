@@ -95,7 +95,6 @@ export async function POST(request, { params }) {
     `Jam: ${scheduleTime} WIB`,
     `Lokasi: ${location.trim()}`,
     `Dresscode: ${resolvedDresscode}`,
-    `Catatan Kehadiran: ${attendanceNote}`,
     `Agenda/Keterangan: ${agenda?.trim() || '-'}`,
   ].join('\n');
 
@@ -159,7 +158,7 @@ export async function POST(request, { params }) {
     dateStr: formattedDate,
     timeStr: scheduleTime,
     location: location.trim(),
-    agenda: `No. Surat Undangan: ${caseRecord.invitationNumber} | Dresscode: ${resolvedDresscode} | ${attendanceNote} | Agenda: ${agenda?.trim() || '-'}`,
+    agenda: `No. Surat Undangan: ${caseRecord.invitationNumber} | Dresscode: ${resolvedDresscode} | Agenda: ${agenda?.trim() || '-'}`,
     senderName: user.name,
   });
 

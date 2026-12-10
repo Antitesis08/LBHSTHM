@@ -36,12 +36,12 @@ function inferSourceRole(notif) {
   if (text.includes('paralegal') || text.includes('observasi')) return 'Paralegal Tersertifikasi';
   if (
     text.includes('konsultan') ||
-    text.includes('advokat') ||
+    text.includes('petugas') ||
     text.includes('sidang') ||
     text.includes('dokumen hasil') ||
     text.includes('penyelesaian perkara')
   ) {
-    return 'Konsultan / Advokat';
+    return 'Petugas';
   }
   if (text.includes('klien') || text.includes('permohonan') || text.includes('pengajuan')) return 'Klien / Pemohon';
   return 'Sistem LKBH STHM';

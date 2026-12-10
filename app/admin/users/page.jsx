@@ -65,7 +65,7 @@ export default async function AdminUsersPage({ searchParams }) {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Manajemen User</h1>
-          <p style={{ color: '#657068' }}>Kelola seluruh akun pengguna dan kategorisasi Konsultan (Litigasi / Non-Litigasi) oleh TIM IT STHM.</p>
+          <p style={{ color: '#657068' }}>Kelola seluruh akun pengguna dan kategorisasi Petugas (Litigasi / Non-Litigasi) oleh TIM IT STHM.</p>
         </div>
         <Link
           href="/admin/users/tambah"

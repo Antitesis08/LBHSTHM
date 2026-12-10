@@ -70,6 +70,7 @@ export async function POST(request, { params }) {
     include: {
       consultant: true,
       client: true,
+      documents: { select: { fileName: true } },
       hearings: {
         where: { NOT: { stage: 'GELAR_KASUS_SELESAI' } },
         orderBy: { date: 'desc' },
@@ -84,6 +85,17 @@ export async function POST(request, { params }) {
 
   if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+  }
+
+  // Wajib sudah ada Surat Kuasa Khusus (SKK) sebelum menjadwalkan agenda sidang
+  const hasSkk = (caseRecord.documents || []).some((d) =>
+    /surat[\s_]*kuasa|skk/i.test(d.fileName || '')
+  );
+  if (!hasSkk) {
+    return Response.json(
+      { error: 'Wajib membuat atau mengunggah Surat Kuasa Khusus (SKK) terlebih dahulu sebelum menambahkan agenda sidang.' },
+      { status: 400 }
+    );
   }
 
   // Tanggal agenda baru wajib di atas (setelah) tanggal agenda sebelumnya agar kronologis

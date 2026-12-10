@@ -97,7 +97,7 @@ export default function ConsultantCasesClient({ cases = [], user }) {
       {/* Page Header */}
       <div style={{ marginBottom: 20 }}>
         <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          SOP-02: Manajemen Penugasan Petugas / Advokat Publik & Pelayanan Hukum
+          SOP-02: Manajemen Penugasan Petugas / Petugas & Pelayanan Hukum
         </span>
         <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0f172a', margin: '4px 0 8px' }}>
           Daftar Kasus Ditugaskan oleh Kepala LKBH
@@ -212,11 +212,14 @@ export default function ConsultantCasesClient({ cases = [], user }) {
             ? 'Tidak ditemukan perkara yang sesuai dengan kata kunci pencarian Anda.'
             : 'Belum ada kasus pada kategori filter ini.'
         }
-        renderDetail={(item) => (
+        renderDetail={(item) => {
+          const isLitigasi = item.serviceType && item.serviceType !== 'KONSULTASI_HUKUM';
+          return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#475569' }}>
               {item.sprinNumber && <span><strong>SPRIN:</strong> {item.sprinNumber}</span>}
-              <span><strong>Layanan:</strong> {SERVICE_LABELS[item.serviceType] || item.serviceType || 'Pendampingan'}</span>
+              <span><strong>Kategori:</strong> {isLitigasi ? 'Litigasi' : 'Non-Litigasi'}</span>
+              <span><strong>Layanan:</strong> Pro Bono</span>
               <span><strong>Diajukan:</strong> {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(item.createdAt))}</span>
               {item.documents?.length > 0 && <span><strong>Berkas:</strong> {item.documents.length} Dokumen</span>}
             </div>
@@ -255,7 +258,8 @@ export default function ConsultantCasesClient({ cases = [], user }) {
               </button>
             </div>
           </div>
-        )}
+          );
+        }}
       />
     </div>
   );

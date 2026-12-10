@@ -58,7 +58,7 @@ export default async function AdminDashboardPage() {
 
       {/* Chart.js Summary */}
       <DashboardChartSection
-        title="Statistik Perkara & Konsultan LKBH"
+        title="Statistik Perkara & Petugas LKBH"
         charts={[
           {
             title: 'Status Perkara',
@@ -74,7 +74,7 @@ export default async function AdminDashboardPage() {
             colors: ['#f59e0b', '#3b82f6', '#0ea5e9', '#16a34a', '#dc2626'],
           },
           {
-            title: 'Konsultan per Kategori',
+            title: 'Petugas per Kategori',
             type: 'doughnut',
             labels: ['Litigasi', 'Non-Litigasi'],
             values: [divisionMap.LITIGASI || 0, divisionMap.NON_LITIGASI || 0],
@@ -84,7 +84,7 @@ export default async function AdminDashboardPage() {
         highlights={[
           { label: 'Total Kasus', value: totalCases, accent: '#3b4a2e', href: '/admin/kasus' },
           { label: 'Menunggu Proses', value: pendingCount, accent: '#92400e', href: '/admin/kasus?status=DIAJUKAN' },
-          { label: 'Konsultan Aktif', value: consultants, accent: '#166534', href: '/admin/konsultan' },
+          { label: 'Petugas Aktif', value: consultants, accent: '#166534', href: '/admin/konsultan' },
         ]}
       />
 

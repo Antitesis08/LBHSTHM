@@ -69,7 +69,7 @@ export default function AdminConsultantCreateForm() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || 'Gagal menambahkan konsultan.');
-      setMessage(`Konsultan berhasil dibuat. ${data.message || ''}`);
+      setMessage(`Petugas berhasil dibuat. ${data.message || ''}`);
       router.push('/admin/konsultan');
     } catch (error) {
       setMessage(error.message || 'Terjadi kesalahan.');
@@ -80,7 +80,7 @@ export default function AdminConsultantCreateForm() {
 
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Tambah Konsultan Baru</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Tambah Petugas Baru</h1>
       <p style={{ color: '#657068', marginBottom: 20 }}>Buat akun konsultan dan profil terkait dalam satu proses.</p>
       <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e5e7eb' }}>
         <label style={{ display: 'block', marginBottom: 12 }}>
@@ -92,7 +92,7 @@ export default function AdminConsultantCreateForm() {
           <input type="email" value={email} onChange={(event) => setEmail(filterSafeEmailInput(event.target.value, setMessage))} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>Kategori Divisi Konsultan / Advokat *</div>
+          <div style={{ fontWeight: 600, marginBottom: 6 }}>Kategori Divisi Petugas *</div>
           <select value={division} onChange={(event) => setDivision(event.target.value)} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }}>
             {CONSULTANT_DIVISIONS.map((div) => (
               <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>
@@ -135,7 +135,7 @@ export default function AdminConsultantCreateForm() {
           </div>
         )}
         <button type="submit" disabled={saving} style={{ background: '#3b4a2e', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 16px', cursor: 'pointer' }}>
-          {saving ? 'Menyimpan...' : 'Simpan Konsultan'}
+          {saving ? 'Menyimpan...' : 'Simpan Petugas'}
         </button>
       </form>
     </div>

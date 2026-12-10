@@ -3,16 +3,22 @@
 import { useState } from 'react';
 import { X, FileText, ArrowUpRight } from 'lucide-react';
 
-export default function GenerateDocumentModal({ caseId, onClose, onGenerated, onNotify }) {
-  const [templateType, setTemplateType] = useState('RINGKASAN_KONSULTASI');
-  const [loading, setLoading] = useState(false);
-
-  const templates = [
+export default function GenerateDocumentModal({ caseId, mode = 'ALL', onClose, onGenerated, onNotify }) {
+  const allTemplates = [
     { value: 'RINGKASAN_KONSULTASI', label: 'Ringkasan / Berita Acara Konsultasi', active: true },
     { value: 'LEGAL_OPINION', label: 'Legal Opinion (Pendapat Hukum)', active: true },
-    { value: 'SURAT_KUASA', label: 'Surat Kuasa Khusus (Format Resmi)', active: true },
+    { value: 'SURAT_KUASA', label: 'Surat Kuasa Khusus (SKK)', active: true },
     { value: 'SOMASI', label: 'Surat Peringatan / Somasi I', active: true },
   ];
+  const templates =
+    mode === 'SKK'
+      ? allTemplates.filter((t) => t.value === 'SURAT_KUASA')
+      : mode === 'OTHER'
+        ? allTemplates.filter((t) => t.value !== 'SURAT_KUASA')
+        : allTemplates;
+
+  const [templateType, setTemplateType] = useState(templates[0]?.value || 'SURAT_KUASA');
+  const [loading, setLoading] = useState(false);
 
   const handleGenerate = async (e) => {
     e.preventDefault();

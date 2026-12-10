@@ -64,7 +64,7 @@ export default async function ConsultantDashboardPage() {
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Dashboard Konsultan</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Dashboard Petugas</h1>
           <p style={{ color: '#657068', fontSize: 14 }}>Selamat datang, {user.name}. Berikut kasus yang ditugaskan kepada Anda.</p>
         </div>
         <Link

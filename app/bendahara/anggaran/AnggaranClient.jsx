@@ -276,7 +276,7 @@ export default function AnggaranClient({ initialCases }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div style={{ fontSize: 12, color: '#475569' }}>
-                  Advokat: <strong>{c.consultant?.user?.name || 'Belum ditugaskan'}</strong> · Total Alokasi: <strong style={{ color: '#0f172a' }}>{formatRupiah(caseTotal)}</strong>
+                  Petugas: <strong>{c.consultant?.user?.name || 'Belum ditugaskan'}</strong> · Total Alokasi: <strong style={{ color: '#0f172a' }}>{formatRupiah(caseTotal)}</strong>
                 </div>
                 <button
                   type="button"
@@ -412,7 +412,7 @@ export default function AnggaranClient({ initialCases }) {
                 </label>
                 <textarea
                   rows={3}
-                  placeholder="Contoh: Tiket KRL dan transport advokat menghadiri sidang pembacaan gugatan di PN Jaktim."
+                  placeholder="Contoh: Tiket KRL dan transport petugas menghadiri sidang pembacaan gugatan di PN Jaktim."
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: filterSafeTextInput(e.target.value, (m) => notify(m, 'error')) })}
                   required

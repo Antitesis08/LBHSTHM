@@ -60,7 +60,7 @@ export default function ConsultantProfileForm({ profile }) {
 
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Profil Konsultan</h1>
+      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Profil Petugas</h1>
       <p style={{ color: '#657068', marginBottom: 20 }}>Lengkapi biodata dan foto profil untuk muncul di daftar konsultan yang bisa dipilih customer.</p>
       <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e5e7eb' }}>
         <label style={{ display: 'block', marginBottom: 12 }}>

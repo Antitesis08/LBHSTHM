@@ -5,7 +5,7 @@ export default async function ConsultantLayout({ children }) {
   const user = await getSessionUser();
 
   return (
-    <PortalShell role={user?.role || 'CONSULTANT'} userName={user?.name || 'Konsultan / Advokat'}>
+    <PortalShell role={user?.role || 'CONSULTANT'} userName={user?.name || 'Petugas'}>
       {children}
     </PortalShell>
   );

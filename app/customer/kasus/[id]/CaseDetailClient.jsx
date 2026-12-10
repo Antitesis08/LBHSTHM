@@ -47,7 +47,26 @@ export default function CaseDetailClient({ caseData, user, role }) {
   const [hearings, setHearings] = useState(caseData.hearings || []);
   const [activeTab, setActiveTab] = useState('layanan');
   const [showGenerate, setShowGenerate] = useState(false);
+  const [generateMode, setGenerateMode] = useState('OTHER'); // 'SKK' | 'OTHER'
+  const [deletingDocId, setDeletingDocId] = useState(null);
   const [showAddHearing, setShowAddHearing] = useState(false);
+
+  const handleDeleteDoc = async (doc) => {
+    if (!doc?.id) return;
+    if (!window.confirm(`Batalkan & hapus dokumen "${doc.fileName}" agar bisa diunggah ulang?`)) return;
+    setDeletingDocId(doc.id);
+    try {
+      const res = await fetch(`/api/documents/${doc.id}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menghapus dokumen.');
+      setDocs((prev) => prev.filter((d) => d.id !== doc.id));
+      notify(data.message || 'Dokumen berhasil dibatalkan/dihapus.');
+    } catch (err) {
+      notify(err.message || 'Gagal menghapus dokumen.');
+    } finally {
+      setDeletingDocId(null);
+    }
+  };
   const [notice, setNotice] = useState('');
   const [downloadingId, setDownloadingId] = useState(null);
 
@@ -482,10 +501,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
               </div>
               <div>
                 <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600, textTransform: 'uppercase' }}>
-                  Kuasa Hukum / Konsultan Ditunjuk
+                  Kuasa Hukum / Petugas Ditunjuk
                 </span>
                 <div style={{ fontWeight: 700, color: '#0f172a' }}>
-                  {currentCase.consultant.name} ({currentCase.consultant.type === 'ADVOKAT' ? 'Advokat Publik' : 'Konsultan LKBH'})
+                  {currentCase.consultant.name} ({currentCase.consultant.type === 'ADVOKAT' ? 'Petugas' : 'Petugas LKBH'})
                 </div>
               </div>
             </div>
@@ -642,6 +661,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
           status={currentCase.status}
           consultant={currentCase.consultant}
           hasRating={Boolean(currentCase.hasRating)}
+          showRatingPrompt={role === 'CUSTOMER'}
         />
       </div>
 
@@ -682,15 +702,15 @@ export default function CaseDetailClient({ caseData, user, role }) {
             }}>
               <div>
                 <span style={{ fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase' }}>
-                  Aksi Konsultan Hukum LKBH
+                  Aksi Petugas LKBH
                 </span>
                 <h4 style={{ margin: '2px 0 0', fontSize: 15, color: '#0f172a' }}>
-                  Workspace Penanganan: {serviceLabel(currentCase.serviceType)}
+                  Workspace Penanganan: {isLitigationService ? 'Litigasi' : 'Non-Litigasi'} · Layanan: Pro Bono
                 </h4>
               </div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button
-                  onClick={() => setShowGenerate(true)}
+                  onClick={() => { setGenerateMode('OTHER'); setShowGenerate(true); }}
                   style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6,
                     padding: '8px 16px', background: '#16a34a', color: '#fff',
@@ -699,18 +719,6 @@ export default function CaseDetailClient({ caseData, user, role }) {
                 >
                   <FileSignature size={15} /> Buat Dokumen Resmi
                 </button>
-                {isLitigationService && (
-                  <button
-                    onClick={() => setShowAddHearing(true)}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      padding: '8px 16px', background: '#3b82f6', color: '#fff',
-                      border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer'
-                    }}
-                  >
-                    <Plus size={15} /> Tambah Agenda Sidang
-                  </button>
-                )}
                 {currentCase.status === 'SELESAI' ? (
                   <div style={{
                     display: 'inline-flex', alignItems: 'center', gap: 6,
@@ -765,14 +773,41 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     <strong>Ringkasan Penanganan yang Diajukan:</strong> {currentCase.closingNotes}
                   </div>
                 )}
-                {currentCase.closingDocUrl && (
-                  <FileActionButtons
-                    fileUrl={currentCase.closingDocUrl}
-                    fileName={currentCase.closingDocName || 'Dokumen_Hasil.pdf'}
-                    previewLabel="Preview Dokumen Hasil"
-                    downloadLabel="Unduh PDF"
-                  />
-                )}
+                {(() => {
+                  const closingDocs = docs.filter(
+                    (d) =>
+                      d.fileUrl === currentCase.closingDocUrl ||
+                      /\[dokumen hasil\]|hasil akhir/i.test(d.fileName || '') ||
+                      (d.source === 'CONSULTANT_GENERATED' &&
+                        !/legal[\s_]*opinion|surat[\s_]*kuasa|skk|somasi|ringkasan/i.test(d.fileName || ''))
+                  );
+                  if (closingDocs.length > 0) {
+                    return (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {closingDocs.map((cd) => (
+                          <div key={cd.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, background: '#fff', padding: '8px 12px', borderRadius: 8, border: '1px solid #fed7aa' }}>
+                            <span style={{ fontSize: 12.5, fontWeight: 600, color: '#0f172a' }}>{cd.fileName}</span>
+                            <FileActionButtons
+                              docId={cd.id}
+                              fileUrl={cd.fileUrl}
+                              fileName={cd.fileName}
+                              previewLabel="Preview"
+                              downloadLabel="Unduh PDF"
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  }
+                  return currentCase.closingDocUrl ? (
+                    <FileActionButtons
+                      fileUrl={currentCase.closingDocUrl}
+                      fileName={currentCase.closingDocName || 'Dokumen_Hasil.pdf'}
+                      previewLabel="Preview Dokumen Hasil"
+                      downloadLabel="Unduh PDF"
+                    />
+                  ) : null;
+                })()}
               </div>
             </div>
           )}
@@ -847,7 +882,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                 </div>
                 <div>
                   <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
-                    Catatan Rekomendasi & Arahan Konsultan Hukum
+                    Catatan Rekomendasi & Arahan Petugas
                   </h3>
                   <span style={{ fontSize: 12, color: '#64748b' }}>
                     Sesuai SOP-04 Pelayanan Non-Litigasi & Analisis Yuridis LKBH STHM
@@ -899,7 +934,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   <div style={{ textAlign: 'center', padding: '20px 0', color: '#64748b' }}>
                     <Clock size={28} style={{ margin: '0 auto 8px', color: '#94a3b8' }} />
                     <p style={{ margin: 0, fontSize: 13 }}>
-                      Konsultan hukum sedang menyusun catatan telaah yuridis dan arahan resmi untuk perkara Anda.
+                      Petugas hukum sedang menyusun catatan telaah yuridis dan arahan resmi untuk perkara Anda.
                     </p>
                   </div>
                 )}
@@ -930,35 +965,108 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', gap: 8 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     {suratKuasaDoc ? (
-                      <FileActionButtons
-                        docId={suratKuasaDoc.id}
-                        fileUrl={suratKuasaDoc.fileUrl}
-                        fileName={suratKuasaDoc.fileName}
-                        previewLabel="Preview SKK"
-                        downloadLabel="Unduh PDF"
-                        variant="blue"
-                      />
+                      <>
+                        <FileActionButtons
+                          docId={suratKuasaDoc.id}
+                          fileUrl={suratKuasaDoc.fileUrl}
+                          fileName={suratKuasaDoc.fileName}
+                          previewLabel="Preview SKK"
+                          downloadLabel="Unduh PDF"
+                          variant="blue"
+                        />
+                        {role === 'CONSULTANT' && (
+                          <button
+                            type="button"
+                            disabled={deletingDocId === suratKuasaDoc.id}
+                            onClick={() => handleDeleteDoc(suratKuasaDoc)}
+                            style={{
+                              padding: '6px 10px', borderRadius: 6, border: '1px solid #fecaca',
+                              background: '#fef2f2', color: '#b91c1c', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                            }}
+                          >
+                            {deletingDocId === suratKuasaDoc.id ? 'Membatalkan...' : 'Batalkan / Kirim Ulang'}
+                          </button>
+                        )}
+                      </>
                     ) : role === 'CONSULTANT' ? (
                       <button
-                        onClick={() => setShowGenerate(true)}
+                        onClick={() => { setGenerateMode('SKK'); setShowGenerate(true); }}
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 6,
                           background: '#2563eb', color: '#fff', border: 'none',
                           padding: '8px 16px', borderRadius: 8, fontWeight: 600, fontSize: 13, cursor: 'pointer'
                         }}
                       >
-                        <Plus size={15} /> Buat Surat Kuasa Khusus (PDF)
+                        <Plus size={15} /> Buat Surat Kuasa Khusus (SKK)
                       </button>
                     ) : (
                       <span style={{ fontSize: 12, color: '#64748b', fontStyle: 'italic' }}>
-                        Belum diterbitkan oleh kuasa hukum
+                        Belum diterbitkan oleh petugas
                       </span>
                     )}
                   </div>
                 </div>
               </div>
+
+              {/* Bagian Terpisah: 3 Dokumen Resmi Lainnya (Berita Acara Konsultasi, Legal Opinion, Somasi) */}
+              {role === 'CONSULTANT' && (
+                <div style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', border: '1px solid var(--line, #e2e6e3)' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+                    <div>
+                      <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+                        Dokumen Resmi Lainnya (Somasi, Legal Opinion, Berita Acara Konsultasi)
+                      </h3>
+                      <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748b' }}>
+                        Terpisah dari SKK. Anda dapat membuat, mem-preview, atau membatalkan hasil unggahan untuk kirim ulang.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => { setGenerateMode('OTHER'); setShowGenerate(true); }}
+                      style={{
+                        display: 'inline-flex', alignItems: 'center', gap: 6,
+                        background: '#16a34a', color: '#fff', border: 'none',
+                        padding: '8px 14px', borderRadius: 8, fontWeight: 600, fontSize: 12.5, cursor: 'pointer'
+                      }}
+                    >
+                      <Plus size={14} /> Buat / Unggah 3 Dokumen Lainnya
+                    </button>
+                  </div>
+                  {(() => {
+                    const otherDocs = docs.filter((d) =>
+                      /somasi|ringkasan|berita[\s_]*acara|legal[\s_]*opinion/i.test(d.fileName || '')
+                    );
+                    if (otherDocs.length === 0) {
+                      return <div style={{ fontSize: 12.5, color: '#94a3b8' }}>Belum ada dokumen tambahan yang dibuat.</div>;
+                    }
+                    return (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {otherDocs.map((d) => (
+                          <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: '8px 12px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+                            <span style={{ fontSize: 12.5, fontWeight: 600, color: '#0f172a' }}>{d.fileName}</span>
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                              <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
+                              <button
+                                type="button"
+                                disabled={deletingDocId === d.id}
+                                onClick={() => handleDeleteDoc(d)}
+                                style={{
+                                  padding: '5px 10px', borderRadius: 6, border: '1px solid #fecaca',
+                                  background: '#fef2f2', color: '#b91c1c', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                                }}
+                              >
+                                {deletingDocId === d.id ? '...' : 'Batalkan'}
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+              )}
 
               {/* Linimasa Agenda Sidang & Litigasi */}
               <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', border: '1px solid var(--line, #e2e6e3)' }}>
@@ -974,14 +1082,22 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
                   {role === 'CONSULTANT' && (
                     <button
-                      onClick={() => setShowAddHearing(true)}
+                      disabled={!suratKuasaDoc}
+                      onClick={() => {
+                        if (!suratKuasaDoc) {
+                          notify('Buat Surat Kuasa Khusus (SKK) terlebih dahulu sebelum menambah agenda sidang.');
+                          return;
+                        }
+                        setShowAddHearing(true);
+                      }}
                       style={{
                         display: 'inline-flex', alignItems: 'center', gap: 6,
-                        background: '#3b82f6', color: '#fff', border: 'none',
-                        padding: '6px 14px', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer'
+                        background: suratKuasaDoc ? '#3b82f6' : '#94a3b8', color: '#fff', border: 'none',
+                        padding: '6px 14px', borderRadius: 6, fontSize: 12, fontWeight: 600,
+                        cursor: suratKuasaDoc ? 'pointer' : 'not-allowed',
                       }}
                     >
-                      <Plus size={14} /> Tambah Agenda
+                      <Plus size={14} /> {suratKuasaDoc ? 'Tambah Agenda' : 'Buat SKK Dulu'}
                     </button>
                   )}
                 </div>
@@ -1350,6 +1466,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
       {showGenerate && (
         <GenerateDocumentModal
           caseId={currentCase.id}
+          mode={generateMode}
           onClose={() => setShowGenerate(false)}
           onGenerated={handleGenerated}
           onNotify={notify}

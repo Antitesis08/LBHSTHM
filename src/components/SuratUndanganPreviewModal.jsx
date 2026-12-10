@@ -65,8 +65,6 @@ function buildPrintableHtml(data) {
     <tr><td>Agenda</td><td>: ${data.agenda || 'Pembahasan kelayakan berkas, uji conflict of interest, dan rekomendasi tindak lanjut.'}</td></tr>
   </table>
 
-  <div class="notice">Catatan Kehadiran: ${ATTENDANCE_NOTE}</div>
-
   ${officialsHtml ? `<p style="margin-bottom:4px"><strong>Pejabat Terundang:</strong></p><ul class="officials">${officialsHtml}</ul>` : ''}
 
   <p>Demikian undangan ini disampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.</p>
@@ -221,10 +219,6 @@ export default function SuratUndanganPreviewModal({ open, onClose, data }) {
             <div>: <strong>{data.dresscode || 'Pakaian yang berlaku pada hari tersebut'}</strong></div>
             <div>Agenda</div>
             <div>: {data.agenda || 'Pembahasan kelayakan berkas, uji conflict of interest, dan rekomendasi tindak lanjut.'}</div>
-          </div>
-
-          <div style={{ padding: '10px 14px', borderRadius: 8, background: '#fffbeb', border: '1px solid #f59e0b', color: '#92400e', fontWeight: 700, marginBottom: 14 }}>
-            Catatan Kehadiran: {ATTENDANCE_NOTE}
           </div>
 
           {Array.isArray(data.officials) && data.officials.length > 0 && (

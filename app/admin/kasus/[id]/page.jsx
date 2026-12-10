@@ -129,7 +129,7 @@ export default async function AdminCaseDetailPage({ params }) {
             </strong>
           </div>
           <div>
-            <span style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', display: 'block' }}>Konsultan Bertugas</span>
+            <span style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', display: 'block' }}>Petugas Bertugas</span>
             <strong style={{ fontSize: 14, color: caseData.consultant ? '#16a34a' : '#d97706' }}>
               {caseData.consultant
                 ? `${caseData.consultant.user.name} (${caseData.consultant.type.replaceAll('_', ' ')})`
@@ -154,20 +154,20 @@ export default async function AdminCaseDetailPage({ params }) {
         )}
       </div>
 
-      {/* Admin Action Panel (Rapat evaluasi, ACC, Legal Opinion, Penugasan Konsultan) */}
+      {/* Admin Action Panel (Rapat evaluasi, ACC, Legal Opinion, Penugasan Petugas) */}
       <AdminCaseActions caseData={caseData} consultants={consultants} paralegals={paralegals} />
 
-      {/* Supervisi Progres Penanganan Konsultan Hukum */}
+      {/* Supervisi Progres Penanganan Petugas */}
       {(caseData.consultationNotes || (caseData.hearings && caseData.hearings.length > 0)) && (
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 24, marginBottom: 20 }}>
           <h2 style={{ fontSize: 16, fontWeight: 700, margin: '0 0 16px', color: '#0f172a' }}>
-            Supervisi Progres Penanganan Konsultan Hukum
+            Supervisi Progres Penanganan Petugas
           </h2>
 
           {caseData.consultationNotes && (
             <div style={{ marginBottom: 18 }}>
               <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-                Catatan & Arahan Yuridis Konsultan
+                Catatan & Arahan Yuridis Petugas
               </span>
               <div style={{ background: '#f8fafc', padding: 12, borderRadius: 8, fontSize: 13, lineHeight: 1.6, color: '#334155', marginTop: 4, whiteSpace: 'pre-wrap' }}>
                 {caseData.consultationNotes}
@@ -178,7 +178,7 @@ export default async function AdminCaseDetailPage({ params }) {
           {caseData.hearings && caseData.hearings.length > 0 && (
             <div>
               <span style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase' }}>
-                Agenda Sidang & Pemeriksaan yang Dicatat Konsultan ({caseData.hearings.length})
+                Agenda Sidang & Pemeriksaan yang Dicatat Petugas ({caseData.hearings.length})
               </span>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 8 }}>
                 {caseData.hearings.map((h) => (

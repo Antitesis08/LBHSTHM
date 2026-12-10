@@ -158,7 +158,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
           Verifikasi Berkas Hasil Penanganan Perkara
         </h1>
         <p style={{ margin: 0, fontSize: 14, color: '#64748b' }}>
-          Penelaahan berkas bukti penyelesaian kasus (Berita Acara, Salinan Putusan, atau Laporan Akhir) yang diajukan oleh Advokat/Konsultan LKBH STHM. Berkas yang disetujui (ACC) akan resmi berstatus SELESAI dan diteruskan ke pengarsipan Dossier.
+          Penelaahan berkas bukti penyelesaian kasus (Berita Acara, Salinan Putusan, atau Laporan Akhir) yang diajukan oleh Petugas LKBH STHM. Berkas yang disetujui (ACC) akan resmi berstatus SELESAI dan diteruskan ke pengarsipan Dossier.
         </p>
       </div>
 
@@ -234,7 +234,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, fontSize: 12 }}>
                 <div>
-                  <span style={{ color: '#64748b', display: 'block', fontWeight: 600 }}>Konsultan Bertugas</span>
+                  <span style={{ color: '#64748b', display: 'block', fontWeight: 600 }}>Petugas Bertugas</span>
                   <strong>{item.consultant?.user?.name || '-'}</strong>
                 </div>
                 <div>
@@ -244,34 +244,19 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                 </div>
                 {item.closingSubmittedAt && (
                   <div>
-                    <span style={{ color: '#64748b', display: 'block', fontWeight: 600 }}>Diajukan Konsultan</span>
+                    <span style={{ color: '#64748b', display: 'block', fontWeight: 600 }}>Diajukan Petugas</span>
                     <strong>{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.closingSubmittedAt))}</strong>
                   </div>
                 )}
               </div>
 
-              <div style={{ background: '#fefce8', borderRadius: 8, padding: 12, border: '1px solid #fef08a' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 700, color: '#713f12' }}>
-                    <FileText size={16} color="#854d0e" /> {item.closingDocName || 'Dokumen Bukti Hasil'}
-                  </div>
-                  {(closingDoc || item.closingDocUrl) && (
-                    <FileActionButtons
-                      docId={closingDoc?.id}
-                      fileUrl={closingDoc?.fileUrl || item.closingDocUrl}
-                      fileName={item.closingDocName || closingDoc?.fileName || 'Dokumen_Hasil.pdf'}
-                      previewLabel="Preview & Telaah"
-                      downloadLabel="Unduh PDF"
-                      variant="dark"
-                    />
-                  )}
-                </div>
-                {item.closingNotes && (
-                  <p style={{ margin: '8px 0 0', fontSize: 12, color: '#713f12', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
-                    <strong>Ringkasan Konsultan:</strong> {item.closingNotes}
+              {item.closingNotes && (
+                <div style={{ background: '#fefce8', borderRadius: 8, padding: 12, border: '1px solid #fef08a' }}>
+                  <p style={{ margin: 0, fontSize: 12, color: '#713f12', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                    <strong>Ringkasan Petugas:</strong> {item.closingNotes}
                   </p>
-                )}
-              </div>
+                </div>
+              )}
 
               {item.documents?.length > 0 && (
                 <div style={{ background: '#fff', borderRadius: 8, padding: 10, border: '1px solid #e2e8f0' }}>
@@ -421,7 +406,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
             </div>
 
             <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.5, marginBottom: 16 }}>
-              Status perkara akan dikembalikan ke <strong>PROSES</strong> pada workspace konsultan ({rejectCase.consultant?.user?.name || 'Konsultan'}). Konsultan akan menerima notifikasi beserta catatan alasan perbaikan yang Anda masukkan di bawah ini.
+              Status perkara akan dikembalikan ke <strong>PROSES</strong> pada workspace konsultan ({rejectCase.consultant?.user?.name || 'Petugas'}). Petugas akan menerima notifikasi beserta catatan alasan perbaikan yang Anda masukkan di bawah ini.
             </p>
 
             <form onSubmit={handleConfirmReject} noValidate>

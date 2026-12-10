@@ -38,14 +38,13 @@ function getNavItems(role) {
     navItems.push({ label: 'Evaluasi Draf Klinik', href: '/klinik-hukum/drafting', icon: FileText });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
   } else if (role === 'SEKRETARIS') {
-    navItems.push({ label: '1. Buku Induk Registrasi', href: '/sekretaris/dashboard', icon: ClipboardList });
-    navItems.push({ label: '2. Validasi Berkas & No. Undangan', href: '/sekretaris/gelar-kasus', icon: FileText });
-    navItems.push({ label: '3. Jadwalkan Gelar Kasus', href: '/sekretaris/jadwalkan-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: '4. Kirim LO ke Kepala LKBH', href: '/sekretaris/kirim-lo', icon: FileText });
-    navItems.push({ label: '5. Daftar Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: '6. Surat Tugas (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck });
-    navItems.push({ label: '7. Verifikasi Akhir', href: '/sekretaris/verifikasi', icon: FileCheck });
-    navItems.push({ label: '8. Arsip Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard });
+    navItems.push({ label: 'Buku Induk Registrasi', href: '/sekretaris/dashboard', icon: ClipboardList });
+    navItems.push({ label: 'Validasi Berkas & No. Undangan', href: '/sekretaris/gelar-kasus', icon: FileText });
+    navItems.push({ label: 'Jadwalkan Gelar Kasus', href: '/sekretaris/jadwalkan-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Daftar Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Surat Tugas (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck });
+    navItems.push({ label: 'Verifikasi Akhir', href: '/sekretaris/verifikasi', icon: FileCheck });
+    navItems.push({ label: 'Arsip Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard });
     navItems.push({ label: 'Format Dokumen', href: '/dokumen-template', icon: FileText });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
   } else if (role === 'BENDAHARA') {
@@ -63,6 +62,7 @@ function getNavItems(role) {
     navItems.push({ label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Kirim Laporan', href: '/pengawas/laporan', icon: FileText });
     navItems.push({ label: 'Kepatuhan SOP', href: '/pengawas/kepatuhan', icon: ClipboardList });
+    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
     navItems.push({ label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users });
   } else if (role === 'PEMBINA') {
@@ -73,6 +73,7 @@ function getNavItems(role) {
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
   } else if (role === 'PENASIHAT') {
     navItems.push({ label: 'Kirim Legal Opinion', href: '/penasihat/dashboard', icon: FileText });
+    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
   } else if (role === 'KEPALA_LKBH') {
     navItems.push({ label: 'Dashboard Kepala', href: '/admin/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Manajemen Perkara', href: '/admin/kasus', icon: ClipboardList });

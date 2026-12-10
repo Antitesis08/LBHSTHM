@@ -508,7 +508,7 @@ export default function WizardClient({ user }) {
               Unggah Berkas Persyaratan Permohonan
             </h2>
             <p style={{ color: '#657068', fontSize: 14, margin: 0 }}>
-              Unduh dan isi <strong>Formulir Bantuan Hukum (Lampiran E — Formulir 1)</strong>, lalu unggah dalam format PDF bersamaan dengan KTP dan SKTM Anda. <strong>Ketentuan sistem: seluruh berkas wajib berformat PDF (.pdf)</strong>, maksimal {MAX_DOCUMENT_SIZE_MB} MB per berkas.
+              Unduh dan isi <strong>Formulir Bantuan Hukum</strong>, lalu unggah bersamaan dengan KTP dan SKTM Anda (maksimal {MAX_DOCUMENT_SIZE_MB} MB per berkas).
             </p>
           </div>
 
@@ -522,7 +522,7 @@ export default function WizardClient({ user }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <FileSpreadsheet size={18} color="#1d4ed8" />
                   <strong style={{ fontSize: 14, color: '#1e3a8a' }}>
-                    1. Formulir Bantuan Hukum (Lampiran E — Formulir 1)
+                    1. Formulir Bantuan Hukum
                   </strong>
                 </div>
                 <span style={{
@@ -946,7 +946,7 @@ export default function WizardClient({ user }) {
               <ol style={{ margin: '4px 0 0', paddingLeft: 18 }}>
                 <li>Status awal adalah <strong>DIAJUKAN</strong> (menunggu rapat evaluasi kelayakan oleh tim LBH STHM).</li>
                 <li>Setelah rapat LBH menyatakan perkara Anda layak, Admin akan meng-ACC permohonan dan menerbitkan dokumen <strong>Legal Opinion</strong> resmi.</li>
-                <li>Kepala LKBH menunjuk <strong>Petugas / Advokat Publik</strong> melalui Surat Perintah (SPRIN) untuk menangani perkara Anda.</li>
+                <li>Kepala LKBH menunjuk <strong>Petugas / Petugas</strong> melalui Surat Perintah (SPRIN) untuk menangani perkara Anda.</li>
               </ol>
             </div>
           </div>

@@ -191,7 +191,7 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
                   </div>
                   <div style={{ fontSize: 13, fontWeight: 600, marginTop: 4 }}>{c.title}</div>
                   <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-                    Klien: {c.client?.name} • Kategori: {c.serviceType === 'KONSULTASI_HUKUM' ? 'Non-Litigasi' : 'Litigasi'}
+                    Klien: {c.client?.name}
                   </div>
                 </div>
               ))}
@@ -415,13 +415,6 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
                 </button>
               </div>
               <InlineNotice notice={formNotice.text ? formNotice : errorMsg ? { type: 'error', text: errorMsg } : null} style={{ marginTop: 2 }} />
-              {result?.emailStatus && (
-                <div style={{ fontSize: 12, color: result.emailStatus.sent ? '#15803d' : '#92400e', background: '#f8fafc', padding: '8px 12px', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                  {result.emailStatus.sent
-                    ? `Email undangan berhasil dikirim via SMTP ke ${result.emailStatus.count} alamat email pejabat terkait.`
-                    : `Status Email SMTP: ${result.emailStatus.reason}`}
-                </div>
-              )}
             </form>
           )}
         </div>

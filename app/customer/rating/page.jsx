@@ -10,7 +10,7 @@ export default async function CustomerRatingPage() {
   if (error) redirect('/unauthorized');
 
   const cases = await prisma.case.findMany({
-    where: { clientId: user.id },
+    where: { clientId: user.id, status: 'SELESAI' },
     include: {
       clientRating: true,
       consultant: { include: { user: { select: { name: true } } } },

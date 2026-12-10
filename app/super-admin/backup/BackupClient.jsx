@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Database, Download, RotateCcw, UploadCloud, Clock, Trash2, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Database, Download, RotateCcw, UploadCloud, Clock, Trash2, CheckCircle2, AlertTriangle, Eye, X } from 'lucide-react';
 
 function formatBytes(bytes) {
   if (!bytes) return '0 B';
@@ -22,6 +22,24 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
   const [schedule, setSchedule] = useState(initialSchedule);
   const [uploadFile, setUploadFile] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [inspectData, setInspectData] = useState(null);
+  const [inspectTab, setInspectTab] = useState('');
+  const [inspecting, setInspecting] = useState(false);
+
+  const handleInspect = async (fileName) => {
+    setInspecting(true);
+    try {
+      const res = await fetch(`/api/super-admin/backups/inspect?file=${encodeURIComponent(fileName)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal membaca isi backup.');
+      setInspectData(data);
+      setInspectTab(data.tables?.[0]?.name || '');
+    } catch (err) {
+      setMsg({ type: 'error', text: err.message });
+    } finally {
+      setInspecting(false);
+    }
+  };
   const [msg, setMsg] = useState(
     autoBackupJustRan
       ? { type: 'success', text: 'Backup otomatis berkala 2 minggu baru saja dijalankan oleh sistem.' }
@@ -331,6 +349,18 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                   </td>
                   <td style={{ padding: '12px 14px', textAlign: 'right' }}>
                     <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+                      <button
+                        type="button"
+                        disabled={inspecting}
+                        onClick={() => handleInspect(b.fileName)}
+                        style={{
+                          display: 'inline-flex', alignItems: 'center', gap: 4,
+                          padding: '6px 10px', borderRadius: 6, border: '1px solid #bfdbfe',
+                          background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                        }}
+                      >
+                        <Eye size={13} /> Lihat Isi
+                      </button>
                       <a
                         href={`/api/super-admin/backups/download?file=${encodeURIComponent(b.fileName)}`}
                         style={{
@@ -374,6 +404,81 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
           </tbody>
         </table>
       </div>
+
+      {/* Modal Pratinjau Isi Data Backup (Super Admin) */}
+      {inspectData && (
+        <div
+          style={{
+            position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, zIndex: 9999,
+          }}
+          onClick={() => setInspectData(null)}
+        >
+          <div
+            style={{
+              background: '#fff', borderRadius: 12, maxWidth: 920, width: '100%',
+              maxHeight: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
+              boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ padding: '14px 18px', background: '#0f172a', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <div>
+                <strong style={{ fontSize: 14 }}>Isi Data Backup: {inspectData.fileName}</strong>
+                {inspectData.meta?.createdAt && (
+                  <div style={{ fontSize: 11, color: '#cbd5e1' }}>Dibuat: {formatDate(inspectData.meta.createdAt)}</div>
+                )}
+              </div>
+              <button type="button" onClick={() => setInspectData(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer' }}>
+                <X size={18} />
+              </button>
+            </div>
+            <div style={{ padding: 14, borderBottom: '1px solid #e2e8f0', display: 'flex', gap: 6, flexWrap: 'wrap', background: '#f8fafc' }}>
+              {(inspectData.tables || []).map((t) => (
+                <button
+                  key={t.name}
+                  type="button"
+                  onClick={() => setInspectTab(t.name)}
+                  style={{
+                    padding: '5px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                    border: `1px solid ${inspectTab === t.name ? '#1d4ed8' : '#cbd5e1'}`,
+                    background: inspectTab === t.name ? '#eff6ff' : '#fff',
+                    color: inspectTab === t.name ? '#1d4ed8' : '#475569',
+                  }}
+                >
+                  {t.name} ({t.count})
+                </button>
+              ))}
+            </div>
+            <div style={{ padding: 16, overflowY: 'auto', flex: 1 }}>
+              {(() => {
+                const active = (inspectData.tables || []).find((t) => t.name === inspectTab);
+                if (!active || active.sample.length === 0) {
+                  return <div style={{ textAlign: 'center', padding: 24, color: '#64748b', fontSize: 13 }}>Tidak ada data pada tabel ini.</div>;
+                }
+                return (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div style={{ fontSize: 12, color: '#64748b' }}>
+                      Menampilkan {active.sample.length} dari {active.count} baris data pada tabel <strong>{active.name}</strong>:
+                    </div>
+                    {active.sample.map((row, idx) => (
+                      <pre
+                        key={idx}
+                        style={{
+                          margin: 0, padding: 10, borderRadius: 8, background: '#f8fafc',
+                          border: '1px solid #e2e8f0', fontSize: 11.5, overflowX: 'auto', color: '#0f172a',
+                        }}
+                      >
+                        {JSON.stringify(row, null, 2)}
+                      </pre>
+                    ))}
+                  </div>
+                );
+              })()}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

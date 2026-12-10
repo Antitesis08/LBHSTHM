@@ -97,7 +97,7 @@ export default function LppmClient({ cases }) {
               <tr style={{ background: '#fafafa', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#475569' }}>
                 <th style={{ padding: '10px 14px', fontWeight: 600 }}>No. Registrasi</th>
                 <th style={{ padding: '10px 14px', fontWeight: 600 }}>Judul Perkara & Bidang</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Advokat Pembimbing</th>
+                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Petugas Pembimbing</th>
                 <th style={{ padding: '10px 14px', fontWeight: 600 }}>Paralegal Asisten</th>
                 <th style={{ padding: '10px 14px', fontWeight: 600, textAlign: 'center' }}>No. Dossier</th>
               </tr>

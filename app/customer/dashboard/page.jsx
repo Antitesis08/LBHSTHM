@@ -20,7 +20,7 @@ function statusBadge(status) {
   const map = {
     DIAJUKAN: { label: 'Diajukan', bg: '#fef3c7', color: '#92400e' },
     DIVERIFIKASI: { label: 'Diverifikasi', bg: '#dbeafe', color: '#1e40af' },
-    DITUGASKAN: { label: 'Penugasan Advokat/Penasehat', bg: '#dcfce7', color: '#166534' },
+    DITUGASKAN: { label: 'Penugasan Petugas/Penasehat', bg: '#dcfce7', color: '#166534' },
     PROSES: { label: 'Proses', bg: '#dbeafe', color: '#1e40af' },
     MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#fee2e2', color: '#991b1b' },
     MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Berkas', bg: '#fff7ed', color: '#c2410c' },

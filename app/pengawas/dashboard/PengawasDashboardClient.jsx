@@ -348,7 +348,7 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
                     </div>
                     <div style={{ fontSize: 13, fontWeight: 600, color: '#1e293b', marginTop: 4 }}>{c.title}</div>
                     <div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
-                      Klien: {c.client?.name || '-'} • Konsultan: {c.consultant?.user?.name || 'Belum ditugaskan'}
+                      Klien: {c.client?.name || '-'} • Petugas: {c.consultant?.user?.name || 'Belum ditugaskan'}
                     </div>
                     <div style={{ marginTop: 8, padding: '6px 8px', borderRadius: 6, background: '#fef2f2', color: '#991b1b', fontSize: 12, fontWeight: 600 }}>
                       <AlertTriangle size={12} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />

@@ -163,7 +163,7 @@ export default function KepatuhanClient({ cases }) {
               {checkBadge(!!c.conflictOfInterestCheck, 'Bebas Konflik')}
             </div>
             <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>
-              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600, marginBottom: 4 }}>SOP-03 Tim Advokat</div>
+              <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600, marginBottom: 4 }}>SOP-03 Tim Petugas</div>
               {checkBadge(!!c.consultantId, c.consultant ? c.consultant.user.name : null)}
             </div>
             <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 10 }}>

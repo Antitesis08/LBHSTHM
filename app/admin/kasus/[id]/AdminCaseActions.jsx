@@ -222,7 +222,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     }
   };
 
-  // 3. Action: Penugasan Konsultan (syarat wajib: Surat Perintah / Surat Kuasa PDF dari Sekretaris dicantumkan)
+  // 3. Action: Penugasan Petugas (syarat wajib: Surat Perintah / Surat Kuasa PDF dari Sekretaris dicantumkan)
   const handleAssignConsultant = async (e) => {
     e?.preventDefault();
     if (!suratTugasUrl) {
@@ -234,7 +234,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
       return;
     }
     if (!selectedConsultantId) {
-      notify('Pilih konsultan yang akan ditugaskan terlebih dahulu.', 'error');
+      notify('Pilih Petugas yang akan ditugaskan terlebih dahulu.', 'error');
       return;
     }
 
@@ -253,7 +253,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
         throw new Error(data.error || 'Gagal menugaskan konsultan.');
       }
 
-      notify('Konsultan berhasil ditugaskan. Kasus beralih ke status DITUGASKAN.', 'success');
+      notify('Petugas berhasil ditugaskan. Kasus beralih ke status DITUGASKAN.', 'success');
       setShowReassign(false);
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       router.refresh();
@@ -534,7 +534,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
         </div>
       )}
 
-      {/* TAHAP 3: Kasus Telah DITUGASKAN / PROSES — Info Konsultan & Reassign */}
+      {/* TAHAP 3: Kasus Telah DITUGASKAN / PROSES — Info Petugas & Reassign */}
       {['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS'].includes(caseData.status) && (
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 20, marginBottom: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>

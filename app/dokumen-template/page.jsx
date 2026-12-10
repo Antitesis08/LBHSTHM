@@ -3,7 +3,7 @@ import { prisma } from '../../lib/prisma';
 import { requireRole } from '../../lib/auth';
 import { getRoleHome, ROLE_LABELS, SYSTEM_ADMIN_ROLES } from '../../lib/roles';
 import { mergeDocumentTemplates } from '../../lib/documentTemplates';
-import TopNavbar from '../../src/components/TopNavbar';
+import PortalShell from '../../src/components/PortalShell';
 import DocumentTemplatesClient from './DocumentTemplatesClient';
 
 export default async function DocumentTemplatesPage() {
@@ -19,15 +19,12 @@ export default async function DocumentTemplatesPage() {
   }
 
   return (
-    <div style={{ minHeight: '100vh', background: '#f8fafc' }}>
-      <TopNavbar role={user.role} userName={user.name} />
-      <main className="app-content">
-        <DocumentTemplatesClient
-          initialTemplates={templates}
-          homeHref={getRoleHome(user.role)}
-          homeLabel={`Dashboard ${ROLE_LABELS[user.role] || ''}`.trim()}
-        />
-      </main>
-    </div>
+    <PortalShell role={user.role} userName={user.name}>
+      <DocumentTemplatesClient
+        initialTemplates={templates}
+        homeHref={getRoleHome(user.role)}
+        homeLabel={`Dashboard ${ROLE_LABELS[user.role] || ''}`.trim()}
+      />
+    </PortalShell>
   );
 }

@@ -124,7 +124,7 @@ export default function ObservasiClient({ initialHearings, user }) {
           <Calendar size={36} color="#94a3b8" style={{ margin: '0 auto 12px' }} />
           <h3 style={{ margin: '0 0 6px', fontSize: 16, fontWeight: 700 }}>Belum Ada Agenda Sidang Terjadwal</h3>
           <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-            Advokat publik pembimbing perkara akan menginputkan jadwal sidang pada portal penanganan perkara.
+            Petugas publik pembimbing perkara akan menginputkan jadwal sidang pada portal penanganan perkara.
           </p>
         </div>
       ) : (
@@ -291,7 +291,7 @@ export default function ObservasiClient({ initialHearings, user }) {
                 rows={8}
                 value={notesInput}
                 onChange={(e) => setNotesInput(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
-                placeholder="Tuliskan susunan majelis hakim, pokok keterangan saksi, sikap advokat pendamping LKBH STHM, serta kesimpulan sidang."
+                placeholder="Tuliskan susunan majelis hakim, pokok keterangan saksi, sikap petugas pendamping LKBH STHM, serta kesimpulan sidang."
                 style={{
                   width: '100%',
                   padding: 12,

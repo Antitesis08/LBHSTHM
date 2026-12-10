@@ -6,7 +6,7 @@ import ConsultantCasesClient from './ConsultantCasesClient';
 
 export const metadata = {
   title: 'Kasus Ditugaskan | LKBH STHM',
-  description: 'Daftar penugasan perkara oleh Kepala LKBH STHM kepada Konsultan Hukum.',
+  description: 'Daftar penugasan perkara oleh Kepala LKBH STHM kepada Petugas.',
 };
 
 export default async function ConsultantCasesPage() {

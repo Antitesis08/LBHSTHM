@@ -140,9 +140,9 @@ export default function AdminUserCreatePage() {
 
         {isAdvocateRole(role) && (
           <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 600 }}>Profil Konsultan / Advokat</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 600 }}>Profil Petugas</h2>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
-              Kategori Divisi Konsultan / Advokat *
+              Kategori Divisi Petugas *
               <select value={division} onChange={e => setDivision(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
                 {CONSULTANT_DIVISIONS.map((div) => (
                   <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>
@@ -150,10 +150,10 @@ export default function AdminUserCreatePage() {
               </select>
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
-              Tipe Konsultan
+              Tipe Petugas
               <select value={type} onChange={e => setType(e.target.value)} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
                 <option value="PENGACARA_PUBLIK">Pengacara Publik</option>
-                <option value="ADVOKAT">Advokat</option>
+                <option value="ADVOKAT">Petugas</option>
               </select>
             </label>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
