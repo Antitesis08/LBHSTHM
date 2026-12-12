@@ -1,20 +1,40 @@
 import { requireRole } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/prisma';
+import { ALL_ROLES, CONSULTANT_DIVISIONS, SYSTEM_ADMIN_ROLES, isAdvocateRole } from '../../../../lib/roles';
+import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import { SAFE_TEXT_REGEX, SAFE_PHONE_REGEX, SAFE_TEXT_ERROR_MSG } from '../../../../lib/inputSanitizer';
 
 const updateUserSchema = z.object({
-  name: z.string().min(1, 'Nama wajib diisi').optional(),
+  name: z
+    .string()
+    .trim()
+    .min(3, 'Nama lengkap masih kurang dari syarat minimal 3 karakter.')
+    .regex(SAFE_TEXT_REGEX, SAFE_TEXT_ERROR_MSG)
+    .optional(),
   email: z.string().email('Email tidak valid').optional(),
-  phone: z.string().optional(),
+  phone: z
+    .string()
+    .trim()
+    .min(8, 'Nomor telepon minimal 8 angka.')
+    .regex(SAFE_PHONE_REGEX, 'Nomor telepon hanya boleh berisi angka.')
+    .optional(),
+  role: z.enum(ALL_ROLES).optional(),
   newPassword: z.string().min(8, 'Password baru minimal 8 karakter').optional(),
-  // For consultants
-  bio: z.string().optional(),
+  // For division advocates / consultants
+  division: z.enum(CONSULTANT_DIVISIONS).optional(),
+  bio: z
+    .string()
+    .trim()
+    .min(10, 'Bio konsultan minimal 10 karakter.')
+    .regex(SAFE_TEXT_REGEX, SAFE_TEXT_ERROR_MSG)
+    .optional(),
   specialization: z.array(z.string()).optional(),
   isAvailable: z.boolean().optional(),
 });
 
 export async function PATCH(request, context) {
-  const auth = await requireRole(['ADMIN']);
+  const auth = await requireRole(SYSTEM_ADMIN_ROLES);
   if (auth.error) return auth.error;
 
   const { id } = await context.params;
@@ -23,12 +43,11 @@ export async function PATCH(request, context) {
     const body = await request.json();
     const parsed = updateUserSchema.safeParse(body);
     if (!parsed.success) {
-      return Response.json({ error: parsed.error.errors[0].message }, { status: 400 });
+      return Response.json({ error: parsed.error.issues[0]?.message || 'Input tidak valid.' }, { status: 400 });
     }
 
-    const { name, email, phone, newPassword, bio, specialization, isAvailable } = parsed.data;
+    const { name, email, phone, role, newPassword, division, bio, specialization, isAvailable } = parsed.data;
 
-    // Fetch user to check role
     const targetUser = await prisma.user.findUnique({
       where: { id },
       include: { consultantProfile: true }
@@ -38,27 +57,39 @@ export async function PATCH(request, context) {
       return Response.json({ error: 'User tidak ditemukan' }, { status: 404 });
     }
 
+    const nextRole = role ?? targetUser.role;
     const updateData = {};
     if (name !== undefined) updateData.name = name;
     if (email !== undefined) updateData.email = email;
     if (phone !== undefined) updateData.phone = phone;
+    if (role !== undefined) updateData.role = role;
 
     if (newPassword) {
-      const bcrypt = require('bcryptjs');
       updateData.passwordHash = await bcrypt.hash(newPassword, 10);
       updateData.hasManualPassword = true;
     }
 
-    // Handle consultant-specific updates
-    if (targetUser.role === 'CONSULTANT' && targetUser.consultantProfile) {
-      const consultantUpdate = {};
-      if (bio !== undefined) consultantUpdate.bio = bio;
-      if (specialization !== undefined) consultantUpdate.specialization = specialization;
-      if (isAvailable !== undefined) consultantUpdate.isAvailable = isAvailable;
+    if (isAdvocateRole(nextRole)) {
+      if (targetUser.consultantProfile) {
+        const consultantUpdate = {};
+        if (division !== undefined) consultantUpdate.division = division;
+        if (bio !== undefined) consultantUpdate.bio = bio;
+        if (specialization !== undefined) consultantUpdate.specialization = specialization;
+        if (isAvailable !== undefined) consultantUpdate.isAvailable = isAvailable;
 
-      if (Object.keys(consultantUpdate).length > 0) {
+        if (Object.keys(consultantUpdate).length > 0) {
+          updateData.consultantProfile = { update: consultantUpdate };
+        }
+      } else {
+        const nextDivision = division || 'NON_LITIGASI';
         updateData.consultantProfile = {
-          update: consultantUpdate
+          create: {
+            type: nextDivision === 'LITIGASI' ? 'ADVOKAT' : 'PENGACARA_PUBLIK',
+            division: nextDivision,
+            bio: bio || null,
+            specialization: specialization || [],
+            isAvailable: isAvailable ?? true,
+          },
         };
       }
     }
@@ -66,6 +97,16 @@ export async function PATCH(request, context) {
     const updatedUser = await prisma.user.update({
       where: { id },
       data: updateData,
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phone: true,
+        role: true,
+        isVerified: true,
+        isActive: true,
+        consultantProfile: true,
+      },
     });
 
     return Response.json({ user: updatedUser });
@@ -79,7 +120,7 @@ export async function PATCH(request, context) {
 }
 
 export async function DELETE(request, context) {
-  const auth = await requireRole(['ADMIN']);
+  const auth = await requireRole(SYSTEM_ADMIN_ROLES);
   if (auth.error) return auth.error;
 
   const { id } = await context.params;

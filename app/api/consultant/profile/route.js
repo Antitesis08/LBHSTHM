@@ -1,13 +1,19 @@
 import { prisma } from '../../../../lib/prisma';
 import { requireRole } from '../../../../lib/auth';
 import { uploadBufferToStorage } from '../../../../lib/storage';
+import { ADVOCATE_ROLES } from '../../../../lib/roles';
+import { validateSafeText } from '../../../../lib/inputSanitizer';
 
 export async function PATCH(request) {
-  const { user, error } = await requireRole(['CONSULTANT']);
+  const { user, error } = await requireRole(ADVOCATE_ROLES);
   if (error) return error;
 
   const formData = await request.formData();
   const bio = (formData.get('bio') || '').toString().trim();
+  const bioErr = validateSafeText(bio, { label: 'Bio konsultan', minLength: 10, required: false });
+  if (bioErr) {
+    return Response.json({ error: bioErr }, { status: 400 });
+  }
   const specializationRaw = formData.get('specialization') || '[]';
   const photo = formData.get('photo');
 

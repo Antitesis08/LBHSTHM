@@ -1,8 +1,8 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
+import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
 import { documentUploadSchema } from '../../../../../lib/validators';
-import { s3 } from '../../../../../lib/storage';
-import { PutObjectCommand } from '@aws-sdk/client-s3';
+import { saveFileBuffer, validateFileSize } from '../../../../../lib/storage';
 
 /**
  * POST /api/cases/:id/documents — Upload dokumen ke case
@@ -12,7 +12,7 @@ import { PutObjectCommand } from '@aws-sdk/client-s3';
  *   ADMIN → bebas semua
  */
 export async function POST(request, { params }) {
-  const { user, error } = await requireRole(['CUSTOMER', 'CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole(['CUSTOMER', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
@@ -20,7 +20,7 @@ export async function POST(request, { params }) {
   // Ambil case + relasi konsultan
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { consultant: { select: { userId: true } } },
+    include: { consultant: { select: { userId: true, division: true } } },
   });
   if (!caseRecord) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
@@ -30,7 +30,7 @@ export async function POST(request, { params }) {
   if (user.role === 'CUSTOMER' && caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (user.role === 'CONSULTANT' && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
@@ -39,6 +39,23 @@ export async function POST(request, { params }) {
   const file = formData.get('file');
   if (!file || typeof file === 'string') {
     return Response.json({ error: 'File wajib diunggah.' }, { status: 400 });
+  }
+  const lowerName = (file.name || '').toLowerCase();
+  const isPdf = file.type === 'application/pdf' || lowerName.endsWith('.pdf');
+  const isImage =
+    (file.type && file.type.startsWith('image/')) ||
+    /\.(png|jpe?g|webp)$/i.test(lowerName);
+  const isKtpOrSktm = lowerName.includes('[ktp]') || lowerName.includes('[sktm]') || formData.get('allowImage') === 'true';
+
+  if (!isPdf && !(isImage && isKtpOrSktm)) {
+    return Response.json(
+      { error: 'Dokumen wajib berformat PDF (.pdf). Khusus KTP dan SKTM diperbolehkan berformat gambar (PNG/JPG/WEBP) atau PDF.' },
+      { status: 400 }
+    );
+  }
+  const sizeErr = validateFileSize(file, { kind: isImage ? 'image' : 'document' });
+  if (sizeErr) {
+    return Response.json({ error: sizeErr }, { status: 400 });
   }
 
   // Validate optional source field from form data
@@ -52,7 +69,7 @@ export async function POST(request, { params }) {
   let source;
   if (user.role === 'CUSTOMER') {
     source = 'CLIENT'; // Customer selalu CLIENT
-  } else if (user.role === 'CONSULTANT') {
+  } else if (isAdvocateRole(user.role)) {
     source = parsed.data.source || 'CONSULTANT_GENERATED';
     if (source === 'CLIENT') {
       return Response.json({ error: 'Konsultan tidak dapat mengunggah dokumen atas nama klien.' }, { status: 403 });
@@ -62,49 +79,75 @@ export async function POST(request, { params }) {
     source = parsed.data.source || 'CLIENT';
   }
 
-  // Upload ke S3
   const buffer = Buffer.from(await file.arrayBuffer());
   const ext = file.name.split('.').pop() || 'bin';
-  const s3Key = `cases/${caseId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+  const fileKey = `cases/${caseId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
 
   try {
-    await s3.send(new PutObjectCommand({
-      Bucket: process.env.S3_BUCKET_NAME,
-      Key: s3Key,
-      Body: buffer,
-      ContentType: file.type || 'application/octet-stream',
-    }));
+    const savedPath = await saveFileBuffer({
+      bucketName: process.env.S3_BUCKET_NAME || 'lbh-sthm-docs',
+      key: fileKey,
+      body: buffer,
+      contentType: file.type || 'application/octet-stream',
+    });
+
+    // Simpan record ke database
+    const document = await prisma.document.create({
+      data: {
+        caseId,
+        uploaderId: user.id,
+        fileUrl: savedPath,
+        fileName: file.name,
+        fileType: file.type || 'application/octet-stream',
+        source,
+        isGenerated: false,
+      },
+      include: { uploader: { select: { id: true, name: true } } },
+    });
+
+    // Notifikasi lintas role saat berkas baru diunggah (klien ↔ konsultan / sekretaris)
+    if (user.role === 'CUSTOMER') {
+      const recipients = [];
+      if (caseRecord.consultant?.userId) recipients.push(caseRecord.consultant.userId);
+      if (['DIAJUKAN', 'MENUNGGU_DOKUMEN'].includes(caseRecord.status)) {
+        const sek = await prisma.user.findMany({ where: { role: 'SEKRETARIS', isActive: true }, select: { id: true } });
+        sek.forEach((s) => recipients.push(s.id));
+      }
+      if (recipients.length > 0) {
+        await prisma.notification.createMany({
+          data: [...new Set(recipients)].map((uid) => ({
+            userId: uid,
+            title: `Berkas Baru dari Klien [${caseRecord.code}]`,
+            body: `${user.name} mengunggah berkas "${file.name}" pada perkara "${caseRecord.title}".`,
+          })),
+        });
+      }
+    } else if (isAdvocateRole(user.role)) {
+      await prisma.notification.create({
+        data: {
+          userId: caseRecord.clientId,
+          title: `Dokumen Baru dari Konsultan [${caseRecord.code}]`,
+          body: `${user.name} mengunggah dokumen "${file.name}" pada perkara Anda.`,
+        },
+      });
+    }
+
+    return Response.json({ document }, { status: 201 });
   } catch (uploadError) {
-    console.error('S3 upload failed:', uploadError);
+    console.error('File upload failed:', uploadError);
     return Response.json({ error: 'Gagal mengunggah file ke storage.' }, { status: 500 });
   }
-
-  // Simpan record ke database
-  const document = await prisma.document.create({
-    data: {
-      caseId,
-      uploaderId: user.id,
-      fileUrl: s3Key,
-      fileName: file.name,
-      fileType: file.type || 'application/octet-stream',
-      source,
-      isGenerated: false,
-    },
-    include: { uploader: { select: { id: true, name: true } } },
-  });
-
-  return Response.json({ document }, { status: 201 });
 }
 
 /**
  * GET /api/cases/:id/documents — Daftar dokumen case
  * RBAC:
- *   CUSTOMER  → hanya case miliknya, hanya lihat source=CLIENT
+ *   CUSTOMER  → hanya case miliknya, melihat CLIENT & CONSULTANT_GENERATED (Legal Opinion)
  *   CONSULTANT → hanya case ditugaskan, semua source
  *   ADMIN → bebas semua
  */
 export async function GET(request, { params }) {
-  const { user, error } = await requireRole(['CUSTOMER', 'CONSULTANT', 'ADMIN']);
+  const { user, error } = await requireRole(['CUSTOMER', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
@@ -121,14 +164,14 @@ export async function GET(request, { params }) {
   if (user.role === 'CUSTOMER' && caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (user.role === 'CONSULTANT' && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
   // Filter source berdasarkan role
   const where = { caseId };
   if (user.role === 'CUSTOMER') {
-    where.source = 'CLIENT';
+    where.source = { in: ['CLIENT', 'CONSULTANT_GENERATED'] };
   }
 
   const documents = await prisma.document.findMany({

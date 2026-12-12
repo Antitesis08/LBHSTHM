@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation';
 import { requireRole } from '../../../lib/auth';
+import { LEADERSHIP_ROLES } from '../../../lib/roles';
 import { prisma } from '../../../lib/prisma';
 import AccountSecurityForm from '../../../src/components/AccountSecurityForm';
 
 export default async function AdminProfilePage() {
-  const { user, error } = await requireRole(['ADMIN']);
+  const { user, error } = await requireRole(LEADERSHIP_ROLES);
   if (error) redirect('/unauthorized');
 
   const dbUser = await prisma.user.findUnique({

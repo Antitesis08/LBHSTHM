@@ -1,10 +1,11 @@
 import { redirect } from 'next/navigation';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
+import { ADVOCATE_ROLES } from '../../../lib/roles';
 import JadwalClient from './JadwalClient';
 
 export default async function JadwalPage() {
-  const { user, error } = await requireRole(['CONSULTANT']);
+  const { user, error } = await requireRole(ADVOCATE_ROLES);
   if (error) redirect('/unauthorized');
 
   const profile = await prisma.consultantProfile.findUnique({

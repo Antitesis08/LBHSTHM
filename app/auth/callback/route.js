@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../lib/prisma';
 import { createSession } from '../../../lib/auth';
+import { getRoleHome } from '../../../lib/roles';
 
 export async function GET(request) {
   const requestUrl = new URL(request.url);
@@ -37,10 +38,13 @@ export async function GET(request) {
       where: { email },
       update: {},
       create: { name, email, provider: 'GOOGLE', googleId: supabaseUser.id, role: 'CUSTOMER', isVerified: true },
-      select: { id: true, name: true, email: true, role: true }
+      select: { id: true, name: true, email: true, role: true, isActive: true }
     });
+    if (user.isActive === false) {
+      return NextResponse.redirect(new URL('/login?error=account_inactive', request.url));
+    }
     await createSession(user);
-    const dest = user.role === 'CUSTOMER' ? '/customer/dashboard' : user.role === 'CONSULTANT' ? '/consultant/dashboard' : user.role === 'ADMIN' ? '/admin/dashboard' : '/dashboard';
+    const dest = getRoleHome(user.role);
     return NextResponse.redirect(new URL(dest, request.url));
   } catch (databaseError) {
     console.error('Supabase OAuth user sync failed', databaseError);
