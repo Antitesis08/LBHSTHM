@@ -32,7 +32,7 @@ export default function SendAuditReportForm() {
     }
     const isPdf = file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      const m = 'Ketentuan sistem: file laporan pengawasan wajib berformat PDF (.pdf).';
+      const m = 'File laporan pengawasan wajib berformat PDF (.pdf).';
       showValidationAlert(m);
       setMsg({ type: 'error', text: m });
       return;

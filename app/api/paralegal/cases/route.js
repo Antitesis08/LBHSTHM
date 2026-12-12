@@ -40,9 +40,22 @@ export async function POST(request) {
   if (error) return error;
 
   const body = await request.json().catch(() => ({}));
-  const { caseId, paralegalId } = body;
+  const { caseId, paralegalId, action } = body;
 
-  if (!caseId || !paralegalId) {
+  if (!caseId) {
+    return Response.json({ error: 'ID Kasus wajib disediakan.' }, { status: 400 });
+  }
+
+  if (action === 'CANCEL' || paralegalId === null) {
+    const updatedCase = await prisma.case.update({
+      where: { id: caseId },
+      data: { assignedParalegalId: null },
+      select: { id: true, code: true, assignedParalegalId: true },
+    });
+    return Response.json({ case: updatedCase, message: 'Penugasan paralegal dibatalkan.' });
+  }
+
+  if (!paralegalId) {
     return Response.json({ error: 'ID Kasus dan ID Paralegal wajib disediakan.' }, { status: 400 });
   }
 

@@ -36,7 +36,7 @@ export default function PenasihatClient({ initialOpinions = [] }) {
     }
     const isPdf = selected.type === 'application/pdf' || selected.name?.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      const errMsg = 'Ketentuan sistem: dokumen Legal Opinion wajib berformat PDF (.pdf).';
+      const errMsg = 'Dokumen Legal Opinion wajib berformat PDF (.pdf).';
       showValidationAlert(errMsg);
       setMsg({ type: 'error', text: errMsg });
       e.target.value = '';
@@ -145,7 +145,7 @@ export default function PenasihatClient({ initialOpinions = [] }) {
         )}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>
-          Judul / Perihal Legal Opinion *
+          Judul / Perihal Legal Opinion
           <input
             value={title}
             onChange={(e) => setTitle(filterSafeTextInput(e.target.value, (m) => setMsg({ type: 'error', text: m })))}
@@ -170,7 +170,7 @@ export default function PenasihatClient({ initialOpinions = [] }) {
 
         <div style={{ padding: 14, borderRadius: 10, background: '#f8fafc', border: '1px dashed #cbd5e1' }}>
           <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
-            Dokumen Legal Opinion (Wajib PDF) *
+            Dokumen Legal Opinion (Wajib PDF)
           </label>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <input type="file" accept="application/pdf,.pdf" onChange={handleFileChange} style={{ fontSize: 13 }} />

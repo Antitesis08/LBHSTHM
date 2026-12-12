@@ -1,7 +1,7 @@
 import { prisma } from '../../../../lib/prisma';
 import { requireRole } from '../../../../lib/auth';
 import { LEADERSHIP_ROLES, SYSTEM_ADMIN_ROLES } from '../../../../lib/roles';
-import { createBackupSnapshot } from '../../../../lib/backup';
+import { createBackup } from '../../../../lib/backup';
 
 const SIX_MONTHS_MS = 180 * 24 * 60 * 60 * 1000;
 
@@ -47,7 +47,7 @@ export async function POST() {
   }
 
   // Backup otomatis sebelum hapus
-  const backup = await createBackupSnapshot({
+  const backup = await createBackup({
     trigger: 'AUTO',
     createdBy: `Sistem Auto-Backup 6 Bulan (${user.name || user.role})`,
   });

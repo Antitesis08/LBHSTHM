@@ -142,7 +142,7 @@ export default function AdminUserCreatePage() {
           <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
             <h2 style={{ fontSize: 16, fontWeight: 600 }}>Profil Petugas</h2>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
-              Kategori Divisi Petugas *
+              Kategori Divisi Petugas
               <select value={division} onChange={e => setDivision(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
                 {CONSULTANT_DIVISIONS.map((div) => (
                   <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>

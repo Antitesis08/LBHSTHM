@@ -1,18 +1,14 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
-import { saveFileBuffer } from '../../../../../lib/storage';
+import { saveFileBuffer, validateFileSize } from '../../../../../lib/storage';
 import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
 /**
  * POST /api/cases/:id/submit-completion
- * Konsultan hukum mengajukan penyelesaian perkara kepada Sekretaris LKBH
- * dengan melampirkan berkas bukti dokumen hasil (PDF) dan catatan ringkasan penanganan.
- * 
- * Menerima FormData:
- * - file: File (opsional jika selectedDocId ada)
- * - selectedDocId: string (opsional jika file ada)
- * - closingNotes: string (wajib, minimal 5 karakter)
+ * Petugas mengajukan penyelesaian perkara:
+ * seluruh berkas perkara yang sudah ada otomatis ikut dikirim ke Divisi Klinik Hukum untuk proses anonimisasi,
+ * dengan opsi menambahkan berkas PDF hasil penanganan lainnya.
  */
 export async function POST(request, { params }) {
   const { user, error } = await requireRole([...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
@@ -25,6 +21,11 @@ export async function POST(request, { params }) {
     include: {
       consultant: { select: { userId: true, user: { select: { name: true } } } },
       client: { select: { id: true, name: true } },
+      documents: {
+        where: { isAnonymized: false },
+        select: { id: true, fileUrl: true, fileName: true },
+        orderBy: { createdAt: 'desc' },
+      },
     },
   });
 
@@ -32,21 +33,18 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
   }
 
-  // RBAC check untuk konsultan
   if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
     return Response.json({ error: 'Akses ditolak. Anda bukan konsultan yang ditugaskan.' }, { status: 403 });
   }
 
-  // Parse multipart form data
   let formData;
   try {
     formData = await request.formData();
-  } catch (err) {
+  } catch {
     return Response.json({ error: 'Format data pengajuan tidak valid.' }, { status: 400 });
   }
 
   const closingNotes = (formData.get('closingNotes') || '').toString().trim();
-  const selectedDocId = (formData.get('selectedDocId') || '').toString().trim();
   const uploadedFiles = [
     ...formData.getAll('files'),
     ...formData.getAll('file'),
@@ -60,33 +58,22 @@ export async function POST(request, { params }) {
     return Response.json({ error: notesErr }, { status: 400 });
   }
 
-  let finalDocUrl = '';
-  let finalDocName = '';
-
-  // Opsi A: Menggunakan berkas dokumen resmi yang sudah ada di database
-  if (selectedDocId) {
-    const existingDoc = await prisma.document.findFirst({
-      where: { id: selectedDocId, caseId },
-    });
-    if (!existingDoc) {
-      return Response.json({ error: 'Dokumen terpilih tidak ditemukan pada perkara ini.' }, { status: 404 });
+  for (const f of uploadedFiles) {
+    const isPdf = f.type === 'application/pdf' || f.name?.toLowerCase().endsWith('.pdf');
+    if (!isPdf) {
+      return Response.json(
+        { error: `Berkas "${f.name}" wajib berformat PDF (.pdf).` },
+        { status: 400 }
+      );
     }
-    finalDocUrl = existingDoc.fileUrl;
-    finalDocName = existingDoc.fileName;
+    const sizeErr = validateFileSize(f, { kind: 'document' });
+    if (sizeErr) {
+      return Response.json({ error: `${f.name}: ${sizeErr}` }, { status: 400 });
+    }
   }
-  // Opsi B: Mengunggah 1 atau lebih berkas baru (PDF Berita Acara / Laporan Akhir / Putusan)
-  else if (uploadedFiles.length > 0) {
-    for (const f of uploadedFiles) {
-      const isPdf = f.type === 'application/pdf' || f.name?.toLowerCase().endsWith('.pdf');
-      if (!isPdf) {
-        return Response.json(
-          { error: `Ketentuan sistem: berkas "${f.name}" wajib berformat PDF (.pdf).` },
-          { status: 400 }
-        );
-      }
-    }
 
-    const savedDocs = [];
+  const savedDocs = [];
+  if (uploadedFiles.length > 0) {
     try {
       for (const f of uploadedFiles) {
         const buffer = Buffer.from(await f.arrayBuffer());
@@ -99,7 +86,7 @@ export async function POST(request, { params }) {
           contentType: f.type || 'application/pdf',
         });
 
-        await prisma.document.create({
+        const created = await prisma.document.create({
           data: {
             caseId,
             uploaderId: user.id,
@@ -111,25 +98,25 @@ export async function POST(request, { params }) {
           },
         });
 
-        savedDocs.push({ fileUrl: url, fileName: f.name });
+        savedDocs.push(created);
       }
-      finalDocUrl = savedDocs[0].fileUrl;
-      finalDocName =
-        savedDocs.length > 1
-          ? `${savedDocs[0].fileName} (+${savedDocs.length - 1} berkas lainnya)`
-          : savedDocs[0].fileName;
     } catch (uploadErr) {
       console.error('Closing document upload failed:', uploadErr);
-      return Response.json({ error: 'Gagal mengunggah berkas dokumen hasil ke storage.' }, { status: 500 });
+      return Response.json({ error: 'Gagal mengunggah berkas dokumen tambahan ke storage.' }, { status: 500 });
     }
-  } else {
+  }
+
+  const totalDocsCount = (caseRecord.documents?.length || 0) + savedDocs.length;
+  if (totalDocsCount === 0) {
     return Response.json(
-      { error: 'Wajib mengunggah dokumen hasil atau memilih dokumen resmi yang telah dibuat.' },
+      { error: 'Perkara belum memiliki berkas sama sekali. Unggah minimal satu berkas PDF sebelum mengajukan penyelesaian.' },
       { status: 400 }
     );
   }
 
-  // Update status kasus ke MENUNGGU_VERIFIKASI_SEKRETARIS
+  const finalDocUrl = savedDocs[0]?.fileUrl || caseRecord.documents[0]?.fileUrl || '';
+  const finalDocName = `Seluruh Berkas Perkara (${totalDocsCount} berkas)`;
+
   const updatedCase = await prisma.case.update({
     where: { id: caseId },
     data: {
@@ -143,24 +130,27 @@ export async function POST(request, { params }) {
     include: {
       client: { select: { id: true, name: true, email: true } },
       consultant: { include: { user: { select: { name: true } } } },
-      documents: { orderBy: { createdAt: 'desc' } },
+      documents: {
+        include: { uploader: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' },
+      },
     },
   });
 
-  // Notifikasi ke seluruh Sekretaris LKBH
-  const sekretarisUsers = await prisma.user.findMany({
-    where: { role: 'SEKRETARIS', isActive: true },
+  // Notifikasi ke seluruh Divisi Klinik Hukum untuk proses anonimisasi berkas
+  const klinikUsers = await prisma.user.findMany({
+    where: { role: 'DIVISI_KLINIK_HUKUM', isActive: true },
     select: { id: true },
   });
 
-  const consultantName = caseRecord.consultant?.user?.name || user.name || 'Konsultan';
-  for (const sek of sekretarisUsers) {
-    await prisma.notification.create({
-      data: {
-        userId: sek.id,
-        title: 'Verifikasi Berkas Hasil Perkara',
-        body: `Konsultan ${consultantName} telah mengajukan dokumen hasil penyelesaian untuk perkara ${caseRecord.code}. Mohon ditelaah dan diverifikasi.`,
-      },
+  const consultantName = caseRecord.consultant?.user?.name || user.name || 'Petugas';
+  if (klinikUsers.length > 0) {
+    await prisma.notification.createMany({
+      data: klinikUsers.map((k) => ({
+        userId: k.id,
+        title: `Permintaan Anonimisasi Berkas Penyelesaian [${caseRecord.code}]`,
+        body: `Petugas ${consultantName} telah mengajukan penyelesaian perkara ${caseRecord.code} dengan seluruh berkas (${totalDocsCount} dokumen). Silakan lakukan anonimisasi dan unggah hasilnya untuk diteruskan ke Sekretaris.`,
+      })),
     });
   }
 
@@ -169,12 +159,12 @@ export async function POST(request, { params }) {
     data: {
       userId: caseRecord.clientId,
       title: 'Penyelesaian Perkara Diajukan',
-      body: `Konsultan Anda telah menyampaikan dokumen hasil penanganan perkara [${caseRecord.code}] ke Sekretariat LKBH untuk verifikasi akhir.`,
+      body: `Petugas Anda telah mengajukan penyelesaian perkara [${caseRecord.code}] ke tahap anonimisasi Klinik Hukum dan verifikasi akhir Sekretariat LKBH.`,
     },
   });
 
   return Response.json({
-    message: 'Dokumen hasil penanganan perkara berhasil dikirimkan ke Sekretaris LKBH.',
+    message: `Seluruh berkas perkara (${totalDocsCount} berkas) berhasil dikirim ke Divisi Klinik Hukum untuk anonimisasi.`,
     case: updatedCase,
   });
 }

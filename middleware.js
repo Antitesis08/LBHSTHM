@@ -92,6 +92,10 @@ export async function middleware(request) {
     if (role !== 'PENGAWAS') {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
+  } else if (pathname.startsWith('/arsip-dossier')) {
+    if (!['SEKRETARIS', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA'].includes(role)) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
   }
 
   return NextResponse.next();
@@ -110,5 +114,6 @@ export const config = {
     '/jadwal-gelar-kasus/:path*',
     '/penasihat/:path*',
     '/pengawas/:path*',
+    '/arsip-dossier/:path*',
   ],
 };

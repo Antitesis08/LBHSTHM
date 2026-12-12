@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, Printer } from 'lucide-react';
+import { ArrowLeft, Printer, FolderArchive } from 'lucide-react';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 
 export default function LppmClient({ cases }) {
@@ -10,10 +10,10 @@ export default function LppmClient({ cases }) {
   const archivedCases = cases.filter((c) => c.isArchived).length;
   const paralegalAssisted = cases.filter((c) => c.assignedParalegalId).length;
 
-  // Breakdown per jenis layanan / kategori pengabdian
+  // Breakdown per kategori penanganan (Litigasi / Non-Litigasi)
   const serviceMap = {};
   cases.forEach((c) => {
-    const label = (c.serviceType || c.category || 'PRO_BONO').replaceAll('_', ' ');
+    const label = c.categoryLabel || 'Non-Litigasi';
     serviceMap[label] = (serviceMap[label] || 0) + 1;
   });
   const serviceLabels = Object.keys(serviceMap);
@@ -111,7 +111,7 @@ export default function LppmClient({ cases }) {
                   <td style={{ padding: '10px 14px' }}>
                     <div style={{ fontWeight: 600, color: '#0f172a' }}>{c.title}</div>
                     <div style={{ fontSize: 11, color: '#64748b' }}>
-                      Layanan: {(c.serviceType || c.category || 'PRO_BONO').replaceAll('_', ' ')}
+                      Kategori: {c.categoryLabel || 'Non-Litigasi'}
                     </div>
                   </td>
                   <td style={{ padding: '10px 14px', color: '#334155' }}>
@@ -121,7 +121,27 @@ export default function LppmClient({ cases }) {
                     {c.paralegal ? c.paralegal.name : '-'}
                   </td>
                   <td style={{ padding: '10px 14px', textAlign: 'center', fontWeight: 600, color: '#7c3aed' }}>
-                    {c.dossierNumber || (c.isArchived ? 'DOSSIER-READY' : '-')}
+                    <div>{c.dossierNumber || (c.isArchived ? 'DOSSIER-READY' : '-')}</div>
+                    {c.isArchived && (
+                      <a
+                        href={`/api/cases/${c.id}/dossier/download`}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                          marginTop: 4,
+                          padding: '4px 8px',
+                          borderRadius: 5,
+                          background: '#0f766e',
+                          color: '#fff',
+                          fontSize: 11,
+                          fontWeight: 700,
+                          textDecoration: 'none',
+                        }}
+                      >
+                        <FolderArchive size={12} /> Unduh ZIP
+                      </a>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -54,7 +54,7 @@ export async function POST(request) {
   const isPdf = file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf');
   if (!isPdf) {
     return Response.json(
-      { error: 'Ketentuan sistem: dokumen Legal Opinion wajib berformat PDF (.pdf).' },
+      { error: 'Dokumen Legal Opinion wajib berformat PDF (.pdf).' },
       { status: 400 }
     );
   }

@@ -2,7 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronRight, Search, User, FolderOpen, ArrowRight } from 'lucide-react';
+import { ArrowLeft, ChevronDown, ChevronRight, Search, User, FolderOpen, ArrowRight } from 'lucide-react';
 
 const STATUS_META = {
   DIAJUKAN: { label: 'Diajukan', bg: '#fef3c7', color: '#92400e' },
@@ -90,7 +90,7 @@ export default function GroupedCaseAccordion({
   const [userFilter, setUserFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState(initialStatus || 'ALL');
   const [openUsers, setOpenUsers] = useState({});
-  const [openCases, setOpenCases] = useState({});
+  const [selectedCaseId, setSelectedCaseId] = useState(null);
 
   const userOptions = useMemo(() => {
     const map = new Map();
@@ -151,182 +151,216 @@ export default function GroupedCaseAccordion({
     setOpenUsers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const toggleCase = (id) => {
-    setOpenCases((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const selectedCase = selectedCaseId
+    ? filteredCases.find((c) => c.id === selectedCaseId) || null
+    : null;
 
-  const collapseAll = () => {
-    setOpenUsers({});
-    setOpenCases({});
-  };
-
-  const renderCaseRow = (item) => {
-    const isExpanded = Boolean(openCases[item.id]);
-    const badge = getStatusBadge(item.status);
-    const needsAction = isCasePending(item, pendingMode);
-    const docsCount = item.documentsCount ?? item.documents?.length ?? null;
-    const dossierLabel = item.dossierNumber || item.dossierCode || null;
+  // Step 2: Focused single-case detail panel (full width, large typography)
+  if (selectedCase) {
+    const badge = getStatusBadge(selectedCase.status);
+    const docsCount = selectedCase.documentsCount ?? selectedCase.documents?.length ?? null;
+    const dossierLabel = selectedCase.dossierNumber || selectedCase.dossierCode || null;
 
     return (
-      <div
-        key={item.id}
-        className="ui-card-interactive"
-        style={{
-          border: `1px solid ${isExpanded ? '#94a3b8' : '#e2e8f0'}`,
-          borderRadius: 8,
-          background: '#fff',
-          overflow: 'hidden',
-        }}
-      >
-        {/* Minimized 1-line Case Bar */}
-        <button
-          type="button"
-          onClick={() => toggleCase(item.id)}
-          style={{
-            width: '100%',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 12,
-            padding: '10px 14px',
-            background: isExpanded ? '#f8fafc' : '#fff',
-            border: 'none',
-            cursor: 'pointer',
-            textAlign: 'left',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1 }}>
-            {isExpanded ? <ChevronDown size={15} color="#475569" style={{ flexShrink: 0 }} /> : <ChevronRight size={15} color="#64748b" style={{ flexShrink: 0 }} />}
-            <span
-              style={{
-                fontSize: 12,
-                fontWeight: 700,
-                color: '#0f172a',
-                background: '#f1f5f9',
-                padding: '2px 8px',
-                borderRadius: 5,
-                whiteSpace: 'nowrap',
-                flexShrink: 0,
-              }}
-            >
-              {item.code}
-            </span>
-            <span
-              style={{
-                fontSize: 13,
-                fontWeight: 600,
-                color: '#1e293b',
-                whiteSpace: 'nowrap',
-                overflow: 'hidden',
-                textOverflow: 'ellipsis',
-              }}
-            >
-              {item.title}
-            </span>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+        <div>
+          <button
+            type="button"
+            onClick={() => setSelectedCaseId(null)}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '10px 16px',
+              borderRadius: 8,
+              border: '1.5px solid #cbd5e1',
+              background: '#fff',
+              color: '#0f172a',
+              fontSize: 15,
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            <ArrowLeft size={18} /> Kembali ke Daftar Klien
+          </button>
+        </div>
+
+        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 24 }}>
+          <div style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: 16, marginBottom: 18 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', background: '#f1f5f9', padding: '4px 10px', borderRadius: 6 }}>
+                {selectedCase.code}
+              </span>
+              <span style={{ fontSize: 13.5, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: badge.bg, color: badge.color }}>
+                {badge.label}
+              </span>
+              <span style={{ fontSize: 14, fontWeight: 600, color: '#334155' }}>
+                Pemohon: <strong>{getUserName(selectedCase)}</strong>
+              </span>
+            </div>
+            <h3 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#0f172a', lineHeight: 1.35 }}>
+              {selectedCase.title}
+            </h3>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-            {needsAction && (
-              <span
-                style={{
-                  fontSize: 10.5,
-                  fontWeight: 800,
-                  padding: '2px 8px',
-                  borderRadius: 999,
-                  background: '#dc2626',
-                  color: '#fff',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                Perlu Aksi
-              </span>
-            )}
-            {renderRightSummary && (
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>
-                {renderRightSummary(item)}
-              </span>
-            )}
-            <span
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                padding: '3px 9px',
-                borderRadius: 999,
-                background: badge.bg,
-                color: badge.color,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {badge.label}
-            </span>
-          </div>
-        </button>
-
-        {/* Expanded Case Detail Panel */}
-        {isExpanded && (
-          <div className="ui-dropdown-reveal" style={{ padding: '14px 16px', borderTop: '1px solid #e2e8f0', background: '#f8fafc' }}>
+          <div style={{ fontSize: 14.5 }}>
             {renderDetail ? (
-              renderDetail(item)
+              renderDetail(selectedCase)
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 15 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
                   <div>
-                    <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Pemohon (Klien)</div>
-                    <div style={{ fontWeight: 700, color: '#0f172a' }}>{getUserName(item)}</div>
-                    {getUserEmail(item) && <div style={{ fontSize: 11, color: '#64748b' }}>{getUserEmail(item)}</div>}
+                    <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Pemohon (Klien)</div>
+                    <div style={{ fontWeight: 700, color: '#0f172a', marginTop: 2 }}>{getUserName(selectedCase)}</div>
+                    {getUserEmail(selectedCase) && <div style={{ fontSize: 13.5, color: '#475569' }}>{getUserEmail(selectedCase)}</div>}
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Petugas</div>
-                    <div style={{ fontWeight: 600, color: '#0f172a' }}>{getConsultantName(item)}</div>
+                    <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Petugas</div>
+                    <div style={{ fontWeight: 700, color: '#0f172a', marginTop: 2 }}>{getConsultantName(selectedCase)}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Tanggal Masuk</div>
-                    <div style={{ fontWeight: 600, color: '#0f172a' }}>{formatDate(item.createdAt)}</div>
+                    <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Tanggal Masuk</div>
+                    <div style={{ fontWeight: 700, color: '#0f172a', marginTop: 2 }}>{formatDate(selectedCase.createdAt)}</div>
                   </div>
-                  {(docsCount !== null || dossierLabel || item.sprinNumber) && (
+                  {(docsCount !== null || dossierLabel || selectedCase.sprinNumber) && (
                     <div>
-                      <div style={{ fontSize: 11, color: '#64748b', fontWeight: 600 }}>Info Administrasi</div>
-                      <div style={{ fontSize: 12, color: '#334155', fontWeight: 600 }}>
+                      <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Info Administrasi</div>
+                      <div style={{ fontSize: 14, color: '#334155', fontWeight: 600, marginTop: 2 }}>
                         {docsCount !== null ? `${docsCount} Berkas` : ''}
-                        {item.sprinNumber ? `${docsCount !== null ? ' · ' : ''}${item.sprinNumber}` : ''}
-                        {item.isArchived ? ` · Dossier: ${dossierLabel || 'Terarsip'}` : ''}
+                        {selectedCase.sprinNumber ? `${docsCount !== null ? ' · ' : ''}${selectedCase.sprinNumber}` : ''}
+                        {selectedCase.isArchived ? ` · Dossier: ${dossierLabel || 'Terarsip'}` : ''}
                       </div>
                     </div>
                   )}
                 </div>
 
-                {item.description && (
-                  <p style={{ margin: 0, fontSize: 12, color: '#475569', lineHeight: 1.55 }}>
-                    {item.description}
+                {selectedCase.description && (
+                  <p style={{ margin: 0, fontSize: 15, color: '#334155', lineHeight: 1.65 }}>
+                    {selectedCase.description}
                   </p>
                 )}
 
-                {item.actionHref && (
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 4 }}>
+                {selectedCase.actionHref && (
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
                     <Link
-                      href={item.actionHref}
+                      href={selectedCase.actionHref}
                       style={{
                         display: 'inline-flex',
                         alignItems: 'center',
-                        gap: 6,
-                        padding: '7px 14px',
-                        borderRadius: 6,
+                        gap: 8,
+                        padding: '12px 20px',
+                        borderRadius: 8,
                         background: 'var(--primary, #3b4a2e)',
                         color: '#fff',
                         textDecoration: 'none',
-                        fontSize: 12,
+                        fontSize: 15,
                         fontWeight: 700,
                       }}
                     >
-                      {item.actionLabel || 'Buka Detail Perkara'} <ArrowRight size={13} />
+                      {selectedCase.actionLabel || 'Buka Detail Perkara'} <ArrowRight size={17} />
                     </Link>
                   </div>
                 )}
               </div>
             )}
           </div>
-        )}
+        </div>
       </div>
+    );
+  }
+
+  // Step 1: Enlarged client & case picker list
+  const renderCaseRow = (item) => {
+    const badge = getStatusBadge(item.status);
+    const needsAction = isCasePending(item, pendingMode);
+
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={() => setSelectedCaseId(item.id)}
+        className="ui-card-interactive"
+        style={{
+          width: '100%',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          gap: 12,
+          padding: '14px 16px',
+          border: '1.5px solid #cbd5e1',
+          borderRadius: 9,
+          background: '#fff',
+          cursor: 'pointer',
+          textAlign: 'left',
+          flexWrap: 'wrap',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 260px' }}>
+          <ChevronRight size={18} color="#64748b" style={{ flexShrink: 0 }} />
+          <span
+            style={{
+              fontSize: 14,
+              fontWeight: 700,
+              color: '#0f172a',
+              background: '#f1f5f9',
+              padding: '3px 9px',
+              borderRadius: 6,
+              whiteSpace: 'nowrap',
+              flexShrink: 0,
+            }}
+          >
+            {item.code}
+          </span>
+          <span
+            style={{
+              fontSize: 15.5,
+              fontWeight: 700,
+              color: '#1e293b',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {item.title}
+          </span>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {needsAction && (
+            <span
+              style={{
+                fontSize: 12.5,
+                fontWeight: 800,
+                padding: '4px 10px',
+                borderRadius: 999,
+                background: '#dc2626',
+                color: '#fff',
+                whiteSpace: 'nowrap',
+              }}
+            >
+              Perlu Aksi
+            </span>
+          )}
+          {renderRightSummary && (
+            <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+              {renderRightSummary(item)}
+            </span>
+          )}
+          <span
+            style={{
+              fontSize: 13,
+              fontWeight: 700,
+              padding: '4px 11px',
+              borderRadius: 999,
+              background: badge.bg,
+              color: badge.color,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {badge.label}
+          </span>
+        </div>
+      </button>
     );
   };
 
@@ -339,15 +373,15 @@ export default function GroupedCaseAccordion({
             gap: 10,
             flexWrap: 'wrap',
             alignItems: 'center',
-            marginBottom: 14,
-            padding: '10px 12px',
+            marginBottom: 16,
+            padding: '12px 14px',
             borderRadius: 10,
             background: '#f8fafc',
             border: '1px solid #e2e8f0',
           }}
         >
-          <div style={{ position: 'relative', flex: '1 1 220px' }}>
-            <Search size={14} color="#94a3b8" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
+          <div style={{ position: 'relative', flex: '1 1 240px' }}>
+            <Search size={18} color="#64748b" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
             <input
               type="text"
               value={search}
@@ -355,10 +389,10 @@ export default function GroupedCaseAccordion({
               placeholder={groupByUser ? 'Cari nama pengguna, kode, judul...' : 'Cari kode atau judul perkara...'}
               style={{
                 width: '100%',
-                padding: '7px 10px 7px 32px',
-                borderRadius: 7,
+                padding: '10px 12px 10px 38px',
+                borderRadius: 8,
                 border: '1px solid #cbd5e1',
-                fontSize: 12,
+                fontSize: 15,
                 background: '#fff',
                 boxSizing: 'border-box',
               }}
@@ -369,7 +403,7 @@ export default function GroupedCaseAccordion({
             <select
               value={userFilter}
               onChange={(e) => setUserFilter(e.target.value)}
-              style={{ padding: '7px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 12, background: '#fff', maxWidth: 220 }}
+              style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14.5, background: '#fff', maxWidth: 240 }}
             >
               <option value="ALL">Semua Pengguna ({userOptions.length})</option>
               {userOptions.map((u) => (
@@ -384,7 +418,7 @@ export default function GroupedCaseAccordion({
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ padding: '7px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 12, background: '#fff' }}
+              style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14.5, background: '#fff' }}
             >
               <option value="ALL">Semua Status ({cases.length})</option>
               {statusOptions.map((st) => (
@@ -395,17 +429,17 @@ export default function GroupedCaseAccordion({
             </select>
           )}
 
-          {(Object.values(openUsers).some(Boolean) || Object.values(openCases).some(Boolean)) && (
+          {Object.values(openUsers).some(Boolean) && (
             <button
               type="button"
-              onClick={collapseAll}
+              onClick={() => setOpenUsers({})}
               style={{
-                padding: '7px 10px',
-                borderRadius: 7,
+                padding: '10px 14px',
+                borderRadius: 8,
                 border: '1px solid #cbd5e1',
                 background: '#fff',
                 color: '#475569',
-                fontSize: 11,
+                fontSize: 13.5,
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
@@ -417,16 +451,16 @@ export default function GroupedCaseAccordion({
       )}
 
       {filteredCases.length === 0 ? (
-        <div style={{ padding: 32, textAlign: 'center', color: '#64748b', fontSize: 13, background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-          <FolderOpen size={26} color="#94a3b8" style={{ margin: '0 auto 8px' }} />
+        <div style={{ padding: 36, textAlign: 'center', color: '#64748b', fontSize: 15, background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0' }}>
+          <FolderOpen size={30} color="#94a3b8" style={{ margin: '0 auto 10px' }} />
           <div>{emptyMessage}</div>
         </div>
       ) : !groupByUser ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {filteredCases.map(renderCaseRow)}
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
           {groupedUsers.map((group) => {
             const isOpen = isAutoExpandUsers || Boolean(openUsers[group.key]);
             const pendingCount = group.items.filter((item) => isCasePending(item, pendingMode)).length;
@@ -442,13 +476,13 @@ export default function GroupedCaseAccordion({
                 key={group.key}
                 className="ui-card-interactive"
                 style={{
-                  border: `1px solid ${isOpen ? '#cbd5e1' : '#e2e8f0'}`,
+                  border: `1.5px solid ${isOpen ? '#94a3b8' : '#e2e8f0'}`,
                   borderRadius: 10,
                   background: '#fff',
                   overflow: 'hidden',
                 }}
               >
-                {/* Level 1: Minimized User Row */}
+                {/* Level 1: User Row */}
                 <button
                   type="button"
                   onClick={() => toggleUser(group.key)}
@@ -458,51 +492,51 @@ export default function GroupedCaseAccordion({
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     gap: 12,
-                    padding: '11px 16px',
+                    padding: '15px 18px',
                     background: isOpen ? '#f8fafc' : '#fff',
                     border: 'none',
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    {isOpen ? <ChevronDown size={16} color="#334155" /> : <ChevronRight size={16} color="#64748b" />}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    {isOpen ? <ChevronDown size={20} color="#334155" /> : <ChevronRight size={20} color="#64748b" />}
                     <div
                       style={{
-                        width: 30,
-                        height: 30,
+                        width: 36,
+                        height: 36,
                         borderRadius: '50%',
                         background: '#e0e7ff',
                         color: '#3730a3',
                         display: 'grid',
                         placeItems: 'center',
-                        fontSize: 11,
+                        fontSize: 13.5,
                         fontWeight: 800,
                         flexShrink: 0,
                       }}
                     >
-                      {initials || <User size={14} />}
+                      {initials || <User size={16} />}
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div style={{ fontSize: 16.5, fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {group.name}
                       </div>
                       {group.email && (
-                        <div style={{ fontSize: 11, color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <div style={{ fontSize: 13.5, color: '#475569', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {group.email}
                         </div>
                       )}
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                     {pendingCount > 0 && (
                       <span
                         title={`${pendingCount} perkara di bawah ${group.name} memerlukan tindakan`}
                         style={{
-                          fontSize: 11,
+                          fontSize: 13,
                           fontWeight: 800,
-                          padding: '4px 10px',
+                          padding: '5px 12px',
                           borderRadius: 999,
                           background: '#dc2626',
                           color: '#fff',
@@ -514,9 +548,9 @@ export default function GroupedCaseAccordion({
                     )}
                     <span
                       style={{
-                        fontSize: 11,
+                        fontSize: 13,
                         fontWeight: 700,
-                        padding: '4px 10px',
+                        padding: '5px 12px',
                         borderRadius: 999,
                         background: isOpen ? '#0f172a' : '#f1f5f9',
                         color: isOpen ? '#fff' : '#334155',
@@ -533,12 +567,12 @@ export default function GroupedCaseAccordion({
                   <div
                     className="ui-dropdown-reveal"
                     style={{
-                      padding: '10px 14px 12px 26px',
+                      padding: '12px 16px 14px 26px',
                       borderTop: '1px solid #e2e8f0',
                       background: '#fafafa',
                       display: 'flex',
                       flexDirection: 'column',
-                      gap: 8,
+                      gap: 10,
                     }}
                   >
                     {group.items.map(renderCaseRow)}

@@ -1,0 +1,61 @@
+'use client';
+
+export default function UploadFileNameInput({
+  baseName,
+  ext,
+  onChange,
+  disabled = false,
+  label = 'Nama File sebelum diunggah',
+  compact = false,
+}) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 4 : 6, width: '100%' }}>
+      {!compact && label && (
+        <span style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+          {label}
+        </span>
+      )}
+      <div style={{ display: 'flex', alignItems: 'stretch', width: '100%' }}>
+        <input
+          type="text"
+          value={baseName}
+          disabled={disabled}
+          onChange={(e) => onChange?.(e.target.value)}
+          placeholder="Masukkan nama file"
+          aria-label={label || 'Nama File sebelum diunggah'}
+          style={{
+            flex: 1,
+            minWidth: 0,
+            padding: compact ? '7px 10px' : '9px 12px',
+            fontSize: compact ? 13 : 14,
+            fontWeight: 600,
+            color: '#0f172a',
+            border: '1.5px solid #cbd5e1',
+            borderRight: ext ? 'none' : '1.5px solid #cbd5e1',
+            borderRadius: ext ? '7px 0 0 7px' : 7,
+            background: disabled ? '#f1f5f9' : '#fff',
+            boxSizing: 'border-box',
+          }}
+        />
+        {ext && (
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: compact ? '0 10px' : '0 12px',
+              background: '#f1f5f9',
+              border: '1.5px solid #cbd5e1',
+              borderRadius: '0 7px 7px 0',
+              fontSize: compact ? 12.5 : 13.5,
+              fontWeight: 700,
+              color: '#334155',
+              userSelect: 'none',
+            }}
+          >
+            {ext}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

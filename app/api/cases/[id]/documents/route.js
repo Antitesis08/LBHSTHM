@@ -49,7 +49,7 @@ export async function POST(request, { params }) {
 
   if (!isPdf && !(isImage && isKtpOrSktm)) {
     return Response.json(
-      { error: 'Ketentuan sistem: dokumen wajib berformat PDF (.pdf). Khusus KTP dan SKTM diperbolehkan berformat gambar (PNG/JPG/WEBP) atau PDF.' },
+      { error: 'Dokumen wajib berformat PDF (.pdf). Khusus KTP dan SKTM diperbolehkan berformat gambar (PNG/JPG/WEBP) atau PDF.' },
       { status: 400 }
     );
   }

@@ -16,10 +16,21 @@ export default async function PraktikanPage() {
 
   const [practitioners, activeCases] = await Promise.all([
     prisma.clinicPractitioner.findMany({
+      include: {
+        assignedCases: {
+          where: { isArchived: false, status: { not: 'DITOLAK' } },
+          select: { id: true, code: true, title: true, status: true },
+        },
+      },
       orderBy: { createdAt: 'desc' },
     }),
     prisma.case.findMany({
-      where: { status: { in: ['DITUGASKAN', 'PROSES'] } },
+      where: {
+        isArchived: false,
+        status: { not: 'DITOLAK' },
+        consultantId: { not: null },
+        assignedParalegalId: { not: null },
+      },
       include: {
         client: { select: { name: true } },
         consultant: { include: { user: { select: { name: true } } } },
@@ -31,11 +42,17 @@ export default async function PraktikanPage() {
   ]);
 
   const canManage = ['DIVISI_KLINIK_HUKUM', 'SEKRETARIS', ...LEADERSHIP_ROLES].includes(user.role);
-  const canAssign = ['DIVISI_KLINIK_HUKUM', ...LEADERSHIP_ROLES].includes(user.role);
+  const canAssign = user.role === 'DIVISI_KLINIK_HUKUM';
 
   return (
     <PraktikanClient
-      initialPractitioners={practitioners}
+      initialPractitioners={practitioners.map((p) => ({
+        ...p,
+        briefingDate: p.briefingDate ? p.briefingDate.toISOString() : null,
+        ethicsSignedAt: p.ethicsSignedAt ? p.ethicsSignedAt.toISOString() : null,
+        createdAt: p.createdAt.toISOString(),
+        updatedAt: p.updatedAt.toISOString(),
+      }))}
       initialCases={activeCases.map((c) => ({
         id: c.id,
         code: c.code,

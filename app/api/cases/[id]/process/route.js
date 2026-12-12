@@ -50,6 +50,9 @@ export async function PATCH(request, { params }) {
 
   if (body.litigationStage !== undefined) {
     updateData.litigationStage = body.litigationStage;
+    if (caseRecord.status === 'DITUGASKAN') {
+      updateData.status = 'PROSES';
+    }
   }
 
   if (body.powerOfAttorneyUrl !== undefined) {

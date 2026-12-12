@@ -1,7 +1,6 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, isAdvocateRole } from '../../../../../lib/roles';
-import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
 const CHAT_ROLES = ['CUSTOMER', ...ADVOCATE_ROLES];
 
@@ -65,9 +64,11 @@ export async function POST(request, { params }) {
   const body = await request.json().catch(() => ({}));
   const content = (body.content || '').toString().trim();
 
-  const contentErr = validateSafeText(content, { label: 'Pesan diskusi', minLength: 2 });
-  if (contentErr) {
-    return Response.json({ error: contentErr }, { status: 400 });
+  if (!content) {
+    return Response.json({ error: 'Pesan diskusi tidak boleh kosong.' }, { status: 400 });
+  }
+  if (content.length > 2000) {
+    return Response.json({ error: 'Pesan diskusi maksimal 2000 karakter.' }, { status: 400 });
   }
 
   const caseRecord = await prisma.case.findUnique({
@@ -85,6 +86,9 @@ export async function POST(request, { params }) {
   if (caseRecord.status === 'SELESAI' || caseRecord.status === 'DITOLAK') {
     return Response.json({ error: 'Pesan tidak dapat dikirim karena kasus sudah selesai atau ditolak.' }, { status: 409 });
   }
+  if (!caseRecord.consultantId) {
+    return Response.json({ error: 'Diskusi hanya tersedia setelah Petugas resmi ditugaskan pada perkara ini.' }, { status: 400 });
+  }
 
   const message = await prisma.message.create({
     data: {
@@ -100,11 +104,12 @@ export async function POST(request, { params }) {
     : caseRecord.clientId;
 
   if (recipientUserId && recipientUserId !== user.id) {
+    const preview = `${content.slice(0, 80)}${content.length > 80 ? '...' : ''}`;
     await prisma.notification.create({
       data: {
         userId: recipientUserId,
         title: 'Pesan baru',
-        body: `${user.name} mengirim pesan di kasus ${caseRecord.code}`,
+        body: `${user.name} mengirim pesan di kasus ${caseRecord.code}: "${preview}"`,
       },
     });
   }

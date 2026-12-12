@@ -35,6 +35,15 @@ export async function POST(request, { params }) {
       { status: 400 }
     );
   }
+  const parsedSchedDate = new Date(`${scheduleDate}T00:00:00`);
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+  if (isNaN(parsedSchedDate.getTime()) || parsedSchedDate < todayStart) {
+    return Response.json(
+      { error: 'Tanggal gelar kasus hanya dapat dipilih mulai hari ini dan ke depan.' },
+      { status: 400 }
+    );
+  }
   const dayErr = validateSafeText(dayName, { label: 'Hari', minLength: 4, required: false });
   const locErr = validateSafeText(location, { label: 'Lokasi Gelar Kasus', minLength: 5 });
   const agendaErr = validateSafeText(agenda, { label: 'Agenda Gelar Kasus', minLength: 10, required: false });
@@ -71,7 +80,7 @@ export async function POST(request, { params }) {
 
   const resolvedDresscode =
     String(dresscode || '').trim() || 'Pakaian yang berlaku pada hari tersebut';
-  const attendanceNote = 'Sebelum 15 menit acara dimulai sudah hadir di lokasi acara.';
+  const attendanceNote = 'Dimohon hadir 15 menit sebelum rapat dimulai.';
 
   const currentYear = new Date().getFullYear();
   const generatedBagkNumber =
@@ -96,6 +105,7 @@ export async function POST(request, { params }) {
     `Lokasi: ${location.trim()}`,
     `Dresscode: ${resolvedDresscode}`,
     `Agenda/Keterangan: ${agenda?.trim() || '-'}`,
+    `Catatan: ${attendanceNote}`,
   ].join('\n');
 
   // 1. Update Case dengan nomor BAGK, dresscode & rincian jadwal
@@ -150,6 +160,7 @@ export async function POST(request, { params }) {
 
   // 4. Susun & kirim email undangan resmi ke seluruh pejabat internal terpilih
   const emailPayload = buildGelarKasusEmail({
+    invitationNumber: caseRecord.invitationNumber,
     bagkNumber: generatedBagkNumber,
     caseCode: caseRecord.code,
     caseTitle: caseRecord.title,
@@ -158,8 +169,10 @@ export async function POST(request, { params }) {
     dateStr: formattedDate,
     timeStr: scheduleTime,
     location: location.trim(),
-    agenda: `No. Surat Undangan: ${caseRecord.invitationNumber} | Dresscode: ${resolvedDresscode} | Agenda: ${agenda?.trim() || '-'}`,
-    senderName: user.name,
+    dresscode: resolvedDresscode,
+    agenda: agenda?.trim() || '-',
+    officials: recipients.map((r) => r.name),
+    attendanceNote,
   });
 
   const emailStatus = await sendInvitationEmails({
@@ -176,7 +189,7 @@ export async function POST(request, { params }) {
       return {
         userId: r.id,
         title: `Undangan Gelar Kasus [${caseRecord.code}]`,
-        body: `Jadwal: ${resolvedDayName}, ${formattedDate} pukul ${scheduleTime} WIB di ${location.trim()}. ${roleNote.message}`,
+        body: `Jadwal: ${resolvedDayName}, ${formattedDate} pukul ${scheduleTime} WIB di ${location.trim()}. ${attendanceNote} ${roleNote.message}`,
       };
     }),
   });

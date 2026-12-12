@@ -92,7 +92,7 @@ export default function AdminConsultantCreateForm() {
           <input type="email" value={email} onChange={(event) => setEmail(filterSafeEmailInput(event.target.value, setMessage))} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }} />
         </label>
         <label style={{ display: 'block', marginBottom: 12 }}>
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>Kategori Divisi Petugas *</div>
+          <div style={{ fontWeight: 600, marginBottom: 6 }}>Kategori Divisi Petugas</div>
           <select value={division} onChange={(event) => setDivision(event.target.value)} required style={{ width: '100%', padding: 12, borderRadius: 10, border: '1px solid #d1d5db' }}>
             {CONSULTANT_DIVISIONS.map((div) => (
               <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>

@@ -395,10 +395,13 @@ export default function AnggaranClient({ initialCases }) {
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
                   Nominal Biaya (Rp)
                 </label>
+                <div style={{ fontSize: 11.5, color: '#64748b', marginBottom: 4 }}>
+                  Contoh: <strong>150.000</strong>
+                </div>
                 <input
                   type="text"
                   inputMode="numeric"
-                  placeholder="Contoh: 150.000"
+                  placeholder="Nominal Biaya (Rp)"
                   value={formatNominalInput(formData.amount)}
                   onChange={(e) => setFormData({ ...formData, amount: parseNominalDigits(e.target.value) })}
                   required

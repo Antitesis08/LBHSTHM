@@ -61,7 +61,7 @@ export async function POST(request) {
   const isPdf = file.type === 'application/pdf' || file.name?.toLowerCase().endsWith('.pdf');
   if (!isPdf) {
     return Response.json(
-      { error: 'Ketentuan sistem: file laporan hasil pengawasan wajib berformat PDF (.pdf).' },
+      { error: 'File laporan hasil pengawasan wajib berformat PDF (.pdf).' },
       { status: 400 }
     );
   }

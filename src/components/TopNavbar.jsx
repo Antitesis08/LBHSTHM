@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -12,6 +12,7 @@ import {
   Users,
   FileText,
   FileCheck,
+  Archive,
   LogOut,
   UserCircle,
 } from 'lucide-react';
@@ -26,16 +27,12 @@ function getNavItems(role) {
     navItems.push({ label: 'Rating Kepuasan', href: '/customer/rating', icon: FileCheck });
   } else if (role === 'DIVISI_KLINIK_HUKUM') {
     navItems.push({ label: 'Dashboard Klinik Hukum', href: '/klinik-hukum/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Praktikan (SOP-KH-01)', href: '/klinik-hukum/praktikan', icon: Users });
-    navItems.push({ label: 'Draf & Riset (SOP-KH-04)', href: '/klinik-hukum/drafting', icon: FileText });
-    navItems.push({ label: 'Street Law (SOP-KH-06)', href: '/klinik-hukum/street-law', icon: CalendarDays });
-    navItems.push({ label: 'Dossier & LPPM (SOP-KH-07)', href: '/klinik-hukum/lppm', icon: FileCheck });
-    navItems.push({ label: 'Asistensi Paralegal', href: '/paralegal/dashboard', icon: ClipboardList });
+    navItems.push({ label: 'Praktikan', href: '/klinik-hukum/praktikan', icon: Users });
+    navItems.push({ label: 'Dossier & LPPM', href: '/klinik-hukum/lppm', icon: FileCheck });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
   } else if (isAdvocateRole(role)) {
     navItems.push({ label: 'Dashboard Petugas', href: '/consultant/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Kasus Ditugaskan', href: '/consultant/kasus', icon: ClipboardList });
-    navItems.push({ label: 'Evaluasi Draf Klinik', href: '/klinik-hukum/drafting', icon: FileText });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
   } else if (role === 'SEKRETARIS') {
     navItems.push({ label: 'Buku Induk Registrasi', href: '/sekretaris/dashboard', icon: ClipboardList });
@@ -43,8 +40,8 @@ function getNavItems(role) {
     navItems.push({ label: 'Jadwalkan Gelar Kasus', href: '/sekretaris/jadwalkan-gelar-kasus', icon: CalendarDays });
     navItems.push({ label: 'Daftar Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
     navItems.push({ label: 'Surat Tugas (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck });
-    navItems.push({ label: 'Verifikasi Akhir', href: '/sekretaris/verifikasi', icon: FileCheck });
-    navItems.push({ label: 'Arsip Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard });
+    navItems.push({ label: 'Verifikasi Akhir & Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard });
+    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
     navItems.push({ label: 'Format Dokumen', href: '/dokumen-template', icon: FileText });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
   } else if (role === 'BENDAHARA') {
@@ -54,9 +51,7 @@ function getNavItems(role) {
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
   } else if (role === 'PARALEGAL') {
     navItems.push({ label: 'Kasus Asistensi', href: '/paralegal/dashboard', icon: ClipboardList });
-    navItems.push({ label: 'Observasi Sidang (SOP-KH-05)', href: '/paralegal/observasi', icon: FileText });
-    navItems.push({ label: 'Draf Hukum (SOP-KH-04)', href: '/klinik-hukum/drafting', icon: FileCheck });
-    navItems.push({ label: 'Street Law (SOP-KH-06)', href: '/klinik-hukum/street-law', icon: Users });
+    navItems.push({ label: 'Observasi Sidang', href: '/paralegal/observasi', icon: FileText });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
   } else if (role === 'PENGAWAS') {
     navItems.push({ label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard });
@@ -64,10 +59,12 @@ function getNavItems(role) {
     navItems.push({ label: 'Kepatuhan SOP', href: '/pengawas/kepatuhan', icon: ClipboardList });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
     navItems.push({ label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users });
   } else if (role === 'PEMBINA') {
     navItems.push({ label: 'Dashboard Pembina', href: '/pembina/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Laporan Pengawas', href: '/pembina/laporan', icon: FileText });
+    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
     navItems.push({ label: 'Keuangan LKBH', href: '/bendahara/dashboard', icon: ClipboardList });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
@@ -79,9 +76,10 @@ function getNavItems(role) {
     navItems.push({ label: 'Manajemen Perkara', href: '/admin/kasus', icon: ClipboardList });
     navItems.push({ label: 'Daftar Petugas', href: '/admin/konsultan', icon: Users });
     navItems.push({ label: 'Gelar Kasus (BAGK)', href: '/admin/gelar-kasus', icon: FileCheck });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Jadwal Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
     navItems.push({ label: 'Saran Penasihat (LO)', href: '/admin/saran-penasihat', icon: FileText });
     navItems.push({ label: 'Laporan Pengawas', href: '/admin/laporan-pengawas', icon: FileText });
+    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
     navItems.push({ label: 'Keuangan LKBH', href: '/bendahara/dashboard', icon: LayoutDashboard });
   } else if (role === 'SUPER_ADMIN') {
@@ -102,6 +100,33 @@ export default function TopNavbar({ role, userName }) {
   const pathname = usePathname();
   const router = useRouter();
 
+  useEffect(() => {
+    let cancelled = false;
+    const fetchBadges = async () => {
+      try {
+        const res = await fetch('/api/nav-badges', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!cancelled && data?.badges) {
+          setBadges(data.badges);
+        }
+      } catch {
+        // ignore transient network errors
+      }
+    };
+
+    fetchBadges();
+    const handleRefresh = () => fetchBadges();
+    window.addEventListener('lbh:refresh-badges', handleRefresh);
+    const intervalId = setInterval(fetchBadges, 30000);
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener('lbh:refresh-badges', handleRefresh);
+      clearInterval(intervalId);
+    };
+  }, [pathname]);
+
   const closeMobileNav = () => {
     setDrawerClosing(true);
     setTimeout(() => {
@@ -109,30 +134,6 @@ export default function TopNavbar({ role, userName }) {
       setDrawerClosing(false);
     }, 180);
   };
-
-  const fetchBadges = useCallback(async () => {
-    try {
-      const res = await fetch('/api/nav-badges', { cache: 'no-store' });
-      if (!res.ok) return;
-      const data = await res.json();
-      if (data?.badges) setBadges(data.badges);
-    } catch {
-      // Abaikan gangguan jaringan sementara
-    }
-  }, []);
-
-  useEffect(() => {
-    fetchBadges();
-    const interval = setInterval(fetchBadges, 12000);
-    const onFocus = () => fetchBadges();
-    window.addEventListener('focus', onFocus);
-    window.addEventListener('lbh:refresh-badges', onFocus);
-    return () => {
-      clearInterval(interval);
-      window.removeEventListener('focus', onFocus);
-      window.removeEventListener('lbh:refresh-badges', onFocus);
-    };
-  }, [fetchBadges, pathname]);
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -269,7 +270,7 @@ export default function TopNavbar({ role, userName }) {
               item.href !== '/customer/dashboard' &&
               pathname.startsWith(item.href));
 
-          const count = Number(badges[item.href] || 0);
+          const badgeCount = Number(badges[item.href] || 0);
 
           return (
             <Link
@@ -282,9 +283,9 @@ export default function TopNavbar({ role, userName }) {
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 gap: 10,
-                padding: '10px 12px',
+                padding: '11px 14px',
                 borderRadius: 8,
-                fontSize: 13,
+                fontSize: 14.5,
                 fontWeight: isActive ? 700 : 500,
                 color: isActive ? '#14532d' : '#334155',
                 background: isActive ? '#ecfdf5' : 'transparent',
@@ -294,34 +295,23 @@ export default function TopNavbar({ role, userName }) {
               }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                <item.icon size={17} style={{ flexShrink: 0, color: isActive ? '#16a34a' : '#64748b' }} />
+                <item.icon size={18} style={{ flexShrink: 0, color: isActive ? '#16a34a' : '#64748b' }} />
                 <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                   {item.label}
                 </span>
               </span>
-
-              {count > 0 && (
+              {badgeCount > 0 && (
                 <span
-                  className="ui-badge-pulse"
-                  title={`${count} klien memiliki aksi belum selesai`}
+                  aria-label="Ada aksi perlu dilakukan"
+                  title="Perlu tindakan aksi"
                   style={{
-                    minWidth: 22,
-                    height: 20,
-                    padding: '0 6px',
-                    borderRadius: 999,
+                    width: 10,
+                    height: 10,
+                    borderRadius: '50%',
                     background: '#dc2626',
-                    color: '#ffffff',
-                    fontSize: 11,
-                    fontWeight: 800,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
                     flexShrink: 0,
-                    boxShadow: '0 1px 4px rgba(220, 38, 38, 0.35)',
                   }}
-                >
-                  {count > 99 ? '99+' : count}
-                </span>
+                />
               )}
             </Link>
           );

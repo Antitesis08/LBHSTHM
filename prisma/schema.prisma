@@ -113,6 +113,8 @@ model Case {
   consultantId String?
   consultant ConsultantProfile? @relation("AssignedCases", fields: [consultantId], references: [id])
   serviceType ServiceType?
+  caseCategory String?
+  lawField String?
   title String
   description String @db.Text
   status CaseStatus @default(DIAJUKAN)
@@ -170,6 +172,8 @@ model Document {
   fileType String
   source DocumentSource @default(CLIENT)
   isGenerated Boolean @default(false)
+  isArchived Boolean @default(false)
+  isAnonymized Boolean @default(false)
   createdAt DateTime @default(now())
 }
 
@@ -357,6 +361,9 @@ model ClinicLppmReport {
   policyBriefDraft String @db.Text
   syncStatus String @default("DRAFT")
   syncedAt DateTime?
+  reviewNotes String? @db.Text
+  reviewedById String?
+  reviewedAt DateTime?
   createdById String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

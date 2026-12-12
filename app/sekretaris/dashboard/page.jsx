@@ -4,12 +4,22 @@ import { BookOpen, FileCheck, Clock, CheckCircle2, AlertCircle, ArrowUpRight } f
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 
+function isReadyForSekretarisVerification(c) {
+  return (
+    c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' &&
+    !c.isArchived &&
+    Boolean(c.clinicLppmReport) &&
+    !['PERLU_PERBAIKAN', 'REVISION_REQUIRED'].includes(c.clinicLppmReport.syncStatus || '')
+  );
+}
+
 export default async function SekretarisDashboardPage() {
   const cases = await prisma.case.findMany({
     include: {
       client: { select: { id: true, name: true, email: true, phone: true } },
       documents: { select: { id: true, fileName: true, source: true } },
       consultant: { include: { user: { select: { name: true } } } },
+      clinicLppmReport: { select: { syncStatus: true } },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -18,7 +28,7 @@ export default async function SekretarisDashboardPage() {
   const pendingScreening = cases.filter((c) => c.status === 'DIAJUKAN').length;
   const verifiedScreening = cases.filter((c) => c.status === 'DIVERIFIKASI').length;
   const activeCases = cases.filter((c) => ['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN'].includes(c.status)).length;
-  const pendingVerification = cases.filter((c) => c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS').length;
+  const pendingVerification = cases.filter(isReadyForSekretarisVerification).length;
   const archivedCount = cases.filter((c) => c.isArchived).length;
 
   return (
@@ -58,7 +68,7 @@ export default async function SekretarisDashboardPage() {
         highlights={[
           { label: 'Total Registrasi', value: totalRegistered, accent: '#0f172a' },
           { label: 'Validasi Awal', value: pendingScreening, accent: '#b45309', href: '/sekretaris/gelar-kasus' },
-          { label: 'Verifikasi Akhir', value: pendingVerification, accent: '#c2410c', href: '/sekretaris/verifikasi' },
+          { label: 'Verifikasi Akhir', value: pendingVerification, accent: '#c2410c', href: '/sekretaris/dossier' },
         ]}
       />
 
@@ -73,14 +83,14 @@ export default async function SekretarisDashboardPage() {
           </div>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <Link
-              href="/sekretaris/verifikasi"
+              href="/sekretaris/dossier"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
                 background: '#c2410c', color: '#fff', padding: '8px 14px',
                 borderRadius: 6, fontSize: 13, fontWeight: 600, textDecoration: 'none'
               }}
             >
-              Verifikasi Berkas ({pendingVerification}) <ArrowUpRight size={15} />
+              Verifikasi Akhir &amp; Dossier ({pendingVerification}) <ArrowUpRight size={15} />
             </Link>
             <Link
               href="/sekretaris/gelar-kasus"
@@ -111,18 +121,20 @@ export default async function SekretarisDashboardPage() {
               clientEmail: c.client?.email || '',
               consultantName: c.consultant?.user?.name || 'Belum ditugaskan',
               documentsCount: c.documents.length,
-              actionHref:
-                c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS'
-                  ? '/sekretaris/verifikasi'
-                  : c.status === 'SELESAI'
-                  ? '/sekretaris/dossier'
-                  : '/sekretaris/gelar-kasus',
-              actionLabel:
-                c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS'
-                  ? 'Telaah Berkas Akhir'
-                  : c.status === 'SELESAI'
-                  ? 'Buka Dossier'
-                  : 'Validasi Berkas',
+              actionHref: isReadyForSekretarisVerification(c)
+                ? '/sekretaris/dossier'
+                : c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS'
+                ? null
+                : c.isArchived || c.status === 'SELESAI'
+                ? '/sekretaris/dossier'
+                : '/sekretaris/gelar-kasus',
+              actionLabel: isReadyForSekretarisVerification(c)
+                ? 'Verifikasi Akhir & Dossier'
+                : c.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS'
+                ? null
+                : c.isArchived || c.status === 'SELESAI'
+                ? 'Buka Dossier'
+                : 'Validasi Berkas',
             }))}
             groupByUser={true}
             emptyMessage="Belum ada perkara tercatat pada Buku Induk Registrasi."

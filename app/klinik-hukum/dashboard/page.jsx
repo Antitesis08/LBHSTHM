@@ -4,13 +4,14 @@ import { requireRole } from '../../../lib/auth';
 import { LEADERSHIP_ROLES } from '../../../lib/roles';
 import {
   GraduationCap,
-  FileText,
   Scale,
   Users,
-  BookOpen,
   ShieldAlert,
   ArrowRight,
   ClipboardCheck,
+  UserCheck,
+  UserX,
+  UserPlus,
 } from 'lucide-react';
 
 export const dynamic = 'force-dynamic';
@@ -51,22 +52,40 @@ export default async function KlinikHukumDashboardPage() {
     ...LEADERSHIP_ROLES,
   ]);
 
-  const [practitionerCount, draftCount, streetLawCount, lppmCount, activeCasesCount] =
+  const [practitioners, lppmCount, activeCasesCount, pendingDelegationCount] =
     await Promise.all([
-      prisma.clinicPractitioner.count().catch(() => 0),
-      prisma.clinicDraft.count().catch(() => 0),
-      prisma.clinicStreetLaw.count().catch(() => 0),
+      prisma.clinicPractitioner.findMany({
+        include: {
+          assignedCases: {
+            where: { isArchived: false, status: { not: 'DITOLAK' } },
+            select: { id: true, code: true, title: true, status: true },
+          },
+        },
+        orderBy: { name: 'asc' },
+      }).catch(() => []),
       prisma.clinicLppmReport.count().catch(() => 0),
-      prisma.case.count({ where: { status: { notIn: ['SELESAI', 'DITOLAK'] } } }),
+      prisma.case.count({ where: { isArchived: false, status: { not: 'DITOLAK' } } }),
+      prisma.case.count({
+        where: {
+          isArchived: false,
+          status: { not: 'DITOLAK' },
+          consultantId: { not: null },
+          assignedParalegalId: { not: null },
+          assignedPractitionerId: null,
+        },
+      }),
     ]);
+
+  const activePractitioners = practitioners.filter((p) => (p.assignedCases || []).length > 0);
+  const inactivePractitioners = practitioners.filter((p) => (p.assignedCases || []).length === 0);
 
   const modules = [
     {
       code: 'SOP-KH-01',
-      title: 'Perekrutan & Pembekalan Praktikan',
-      desc: 'Seleksi administrasi/wawancara, pembekalan Clinical Legal Education, sertifikat, dan pakta etika praktikan.',
+      title: 'Manajemen & Delegasi Praktikan',
+      desc: 'Pengelolaan data mahasiswa praktikan (semester, dokumen sertifikat pembekalan, pakta etika) serta delegasi ke perkara berjalan.',
       href: '/klinik-hukum/praktikan',
-      count: `${practitionerCount} Praktikan`,
+      count: `${practitioners.length} Praktikan`,
       color: '#1e40af',
       bg: '#eff6ff',
       icon: Users,
@@ -80,26 +99,6 @@ export default async function KlinikHukumDashboardPage() {
       color: '#047857',
       bg: '#ecfdf5',
       icon: Scale,
-    },
-    {
-      code: 'SOP-KH-03 & 04',
-      title: 'Analisis Gelar Kasus & Legal Drafting',
-      desc: 'Resume Kasus Awal, draf Legal Opinion, Somasi, Kontrak, materi Mediasi, draf sidang & Lembar Evaluasi Petugas.',
-      href: '/klinik-hukum/drafting',
-      count: `${draftCount} Draf`,
-      color: '#7c3aed',
-      bg: '#f5f3ff',
-      icon: FileText,
-    },
-    {
-      code: 'SOP-KH-06',
-      title: 'Street Law & Penyuluhan Hukum',
-      desc: 'Modul penyuluhan komunitas/satuan TNI, laporan kegiatan, daftar hadir peserta, dan intake konsultasi lapangan.',
-      href: '/klinik-hukum/street-law',
-      count: `${streetLawCount} Kegiatan`,
-      color: '#b45309',
-      bg: '#fffbeb',
-      icon: BookOpen,
     },
     {
       code: 'SOP-KH-07',
@@ -137,6 +136,114 @@ export default async function KlinikHukumDashboardPage() {
         <p style={{ margin: 0, fontSize: 13, color: '#e2e8f0', maxWidth: 780, lineHeight: 1.55 }}>
           Selamat datang, <strong>{user?.name}</strong>. Seluruh 5 pilar operasional dan 7 prosedur baku (SOP-KH-01 s.d. SOP-KH-07) Klinik Hukum terintegrasi di sini untuk pembinaan mahasiswa praktikan STHM di bawah supervisi Petugas & Pengurus LKBH.
         </p>
+      </div>
+
+      {/* Status Mahasiswa Praktikan (Aktif vs Tidak Aktif) */}
+      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, marginBottom: 24 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+          <div>
+            <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, fontFamily: 'Space Grotesk', color: '#0f172a' }}>
+              Status Mahasiswa Praktikan Klinik Hukum
+            </h2>
+            <p style={{ margin: '3px 0 0', fontSize: 13, color: '#64748b' }}>
+              Mahasiswa otomatis menjadi aktif saat didelegasikan ke perkara berjalan dan kembali tidak aktif setelah Dossier perkara selesai.
+            </p>
+          </div>
+          <Link
+            href="/klinik-hukum/praktikan"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '8px 14px',
+              borderRadius: 8,
+              background: '#1e40af',
+              color: '#fff',
+              fontSize: 13,
+              fontWeight: 700,
+              textDecoration: 'none',
+            }}
+          >
+            Kelola &amp; Delegasikan Praktikan <ArrowRight size={14} />
+          </Link>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 16 }}>
+          <div style={{ padding: '12px 14px', borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#64748b' }}>Total Mahasiswa Praktikan</div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', marginTop: 2 }}>{practitioners.length}</div>
+          </div>
+          <div style={{ padding: '12px 14px', borderRadius: 10, background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#15803d', display: 'flex', alignItems: 'center', gap: 5 }}>
+              <UserCheck size={14} /> Sedang Aktif (Ditugaskan)
+            </div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#166534', marginTop: 2 }}>{activePractitioners.length}</div>
+          </div>
+          <div style={{ padding: '12px 14px', borderRadius: 10, background: '#f8fafc', border: '1px solid #cbd5e1' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', display: 'flex', alignItems: 'center', gap: 5 }}>
+              <UserX size={14} /> Tidak Aktif (Tersedia)
+            </div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#334155', marginTop: 2 }}>{inactivePractitioners.length}</div>
+          </div>
+          <div style={{ padding: '12px 14px', borderRadius: 10, background: pendingDelegationCount > 0 ? '#fffbeb' : '#f8fafc', border: `1px solid ${pendingDelegationCount > 0 ? '#fde68a' : '#e2e8f0'}` }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: pendingDelegationCount > 0 ? '#b45309' : '#64748b', display: 'flex', alignItems: 'center', gap: 5 }}>
+              <UserPlus size={14} /> Perkara Menunggu Delegasi
+            </div>
+            <div style={{ fontSize: 22, fontWeight: 800, color: pendingDelegationCount > 0 ? '#b45309' : '#0f172a', marginTop: 2 }}>
+              {pendingDelegationCount}
+            </div>
+          </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
+          <div style={{ border: '1px solid #bbf7d0', background: '#f0fdf4', borderRadius: 10, padding: 14 }}>
+            <div style={{ fontSize: 14, fontWeight: 800, color: '#166534', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <UserCheck size={16} /> Mahasiswa Sedang Aktif ({activePractitioners.length})
+            </div>
+            {activePractitioners.length === 0 ? (
+              <div style={{ fontSize: 13, color: '#475569' }}>Belum ada mahasiswa yang sedang ditugaskan pada perkara aktif.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {activePractitioners.map((p) => (
+                  <div key={p.id} style={{ background: '#fff', border: '1px solid #dcfce7', borderRadius: 8, padding: '10px 12px' }}>
+                    <div style={{ fontWeight: 700, fontSize: 13.5, color: '#0f172a' }}>{p.name}</div>
+                    <div style={{ fontSize: 12, color: '#475569' }}>
+                      NIM/NRP: {p.nim}{p.angkatan ? ` · ${p.angkatan}` : ''}
+                    </div>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#15803d', marginTop: 4 }}>
+                      Perkara: {(p.assignedCases || []).map((c) => `${c.code} (${c.title})`).join(', ')}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ border: '1px solid #cbd5e1', background: '#f8fafc', borderRadius: 10, padding: 14 }}>
+            <div style={{ fontSize: 14, fontWeight: 800, color: '#334155', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <UserX size={16} /> Mahasiswa Tidak Aktif / Tersedia ({inactivePractitioners.length})
+            </div>
+            {inactivePractitioners.length === 0 ? (
+              <div style={{ fontSize: 13, color: '#64748b' }}>Semua mahasiswa praktikan saat ini sedang aktif bertugas.</div>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {inactivePractitioners.map((p) => (
+                  <div key={p.id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 13.5, color: '#0f172a' }}>{p.name}</div>
+                      <div style={{ fontSize: 12, color: '#64748b' }}>
+                        NIM/NRP: {p.nim}{p.angkatan ? ` · ${p.angkatan}` : ''}
+                      </div>
+                    </div>
+                    <span style={{ fontSize: 11.5, fontWeight: 700, padding: '3px 9px', borderRadius: 999, background: '#f1f5f9', color: '#475569' }}>
+                      Tersedia
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* 5 Pillars / 7 SOP Cards */}

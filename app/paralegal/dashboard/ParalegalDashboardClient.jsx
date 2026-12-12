@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
+import DocumentList from '../../../src/components/DocumentList';
 
 export default function ParalegalDashboardClient({ cases, user }) {
   const [selectedCase, setSelectedCase] = useState(null);
@@ -114,7 +115,7 @@ export default function ParalegalDashboardClient({ cases, user }) {
               {pdfUrl && (
                 <details style={{ background: '#f0fdf4', border: '1px solid #86efac', borderRadius: 8, padding: '8px 12px' }}>
                   <summary style={{ cursor: 'pointer', fontSize: 12, fontWeight: 700, color: '#15803d', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span>Preview PDF Surat Perintah / Surat Kuasa ({c.sprinNumber || 'SPRIN'})</span>
+                    <span>Preview PDF Surat Perintah</span>
                     <FileActionButtons
                       fileUrl={pdfUrl}
                       fileName={`Surat_Tugas_${c.sprinNumber || c.code}.pdf`}
@@ -171,9 +172,9 @@ export default function ParalegalDashboardClient({ cases, user }) {
               background: '#fff',
               borderRadius: 12,
               padding: 24,
-              maxWidth: 650,
+              maxWidth: 820,
               width: '100%',
-              maxHeight: '85vh',
+              maxHeight: '88vh',
               overflowY: 'auto',
               boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)'
             }}
@@ -202,48 +203,15 @@ export default function ParalegalDashboardClient({ cases, user }) {
               </p>
             </div>
 
-            <h4 style={{ margin: '0 0 10px', fontSize: 14, fontWeight: 700 }}>
-              Daftar Dokumen Resmi & Bukti Klien
+            <h4 style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+              Daftar Dokumen Resmi &amp; Bukti Klien ({selectedCase.documents?.length || 0})
             </h4>
 
-            {selectedCase.documents?.length === 0 ? (
-              <div style={{ padding: 14, background: '#f9fafb', borderRadius: 6, fontSize: 12, color: '#6b7280', textAlign: 'center' }}>
-                Belum ada dokumen yang diunggah.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {selectedCase.documents.map((doc) => (
-                  <div
-                    key={doc.id}
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '10px 14px',
-                      background: '#fff',
-                      border: '1px solid #e2e8f0',
-                      borderRadius: 6
-                    }}
-                  >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <FileText size={18} color="#2563eb" />
-                      <div>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{doc.fileName}</div>
-                        <div style={{ fontSize: 11, color: '#64748b' }}>
-                          Kategori: {doc.fileType || 'Dokumen Kasus'} · {doc.fileSize ? `${Math.round(doc.fileSize / 1024)} KB` : ''}
-                        </div>
-                      </div>
-                    </div>
-
-                    <FileActionButtons
-                      docId={doc.id}
-                      fileUrl={doc.fileUrl}
-                      fileName={doc.fileName}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
+            <DocumentList
+              docs={selectedCase.documents || []}
+              canArchive={false}
+              hideInternalCategories={false}
+            />
           </div>
         </div>
       )}

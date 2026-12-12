@@ -9,6 +9,46 @@ export async function PATCH(request, { params }) {
 
   const { id } = await params;
   const body = await request.json().catch(() => ({}));
+
+  // Mode 1: Update / cancel caseCategory (LITIGASI | NON_LITIGASI) or lawField (PIDANA | PERDATA)
+  if (body.action === 'UPDATE_CLASSIFICATION') {
+    const caseRecord = await prisma.case.findUnique({ where: { id } });
+    if (!caseRecord) {
+      return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
+    }
+    if (['SELESAI', 'DITOLAK'].includes(caseRecord.status)) {
+      return Response.json({ error: 'Kasus sudah selesai atau ditolak.' }, { status: 409 });
+    }
+
+    const data = {};
+    if ('caseCategory' in body) {
+      if (body.caseCategory === null || body.caseCategory === '') {
+        data.caseCategory = null;
+      } else if (['LITIGASI', 'NON_LITIGASI'].includes(body.caseCategory)) {
+        data.caseCategory = body.caseCategory;
+      } else {
+        return Response.json({ error: 'Kategori kasus tidak valid.' }, { status: 400 });
+      }
+    }
+    if ('lawField' in body) {
+      if (body.lawField === null || body.lawField === '') {
+        data.lawField = null;
+      } else if (['PIDANA', 'PERDATA'].includes(body.lawField)) {
+        data.lawField = body.lawField;
+      } else {
+        return Response.json({ error: 'Bidang hukum tidak valid.' }, { status: 400 });
+      }
+    }
+
+    const updatedCase = await prisma.case.update({
+      where: { id },
+      data,
+      select: { id: true, code: true, caseCategory: true, lawField: true },
+    });
+
+    return Response.json({ case: updatedCase });
+  }
+
   const consultantId = (body.consultantId || '').toString().trim();
 
   if (!consultantId) {

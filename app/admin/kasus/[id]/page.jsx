@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { ArrowLeft, FileText, Download, CheckCircle2, AlertCircle, Clock } from 'lucide-react';
+import { ArrowLeft, FileText, Download, CheckCircle2, AlertCircle, Clock, FolderArchive } from 'lucide-react';
 import { requireRole } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/prisma';
 import { LEADERSHIP_ROLES } from '../../../../lib/roles';
-import FileActionButtons from '../../../../src/components/FileActionButtons';
+import DocumentList from '../../../../src/components/DocumentList';
 import PageBreadcrumbs from '../../../../src/components/PageBreadcrumbs';
 import AdminCaseActions from './AdminCaseActions';
 
@@ -62,7 +62,26 @@ export default async function AdminCaseDetailPage({ params }) {
       />
 
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          {caseData.isArchived && (
+            <a
+              href={`/api/cases/${caseData.id}/dossier/download`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                borderRadius: 8,
+                background: '#0f766e',
+                color: '#fff',
+                fontSize: 12,
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <FolderArchive size={14} /> Unduh Dossier (ZIP)
+            </a>
+          )}
           <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--olive, #3b4a2e)', background: '#f5f7f2', padding: '4px 10px', borderRadius: 6 }}>
             {caseData.code}
           </span>
@@ -71,7 +90,26 @@ export default async function AdminCaseDetailPage({ params }) {
             Diajukan oleh: <strong>{caseData.client?.name || '-'}</strong> ({caseData.client?.email || '-'} · {caseData.client?.phone || 'No HP -'})
           </span>
         </div>
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          {caseData.isArchived && (
+            <a
+              href={`/api/cases/${caseData.id}/dossier/download`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                borderRadius: 8,
+                background: '#0f766e',
+                color: '#fff',
+                fontSize: 12,
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <FolderArchive size={14} /> Unduh Dossier (ZIP)
+            </a>
+          )}
           <span
             style={{
               display: 'inline-block',
@@ -125,7 +163,7 @@ export default async function AdminCaseDetailPage({ params }) {
           <div>
             <span style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', display: 'block' }}>Kategori Bantuan</span>
             <strong style={{ fontSize: 14, color: caseData.isProBono ? '#dc2626' : '#111827' }}>
-              {caseData.isProBono ? 'PRO BONO (Cuma-cuma)' : 'Reguler'}
+              {caseData.isProBono ? 'PRO BONO' : 'Reguler'}
             </strong>
           </div>
           <div>
@@ -136,9 +174,36 @@ export default async function AdminCaseDetailPage({ params }) {
                 : 'Belum ditugaskan'}
             </strong>
           </div>
+          {caseData.litigationStage && (
+            <div>
+              <span style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', display: 'block' }}>Tahapan Progres</span>
+              <strong style={{ fontSize: 14, color: '#1e40af' }}>
+                {caseData.litigationStage}
+              </strong>
+            </div>
+          )}
         </div>
 
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          {caseData.isArchived && (
+            <a
+              href={`/api/cases/${caseData.id}/dossier/download`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                borderRadius: 8,
+                background: '#0f766e',
+                color: '#fff',
+                fontSize: 12,
+                fontWeight: 700,
+                textDecoration: 'none',
+              }}
+            >
+              <FolderArchive size={14} /> Unduh Dossier (ZIP)
+            </a>
+          )}
           <span style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>
             Uraian Kronologi Pemohon
           </span>
@@ -200,71 +265,21 @@ export default async function AdminCaseDetailPage({ params }) {
 
       {/* Documents Section */}
       <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 24 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>
-            Berkas & Dokumen Perkara ({caseData.documents.length})
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 8 }}>
+          <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>
+            Berkas &amp; Dokumen Perkara ({caseData.documents.length})
           </h2>
-          <span style={{ fontSize: 12, color: '#6b7280' }}>Bukti Kelayakan Klien & Legal Opinion</span>
+          <span style={{ fontSize: 13, color: '#475569' }}>Filter berdasarkan kategori berkas dan dokumen perkara</span>
         </div>
 
-        {caseData.documents.length === 0 ? (
-          <p style={{ color: '#9ca3af', fontSize: 13, margin: 0, fontStyle: 'italic' }}>
-            Belum ada dokumen yang dilampirkan.
-          </p>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
-            {caseData.documents.map((doc) => {
-              const isLO = doc.fileName.toLowerCase().includes('legal_opinion') || doc.source === 'CONSULTANT_GENERATED';
-              const downloadUrl = doc.fileUrl.startsWith('/uploads/') ? doc.fileUrl : `/api/documents/${doc.id}/download`;
-
-              return (
-                <div
-                  key={doc.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '12px 14px',
-                    borderRadius: 8,
-                    border: `1px solid ${isLO ? '#bfdbfe' : '#e5e7eb'}`,
-                    background: isLO ? '#f0f9ff' : '#fff',
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    <div
-                      style={{
-                        width: 34,
-                        height: 34,
-                        borderRadius: 6,
-                        background: isLO ? '#dbeafe' : '#f3f4f6',
-                        color: isLO ? '#1e40af' : '#4b5563',
-                        display: 'grid',
-                        placeItems: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <FileText size={18} />
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <strong style={{ display: 'block', fontSize: 13, color: '#111827', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        {doc.fileName}
-                      </strong>
-                      <span style={{ fontSize: 11, color: isLO ? '#0284c7' : '#6b7280' }}>
-                        {isLO ? 'Dokumen Legal Opinion' : `Bukti Klien · ${doc.uploader?.name || 'Klien'}`}
-                      </span>
-                    </div>
-                  </div>
-
-                  <FileActionButtons
-                    docId={doc.id}
-                    fileUrl={doc.fileUrl}
-                    fileName={doc.fileName}
-                  />
-                </div>
-              );
-            })}
-          </div>
-        )}
+        <DocumentList
+          docs={caseData.documents.map((doc) => ({
+            ...doc,
+            createdAt: doc.createdAt instanceof Date ? doc.createdAt.toISOString() : doc.createdAt,
+          }))}
+          canArchive={false}
+          hideInternalCategories={false}
+        />
       </div>
     </div>
   );

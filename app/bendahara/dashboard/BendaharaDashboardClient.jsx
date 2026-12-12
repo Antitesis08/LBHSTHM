@@ -242,11 +242,14 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
 
             <label style={{ fontSize: 13, fontWeight: 600, color: '#334155' }}>
               Jumlah Nominal (Rp)
+              <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: '#64748b', marginTop: 2 }}>
+                Contoh: <strong>2.500.000</strong>
+              </span>
               <input
                 type="text"
                 inputMode="numeric"
                 required
-                placeholder="Misal: 2.500.000"
+                placeholder="Jumlah Nominal (Rp)"
                 value={String(amount || '').replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
                 onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
                 style={{ width: '100%', padding: '10px 14px', borderRadius: 6, border: '1px solid #cbd5e1', marginTop: 4, fontSize: 13 }}

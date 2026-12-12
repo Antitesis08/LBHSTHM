@@ -88,7 +88,7 @@ export default function WizardClient({ user }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!isPdfFile(file)) {
-      notify('Ketentuan sistem: berkas Formulir Bantuan Hukum wajib berformat PDF (.pdf).', 'error');
+      notify('Berkas Formulir Bantuan Hukum wajib berformat PDF (.pdf).', 'error');
       e.target.value = '';
       return;
     }
@@ -105,7 +105,7 @@ export default function WizardClient({ user }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!isPdfOrImageFile(file)) {
-      notify('Ketentuan sistem: berkas KTP dapat berformat PDF atau gambar (PNG, JPG, JPEG, WEBP).', 'error');
+      notify('Berkas KTP dapat berformat PDF atau gambar (PNG, JPG, JPEG, WEBP).', 'error');
       e.target.value = '';
       return;
     }
@@ -124,7 +124,7 @@ export default function WizardClient({ user }) {
     const file = e.target.files?.[0];
     if (!file) return;
     if (!isPdfOrImageFile(file)) {
-      notify('Ketentuan sistem: berkas SKTM dapat berformat PDF atau gambar (PNG, JPG, JPEG, WEBP).', 'error');
+      notify('Berkas SKTM dapat berformat PDF atau gambar (PNG, JPG, JPEG, WEBP).', 'error');
       e.target.value = '';
       return;
     }
@@ -151,7 +151,7 @@ export default function WizardClient({ user }) {
     const valid = [];
     for (const f of selected) {
       if (!isPdfFile(f)) {
-        notify(`Berkas "${f.name}" ditolak — ketentuan sistem wajib berformat PDF (.pdf).`, 'error');
+        notify(`Berkas "${f.name}" ditolak — berkas wajib berformat PDF (.pdf).`, 'error');
         continue;
       }
       if (f.size > MAX_FILE_SIZE) {
@@ -341,13 +341,13 @@ export default function WizardClient({ user }) {
       {/* Header */}
       <div style={{ marginBottom: 28 }}>
         <p className="eyebrow" style={{ color: 'var(--olive, #3b4a2e)', margin: 0, fontWeight: 700 }}>
-          PENGAJUAN BANTUAN HUKUM PRO BONO (CUMA-CUMA) — LKBH STHM
+          PENGAJUAN BANTUAN HUKUM PRO BONO — LKBH STHM
         </p>
         <h1 style={{ fontSize: 26, fontWeight: 700, margin: '6px 0', fontFamily: 'Space Grotesk, sans-serif' }}>
           Formulir Permohonan Bantuan Hukum Pro Bono
         </h1>
         <p style={{ color: '#657068', fontSize: 14, margin: 0 }}>
-          Sesuai AD/ART LKBH STHM, seluruh layanan bantuan hukum bersifat <strong>Pro Bono (Cuma-Cuma / Bebas Biaya)</strong>. Sampaikan kronologi perkara dan lampirkan KTP serta SKTM Anda.
+          Sesuai AD/ART LKBH STHM, seluruh layanan bantuan hukum bersifat <strong>Pro Bono (Bebas Biaya)</strong>. Sampaikan kronologi perkara dan lampirkan KTP serta SKTM Anda.
         </p>
       </div>
 
@@ -433,7 +433,7 @@ export default function WizardClient({ user }) {
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 28 }}>
           <div style={{ marginBottom: 20 }}>
             <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Langkah 1 dari 3 · Layanan Bantuan Hukum Pro Bono (Cuma-Cuma)
+              Langkah 1 dari 3 · Layanan Bantuan Hukum Pro Bono
             </span>
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: '4px 0 6px', fontFamily: 'Space Grotesk' }}>
               Kronologi & Uraian Permasalahan Hukum
@@ -446,7 +446,7 @@ export default function WizardClient({ user }) {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
             <div>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                Pokok Masalah / Judul Perkara <span style={{ color: '#dc2626' }}>*</span>
+                Pokok Masalah / Judul Perkara
               </label>
               <input
                 type="text"
@@ -470,7 +470,7 @@ export default function WizardClient({ user }) {
 
             <div>
               <label style={{ display: 'block', fontSize: 13, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                Kronologi Terperinci Perkara <span style={{ color: '#dc2626' }}>*</span>
+                Kronologi Terperinci Perkara
               </label>
               <textarea
                 value={description}
@@ -502,7 +502,7 @@ export default function WizardClient({ user }) {
         <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 28 }}>
           <div style={{ marginBottom: 24 }}>
             <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Langkah 2 dari 3 · Kategori: Pro Bono (Cuma-Cuma)
+              Langkah 2 dari 3 · Kategori: Pro Bono
             </span>
             <h2 style={{ fontSize: 20, fontWeight: 700, margin: '4px 0 6px', fontFamily: 'Space Grotesk' }}>
               Unggah Berkas Persyaratan Permohonan
@@ -898,7 +898,7 @@ export default function WizardClient({ user }) {
                 padding: '4px 10px', borderRadius: 6, display: 'inline-block', marginTop: 4,
                 border: '1px solid #bbf7d0'
               }}>
-                Bantuan Hukum Pro Bono (Cuma-Cuma / Bebas Biaya)
+                Bantuan Hukum Pro Bono (Bebas Biaya)
               </strong>
             </div>
 

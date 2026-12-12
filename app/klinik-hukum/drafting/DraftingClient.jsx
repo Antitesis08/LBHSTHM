@@ -101,7 +101,7 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
             <option value="">-- Kaitkan dengan Perkara (Opsional) --</option>
             {cases.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.title}</option>)}
           </select>
-          <input required placeholder="Judul Draf *" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
+          <input required placeholder="Judul Draf" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
         </div>
         <textarea
           required

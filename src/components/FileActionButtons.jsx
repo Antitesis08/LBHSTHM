@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Eye, Download } from 'lucide-react';
 import FilePreviewModal from './FilePreviewModal';
+import FileDownloadRenameModal from './FileDownloadRenameModal';
 
 const VARIANT_STYLES = {
   default: {
@@ -57,12 +58,16 @@ export default function FileActionButtons({
   previewLabel = 'Preview',
   downloadLabel = 'Unduh',
   variant = 'default',
+  hidePreview = false,
 }) {
   const [open, setOpen] = useState(false);
+  const [renameOpen, setRenameOpen] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
   const directUrl = getDirectUrl(fileUrl);
   const theme = VARIANT_STYLES[variant] || VARIANT_STYLES.default;
+  const isZipFile = String(fileName || '').toLowerCase().endsWith('.zip');
+  const showPreview = !hidePreview && !isZipFile;
 
   const baseStyle = {
     display: 'inline-flex',
@@ -78,21 +83,44 @@ export default function FileActionButtons({
     lineHeight: 1.2,
   };
 
-  const handleApiDownload = async (e) => {
-    e.stopPropagation();
-    if (!docId || downloading) return;
+  const triggerBrowserDownload = (href, finalName) => {
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = finalName || fileName || 'Dokumen.pdf';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const handleConfirmDownload = async (finalName) => {
+    if (downloading) return;
     setDownloading(true);
     try {
-      const res = await fetch(`/api/documents/${docId}/download`);
-      const data = await res.json();
-      if (res.ok && data.url) {
-        const link = document.createElement('a');
-        link.href = data.url;
-        link.download = data.fileName || fileName || true;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+      let targetUrl = directUrl;
+      if (!targetUrl && docId) {
+        const res = await fetch(`/api/documents/${docId}/download`);
+        const data = await res.json();
+        if (res.ok && data.url) {
+          targetUrl = data.url;
+        }
       }
+      if (!targetUrl) return;
+
+      if (targetUrl.startsWith('blob:') || targetUrl.startsWith('data:')) {
+        triggerBrowserDownload(targetUrl, finalName);
+      } else {
+        try {
+          const fileRes = await fetch(targetUrl);
+          if (!fileRes.ok) throw new Error('Download fetch failed');
+          const blob = await fileRes.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          triggerBrowserDownload(blobUrl, finalName);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+        } catch {
+          triggerBrowserDownload(targetUrl, finalName);
+        }
+      }
+      setRenameOpen(false);
     } finally {
       setDownloading(false);
     }
@@ -104,41 +132,32 @@ export default function FileActionButtons({
         onClick={(e) => e.stopPropagation()}
         style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', flexShrink: 0 }}
       >
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen(true);
-          }}
-          style={{
-            ...baseStyle,
-            background: theme.previewBg,
-            color: theme.previewColor,
-            border: theme.previewBorder,
-          }}
-        >
-          <Eye size={14} /> {previewLabel}
-        </button>
-
-        {directUrl ? (
-          <a
-            href={directUrl}
-            download={fileName || true}
-            onClick={(e) => e.stopPropagation()}
+        {showPreview && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setOpen(true);
+            }}
             style={{
               ...baseStyle,
-              background: theme.downloadBg,
-              color: theme.downloadColor,
-              border: theme.downloadBorder,
+              background: theme.previewBg,
+              color: theme.previewColor,
+              border: theme.previewBorder,
             }}
           >
-            <Download size={14} /> {downloadLabel}
-          </a>
-        ) : docId ? (
+            <Eye size={14} /> {previewLabel}
+          </button>
+        )}
+
+        {(directUrl || docId) && (
           <button
             type="button"
             disabled={downloading}
-            onClick={handleApiDownload}
+            onClick={(e) => {
+              e.stopPropagation();
+              setRenameOpen(true);
+            }}
             style={{
               ...baseStyle,
               background: theme.downloadBg,
@@ -149,15 +168,25 @@ export default function FileActionButtons({
           >
             <Download size={14} /> {downloading ? 'Mengunduh...' : downloadLabel}
           </button>
-        ) : null}
+        )}
       </div>
 
-      <FilePreviewModal
-        open={open}
-        onClose={() => setOpen(false)}
-        fileUrl={fileUrl}
-        docId={docId}
-        fileName={fileName}
+      {showPreview && (
+        <FilePreviewModal
+          open={open}
+          onClose={() => setOpen(false)}
+          fileUrl={fileUrl}
+          docId={docId}
+          fileName={fileName}
+        />
+      )}
+
+      <FileDownloadRenameModal
+        open={renameOpen}
+        onClose={() => setRenameOpen(false)}
+        initialFileName={fileName || 'Dokumen.pdf'}
+        onConfirm={handleConfirmDownload}
+        downloading={downloading}
       />
     </>
   );

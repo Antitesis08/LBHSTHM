@@ -64,6 +64,7 @@ export default async function ConsultantCaseDetailPage({ params }) {
       ? {
           name: caseData.consultant.user.name,
           type: caseData.consultant.type,
+          division: caseData.consultant.division,
         }
       : null,
     documents: caseData.documents.map((doc) => ({
@@ -115,10 +116,10 @@ export default async function ConsultantCaseDetailPage({ params }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
             <div>
               <div style={{ fontSize: 11, fontWeight: 800, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Acuan Resmi Penugasan — Khusus Pihak yang Ditugaskan
+                Acuan Resmi Penugasan
               </div>
               <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a', marginTop: 2 }}>
-                Surat Perintah / Surat Kuasa ({caseData.sprinNumber || 'SPRIN'})
+                Surat Perintah
               </div>
             </div>
             <FileActionButtons
@@ -131,7 +132,7 @@ export default async function ConsultantCaseDetailPage({ params }) {
           </div>
           <iframe
             src={suratTugasUrl}
-            title="Preview PDF Surat Perintah / Surat Kuasa"
+            title="Preview PDF Surat Perintah"
             style={{ width: '100%', height: 340, border: '1px solid #bbf7d0', borderRadius: 8, background: '#fff' }}
           />
         </div>

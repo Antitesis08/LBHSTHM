@@ -100,6 +100,18 @@ export async function POST(request, { params }) {
 
   // Tanggal agenda baru wajib di atas (setelah) tanggal agenda sebelumnya agar kronologis
   const newDateObj = new Date(date);
+  if (stage === 'GELAR_KASUS') {
+    const todayStart = new Date();
+    todayStart.setHours(0, 0, 0, 0);
+    const cand = new Date(newDateObj);
+    cand.setHours(0, 0, 0, 0);
+    if (cand < todayStart) {
+      return Response.json(
+        { error: 'Tanggal gelar kasus hanya dapat dipilih mulai hari ini dan ke depan.' },
+        { status: 400 }
+      );
+    }
+  }
   const latestHearing = caseRecord.hearings?.[0];
   if (latestHearing) {
     const prevDay = new Date(latestHearing.date);

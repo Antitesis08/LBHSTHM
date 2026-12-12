@@ -31,7 +31,7 @@ const SERVICE_LABELS = {
   LEGAL_OPINION: 'Legal Opinion',
   MEDIASI: 'Mediasi Perkara',
   PENDAFTARAN_HKI: 'Pendaftaran HKI',
-  PRO_BONO: 'Bantuan Hukum Cuma-Cuma (Pro Bono)',
+  PRO_BONO: 'Bantuan Hukum Pro Bono',
 };
 
 export default function VerifikasiBerkasClient({ pendingCases = [], historyCases = [] }) {
@@ -412,7 +412,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
             <form onSubmit={handleConfirmReject} noValidate>
               <div style={{ marginBottom: 20 }}>
                 <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
-                  Catatan Alasan Penolakan / Poin Revisi: <span style={{ color: '#dc2626' }}>*</span>
+                  Catatan Alasan Penolakan / Poin Revisi:
                 </label>
                 <textarea
                   rows={4}

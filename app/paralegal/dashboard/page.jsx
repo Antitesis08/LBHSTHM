@@ -15,7 +15,10 @@ export default async function ParalegalDashboardPage() {
     include: {
       client: { select: { id: true, name: true, email: true, phone: true } },
       consultant: { include: { user: { select: { name: true, email: true } } } },
-      documents: { orderBy: { createdAt: 'desc' } },
+      documents: {
+        include: { uploader: { select: { name: true } } },
+        orderBy: { createdAt: 'desc' },
+      },
       hearings: { orderBy: { date: 'asc' } },
     },
     orderBy: { createdAt: 'desc' },

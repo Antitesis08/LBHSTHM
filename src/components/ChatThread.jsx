@@ -2,9 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SendHorizonal } from 'lucide-react';
-import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../lib/inputSanitizer';
 
-export default function ChatThread({ caseId, user, role }) {
+export default function ChatThread({ caseId, user, role, onMessagesRead }) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
@@ -35,6 +34,9 @@ export default function ChatThread({ caseId, user, role }) {
         });
         const next = merged.sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
         lastMessageRef.current = next.at(-1) || null;
+        if (typeof onMessagesRead === 'function' && lastMessageRef.current?.createdAt) {
+          onMessagesRead(lastMessageRef.current.createdAt);
+        }
         return next;
       });
     } catch (err) {
@@ -64,14 +66,15 @@ export default function ChatThread({ caseId, user, role }) {
   const sendMessage = async (e) => {
     e.preventDefault();
     if (sending) return;
-    const msgErr = validateSafeText(draft, { label: 'Pesan diskusi', minLength: 2 });
-    if (msgErr) {
-      showValidationAlert(msgErr);
-      setError(msgErr);
+    const content = draft.trim();
+    if (!content) {
+      setError('Pesan diskusi tidak boleh kosong.');
       return;
     }
-
-    const content = draft.trim();
+    if (content.length > 2000) {
+      setError('Pesan diskusi maksimal 2000 karakter.');
+      return;
+    }
     setSending(true);
     setError('');
     const optimisticMessage = {
@@ -129,8 +132,11 @@ export default function ChatThread({ caseId, user, role }) {
       <form onSubmit={sendMessage} noValidate style={{ display: 'flex', gap: 8, padding: '0 14px 14px' }}>
         <input
           value={draft}
-          onChange={(e) => setDraft(filterSafeTextInput(e.target.value, setError))}
-          placeholder="Ketik pesan (hanya huruf, angka, titik, koma)..."
+          onChange={(e) => {
+            setDraft(e.target.value);
+            if (error) setError('');
+          }}
+          placeholder="Ketik pesan diskusi..."
           style={{ flex: 1, border: '1px solid #d1d5db', borderRadius: 999, padding: '10px 12px', fontSize: 13 }}
         />
         <button type="submit" disabled={sending} style={{ border: 'none', width: 40, height: 40, borderRadius: '50%', background: '#3b4a2e', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

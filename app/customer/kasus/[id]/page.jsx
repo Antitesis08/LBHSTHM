@@ -50,6 +50,7 @@ export default async function CustomerCaseDetailPage({ params }) {
       ? {
           name: caseData.consultant.user.name,
           type: caseData.consultant.type,
+          division: caseData.consultant.division,
         }
       : null,
     documents: caseData.documents.map((doc) => ({

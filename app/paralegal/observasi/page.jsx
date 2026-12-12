@@ -5,10 +5,23 @@ import ObservasiClient from './ObservasiClient';
 export default async function ParalegalObservasiPage() {
   const user = await getSessionUser();
 
+  const litigationCaseFilter = {
+    OR: [
+      { caseCategory: 'LITIGASI' },
+      { caseCategory: null, serviceType: 'PENDAMPINGAN_HUKUM' },
+    ],
+  };
+
   const whereClause =
     user?.role === 'PARALEGAL'
-      ? { case: { assignedParalegalId: user.id } }
-      : {};
+      ? {
+          NOT: { stage: { startsWith: 'GELAR_KASUS' } },
+          case: { assignedParalegalId: user.id, ...litigationCaseFilter },
+        }
+      : {
+          NOT: { stage: { startsWith: 'GELAR_KASUS' } },
+          case: litigationCaseFilter,
+        };
 
   const hearings = await prisma.caseHearing.findMany({
     where: whereClause,

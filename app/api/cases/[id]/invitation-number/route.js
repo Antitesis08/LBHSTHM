@@ -16,7 +16,7 @@ export async function PATCH(request, { params }) {
 
   if (invitationNumber.length < 5) {
     return Response.json(
-      { error: 'Nomor surat undangan wajib diisi minimal 5 karakter (contoh: B/012/LKBH-STHM/XII/2026).' },
+      { error: 'Nomor surat undangan wajib diisi minimal 5 karakter (contoh: 012/LKBH-STHM/XII/2026).' },
       { status: 400 }
     );
   }

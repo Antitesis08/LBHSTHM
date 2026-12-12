@@ -1,5 +1,6 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, X } from 'lucide-react';
 
@@ -10,11 +11,11 @@ export const DRESSCODE_OPTIONS = [
 ];
 
 export const ATTENDANCE_NOTE =
-  'Sebelum 15 menit acara dimulai sudah hadir di lokasi acara.';
+  'Dimohon hadir 15 menit sebelum rapat dimulai.';
 
 function buildPrintableHtml(data) {
   const officialsHtml = (data.officials || [])
-    .map((o, i) => `<li>${i + 1}. ${o.name}${o.roleLabel ? ` (${o.roleLabel})` : ''}</li>`)
+    .map((o, i) => `<li>${i + 1}. ${o.name}</li>`)
     .join('');
 
   return `<!doctype html>
@@ -67,6 +68,8 @@ function buildPrintableHtml(data) {
 
   ${officialsHtml ? `<p style="margin-bottom:4px"><strong>Pejabat Terundang:</strong></p><ul class="officials">${officialsHtml}</ul>` : ''}
 
+  <div class="notice">Catatan: ${ATTENDANCE_NOTE}</div>
+
   <p>Demikian undangan ini disampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.</p>
 
   <div class="sig">
@@ -78,10 +81,25 @@ function buildPrintableHtml(data) {
 </html>`;
 }
 
-export default function SuratUndanganPreviewModal({ open, onClose, data }) {
+export default function SuratUndanganPreviewModal({
+  open,
+  onClose,
+  data,
+  canPrintPhysical = true,
+  defaultMode = 'daring',
+}) {
+  const [mode, setMode] = useState(defaultMode);
+
+  useEffect(() => {
+    if (open) setMode(defaultMode);
+  }, [open, defaultMode]);
+
   if (!open || !data) return null;
 
+  const activeMode = canPrintPhysical ? mode : 'daring';
+
   const handlePrint = () => {
+    if (!canPrintPhysical) return;
     const win = window.open('', '_blank', 'width=900,height=750');
     if (!win) {
       window.print();
@@ -142,26 +160,66 @@ export default function SuratUndanganPreviewModal({ open, onClose, data }) {
           }}
         >
           <strong style={{ fontSize: 14 }}>Pratinjau Surat Undangan Rapat Gelar Kasus</strong>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button
-              type="button"
-              onClick={handlePrint}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 12px',
-                borderRadius: 6,
-                border: 'none',
-                background: '#16a34a',
-                color: '#fff',
-                fontSize: 12,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <Printer size={14} /> Cetak (Print) Surat Undangan
-            </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            {canPrintPhysical && (
+              <>
+                <div style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.1)', borderRadius: 6, padding: 2, gap: 2 }}>
+                  <button
+                    type="button"
+                    onClick={() => setMode('daring')}
+                    style={{
+                      padding: '5px 10px',
+                      borderRadius: 5,
+                      border: 'none',
+                      background: activeMode === 'daring' ? '#2563eb' : 'transparent',
+                      color: '#fff',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Versi Daring
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMode('cetak')}
+                    style={{
+                      padding: '5px 10px',
+                      borderRadius: 5,
+                      border: 'none',
+                      background: activeMode === 'cetak' ? '#b45309' : 'transparent',
+                      color: '#fff',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Versi Cetak (TTD Basah)
+                  </button>
+                </div>
+                {activeMode === 'cetak' && (
+                  <button
+                    type="button"
+                    onClick={handlePrint}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '6px 12px',
+                      borderRadius: 6,
+                      border: 'none',
+                      background: '#16a34a',
+                      color: '#fff',
+                      fontSize: 12,
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    <Printer size={14} /> Cetak (Print) Surat Undangan
+                  </button>
+                )}
+              </>
+            )}
             <button
               type="button"
               onClick={onClose}
@@ -227,22 +285,34 @@ export default function SuratUndanganPreviewModal({ open, onClose, data }) {
               <ul style={{ margin: '6px 0 0', paddingLeft: 20 }}>
                 {data.officials.map((o, idx) => (
                   <li key={o.id || idx}>
-                    {o.name} {o.roleLabel ? `(${o.roleLabel})` : ''}
+                    {o.name}
                   </li>
                 ))}
               </ul>
             </div>
           )}
 
+          <div style={{ border: '1px solid #334155', background: '#f8fafc', padding: '10px 14px', margin: '14px 0', fontWeight: 700, borderRadius: 6 }}>
+            Catatan: {ATTENDANCE_NOTE}
+          </div>
+
           <p style={{ margin: '0 0 24px' }}>
             Demikian undangan ini disampaikan. Atas perhatian dan kehadiran Bapak/Ibu, kami ucapkan terima kasih.
           </p>
 
-          <div style={{ width: 240, marginLeft: 'auto', textAlign: 'center' }}>
-            <div>Jakarta, {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</div>
-            <div style={{ fontWeight: 700, marginBottom: 56 }}>Kepala LKBH STHM,</div>
-            <div style={{ fontWeight: 700 }}>({data.senderName || 'Kepala LKBH STHM'})</div>
-          </div>
+          {activeMode === 'cetak' ? (
+            <div style={{ width: 240, marginLeft: 'auto', textAlign: 'center' }}>
+              <div>Jakarta, {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</div>
+              <div style={{ fontWeight: 700, marginBottom: 56 }}>Kepala LKBH STHM,</div>
+              <div style={{ fontWeight: 700 }}>({data.senderName || 'Kepala LKBH STHM'})</div>
+            </div>
+          ) : (
+            <div style={{ width: 240, marginLeft: 'auto', textAlign: 'center', lineHeight: 1.5 }}>
+              <div>Jakarta, {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</div>
+              <div>Tertanda,</div>
+              <div style={{ fontWeight: 700 }}>Kepala LKBH STHM</div>
+            </div>
+          )}
         </div>
       </div>
     </div>

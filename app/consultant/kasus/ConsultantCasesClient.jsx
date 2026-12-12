@@ -27,7 +27,7 @@ const SERVICE_LABELS = {
   LEGAL_OPINION: 'Legal Opinion',
   MEDIASI: 'Mediasi Perkara',
   PENDAFTARAN_HKI: 'Pendaftaran HKI',
-  PRO_BONO: 'Bantuan Hukum Cuma-Cuma (Pro Bono)',
+  PRO_BONO: 'Bantuan Hukum Pro Bono',
 };
 
 function statusBadge(status) {
@@ -46,15 +46,14 @@ function statusBadge(status) {
 
 export default function ConsultantCasesClient({ cases = [], user }) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState('ALL');
+  const [activeTab, setActiveTab] = useState('ACTIVE');
   const [searchTerm, setSearchTerm] = useState('');
 
   const filterTabs = [
-    { key: 'ALL', label: 'Semua Kasus', count: cases.length },
     {
       key: 'ACTIVE',
-      label: 'Aktif / Dalam Penanganan',
-      count: cases.filter((c) => ['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN'].includes(c.status)).length,
+      label: 'Kasus Aktif',
+      count: cases.filter((c) => ['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS'].includes(c.status)).length,
     },
     {
       key: 'WAITING_REVIEW',
@@ -63,14 +62,14 @@ export default function ConsultantCasesClient({ cases = [], user }) {
     },
     {
       key: 'COMPLETED',
-      label: 'Selesai',
+      label: 'Riwayat Selesai',
       count: cases.filter((c) => c.status === 'SELESAI').length,
     },
   ];
 
   const filteredCases = cases.filter((item) => {
     // Tab filtering
-    if (activeTab === 'ACTIVE' && !['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN'].includes(item.status)) {
+    if (activeTab === 'ACTIVE' && !['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS'].includes(item.status)) {
       return false;
     }
     if (activeTab === 'WAITING_REVIEW' && item.status !== 'MENUNGGU_VERIFIKASI_SEKRETARIS') {
@@ -213,7 +212,9 @@ export default function ConsultantCasesClient({ cases = [], user }) {
             : 'Belum ada kasus pada kategori filter ini.'
         }
         renderDetail={(item) => {
-          const isLitigasi = item.serviceType && item.serviceType !== 'KONSULTASI_HUKUM';
+          const isLitigasi = item.caseCategory
+            ? item.caseCategory === 'LITIGASI'
+            : item.serviceType && item.serviceType !== 'KONSULTASI_HUKUM';
           return (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', fontSize: 12, color: '#475569' }}>
