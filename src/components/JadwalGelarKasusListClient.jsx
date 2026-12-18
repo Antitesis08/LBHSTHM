@@ -10,8 +10,11 @@ function getStatusBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
     return { label: 'Selesai', bg: '#dcfce7', color: '#166534' };
   }
+  if (stage === 'GELAR_KASUS_LO_SIGNED') {
+    return { label: 'LO Bertanda Tangan — Siap Disebarkan', bg: '#dbeafe', color: '#1e40af' };
+  }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Menunggu Kepala LKBH', bg: '#e0f2fe', color: '#0369a1' };
+    return { label: 'Draf LO di Kepala LKBH (TTD Ketua STHM)', bg: '#e0f2fe', color: '#0369a1' };
   }
   return { label: 'Terjadwal', bg: '#fef3c7', color: '#92400e' };
 }
@@ -20,8 +23,11 @@ function getLoTabBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
     return { label: 'Selesai & Disebarkan', bg: '#dcfce7', color: '#166534' };
   }
+  if (stage === 'GELAR_KASUS_LO_SIGNED') {
+    return { label: 'LO Bertanda Tangan — Siap Disebarkan', bg: '#dbeafe', color: '#1e40af' };
+  }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Menunggu ACC Kepala LKBH', bg: '#e0f2fe', color: '#0369a1' };
+    return { label: 'Menunggu TTD Ketua STHM & Unggah Kepala LKBH', bg: '#e0f2fe', color: '#0369a1' };
   }
   return { label: 'Belum Ada Legal Opinion', bg: '#fef3c7', color: '#92400e' };
 }
@@ -34,14 +40,17 @@ function isPendingForJadwalTab(schedule, userRole) {
 
 function isPendingForLoTab(schedule, userRole) {
   if (!schedule) return false;
-  if (userRole === 'KEPALA_LKBH') return schedule.stage === 'GELAR_KASUS_LO_SENT';
+  if (userRole === 'KEPALA_LKBH') {
+    return schedule.stage === 'GELAR_KASUS_LO_SENT' || schedule.stage === 'GELAR_KASUS_LO_SIGNED';
+  }
   if (userRole === 'SEKRETARIS') return schedule.stage === 'GELAR_KASUS';
   return false;
 }
 
-export default function JadwalGelarKasusListClient({ schedules = [], userRole }) {
+export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUsers = [], userRole }) {
   const hasPendingLoForKepala =
-    userRole === 'KEPALA_LKBH' && schedules.some((s) => s.stage === 'GELAR_KASUS_LO_SENT');
+    userRole === 'KEPALA_LKBH' &&
+    schedules.some((s) => s.stage === 'GELAR_KASUS_LO_SENT' || s.stage === 'GELAR_KASUS_LO_SIGNED');
 
   const [activeTab, setActiveTab] = useState(hasPendingLoForKepala ? 'lo' : 'jadwal');
   const [search, setSearch] = useState('');
@@ -187,7 +196,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], userRole })
               >
                 <option value="ALL">Semua Status ({tabBaseSchedules.length})</option>
                 <option value="GELAR_KASUS">Terjadwal</option>
-                <option value="GELAR_KASUS_LO_SENT">Menunggu Kepala LKBH</option>
+                <option value="GELAR_KASUS_LO_SENT">Menunggu TTD &amp; Unggah Kepala LKBH</option>
+                <option value="GELAR_KASUS_LO_SIGNED">LO Bertanda Tangan — Siap Disebarkan</option>
                 <option value="GELAR_KASUS_SELESAI">Selesai</option>
               </select>
             )}
@@ -417,6 +427,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], userRole })
                     loFileName={selectedSchedule.loFileName}
                     loFileUrl={selectedSchedule.loFileUrl}
                     invitedOfficials={selectedSchedule.invitedOfficials}
+                    allLkbhUsers={allLkbhUsers}
                     mode="lo"
                   />
                 )}

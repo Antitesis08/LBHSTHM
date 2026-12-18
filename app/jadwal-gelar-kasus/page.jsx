@@ -31,7 +31,7 @@ export default async function JadwalGelarKasusPage() {
   const [allSchedules, allOfficials] = await Promise.all([
     prisma.caseHearing.findMany({
       where: {
-        stage: { in: ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_SELESAI'] },
+        stage: { in: ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED', 'GELAR_KASUS_SELESAI'] },
       },
       include: {
         case: {
@@ -58,13 +58,17 @@ export default async function JadwalGelarKasusPage() {
   ]);
 
   const mySchedules = allSchedules.filter((item) => {
-    if (user.role === 'KEPALA_LKBH' || user.role === 'SEKRETARIS') return true;
+    if (['KEPALA_LKBH', 'SEKRETARIS', 'PENASIHAT', 'PENGAWAS'].includes(user.role)) return true;
     const meta = parseHearingMeta(item.documentUrl);
     if (!meta.hasInvitedMeta) return true;
-    return meta.invitedIds.includes(user.id);
+    return meta.invitedIds.includes(user.id) || meta.loSharedIds.includes(user.id);
   });
 
   const roleInfo = getGelarKasusRoleMessage(user.role);
+  const allLkbhUsers = allOfficials.map((o) => ({
+    ...o,
+    roleLabel: ROLE_LABELS[o.role] || o.role,
+  }));
 
   const serializedSchedules = mySchedules.map((s) => {
     const eventDate = new Date(s.date);
@@ -120,6 +124,7 @@ export default async function JadwalGelarKasusPage() {
 
       <JadwalGelarKasusListClient
         schedules={serializedSchedules}
+        allLkbhUsers={allLkbhUsers}
         userRole={user.role}
         roleLabel={ROLE_LABELS[user.role] || user.role}
         roleMessage={roleInfo.message}

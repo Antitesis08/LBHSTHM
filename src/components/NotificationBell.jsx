@@ -13,6 +13,7 @@ function inferSourceRole(notif) {
   if (
     text.includes('sekretaris') ||
     text.includes('sekretariat') ||
+    text.includes('surat perintah') ||
     text.includes('surat tugas') ||
     text.includes('sprin') ||
     text.includes('dossier') ||

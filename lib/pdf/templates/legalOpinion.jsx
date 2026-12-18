@@ -214,7 +214,7 @@ function LegalOpinionDoc({ data }) {
         <Text style={styles.sectionTitle}>IV. ANALISIS HUKUM</Text>
         <Text style={styles.body}>
           Berdasarkan fakta-fakta yang disampaikan klien dan kajian terhadap peraturan
-          perundang-undangan yang berlaku, konsultan hukum LBH STHM berpendapat bahwa permasalahan
+          perundang-undangan yang berlaku, petugas hukum LBH STHM berpendapat bahwa permasalahan
           ini memerlukan penanganan lebih lanjut sesuai dengan mekanisme hukum yang berlaku.
           Analisis terperinci akan disusun dalam dokumen terpisah apabila diperlukan.
         </Text>
@@ -248,7 +248,7 @@ function LegalOpinionDoc({ data }) {
         </Text>
 
         <View style={styles.signatureBlock}>
-          <Text style={styles.signatureLabel}>Konsultan Hukum LBH STHM,</Text>
+          <Text style={styles.signatureLabel}>Petugas Hukum LBH STHM,</Text>
           <Text style={styles.signatureName}>{data.consultantName}</Text>
           <Text style={styles.signatureRole}>Lembaga Bantuan Hukum STHM</Text>
         </View>

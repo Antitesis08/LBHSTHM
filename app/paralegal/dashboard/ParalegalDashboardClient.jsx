@@ -118,7 +118,7 @@ export default function ParalegalDashboardClient({ cases, user }) {
                     <span>Preview PDF Surat Perintah</span>
                     <FileActionButtons
                       fileUrl={pdfUrl}
-                      fileName={`Surat_Tugas_${c.sprinNumber || c.code}.pdf`}
+                      fileName={`Surat_Perintah_${c.sprinNumber || c.code}.pdf`}
                       previewLabel="Preview Layar Penuh"
                       downloadLabel="Unduh PDF"
                       variant="green"
@@ -127,7 +127,7 @@ export default function ParalegalDashboardClient({ cases, user }) {
                   <div style={{ marginTop: 10 }}>
                     <iframe
                       src={pdfUrl}
-                      title={`Surat Tugas ${c.code}`}
+                      title={`Surat Perintah ${c.code}`}
                       style={{ width: '100%', height: 280, border: '1px solid #bbf7d0', borderRadius: 8, background: '#fff' }}
                     />
                   </div>
@@ -145,7 +145,7 @@ export default function ParalegalDashboardClient({ cases, user }) {
                   href="/paralegal/observasi"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: 'var(--olive, #3b4a2e)', color: '#fff', textDecoration: 'none', padding: '7px 12px', borderRadius: 6, fontSize: 12, fontWeight: 600 }}
                 >
-                  <Calendar size={14} /> Catatan Sidang
+                  <Calendar size={14} /> Observasi Kasus
                 </Link>
               </div>
             </div>

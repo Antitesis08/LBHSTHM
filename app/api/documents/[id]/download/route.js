@@ -1,6 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ALL_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase } from '../../../../../lib/caseAssignments';
 import { s3, isS3Configured } from '../../../../../lib/storage';
 import { GetObjectCommand } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
@@ -22,7 +23,10 @@ export async function GET(request, { params }) {
     where: { id: documentId },
     include: {
       case: {
-        include: { consultant: { select: { userId: true, division: true } } },
+        include: {
+          consultant: { select: { userId: true, division: true } },
+          caseAdvocates: { include: { consultant: { select: { userId: true } } } },
+        },
       },
     },
   });
@@ -41,7 +45,12 @@ export async function GET(request, { params }) {
     }
   }
   if (isAdvocateRole(user.role)) {
-    if (document.case.consultant?.userId !== user.id) {
+    if (!isAdvocateAssignedToCase(document.case, user.id)) {
+      return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+    }
+  }
+  if (user.role === 'PARALEGAL') {
+    if (document.case.assignedParalegalId !== user.id) {
       return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
     }
   }

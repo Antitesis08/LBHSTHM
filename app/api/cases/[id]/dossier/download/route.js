@@ -7,7 +7,7 @@ import { requireRole } from '../../../../../../lib/auth';
 import { isS3Configured, s3 } from '../../../../../../lib/storage';
 import { getLatestAnonymizedDocs } from '../../../../../../lib/dossierHelper';
 
-const ALLOWED_ZIP_ROLES = ['SEKRETARIS', 'DIVISI_KLINIK_HUKUM', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA', 'SUPER_ADMIN'];
+const ALLOWED_ZIP_ROLES = ['SEKRETARIS', 'DIVISI_KLINIK_HUKUM', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA', 'PENASIHAT', 'SUPER_ADMIN'];
 
 function resolveZipFilename(rawParam, defaultName) {
   const cleaned = String(rawParam || '')

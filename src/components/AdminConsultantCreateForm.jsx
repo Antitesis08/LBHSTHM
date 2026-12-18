@@ -40,9 +40,9 @@ export default function AdminConsultantCreateForm() {
     event.preventDefault();
     setMessage('');
 
-    const nameErr = validateSafeText(name, { label: 'Nama konsultan', minLength: 3 });
-    const emailErr = validateSafeEmail(email, { label: 'Email konsultan' });
-    const bioErr = validateSafeText(bio, { label: 'Bio konsultan', minLength: 10, required: false });
+    const nameErr = validateSafeText(name, { label: 'Nama petugas', minLength: 3 });
+    const emailErr = validateSafeEmail(email, { label: 'Email petugas' });
+    const bioErr = validateSafeText(bio, { label: 'Bio petugas', minLength: 10, required: false });
     if (nameErr || emailErr || bioErr) {
       const m = nameErr || emailErr || bioErr;
       showValidationAlert(m);
@@ -68,7 +68,7 @@ export default function AdminConsultantCreateForm() {
         body: formData,
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Gagal menambahkan konsultan.');
+      if (!res.ok) throw new Error(data.error || 'Gagal menambahkan petugas.');
       setMessage(`Petugas berhasil dibuat. ${data.message || ''}`);
       router.push('/admin/konsultan');
     } catch (error) {
@@ -81,7 +81,7 @@ export default function AdminConsultantCreateForm() {
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Tambah Petugas Baru</h1>
-      <p style={{ color: '#657068', marginBottom: 20 }}>Buat akun konsultan dan profil terkait dalam satu proses.</p>
+      <p style={{ color: '#657068', marginBottom: 20 }}>Buat akun petugas dan profil terkait dalam satu proses.</p>
       <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e5e7eb' }}>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Nama</div>

@@ -158,7 +158,7 @@ export async function renderLaporanAuditSop({
                 {idx + 1}. {c.code} — {c.title}
               </Text>
               <Text style={styles.caseDetail}>
-                Klien: {c.clientName || '-'} | Konsultan: {c.consultantName || 'Belum ditugaskan'} | Status: {c.status}
+                Klien: {c.clientName || '-'} | Petugas: {c.consultantName || 'Belum ditugaskan'} | Status: {c.status}
               </Text>
               <Text style={styles.caseDetail}>Ketidaksesuaian: {c.issue}</Text>
             </View>

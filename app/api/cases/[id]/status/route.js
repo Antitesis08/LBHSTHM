@@ -1,6 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase } from '../../../../../lib/caseAssignments';
 import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
 const VALID_TRANSITIONS = {
@@ -41,7 +42,10 @@ export async function PATCH(request, { params }) {
     include: {
       consultant: {
         include: { user: true }
-      }
+      },
+      caseAdvocates: {
+        include: { consultant: { select: { userId: true } } },
+      },
     }
   });
   if (!caseRecord) {
@@ -50,11 +54,11 @@ export async function PATCH(request, { params }) {
 
   // RBAC: Consultant only can update to PROSES, MENUNGGU_DOKUMEN, SELESAI for assigned cases
   if (isAdvocateRole(user.role)) {
-    if (caseRecord.consultant?.userId !== user.id) {
+    if (!isAdvocateAssignedToCase(caseRecord, user.id)) {
       return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
     }
     if (!['PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'].includes(status)) {
-      return Response.json({ error: 'Konsultan hanya dapat memperbarui status pelaksanaan kasus.' }, { status: 403 });
+      return Response.json({ error: 'Petugas hanya dapat memperbarui status pelaksanaan kasus.' }, { status: 403 });
     }
   }
 
@@ -100,11 +104,11 @@ export async function PATCH(request, { params }) {
       },
     });
   } else if (status === 'DITUGASKAN' && caseRecord.consultantId) {
-    const consultantName = caseRecord.consultant?.user?.name || 'konsultan';
+    const consultantName = caseRecord.consultant?.user?.name || 'petugas';
     await prisma.notification.create({
       data: {
         userId: caseRecord.clientId,
-        title: 'Konsultan Ditugaskan',
+        title: 'Petugas Ditugaskan',
         body: `Kasus Anda [${updatedCase.code}] telah ditugaskan ke ${consultantName}.`,
       },
     });

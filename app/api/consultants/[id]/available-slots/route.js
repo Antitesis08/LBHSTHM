@@ -44,7 +44,7 @@ export async function GET(request, { params }) {
     select: { id: true, isAvailable: true },
   });
   if (!consultant) {
-    return Response.json({ error: 'Konsultan tidak ditemukan.' }, { status: 404 });
+    return Response.json({ error: 'Petugas tidak ditemukan.' }, { status: 404 });
   }
 
   // Get day of week (0=Sunday, 1=Monday, ...)

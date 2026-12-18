@@ -16,6 +16,10 @@ export async function GET() {
         where: { isArchived: false, status: { not: 'DITOLAK' } },
         select: { id: true, code: true, title: true, status: true },
       },
+      caseAssignments: {
+        where: { case: { isArchived: false, status: { not: 'DITOLAK' } } },
+        include: { case: { select: { id: true, code: true, title: true, status: true } } },
+      },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -150,14 +154,16 @@ export async function DELETE(request) {
     return Response.json({ error: 'ID mahasiswa praktikan wajib disertakan.' }, { status: 400 });
   }
 
-  await prisma.case.updateMany({
-    where: { assignedPractitionerId: id },
-    data: { assignedPractitionerId: null },
-  });
-
-  await prisma.clinicPractitioner.delete({
-    where: { id },
-  });
+  await prisma.$transaction([
+    prisma.casePractitioner.deleteMany({ where: { practitionerId: id } }),
+    prisma.case.updateMany({
+      where: { assignedPractitionerId: id },
+      data: { assignedPractitionerId: null },
+    }),
+    prisma.clinicPractitioner.delete({
+      where: { id },
+    }),
+  ]);
 
   return Response.json({ message: 'Data mahasiswa praktikan berhasil dihapus.' });
 }

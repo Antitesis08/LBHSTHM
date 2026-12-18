@@ -1,6 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase } from '../../../../../lib/caseAssignments';
 import { generateDocSchema } from '../../../../../lib/validators';
 import { saveFileBuffer } from '../../../../../lib/storage';
 import { renderRingkasanKonsultasi } from '../../../../../lib/pdf/templates/ringkasanKonsultasi.jsx';
@@ -59,6 +60,9 @@ export async function POST(request, { params }) {
       consultant: {
         include: { user: { select: { id: true, name: true, email: true } } },
       },
+      caseAdvocates: {
+        include: { consultant: { select: { userId: true } } },
+      },
     },
   });
 
@@ -67,7 +71,7 @@ export async function POST(request, { params }) {
   }
 
   // RBAC: konsultan hanya case yang ditugaskan
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 

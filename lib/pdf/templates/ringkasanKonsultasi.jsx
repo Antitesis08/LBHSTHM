@@ -158,7 +158,7 @@ function RingkasanKonsultasiDoc({ data }) {
           <Text style={styles.rowValue}>: {formatServiceType(data.serviceType)}</Text>
         </View>
         <View style={styles.row}>
-          <Text style={styles.rowLabel}>Konsultan Hukum</Text>
+          <Text style={styles.rowLabel}>Petugas Hukum</Text>
           <Text style={styles.rowValue}>: {data.consultantName}</Text>
         </View>
         <View style={styles.row}>
@@ -182,14 +182,14 @@ function RingkasanKonsultasiDoc({ data }) {
           <Text style={styles.label}>CATATAN KONSULTASI</Text>
           <Text style={styles.description}>
             Berdasarkan konsultasi yang telah dilaksanakan, klien telah menyampaikan permasalahan
-            hukum sebagaimana diuraikan di atas. Konsultan hukum LBH STHM telah memberikan
+            hukum sebagaimana diuraikan di atas. Petugas hukum LBH STHM telah memberikan
             pandangan hukum awal dan arahan tindak lanjut yang diperlukan. Ringkasan ini dibuat
             sebagai dokumentasi resmi atas konsultasi yang telah berlangsung.
           </Text>
         </View>
 
         <View style={styles.signatureBlock}>
-          <Text style={styles.signatureLabel}>Konsultan Hukum,</Text>
+          <Text style={styles.signatureLabel}>Petugas Hukum,</Text>
           <Text style={styles.signatureName}>{data.consultantName}</Text>
         </View>
 

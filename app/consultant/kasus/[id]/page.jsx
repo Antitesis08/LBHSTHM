@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSessionUser, requireRole } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/prisma';
 import { ADVOCATE_ROLES } from '../../../../lib/roles';
+import { getCaseAdvocateList, getCasePractitionerList, isAdvocateAssignedToCase } from '../../../../lib/caseAssignments';
 import FileActionButtons from '../../../../src/components/FileActionButtons';
 import PageBreadcrumbs from '../../../../src/components/PageBreadcrumbs';
 import CaseDetailClient from './CaseDetailClient';
@@ -28,10 +29,24 @@ export default async function ConsultantCaseDetailPage({ params }) {
       client: { select: { id: true, name: true, email: true } },
       consultant: {
         include: {
-          user: { select: { name: true, email: true } },
+          user: { select: { id: true, name: true, email: true } },
         },
       },
+      caseAdvocates: {
+        include: {
+          consultant: {
+            include: { user: { select: { id: true, name: true, email: true } } },
+          },
+        },
+        orderBy: { createdAt: 'asc' },
+      },
       practitioner: { select: { id: true, name: true, nim: true, selectionStatus: true } },
+      casePractitioners: {
+        include: {
+          practitioner: { select: { id: true, name: true, nim: true, selectionStatus: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+      },
       documents: {
         include: { uploader: { select: { name: true } } },
         orderBy: { createdAt: 'desc' },
@@ -45,13 +60,18 @@ export default async function ConsultantCaseDetailPage({ params }) {
   // Case not found
   if (!caseData) redirect('/unauthorized');
 
-  // Ownership check: consultant can only access formally assigned cases
+  // Ownership check: consultant (primary or team member) can only access formally assigned cases
+  const isAssignedAdvocate =
+    isAdvocateAssignedToCase(caseData, user.id) || caseData.consultantId === consultantProfile.id;
   if (
-    caseData.consultantId !== consultantProfile.id ||
+    !isAssignedAdvocate ||
     !['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'].includes(caseData.status)
   ) {
     redirect('/unauthorized');
   }
+
+  const advocateList = getCaseAdvocateList(caseData);
+  const practitionerList = getCasePractitionerList(caseData);
 
   // Serialize for client component
   const serializedCase = {
@@ -60,11 +80,19 @@ export default async function ConsultantCaseDetailPage({ params }) {
     updatedAt: caseData.updatedAt.toISOString(),
     closingSubmittedAt: caseData.closingSubmittedAt ? caseData.closingSubmittedAt.toISOString() : null,
     closingApprovedAt: caseData.closingApprovedAt ? caseData.closingApprovedAt.toISOString() : null,
+    advocates: advocateList,
+    practitioners: practitionerList,
     consultant: caseData.consultant
       ? {
-          name: caseData.consultant.user.name,
+          name: advocateList.map((a) => a.name).join(', ') || caseData.consultant.user.name,
           type: caseData.consultant.type,
           division: caseData.consultant.division,
+        }
+      : advocateList[0]
+      ? {
+          name: advocateList.map((a) => a.name).join(', '),
+          type: advocateList[0].type,
+          division: advocateList[0].division,
         }
       : null,
     documents: caseData.documents.map((doc) => ({
@@ -96,9 +124,10 @@ export default async function ConsultantCaseDetailPage({ params }) {
           backHref="/consultant/kasus"
           backLabel="Kembali ke Daftar Kasus"
         />
-        {caseData.practitioner && (
-          <div style={{ marginBottom: 14, padding: '10px 14px', borderRadius: 10, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 13, color: '#0f766e', fontWeight: 600 }}>
-            Mahasiswa Praktikan Klinik Hukum yang Ditempatkan: <strong>{caseData.practitioner.name}</strong> (NIM {caseData.practitioner.nim}) — ditugaskan oleh Divisi Klinik Hukum.
+        {practitionerList.length > 0 && (
+          <div style={{ marginBottom: 14, padding: '10px 14px', borderRadius: 10, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 13.5, color: '#0f766e', fontWeight: 600 }}>
+            Mahasiswa Praktikan Klinik Hukum yang Ditempatkan ({practitionerList.length}):{' '}
+            <strong>{practitionerList.map((p) => `${p.name} (NIM ${p.nim})`).join(', ')}</strong> — ditugaskan oleh Divisi Klinik Hukum.
           </div>
         )}
       </div>
@@ -124,7 +153,7 @@ export default async function ConsultantCaseDetailPage({ params }) {
             </div>
             <FileActionButtons
               fileUrl={suratTugasUrl}
-              fileName={`Surat_Tugas_${caseData.sprinNumber || caseData.code}.pdf`}
+              fileName={`Surat_Perintah_${caseData.sprinNumber || caseData.code}.pdf`}
               previewLabel="Preview Layar Penuh"
               downloadLabel="Unduh PDF"
               variant="green"

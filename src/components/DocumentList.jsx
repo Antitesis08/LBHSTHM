@@ -24,7 +24,7 @@ export const DOCUMENT_CATEGORIES = [
   },
   {
     key: 'SPRIN',
-    label: 'Surat Tugas (SPRIN) & Surat Kuasa',
+    label: 'Surat Perintah (SPRIN) & Surat Kuasa',
     badge: 'SPRIN / Surat Kuasa',
     color: '#b45309',
     bg: '#fffbeb',

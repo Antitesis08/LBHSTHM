@@ -1,6 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase } from '../../../../../lib/caseAssignments';
 import { validateSafeText } from '../../../../../lib/inputSanitizer';
 import { COURT_LEVELS, getCourtLevelLabel } from '../../../../../lib/litigationStages';
 
@@ -18,6 +19,7 @@ export async function GET(request, { params }) {
     where: { id: caseId },
     include: {
       consultant: true,
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
       hearings: { orderBy: { date: 'asc' } },
     },
   });
@@ -30,7 +32,7 @@ export async function GET(request, { params }) {
   if (user.role === 'CUSTOMER' && caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
@@ -53,7 +55,8 @@ export async function POST(request, { params }) {
 
   const validCourtLevels = COURT_LEVELS.map((l) => l.key);
   const normalizedCourtLevel = validCourtLevels.includes(courtLevel) ? courtLevel : 'TINGKAT_PERTAMA';
-  const normalizedCaseTrack = caseTrack === 'PIDANA' ? 'PIDANA' : 'PERDATA';
+  const rawTrack = String(caseTrack || '').trim();
+  const normalizedCaseTrack = rawTrack ? rawTrack.slice(0, 100) : 'PERDATA';
 
   if (!title || !date) {
     return Response.json({ error: 'Judul agenda dan tanggal wajib diisi.' }, { status: 400 });
@@ -69,6 +72,7 @@ export async function POST(request, { params }) {
     where: { id: caseId },
     include: {
       consultant: true,
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
       client: true,
       documents: { select: { fileName: true } },
       hearings: {
@@ -83,7 +87,7 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
   }
 
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 

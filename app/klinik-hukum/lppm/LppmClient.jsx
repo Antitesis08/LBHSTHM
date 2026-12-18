@@ -202,15 +202,15 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
     <div style={{ maxWidth: 980, margin: '0 auto', padding: '16px 0 64px' }}>
       <div style={{ marginBottom: 24 }}>
         <span style={{ fontSize: 13, fontWeight: 700, color: '#0f766e', background: '#f0fdfa', padding: '4px 10px', borderRadius: 6 }}>
-          SOP-KH-07 · Anonimisasi Dossier &amp; Sinergi LPPM STHM
+          SOP-KH-07 · Anonimisasi Berkas Kasus
         </span>
         <h1 style={{ fontSize: 28, fontWeight: 800, margin: '8px 0 6px', fontFamily: 'Space Grotesk' }}>
-          Dossier Anonimisasi &amp; Data LPPM STHM
+          Anonimisasi Berkas Kasus
         </h1>
         <p style={{ margin: 0, fontSize: 15.5, color: '#475569', lineHeight: 1.6 }}>
           {!selectedCase
-            ? 'Pilih perkara selesai untuk mengunduh berkas, mengunggah dokumen anonimisasi, dan mengirimkannya ke Sekretaris.'
-            : 'Unduh berkas perkara, unggah kembali dokumen hasil anonimisasi, lalu kirim ke Sekretaris untuk verifikasi Dossier & LPPM.'}
+            ? 'Pilih perkara untuk mengunduh berkas, menyamarkan identitas klien, mengunggah dokumen anonimisasi, dan mengirimkannya ke Sekretaris.'
+            : 'Unduh berkas perkara, unggah kembali dokumen hasil anonimisasi, lalu kirim ke Sekretaris untuk verifikasi akhir.'}
         </p>
       </div>
 
@@ -500,11 +500,11 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
       {/* Daftar Rekapitulasi Dossier & Data LPPM */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0f172a' }}>
-          Daftar Dossier Anonimisasi &amp; Data LPPM ({reports.length})
+          Daftar Anonimisasi Berkas Kasus ({reports.length})
         </h3>
         {reports.length === 0 ? (
           <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 32, textAlign: 'center', color: '#64748b', fontSize: 15 }}>
-            Belum ada dossier anonimisasi yang dikirim ke Sekretaris / masuk LPPM.
+            Belum ada berkas kasus yang dianonimisasi dan dikirim ke Sekretaris.
           </div>
         ) : (
           reports.map((r) => {
@@ -559,23 +559,19 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
 
                 {isFinalized && r.caseId && (
                   <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
-                    <a
-                      href={`/api/cases/${r.caseId}/dossier/download`}
+                    <ZipDownloadButton
+                      url={`/api/cases/${r.caseId}/dossier/download?type=dossier`}
+                      defaultFileName={`Dossier_${r.case?.code || r.anonymizedCode || 'Perkara'}`}
+                      label="Unduh Dossier (ZIP)"
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 8,
                         padding: '10px 16px',
                         borderRadius: 8,
                         background: '#0f766e',
                         color: '#fff',
                         fontSize: 14,
                         fontWeight: 700,
-                        textDecoration: 'none',
                       }}
-                    >
-                      <FolderArchive size={16} /> Unduh Dossier (ZIP)
-                    </a>
+                    />
                   </div>
                 )}
               </div>

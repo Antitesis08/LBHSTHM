@@ -29,7 +29,7 @@ export async function POST(request, { params }) {
   const docKind = String(formData.get('docKind') || 'SPRIN').toUpperCase();
   const isLegalOpinion = docKind === 'LEGAL_OPINION';
 
-  // Strict per-case workflow guard: untuk Surat Tugas (SPRIN), Gelar Kasus pada perkara ini wajib sudah SELESAI
+  // Strict per-case workflow guard: untuk Surat Perintah (SPRIN), Gelar Kasus pada perkara ini wajib sudah SELESAI
   if (!isLegalOpinion) {
     const completedGelar = await prisma.caseHearing.findFirst({
       where: { caseId, stage: 'GELAR_KASUS_SELESAI' },
@@ -39,7 +39,7 @@ export async function POST(request, { params }) {
       return Response.json(
         {
           error:
-            'Tahapan terkunci khusus untuk perkara ini: Rapat Gelar Kasus belum diselesaikan oleh Kepala LKBH STHM. Selesaikan Gelar Kasus terlebih dahulu sebelum mengunggah Surat Tugas (SPRIN).',
+            'Tahapan terkunci khusus untuk perkara ini: Rapat Gelar Kasus belum diselesaikan oleh Kepala LKBH STHM. Selesaikan Gelar Kasus terlebih dahulu sebelum mengunggah Surat Perintah (SPRIN).',
         },
         { status: 400 }
       );
@@ -157,15 +157,15 @@ export async function POST(request, { params }) {
     await prisma.notification.createMany({
       data: kepalaUsers.map((k) => ({
         userId: k.id,
-        title: `Surat Perintah / Kuasa Masuk [${caseRecord.code}]`,
-        body: `${user.name} (Sekretaris) telah mengirim PDF Surat Tugas "${file.name}" bertanda tangan Ketua STHM. Akses penugasan perkara "${caseRecord.title}" kini terbuka.`,
+        title: `Surat Perintah (SPRIN) / Kuasa Masuk [${caseRecord.code}]`,
+        body: `${user.name} (Sekretaris) telah mengirim PDF Surat Perintah (SPRIN) "${file.name}" bertanda tangan Ketua STHM. Akses penugasan perkara "${caseRecord.title}" kini terbuka.`,
       })),
     });
   }
 
   await notifyPengawas({
-    title: `[SOP-03] Surat Perintah / Kuasa Diunggah [${caseRecord.code}]`,
-    body: `Sekretaris mengunggah PDF Surat Tugas (${file.name}) bertanda tangan Ketua STHM untuk perkara "${caseRecord.title}".`,
+    title: `[SOP-03] Surat Perintah (SPRIN) Diunggah [${caseRecord.code}]`,
+    body: `Sekretaris mengunggah PDF Surat Perintah (SPRIN) (${file.name}) bertanda tangan Ketua STHM untuk perkara "${caseRecord.title}".`,
   });
 
   return Response.json({

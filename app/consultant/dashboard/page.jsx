@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
 import { ADVOCATE_ROLES } from '../../../lib/roles';
+import { advocateCaseWhere } from '../../../lib/caseAssignments';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 
@@ -43,7 +44,7 @@ export default async function ConsultantDashboardPage() {
 
   const cases = await prisma.case.findMany({
     where: {
-      consultantId: consultantProfile.id,
+      ...advocateCaseWhere(consultantProfile.id),
       status: { in: ['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'] },
     },
     include: {

@@ -52,7 +52,7 @@ export default function AdminUserCreatePage() {
     const emailErr = validateSafeEmail(email, { label: 'Alamat email' });
     const phoneErr = validateSafePhone(phone, { label: 'Nomor telepon', minLength: 8, required: false });
     const bioErr = isAdvocateRole(role)
-      ? validateSafeText(bio, { label: 'Bio konsultan', minLength: 10, required: false })
+      ? validateSafeText(bio, { label: 'Bio petugas', minLength: 10, required: false })
       : null;
     if (nameErr || emailErr || phoneErr || bioErr) {
       const m = nameErr || emailErr || phoneErr || bioErr;

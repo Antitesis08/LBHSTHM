@@ -1,6 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase, getCaseAdvocateUserIds } from '../../../../../lib/caseAssignments';
 
 const CHAT_ROLES = ['CUSTOMER', ...ADVOCATE_ROLES];
 
@@ -12,7 +13,7 @@ function getCaseAccessError(user, caseRecord) {
   if (user.role === 'CUSTOMER' && caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
   return null;
@@ -27,7 +28,10 @@ export async function GET(request, { params }) {
 
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { consultant: { select: { userId: true } } },
+    include: {
+      consultant: { select: { userId: true } },
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
+    },
   });
 
   if (!caseRecord) {
@@ -73,7 +77,10 @@ export async function POST(request, { params }) {
 
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { consultant: { select: { userId: true } } },
+    include: {
+      consultant: { select: { userId: true } },
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
+    },
   });
 
   if (!caseRecord) {
@@ -86,7 +93,7 @@ export async function POST(request, { params }) {
   if (caseRecord.status === 'SELESAI' || caseRecord.status === 'DITOLAK') {
     return Response.json({ error: 'Pesan tidak dapat dikirim karena kasus sudah selesai atau ditolak.' }, { status: 409 });
   }
-  if (!caseRecord.consultantId) {
+  if (!caseRecord.consultantId && (caseRecord.caseAdvocates || []).length === 0) {
     return Response.json({ error: 'Diskusi hanya tersedia setelah Petugas resmi ditugaskan pada perkara ini.' }, { status: 400 });
   }
 
@@ -99,18 +106,20 @@ export async function POST(request, { params }) {
     include: { sender: { select: { id: true, name: true, role: true } } },
   });
 
-  const recipientUserId = user.role === 'CUSTOMER'
-    ? caseRecord.consultant?.userId || null
-    : caseRecord.clientId;
+  const recipientUserIds =
+    user.role === 'CUSTOMER'
+      ? getCaseAdvocateUserIds(caseRecord)
+      : [caseRecord.clientId];
 
-  if (recipientUserId && recipientUserId !== user.id) {
+  const notifyIds = [...new Set(recipientUserIds.filter((uid) => uid && uid !== user.id))];
+  if (notifyIds.length > 0) {
     const preview = `${content.slice(0, 80)}${content.length > 80 ? '...' : ''}`;
-    await prisma.notification.create({
-      data: {
-        userId: recipientUserId,
+    await prisma.notification.createMany({
+      data: notifyIds.map((uid) => ({
+        userId: uid,
         title: 'Pesan baru',
         body: `${user.name} mengirim pesan di kasus ${caseRecord.code}: "${preview}"`,
-      },
+      })),
     });
   }
 

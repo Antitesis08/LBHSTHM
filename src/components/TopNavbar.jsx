@@ -28,31 +28,37 @@ function getNavItems(role) {
   } else if (role === 'DIVISI_KLINIK_HUKUM') {
     navItems.push({ label: 'Dashboard Klinik Hukum', href: '/klinik-hukum/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Praktikan', href: '/klinik-hukum/praktikan', icon: Users });
-    navItems.push({ label: 'Dossier & LPPM', href: '/klinik-hukum/lppm', icon: FileCheck });
+    navItems.push({ label: 'Anonimisasi Berkas Kasus', href: '/klinik-hukum/lppm', icon: FileCheck });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
   } else if (isAdvocateRole(role)) {
     navItems.push({ label: 'Dashboard Petugas', href: '/consultant/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Kasus Ditugaskan', href: '/consultant/kasus', icon: ClipboardList });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
+    navItems.push({ label: 'Profil Petugas', href: '/consultant/profil', icon: UserCircle });
   } else if (role === 'SEKRETARIS') {
     navItems.push({ label: 'Buku Induk Registrasi', href: '/sekretaris/dashboard', icon: ClipboardList });
     navItems.push({ label: 'Validasi Berkas & No. Undangan', href: '/sekretaris/gelar-kasus', icon: FileText });
     navItems.push({ label: 'Jadwalkan Gelar Kasus', href: '/sekretaris/jadwalkan-gelar-kasus', icon: CalendarDays });
     navItems.push({ label: 'Daftar Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Surat Tugas (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck });
+    navItems.push({ label: 'Surat Perintah (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck });
     navItems.push({ label: 'Verifikasi Akhir & Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard });
     navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
     navItems.push({ label: 'Format Dokumen', href: '/dokumen-template', icon: FileText });
+    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
   } else if (role === 'BENDAHARA') {
     navItems.push({ label: 'Ikhtisar Keuangan', href: '/bendahara/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Anggaran Kasus', href: '/bendahara/anggaran', icon: ClipboardList });
     navItems.push({ label: 'Buku Kas & Neraca', href: '/bendahara/neraca', icon: FileText });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
   } else if (role === 'PARALEGAL') {
     navItems.push({ label: 'Kasus Asistensi', href: '/paralegal/dashboard', icon: ClipboardList });
-    navItems.push({ label: 'Observasi Sidang', href: '/paralegal/observasi', icon: FileText });
+    navItems.push({ label: 'Observasi Kasus', href: '/paralegal/observasi', icon: FileText });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
+    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
   } else if (role === 'PENGAWAS') {
     navItems.push({ label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Kirim Laporan', href: '/pengawas/laporan', icon: FileText });
@@ -61,6 +67,7 @@ function getNavItems(role) {
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
     navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
     navItems.push({ label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users });
+    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
   } else if (role === 'PEMBINA') {
     navItems.push({ label: 'Dashboard Pembina', href: '/pembina/dashboard', icon: LayoutDashboard });
     navItems.push({ label: 'Laporan Pengawas', href: '/pembina/laporan', icon: FileText });
@@ -69,7 +76,12 @@ function getNavItems(role) {
     navItems.push({ label: 'Keuangan LKBH', href: '/bendahara/dashboard', icon: ClipboardList });
     navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
   } else if (role === 'PENASIHAT') {
-    navItems.push({ label: 'Kirim Legal Opinion', href: '/penasihat/dashboard', icon: FileText });
+    navItems.push({ label: 'Masukan & Nasihat', href: '/penasihat/dashboard', icon: FileText });
+    navItems.push({ label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard });
+    navItems.push({ label: 'Kepatuhan SOP', href: '/pengawas/kepatuhan', icon: ClipboardList });
+    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
+    navItems.push({ label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users });
+    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
   } else if (role === 'KEPALA_LKBH') {
     navItems.push({ label: 'Dashboard Kepala', href: '/admin/dashboard', icon: LayoutDashboard });
@@ -77,7 +89,7 @@ function getNavItems(role) {
     navItems.push({ label: 'Daftar Petugas', href: '/admin/konsultan', icon: Users });
     navItems.push({ label: 'Gelar Kasus (BAGK)', href: '/admin/gelar-kasus', icon: FileCheck });
     navItems.push({ label: 'Jadwal Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Saran Penasihat (LO)', href: '/admin/saran-penasihat', icon: FileText });
+    navItems.push({ label: 'Saran Penasihat', href: '/admin/saran-penasihat', icon: FileText });
     navItems.push({ label: 'Laporan Pengawas', href: '/admin/laporan-pengawas', icon: FileText });
     navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
@@ -87,6 +99,7 @@ function getNavItems(role) {
     navItems.push({ label: 'Manajemen User', href: '/admin/users', icon: Users });
     navItems.push({ label: 'Konten Landing Page', href: '/super-admin/landing-page', icon: LayoutDashboard });
     navItems.push({ label: 'Format Dokumen', href: '/dokumen-template', icon: FileText });
+    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
     navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
     navItems.push({ label: 'Backup & Restore', href: '/super-admin/backup', icon: FileText });
   }

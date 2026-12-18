@@ -33,8 +33,22 @@ export default async function AdminCaseDetailPage({ params }) {
     include: {
       client: { select: { id: true, name: true, email: true, phone: true } },
       consultant: { select: { id: true, type: true, user: { select: { id: true, name: true } } } },
+      caseAdvocates: {
+        include: {
+          consultant: {
+            select: { id: true, type: true, division: true, user: { select: { id: true, name: true } } },
+          },
+        },
+        orderBy: { createdAt: 'asc' },
+      },
       paralegal: { select: { id: true, name: true, email: true } },
       practitioner: { select: { id: true, name: true, nim: true, selectionStatus: true } },
+      casePractitioners: {
+        include: {
+          practitioner: { select: { id: true, name: true, nim: true, selectionStatus: true } },
+        },
+        orderBy: { createdAt: 'asc' },
+      },
       documents: {
         include: { uploader: { select: { name: true } } },
         orderBy: { createdAt: 'desc' },
@@ -167,9 +181,13 @@ export default async function AdminCaseDetailPage({ params }) {
             </strong>
           </div>
           <div>
-            <span style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', display: 'block' }}>Petugas Bertugas</span>
-            <strong style={{ fontSize: 14, color: caseData.consultant ? '#16a34a' : '#d97706' }}>
-              {caseData.consultant
+            <span style={{ fontSize: 11, color: '#6b7280', textTransform: 'uppercase', display: 'block' }}>Tim Advokat / Petugas Bertugas</span>
+            <strong style={{ fontSize: 14, color: caseData.consultant || (caseData.caseAdvocates || []).length > 0 ? '#16a34a' : '#d97706' }}>
+              {(caseData.caseAdvocates || []).length > 0
+                ? caseData.caseAdvocates
+                    .map((ca) => `${ca.consultant?.user?.name || '-'} (${(ca.consultant?.type || '').replaceAll('_', ' ')})`)
+                    .join(', ')
+                : caseData.consultant
                 ? `${caseData.consultant.user.name} (${caseData.consultant.type.replaceAll('_', ' ')})`
                 : 'Belum ditugaskan'}
             </strong>

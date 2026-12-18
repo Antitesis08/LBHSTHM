@@ -5,8 +5,8 @@ import { notifyPengawas } from '../../../../../lib/pengawasNotify';
 
 /**
  * POST /api/gelar-kasus/:id/complete
- * Kepala LKBH menyatakan Gelar Kasus telah SELESAI setelah meninjau PDF Legal Opinion dari Sekretaris,
- * lalu menyebarkan dokumen Legal Opinion tersebut ke pejabat peserta gelar kasus yang dicentang.
+ * Kepala LKBH menyatakan Gelar Kasus telah SELESAI setelah mengunggah PDF Legal Opinion yang sudah
+ * ditandatangani Ketua STHM secara offline, lalu menyebarkannya ke seluruh pengguna LKBH.
  * RBAC: khusus KEPALA_LKBH
  */
 export async function POST(request, { params }) {
@@ -26,9 +26,21 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Jadwal gelar kasus tidak ditemukan.' }, { status: 404 });
   }
 
+  if (hearing.stage !== 'GELAR_KASUS_LO_SIGNED') {
+    return Response.json(
+      {
+        error:
+          hearing.stage === 'GELAR_KASUS_LO_SENT'
+            ? 'Unggah terlebih dahulu file PDF Legal Opinion yang sudah ditandatangani Ketua STHM / Pembina STHM sebelum menyebarkan dan menyelesaikan Gelar Kasus.'
+            : 'Dokumen Legal Opinion belum siap untuk disebarkan.',
+      },
+      { status: 400 }
+    );
+  }
+
   if (!hearing.documentName || !hearing.documentName.includes('||')) {
     return Response.json(
-      { error: 'Legal Opinion PDF dari Sekretaris belum tersedia. Menunggu Sekretaris mengunggah dokumen terlebih dahulu.' },
+      { error: 'Legal Opinion PDF belum tersedia.' },
       { status: 400 }
     );
   }
@@ -38,20 +50,20 @@ export async function POST(request, { params }) {
   // Ambil daftar pejabat yang diundang sebelumnya dari documentUrl
   const rawMeta = hearing.documentUrl || '';
   const invitedPart = rawMeta.split('|').find((p) => p.startsWith('invited:')) || '';
-  const invitedIds = invitedPart ? invitedPart.replace('invited:', '').split(',').filter(Boolean) : [];
 
-  const targetIds = Array.isArray(recipientIds) && recipientIds.length > 0
-    ? recipientIds
-    : invitedIds;
-
-  const recipients = await prisma.user.findMany({
+  const allInternalUsers = await prisma.user.findMany({
     where: {
       role: { notIn: ['CUSTOMER', 'SUPER_ADMIN'] },
       isActive: true,
-      ...(targetIds.length > 0 ? { id: { in: targetIds } } : {}),
     },
     select: { id: true, name: true, email: true, role: true },
   });
+
+  const targetIds = Array.isArray(recipientIds) && recipientIds.length > 0
+    ? recipientIds
+    : allInternalUsers.map((u) => u.id);
+
+  const recipients = allInternalUsers.filter((u) => targetIds.includes(u.id));
 
   const sharedPart = `lo_shared:${recipients.map((r) => r.id).join(',')}`;
   const nextDocUrl = invitedPart ? `${invitedPart}|${sharedPart}` : sharedPart;
@@ -80,12 +92,12 @@ export async function POST(request, { params }) {
   if (!hasPengawas) {
     await notifyPengawas({
       title: `[SOP-02 Selesai] Gelar Kasus Selesai [${hearing.case.code}]`,
-      body: `Kepala LKBH telah menyatakan Gelar Kasus "${hearing.case.title}" selesai dan menyebarkan Legal Opinion "${loFileName}" ke ${recipients.length} pejabat.`,
+      body: `Kepala LKBH telah menyatakan Gelar Kasus "${hearing.case.title}" selesai dan menyebarkan Legal Opinion "${loFileName}" ke ${recipients.length} pengguna LKBH.`,
     });
   }
 
   return Response.json({
-    message: `Gelar Kasus dinyatakan SELESAI dan Legal Opinion berhasil disebarkan ke ${recipients.length} pejabat.`,
+    message: `Gelar Kasus dinyatakan SELESAI dan Legal Opinion berhasil disebarkan ke ${recipients.length} pengguna LKBH.`,
     hearing: updated,
     sharedCount: recipients.length,
   });

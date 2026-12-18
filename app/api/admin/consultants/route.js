@@ -18,14 +18,14 @@ export async function POST(request) {
   const specializationRaw = formData.get('specialization') || '[]';
   const photo = formData.get('photo');
 
-  const nameErr = validateSafeText(name, { label: 'Nama konsultan', minLength: 3 });
-  const emailErr = validateSafeEmail(email, { label: 'Email konsultan' });
-  const bioErr = validateSafeText(bio, { label: 'Bio konsultan', minLength: 10, required: false });
+  const nameErr = validateSafeText(name, { label: 'Nama petugas', minLength: 3 });
+  const emailErr = validateSafeEmail(email, { label: 'Email petugas' });
+  const bioErr = validateSafeText(bio, { label: 'Bio petugas', minLength: 10, required: false });
   if (nameErr || emailErr || bioErr) {
     return Response.json({ error: nameErr || emailErr || bioErr }, { status: 400 });
   }
   if (!CONSULTANT_DIVISIONS.includes(division)) {
-    return Response.json({ error: 'Kategori konsultan (LITIGASI atau NON_LITIGASI) wajib dipilih.' }, { status: 400 });
+    return Response.json({ error: 'Kategori petugas (LITIGASI atau NON_LITIGASI) wajib dipilih.' }, { status: 400 });
   }
 
   let specialization = [];
@@ -81,7 +81,7 @@ export async function POST(request) {
   });
 
   return Response.json({
-    message: 'Konsultan berhasil dibuat. Password sementara: ' + temporaryPassword + ' (TODO: kirim email undangan nanti).',
+    message: 'Petugas berhasil dibuat. Password sementara: ' + temporaryPassword,
     consultant: created.profile,
   }, { status: 201 });
 }

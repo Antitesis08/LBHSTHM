@@ -1,26 +1,34 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase, getCaseAdvocateUserIds } from '../../../../../lib/caseAssignments';
 import { documentUploadSchema } from '../../../../../lib/validators';
 import { saveFileBuffer, validateFileSize } from '../../../../../lib/storage';
+
+const CASE_ADVOCATE_SELECT = {
+  include: { consultant: { select: { userId: true, division: true } } },
+};
 
 /**
  * POST /api/cases/:id/documents — Upload dokumen ke case
  * RBAC:
- *   CUSTOMER  → hanya case miliknya, source otomatis CLIENT
- *   CONSULTANT → hanya case ditugaskan, source CONSULTANT_GENERATED | EXTERNAL_OFFICIAL
- *   ADMIN → bebas semua
+ *   CUSTOMER   → hanya case miliknya, source otomatis CLIENT
+ *   CONSULTANT → hanya case ditugaskan (>1 advokat didukung), source CONSULTANT_GENERATED | EXTERNAL_OFFICIAL
+ *   PARALEGAL  → hanya case ditugaskan kepadanya, source CONSULTANT_GENERATED | EXTERNAL_OFFICIAL
+ *   LEADERSHIP → bebas semua
  */
 export async function POST(request, { params }) {
-  const { user, error } = await requireRole(['CUSTOMER', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
+  const { user, error } = await requireRole(['CUSTOMER', 'PARALEGAL', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
 
-  // Ambil case + relasi konsultan
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { consultant: { select: { userId: true, division: true } } },
+    include: {
+      consultant: { select: { userId: true, division: true } },
+      caseAdvocates: CASE_ADVOCATE_SELECT,
+    },
   });
   if (!caseRecord) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
@@ -30,8 +38,11 @@ export async function POST(request, { params }) {
   if (user.role === 'CUSTOMER' && caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+  }
+  if (user.role === 'PARALEGAL' && caseRecord.assignedParalegalId !== user.id) {
+    return Response.json({ error: 'Akses ditolak. Anda tidak ditugaskan pada perkara ini.' }, { status: 403 });
   }
 
   // Parse multipart form data
@@ -68,14 +79,13 @@ export async function POST(request, { params }) {
   // Tentukan source berdasarkan role
   let source;
   if (user.role === 'CUSTOMER') {
-    source = 'CLIENT'; // Customer selalu CLIENT
-  } else if (isAdvocateRole(user.role)) {
+    source = 'CLIENT';
+  } else if (isAdvocateRole(user.role) || user.role === 'PARALEGAL') {
     source = parsed.data.source || 'CONSULTANT_GENERATED';
     if (source === 'CLIENT') {
-      return Response.json({ error: 'Konsultan tidak dapat mengunggah dokumen atas nama klien.' }, { status: 403 });
+      return Response.json({ error: 'Tidak dapat mengunggah dokumen atas nama klien.' }, { status: 403 });
     }
   } else {
-    // ADMIN bebas
     source = parsed.data.source || 'CLIENT';
   }
 
@@ -91,7 +101,6 @@ export async function POST(request, { params }) {
       contentType: file.type || 'application/octet-stream',
     });
 
-    // Simpan record ke database
     const document = await prisma.document.create({
       data: {
         caseId,
@@ -105,10 +114,10 @@ export async function POST(request, { params }) {
       include: { uploader: { select: { id: true, name: true } } },
     });
 
-    // Notifikasi lintas role saat berkas baru diunggah (klien ↔ konsultan / sekretaris)
+    const advocateUserIds = getCaseAdvocateUserIds(caseRecord);
+
     if (user.role === 'CUSTOMER') {
-      const recipients = [];
-      if (caseRecord.consultant?.userId) recipients.push(caseRecord.consultant.userId);
+      const recipients = [...advocateUserIds];
       if (['DIAJUKAN', 'MENUNGGU_DOKUMEN'].includes(caseRecord.status)) {
         const sek = await prisma.user.findMany({ where: { role: 'SEKRETARIS', isActive: true }, select: { id: true } });
         sek.forEach((s) => recipients.push(s.id));
@@ -126,10 +135,21 @@ export async function POST(request, { params }) {
       await prisma.notification.create({
         data: {
           userId: caseRecord.clientId,
-          title: `Dokumen Baru dari Konsultan [${caseRecord.code}]`,
+          title: `Dokumen Baru dari Advokat [${caseRecord.code}]`,
           body: `${user.name} mengunggah dokumen "${file.name}" pada perkara Anda.`,
         },
       });
+    } else if (user.role === 'PARALEGAL') {
+      const recipients = [...advocateUserIds];
+      if (recipients.length > 0) {
+        await prisma.notification.createMany({
+          data: recipients.map((uid) => ({
+            userId: uid,
+            title: `Dokumen Baru dari Paralegal [${caseRecord.code}]`,
+            body: `${user.name} (Paralegal) mengunggah dokumen "${file.name}" pada perkara "${caseRecord.title}".`,
+          })),
+        });
+      }
     }
 
     return Response.json({ document }, { status: 201 });
@@ -141,34 +161,34 @@ export async function POST(request, { params }) {
 
 /**
  * GET /api/cases/:id/documents — Daftar dokumen case
- * RBAC:
- *   CUSTOMER  → hanya case miliknya, melihat CLIENT & CONSULTANT_GENERATED (Legal Opinion)
- *   CONSULTANT → hanya case ditugaskan, semua source
- *   ADMIN → bebas semua
  */
 export async function GET(request, { params }) {
-  const { user, error } = await requireRole(['CUSTOMER', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
+  const { user, error } = await requireRole(['CUSTOMER', 'PARALEGAL', ...ADVOCATE_ROLES, ...LEADERSHIP_ROLES]);
   if (error) return error;
 
   const { id: caseId } = await params;
 
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { consultant: { select: { userId: true } } },
+    include: {
+      consultant: { select: { userId: true } },
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
+    },
   });
   if (!caseRecord) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
   }
 
-  // RBAC: cek kepemilikan
   if (user.role === 'CUSTOMER' && caseRecord.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
+    return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
+  }
+  if (user.role === 'PARALEGAL' && caseRecord.assignedParalegalId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
-  // Filter source berdasarkan role
   const where = { caseId };
   if (user.role === 'CUSTOMER') {
     where.source = { in: ['CLIENT', 'CONSULTANT_GENERATED'] };

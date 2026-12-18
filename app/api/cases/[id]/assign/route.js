@@ -4,7 +4,7 @@ import { LEADERSHIP_ROLES } from '../../../../../lib/roles';
 import { notifyPengawas } from '../../../../../lib/pengawasNotify';
 
 export async function PATCH(request, { params }) {
-  const { user, error } = await requireRole(LEADERSHIP_ROLES);
+  const { error } = await requireRole(LEADERSHIP_ROLES);
   if (error) return error;
 
   const { id } = await params;
@@ -33,10 +33,15 @@ export async function PATCH(request, { params }) {
     if ('lawField' in body) {
       if (body.lawField === null || body.lawField === '') {
         data.lawField = null;
-      } else if (['PIDANA', 'PERDATA'].includes(body.lawField)) {
-        data.lawField = body.lawField;
       } else {
-        return Response.json({ error: 'Bidang hukum tidak valid.' }, { status: 400 });
+        const cleanedField = String(body.lawField).trim();
+        if (cleanedField.length < 2 || cleanedField.length > 100) {
+          return Response.json(
+            { error: 'Bidang hukum wajib diisi minimal 2 karakter (maksimal 100 karakter).' },
+            { status: 400 }
+          );
+        }
+        data.lawField = cleanedField;
       }
     }
 
@@ -49,10 +54,16 @@ export async function PATCH(request, { params }) {
     return Response.json({ case: updatedCase });
   }
 
-  const consultantId = (body.consultantId || '').toString().trim();
+  // Mode 2: Multi-Advokat assignment (`consultantIds` array or fallback single `consultantId`)
+  const rawIds = Array.isArray(body.consultantIds)
+    ? body.consultantIds
+    : body.consultantId
+    ? [body.consultantId]
+    : [];
+  const requestedIds = [...new Set(rawIds.map((v) => String(v || '').trim()).filter(Boolean))];
 
-  if (!consultantId) {
-    return Response.json({ error: 'Konsultan wajib dipilih.' }, { status: 400 });
+  if (requestedIds.length === 0) {
+    return Response.json({ error: 'Pilih minimal satu Advokat / Petugas pendamping.' }, { status: 400 });
   }
 
   const caseRecord = await prisma.case.findUnique({ where: { id } });
@@ -61,15 +72,15 @@ export async function PATCH(request, { params }) {
   }
 
   if (['SELESAI', 'DITOLAK'].includes(caseRecord.status)) {
-    return Response.json({ error: 'Kasus sudah selesai atau ditolak, tidak bisa diganti konsultannya.' }, { status: 409 });
+    return Response.json({ error: 'Kasus sudah selesai atau ditolak, tidak bisa diubah tim advokatnya.' }, { status: 409 });
   }
 
-  // Syarat wajib penugasan: PDF Surat Perintah / Surat Kuasa bertanda tangan Ketua STHM sudah dikirim Sekretaris
+  // Syarat wajib penugasan: PDF Surat Perintah (SPRIN) bertanda tangan Ketua STHM sudah dikirim Sekretaris
   if (!caseRecord.powerOfAttorneyUrl) {
     return Response.json(
       {
         error:
-          'Akses penugasan terkunci. Sekretaris harus mengunggah PDF Surat Perintah / Surat Kuasa (bertanda tangan Ketua STHM) terlebih dahulu di menu Surat Tugas (SPRIN).',
+          'Akses penugasan terkunci. Sekretaris harus mengunggah PDF Surat Perintah (SPRIN) terlebih dahulu di menu Surat Perintah (SPRIN).',
       },
       { status: 400 }
     );
@@ -77,63 +88,107 @@ export async function PATCH(request, { params }) {
 
   if (body.attachSuratTugas !== true) {
     return Response.json(
-      { error: 'Kepala LKBH wajib mencantumkan file PDF Surat Perintah / Surat Kuasa sebelum menetapkan penugasan.' },
+      { error: 'Kepala LKBH wajib mencantumkan file PDF Surat Perintah (SPRIN) sebelum menetapkan penugasan.' },
       { status: 400 }
     );
   }
 
-  const consultantProfile = await prisma.consultantProfile.findUnique({ where: { id: consultantId } });
-  if (!consultantProfile) {
-    return Response.json({ error: 'Konsultan tidak valid.' }, { status: 404 });
+  const consultantProfiles = await prisma.consultantProfile.findMany({
+    where: { id: { in: requestedIds } },
+    include: { user: { select: { id: true, name: true, email: true } } },
+  });
+
+  if (consultantProfiles.length === 0) {
+    return Response.json({ error: 'Advokat / Petugas yang dipilih tidak valid.' }, { status: 404 });
   }
+
+  // Preserve requested order while guaranteeing only valid IDs
+  const profileMap = new Map(consultantProfiles.map((p) => [p.id, p]));
+  const orderedProfiles = requestedIds.map((cid) => profileMap.get(cid)).filter(Boolean);
+  const leadProfile = orderedProfiles[0];
 
   const currentYear = new Date().getFullYear();
   const sprinSeq = Math.floor(100 + Math.random() * 900);
   const sprinNumber = (body.sprinNumber || '').trim() || caseRecord.sprinNumber || `Sprin/${sprinSeq}/X/${currentYear}/LKBH-STHM`;
+  const nextStatus = ['DIAJUKAN', 'DIVERIFIKASI'].includes(caseRecord.status) ? 'DITUGASKAN' : caseRecord.status;
 
-  const updatedCase = await prisma.case.update({
-    where: { id },
-    data: {
-      consultantId,
-      status: 'DITUGASKAN',
-      sprinNumber,
-      rejectionReason: null,
-    },
-    include: {
-      client: { select: { id: true, name: true, email: true } },
-      consultant: { select: { id: true, user: { select: { id: true, name: true, email: true } } } },
-    },
+  const updatedCase = await prisma.$transaction(async (tx) => {
+    await tx.caseAdvocate.deleteMany({ where: { caseId: id } });
+    await tx.caseAdvocate.createMany({
+      data: orderedProfiles.map((p) => ({
+        caseId: id,
+        consultantId: p.id,
+      })),
+      skipDuplicates: true,
+    });
+
+    return tx.case.update({
+      where: { id },
+      data: {
+        consultantId: leadProfile.id,
+        status: nextStatus,
+        sprinNumber,
+        rejectionReason: null,
+      },
+      include: {
+        client: { select: { id: true, name: true, email: true } },
+        consultant: { select: { id: true, user: { select: { id: true, name: true, email: true } } } },
+        caseAdvocates: {
+          include: {
+            consultant: { select: { id: true, type: true, division: true, user: { select: { id: true, name: true, email: true } } } },
+          },
+        },
+      },
+    });
   });
 
   if (body.scheduledAt) {
     await prisma.schedule.create({
       data: {
         caseId: id,
+        consultantId: leadProfile.id,
         scheduledAt: new Date(body.scheduledAt),
         mode: body.mode || 'online',
       },
     });
   }
 
-  await prisma.notification.createMany({
-    data: [
-      {
-        userId: updatedCase.clientId,
-        title: 'Kasus ditugaskan',
-        body: `Kasus ${updatedCase.code} telah ditugaskan ke ${updatedCase.consultant?.user?.name || 'konsultan'}.`,
-      },
-      {
-        userId: consultantProfile.userId,
-        title: `Penugasan Baru & Surat Tugas [${updatedCase.code}]`,
-        body: `Anda ditugaskan pada perkara ${updatedCase.code}. Surat Perintah / Surat Kuasa (${sprinNumber}) telah dilampirkan dan dapat dipreview pada halaman detail kasus Anda sebagai acuan tugas.`,
-      },
-    ],
+  const advocateNames = orderedProfiles.map((p) => p.user?.name || 'Advokat').join(', ');
+
+  // Notifikasi ke Klien & seluruh Advokat yang ditugaskan
+  const notifications = [
+    {
+      userId: updatedCase.clientId,
+      title: 'Advokat Pendamping Ditugaskan',
+      body: `Perkara ${updatedCase.code} telah ditugaskan kepada tim advokat: ${advocateNames}.`,
+    },
+    ...orderedProfiles.map((p) => ({
+      userId: p.userId,
+      title: `Penugasan Baru & Surat Perintah (SPRIN) [${updatedCase.code}]`,
+      body: `Anda ditugaskan bersama tim (${advocateNames}) pada perkara ${updatedCase.code}. Surat Perintah (SPRIN) (${sprinNumber}) telah dilampirkan pada halaman detail kasus Anda.`,
+    })),
+  ];
+
+  // Notifikasi otomatis ke Divisi Klinik Hukum agar segera mendelegasikan Mahasiswa Praktikan
+  const klinikUsers = await prisma.user.findMany({
+    where: { role: 'DIVISI_KLINIK_HUKUM', isActive: true },
+    select: { id: true },
   });
+
+  klinikUsers.forEach((ku) => {
+    notifications.push({
+      userId: ku.id,
+      title: `Tugaskan Mahasiswa Praktikan — Perkara Berjalan [${updatedCase.code}]`,
+      body: `Advokat (${advocateNames}) telah ditugaskan pada perkara "${updatedCase.title}" dan perkara kini berjalan. Silakan delegasikan mahasiswa praktikan (dapat lebih dari 1 mahasiswa) melalui menu Praktikan.`,
+    });
+  });
+
+  await prisma.notification.createMany({ data: notifications });
 
   await notifyPengawas({
-    title: `[SOP-03] Penugasan Konsultan [${updatedCase.code}]`,
-    body: `Perkara ${updatedCase.code} ditugaskan kepada ${updatedCase.consultant?.user?.name || 'konsultan'}.`,
+    title: `[SOP-03] Penugasan Tim Advokat [${updatedCase.code}]`,
+    body: `Perkara ${updatedCase.code} ditugaskan kepada: ${advocateNames}.`,
   });
 
-  return Response.json({ case: updatedCase });
+  return Response.json({ case: updatedCase, advocates: orderedProfiles });
 }

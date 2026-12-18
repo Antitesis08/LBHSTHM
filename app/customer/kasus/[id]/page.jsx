@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { getSessionUser, requireRole } from '../../../../lib/auth';
 import { prisma } from '../../../../lib/prisma';
 import CaseDetailClient from './CaseDetailClient';
+import { getCaseAdvocateList } from '../../../../lib/caseAssignments';
 
 export default async function CustomerCaseDetailPage({ params }) {
   // Defense in depth: check role even though middleware already checked
@@ -17,8 +18,16 @@ export default async function CustomerCaseDetailPage({ params }) {
       client: { select: { id: true, name: true, email: true } },
       consultant: {
         include: {
-          user: { select: { name: true, email: true } },
+          user: { select: { id: true, name: true, email: true } },
         },
+      },
+      caseAdvocates: {
+        include: {
+          consultant: {
+            include: { user: { select: { id: true, name: true, email: true } } },
+          },
+        },
+        orderBy: { createdAt: 'asc' },
       },
       documents: {
         include: { uploader: { select: { name: true } } },
@@ -39,6 +48,8 @@ export default async function CustomerCaseDetailPage({ params }) {
     redirect('/unauthorized');
   }
 
+  const advocateList = getCaseAdvocateList(caseData);
+
   // Serialize for client component
   const serializedCase = {
     ...caseData,
@@ -46,11 +57,18 @@ export default async function CustomerCaseDetailPage({ params }) {
     updatedAt: caseData.updatedAt.toISOString(),
     closingSubmittedAt: caseData.closingSubmittedAt ? caseData.closingSubmittedAt.toISOString() : null,
     closingApprovedAt: caseData.closingApprovedAt ? caseData.closingApprovedAt.toISOString() : null,
+    advocates: advocateList,
     consultant: caseData.consultant
       ? {
-          name: caseData.consultant.user.name,
+          name: advocateList.map((a) => a.name).join(', ') || caseData.consultant.user.name,
           type: caseData.consultant.type,
           division: caseData.consultant.division,
+        }
+      : advocateList[0]
+      ? {
+          name: advocateList.map((a) => a.name).join(', '),
+          type: advocateList[0].type,
+          division: advocateList[0].division,
         }
       : null,
     documents: caseData.documents.map((doc) => ({

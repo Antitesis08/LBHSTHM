@@ -26,7 +26,7 @@ const updateUserSchema = z.object({
   bio: z
     .string()
     .trim()
-    .min(10, 'Bio konsultan minimal 10 karakter.')
+    .min(10, 'Bio petugas minimal 10 karakter.')
     .regex(SAFE_TEXT_REGEX, SAFE_TEXT_ERROR_MSG)
     .optional(),
   specialization: z.array(z.string()).optional(),

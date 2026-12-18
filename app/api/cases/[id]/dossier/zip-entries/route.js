@@ -13,6 +13,7 @@ const ALLOWED_ROLES = [
   'KEPALA_LKBH',
   'PENGAWAS',
   'PEMBINA',
+  'PENASIHAT',
   'SUPER_ADMIN',
 ];
 

@@ -69,7 +69,7 @@ export default function SuratTugasClient({ cases }) {
     }
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      const errMsg = 'File Surat Tugas / SPRIN wajib berformat PDF (.pdf).';
+      const errMsg = 'File Surat Perintah (SPRIN) wajib berformat PDF (.pdf).';
       showValidationAlert(errMsg);
       showSprinMsg('error', errMsg);
       e.target.value = '';
@@ -183,7 +183,7 @@ export default function SuratTugasClient({ cases }) {
         body: fd,
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal mengirim PDF Surat Tugas.');
+      if (!res.ok) throw new Error(data.error || 'Gagal mengirim PDF Surat Perintah (SPRIN).');
 
       showSprinMsg('success', data.message);
       setSelectedCase((prev) =>
@@ -218,7 +218,7 @@ export default function SuratTugasClient({ cases }) {
       <PageBreadcrumbs
         items={[
           { label: 'Dashboard Sekretaris', href: '/sekretaris/dashboard' },
-          { label: 'Surat Tugas (SPRIN)' },
+          { label: 'Surat Perintah (SPRIN)' },
         ]}
         backHref="/sekretaris/dashboard"
       />
@@ -227,12 +227,12 @@ export default function SuratTugasClient({ cases }) {
           SOP-03: Surat Perintah (SPRIN) / Surat Kuasa — Khusus SPRIN
         </span>
         <h1 style={{ fontSize: 28, fontWeight: 800, color: '#0f172a', margin: '6px 0 8px' }}>
-          Pengiriman Surat Tugas (SPRIN) ke Kepala LKBH
+          Pengiriman Surat Perintah (SPRIN) ke Kepala LKBH
         </h1>
         <p style={{ margin: 0, fontSize: 15.5, color: '#475569', lineHeight: 1.6 }}>
           {!selectedCase
-            ? 'Langkah 1: Pilih nama klien dan kasus untuk mengunggah PDF Surat Perintah / Surat Tugas (SPRIN).'
-            : `Langkah 2: Unggah dan pratinjau PDF Surat Perintah / Surat Tugas (SPRIN) bertanda tangan Ketua STHM (maks. ${MAX_DOCUMENT_SIZE_MB} MB).`}
+            ? 'Langkah 1: Pilih nama klien dan kasus untuk mengunggah PDF Surat Perintah (SPRIN).'
+            : `Langkah 2: Unggah dan pratinjau PDF Surat Perintah (SPRIN) bertanda tangan Ketua STHM (maks. ${MAX_DOCUMENT_SIZE_MB} MB).`}
         </p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
           <a
@@ -240,7 +240,7 @@ export default function SuratTugasClient({ cases }) {
             download
             style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 8, background: '#f0fdf4', border: '1.5px solid #86efac', color: '#15803d', fontSize: 14.5, fontWeight: 700, textDecoration: 'none' }}
           >
-            <Download size={16} /> Unduh Template Surat Tugas / SPRIN (.docx)
+            <Download size={16} /> Unduh Template Surat Perintah / SPRIN (.docx)
           </a>
         </div>
       </div>
@@ -251,8 +251,8 @@ export default function SuratTugasClient({ cases }) {
           selectedCaseId={null}
           onSelectCase={handleSelect}
           isPendingFn={(c) => !c.powerOfAttorneyUrl}
-          title="Klien — Surat Tugas"
-          emptyText="Belum ada perkara terverifikasi yang membutuhkan Surat Tugas."
+          title="Klien — Surat Perintah (SPRIN)"
+          emptyText="Belum ada perkara terverifikasi yang membutuhkan Surat Perintah (SPRIN)."
           accentColor="#0369a1"
           accentBg="#f0f9ff"
           large={true}
@@ -306,9 +306,9 @@ export default function SuratTugasClient({ cases }) {
 
             {!selectedCase.hasCompletedGelarKasus ? (
               <div style={{ padding: 18, borderRadius: 10, background: '#fffbeb', border: '1.5px solid #f59e0b', color: '#92400e', fontSize: 15, lineHeight: 1.6 }}>
-                <strong>Tahapan Surat Tugas (SPRIN) Terkunci untuk Perkara {selectedCase.code}:</strong>
+                <strong>Tahapan Surat Perintah (SPRIN) Terkunci untuk Perkara {selectedCase.code}:</strong>
                 <div style={{ marginTop: 6 }}>
-                  Perkara ini belum menyelesaikan fase <strong>Rapat Gelar Kasus</strong>. Pastikan jadwal Gelar Kasus telah dilaksanakan, PDF Legal Opinion diunggah, dan Kepala LKBH telah menandai Gelar Kasus selesai terlebih dahulu.
+                  Perkara ini belum menyelesaikan fase <strong>Rapat Gelar Kasus</strong>. Pastikan jadwal Gelar Kasus telah dilaksanakan, PDF Legal Opinion bertanda tangan Ketua STHM diunggah, dan Kepala LKBH telah menyelesaikan &amp; menyebarkan Legal Opinion terlebih dahulu.
                 </div>
               </div>
             ) : (
@@ -373,7 +373,7 @@ export default function SuratTugasClient({ cases }) {
                     cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
                   }}
                 >
-                  <UploadCloud size={18} /> {loading ? 'Mengirim...' : previewUrl ? 'Perbarui & Kirim Ulang PDF ke Kepala LKBH' : 'Kirim PDF Surat Tugas ke Kepala LKBH'}
+                  <UploadCloud size={18} /> {loading ? 'Mengirim...' : previewUrl ? 'Perbarui & Kirim Ulang PDF ke Kepala LKBH' : 'Kirim PDF Surat Perintah (SPRIN) ke Kepala LKBH'}
                 </button>
                 <InlineNotice notice={sprinMsg} style={{ marginTop: 0 }} />
               </form>
@@ -383,11 +383,11 @@ export default function SuratTugasClient({ cases }) {
               <div style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: 16, background: '#f8fafc' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, color: '#166534' }}>
-                    <CheckCircle2 size={18} /> Preview PDF Surat Tugas Terkirim ({selectedCase.sprinNumber || 'SPRIN'})
+                    <CheckCircle2 size={18} /> Preview PDF Surat Perintah (SPRIN) Terkirim ({selectedCase.sprinNumber || 'SPRIN'})
                   </div>
                   <FileActionButtons
                     fileUrl={previewUrl}
-                    fileName={`Surat_Tugas_${selectedCase.code}.pdf`}
+                    fileName={`Surat_Perintah_${selectedCase.code}.pdf`}
                     previewLabel="Preview Layar Penuh"
                     downloadLabel="Unduh PDF"
                   />

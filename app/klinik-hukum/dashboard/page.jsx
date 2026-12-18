@@ -2,6 +2,22 @@ import Link from 'next/link';
 import { prisma } from '../../../lib/prisma';
 import { requireRole } from '../../../lib/auth';
 import { LEADERSHIP_ROLES } from '../../../lib/roles';
+
+function mergeActiveCases(p) {
+  const map = new Map();
+  (p.assignedCases || []).forEach((c) => {
+    if (!c.isArchived && c.status !== 'DITOLAK') {
+      map.set(c.id, { id: c.id, code: c.code, title: c.title, status: c.status });
+    }
+  });
+  (p.caseAssignments || []).forEach((ca) => {
+    const c = ca.case;
+    if (c && !c.isArchived && c.status !== 'DITOLAK') {
+      map.set(c.id, { id: c.id, code: c.code, title: c.title, status: c.status });
+    }
+  });
+  return Array.from(map.values());
+}
 import {
   GraduationCap,
   Scale,
@@ -52,13 +68,19 @@ export default async function KlinikHukumDashboardPage() {
     ...LEADERSHIP_ROLES,
   ]);
 
-  const [practitioners, lppmCount, activeCasesCount, pendingDelegationCount] =
+  const [rawPractitioners, lppmCount, activeCasesCount, pendingDelegationCount] =
     await Promise.all([
       prisma.clinicPractitioner.findMany({
         include: {
           assignedCases: {
             where: { isArchived: false, status: { not: 'DITOLAK' } },
-            select: { id: true, code: true, title: true, status: true },
+            select: { id: true, code: true, title: true, status: true, isArchived: true },
+          },
+          caseAssignments: {
+            where: { case: { isArchived: false, status: { not: 'DITOLAK' } } },
+            include: {
+              case: { select: { id: true, code: true, title: true, status: true, isArchived: true } },
+            },
           },
         },
         orderBy: { name: 'asc' },
@@ -68,13 +90,18 @@ export default async function KlinikHukumDashboardPage() {
       prisma.case.count({
         where: {
           isArchived: false,
-          status: { not: 'DITOLAK' },
-          consultantId: { not: null },
-          assignedParalegalId: { not: null },
+          status: { in: ['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS'] },
+          OR: [{ consultantId: { not: null } }, { caseAdvocates: { some: {} } }],
           assignedPractitionerId: null,
+          casePractitioners: { none: {} },
         },
       }),
     ]);
+
+  const practitioners = rawPractitioners.map((p) => ({
+    ...p,
+    assignedCases: mergeActiveCases(p),
+  }));
 
   const activePractitioners = practitioners.filter((p) => (p.assignedCases || []).length > 0);
   const inactivePractitioners = practitioners.filter((p) => (p.assignedCases || []).length === 0);
@@ -102,10 +129,10 @@ export default async function KlinikHukumDashboardPage() {
     },
     {
       code: 'SOP-KH-07',
-      title: 'Dossier Anonim & Sinergi LPPM STHM',
-      desc: 'Pengarsipan berkas inkracht, anonimisasi identitas klien, rekap data riset & draf Policy Brief LPPM STHM.',
+      title: 'Anonimisasi Berkas Kasus',
+      desc: 'Pengunduhan berkas non-identitas, penyamaran data pribadi klien, serta pengiriman hasil anonimisasi ke Sekretaris.',
       href: '/klinik-hukum/lppm',
-      count: `${lppmCount} Laporan`,
+      count: `${lppmCount} Berkas`,
       color: '#0f766e',
       bg: '#f0fdfa',
       icon: ClipboardCheck,
@@ -146,7 +173,7 @@ export default async function KlinikHukumDashboardPage() {
               Status Mahasiswa Praktikan Klinik Hukum
             </h2>
             <p style={{ margin: '3px 0 0', fontSize: 13, color: '#64748b' }}>
-              Mahasiswa otomatis menjadi aktif saat didelegasikan ke perkara berjalan dan kembali tidak aktif setelah Dossier perkara selesai.
+              Mahasiswa otomatis menjadi aktif saat didelegasikan ke perkara berjalan dan kembali tidak aktif setelah Dossier perkara selesai (satu perkara dapat menugaskan lebih dari 1 mahasiswa).
             </p>
           </div>
           <Link

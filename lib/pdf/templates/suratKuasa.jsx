@@ -116,7 +116,7 @@ export function SuratKuasaPdf({ data }) {
     description = '',
     clientName = 'Pemberi Kuasa',
     clientEmail = '',
-    consultantName = 'Advokat / Konsultan LKBH STHM',
+    consultantName = 'Petugas / Advokat LKBH STHM',
     sprinNumber = 'Sprin/LKBH-STHM/2026',
     dateStr = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date()),
   } = data;
@@ -207,7 +207,7 @@ export function SuratKuasaPdf({ data }) {
             <Text style={styles.signTitle}>Penerima Kuasa,</Text>
             <View style={styles.signSpace} />
             <Text style={styles.signName}>{consultantName}</Text>
-            <Text style={styles.signTitle}>Advokat / Konsultan LKBH STHM</Text>
+            <Text style={styles.signTitle}>Advokat / Petugas LKBH STHM</Text>
           </View>
 
           <View style={styles.signatureBox}>

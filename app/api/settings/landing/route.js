@@ -1,21 +1,55 @@
 import { prisma } from '../../../../lib/prisma';
 import { requireRole } from '../../../../lib/auth';
 import { SYSTEM_ADMIN_ROLES } from '../../../../lib/roles';
-import { DEFAULT_LANDING_CONTENT, mergeLandingContent } from '../../../../lib/landingContent';
+import {
+  DEFAULT_LANDING_CONTENT,
+  mapConsultantToLandingOfficer,
+  mergeLandingContent,
+} from '../../../../lib/landingContent';
 
 const SETTING_KEY = 'landing_content';
 
-export async function GET() {
+async function loadLandingPayload() {
+  let content = mergeLandingContent(DEFAULT_LANDING_CONTENT);
   try {
     const row = await prisma.siteSetting.findUnique({ where: { key: SETTING_KEY } });
-    if (!row?.value) {
-      return Response.json({ content: DEFAULT_LANDING_CONTENT });
+    if (row?.value) {
+      content = mergeLandingContent(JSON.parse(row.value));
     }
-    const parsed = JSON.parse(row.value);
-    return Response.json({ content: mergeLandingContent(parsed) });
   } catch {
-    return Response.json({ content: DEFAULT_LANDING_CONTENT });
+    content = mergeLandingContent(DEFAULT_LANDING_CONTENT);
   }
+
+  let registeredOfficers = [];
+  try {
+    const consultants = await prisma.consultantProfile.findMany({
+      where: {
+        user: {
+          isActive: true,
+          role: { in: ['CONSULTANT', 'DIVISI_KLINIK_HUKUM'] },
+        },
+      },
+      include: {
+        user: { select: { id: true, name: true, role: true } },
+      },
+      orderBy: { user: { name: 'asc' } },
+    });
+    registeredOfficers = consultants.map(mapConsultantToLandingOfficer).filter(Boolean);
+  } catch {
+    registeredOfficers = [];
+  }
+
+  const visibleRegistered = registeredOfficers.filter((o) => o.showOnLanding);
+  const publicOfficers = content.useConsultantProfiles
+    ? [...visibleRegistered, ...(content.officers || [])]
+    : [...(content.officers || [])];
+
+  return { content, registeredOfficers, publicOfficers };
+}
+
+export async function GET() {
+  const payload = await loadLandingPayload();
+  return Response.json(payload);
 }
 
 export async function PATCH(request) {
@@ -38,8 +72,9 @@ export async function PATCH(request) {
         updatedBy: user.name || user.email,
       },
     });
+    const payload = await loadLandingPayload();
     return Response.json({
-      content: merged,
+      ...payload,
       message: 'Konten Landing Page berhasil diperbarui dan langsung aktif di halaman utama.',
     });
   } catch (err) {

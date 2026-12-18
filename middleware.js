@@ -81,7 +81,7 @@ export async function middleware(request) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/jadwal-gelar-kasus')) {
-    if (['CUSTOMER', 'SUPER_ADMIN', 'PENASIHAT'].includes(role)) {
+    if (['CUSTOMER', 'SUPER_ADMIN'].includes(role)) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/penasihat')) {
@@ -89,11 +89,15 @@ export async function middleware(request) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/pengawas')) {
-    if (role !== 'PENGAWAS') {
+    if (!['PENGAWAS', 'PENASIHAT'].includes(role)) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   } else if (pathname.startsWith('/arsip-dossier')) {
-    if (!['SEKRETARIS', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA'].includes(role)) {
+    if (!['SEKRETARIS', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA', 'PENASIHAT'].includes(role)) {
+      return NextResponse.redirect(new URL('/unauthorized', request.url));
+    }
+  } else if (pathname.startsWith('/masukan-penasihat')) {
+    if (['CUSTOMER', 'PEMBINA'].includes(role)) {
       return NextResponse.redirect(new URL('/unauthorized', request.url));
     }
   }
@@ -115,5 +119,6 @@ export const config = {
     '/penasihat/:path*',
     '/pengawas/:path*',
     '/arsip-dossier/:path*',
+    '/masukan-penasihat/:path*',
   ],
 };

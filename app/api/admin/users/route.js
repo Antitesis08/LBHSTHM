@@ -26,7 +26,7 @@ const createUserSchema = z.object({
     bio: z
       .string()
       .trim()
-      .min(10, 'Bio konsultan minimal 10 karakter.')
+      .min(10, 'Bio petugas minimal 10 karakter.')
       .regex(SAFE_TEXT_REGEX, SAFE_TEXT_ERROR_MSG)
       .optional(),
     specialization: z.array(z.string()).optional()
@@ -91,7 +91,7 @@ export async function POST(request) {
 
     if (isAdvocateRole(role)) {
       if (role === 'CONSULTANT' && !consultantData?.division) {
-        return Response.json({ error: 'Kategori konsultan (Litigasi atau Non-Litigasi) wajib dipilih.' }, { status: 400 });
+        return Response.json({ error: 'Kategori petugas (Litigasi atau Non-Litigasi) wajib dipilih.' }, { status: 400 });
       }
       const division = consultantData?.division || 'NON_LITIGASI';
       const profile = consultantData || {

@@ -11,6 +11,7 @@ import {
   FileText,
   UserCheck,
   UserX,
+  X,
 } from 'lucide-react';
 import InlineNotice from '../../../src/components/InlineNotice';
 import FileActionButtons from '../../../src/components/FileActionButtons';
@@ -40,7 +41,7 @@ export default function PraktikanClient({
   const [list, setList] = useState(initialPractitioners || []);
   const [cases, setCases] = useState(initialCases || []);
   const [assignCaseId, setAssignCaseId] = useState(initialCases[0]?.id || '');
-  const [assignPractitionerId, setAssignPractitionerId] = useState('');
+  const [selectedPractitionerIds, setSelectedPractitionerIds] = useState([]);
   const [assigning, setAssigning] = useState(false);
   const [assignMsg, setAssignMsg] = useState({ type: '', text: '' });
   const [form, setForm] = useState({
@@ -72,11 +73,49 @@ export default function PraktikanClient({
 
   const eligiblePractitioners = list.filter((p) => Boolean(p.ethicsSignedAt));
   const selectedCase = cases.find((c) => c.id === assignCaseId) || null;
+  const assignedIdsForSelectedCase = new Set((selectedCase?.practitioners || []).map((p) => p.id));
+  const availableToAdd = eligiblePractitioners.filter((p) => !assignedIdsForSelectedCase.has(p.id));
 
-  async function handleAssignPractitioner(e) {
+  const togglePractitionerCheckbox = (id) => {
+    setSelectedPractitionerIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const syncCasePractitionersState = (targetCaseId, nextPractitioners) => {
+    const targetCase = cases.find((c) => c.id === targetCaseId);
+    const nextIdSet = new Set(nextPractitioners.map((p) => p.id));
+
+    setCases((prev) =>
+      prev.map((c) => (c.id === targetCaseId ? { ...c, practitioners: nextPractitioners } : c))
+    );
+
+    setList((prev) =>
+      prev.map((p) => {
+        const withoutThisCase = (p.assignedCases || []).filter((ac) => ac.id !== targetCaseId);
+        if (nextIdSet.has(p.id) && targetCase) {
+          return {
+            ...p,
+            assignedCases: [
+              ...withoutThisCase,
+              {
+                id: targetCase.id,
+                code: targetCase.code,
+                title: targetCase.title,
+                status: targetCase.status,
+              },
+            ],
+          };
+        }
+        return { ...p, assignedCases: withoutThisCase };
+      })
+    );
+  };
+
+  async function handleAssignPractitioners(e) {
     e.preventDefault();
-    if (!assignCaseId || !assignPractitionerId) {
-      showAssignMsg('error', 'Pilih perkara dan mahasiswa praktikan terlebih dahulu.');
+    if (!assignCaseId || selectedPractitionerIds.length === 0) {
+      showAssignMsg('error', 'Pilih perkara dan minimal satu mahasiswa praktikan terlebih dahulu.');
       return;
     }
     setAssigning(true);
@@ -84,36 +123,14 @@ export default function PraktikanClient({
       const res = await fetch('/api/klinik-hukum/assign-practitioner', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ caseId: assignCaseId, practitionerId: assignPractitionerId }),
+        body: JSON.stringify({ caseId: assignCaseId, practitionerIds: selectedPractitionerIds }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal menempatkan praktikan.');
 
-      const targetCase = cases.find((c) => c.id === assignCaseId);
-      setCases((prev) =>
-        prev.map((c) => (c.id === assignCaseId ? { ...c, practitioner: data.case.practitioner } : c))
-      );
-      setList((prev) =>
-        prev.map((p) => {
-          const withoutThisCase = (p.assignedCases || []).filter((ac) => ac.id !== assignCaseId);
-          if (p.id === assignPractitionerId && targetCase) {
-            return {
-              ...p,
-              assignedCases: [
-                ...withoutThisCase,
-                {
-                  id: targetCase.id,
-                  code: targetCase.code,
-                  title: targetCase.title,
-                  status: targetCase.status,
-                },
-              ],
-            };
-          }
-          return { ...p, assignedCases: withoutThisCase };
-        })
-      );
-      setAssignPractitionerId('');
+      const nextList = data.practitioners || data.case?.practitioners || [];
+      syncCasePractitionersState(assignCaseId, nextList);
+      setSelectedPractitionerIds([]);
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       showAssignMsg('success', data.message);
     } catch (err) {
@@ -123,7 +140,29 @@ export default function PraktikanClient({
     }
   }
 
-  async function handleCancelAssignment(caseId) {
+  async function handleRemoveOnePractitioner(caseId, practitionerId) {
+    setAssigning(true);
+    try {
+      const res = await fetch('/api/klinik-hukum/assign-practitioner', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ caseId, practitionerId, action: 'REMOVE' }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal melepas praktikan.');
+
+      const nextList = data.practitioners || data.case?.practitioners || [];
+      syncCasePractitionersState(caseId, nextList);
+      window.dispatchEvent(new Event('lbh:refresh-badges'));
+      showAssignMsg('info', data.message);
+    } catch (err) {
+      showAssignMsg('error', err.message);
+    } finally {
+      setAssigning(false);
+    }
+  }
+
+  async function handleCancelAllAssignments(caseId) {
     setAssigning(true);
     try {
       const res = await fetch('/api/klinik-hukum/assign-practitioner', {
@@ -133,15 +172,7 @@ export default function PraktikanClient({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal membatalkan penugasan praktikan.');
-      setCases((prev) =>
-        prev.map((c) => (c.id === caseId ? { ...c, practitioner: null } : c))
-      );
-      setList((prev) =>
-        prev.map((p) => ({
-          ...p,
-          assignedCases: (p.assignedCases || []).filter((ac) => ac.id !== caseId),
-        }))
-      );
+      syncCasePractitionersState(caseId, []);
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       showAssignMsg('info', data.message);
     } catch (err) {
@@ -174,7 +205,7 @@ export default function PraktikanClient({
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan praktikan.');
-      setList((prev) => [data.practitioner, ...prev]);
+      setList((prev) => [{ ...data.practitioner, assignedCases: [] }, ...prev]);
       setForm({
         name: '',
         nim: '',
@@ -211,8 +242,12 @@ export default function PraktikanClient({
       if (!res.ok) throw new Error(data.error || 'Gagal menghapus data mahasiswa praktikan.');
       setList((prev) => prev.filter((p) => p.id !== practitioner.id));
       setCases((prev) =>
-        prev.map((c) => (c.practitioner?.id === practitioner.id ? { ...c, practitioner: null } : c))
+        prev.map((c) => ({
+          ...c,
+          practitioners: (c.practitioners || []).filter((pr) => pr.id !== practitioner.id),
+        }))
       );
+      setSelectedPractitionerIds((prev) => prev.filter((id) => id !== practitioner.id));
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       showMsg(data.message || 'Data mahasiswa praktikan berhasil dihapus.');
     } catch (err) {
@@ -234,15 +269,15 @@ export default function PraktikanClient({
         <h1 style={{ fontSize: 24, fontWeight: 800, margin: '8px 0 4px', fontFamily: 'Space Grotesk' }}>
           Manajemen &amp; Penugasan Mahasiswa Praktikan
         </h1>
-        <p style={{ margin: 0, fontSize: 14, color: '#475569', lineHeight: 1.5 }}>
-          Perkara muncul otomatis setelah Petugas dan Paralegal ditugaskan, dan otomatis selesai dari daftar penugasan setelah Dossier perkara selesai diarsipkan.
+        <p style={{ margin: 0, fontSize: 14.5, color: '#475569', lineHeight: 1.5 }}>
+          Perkara tampil otomatis segera setelah Advokat ditugaskan dan perkara berjalan. Anda dapat mendelegasikan <strong>lebih dari satu mahasiswa praktikan</strong> pada setiap perkara, dan penugasan otomatis berakhir ketika Dossier selesai diarsipkan.
         </p>
       </div>
 
       {/* Ringkasan Status Singkat */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12, marginBottom: 20 }}>
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: '14px 16px' }}>
-          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b' }}>Perkara Siap / Sedang Ditugaskan</div>
+          <div style={{ fontSize: 12.5, fontWeight: 700, color: '#64748b' }}>Perkara Berjalan (Dengan Advokat)</div>
           <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>{cases.length} Perkara</div>
         </div>
         <div style={{ background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: 10, padding: '14px 16px' }}>
@@ -311,7 +346,7 @@ export default function PraktikanClient({
               Delegasi Mahasiswa Praktikan ke Perkara Berjalan
             </h3>
             <p style={{ margin: '0 0 14px', fontSize: 14, color: '#15803d', lineHeight: 1.55 }}>
-              Hanya perkara yang sudah ditugaskan <strong>Petugas</strong> dan <strong>Paralegal</strong> serta belum selesai Dossier-nya yang tampil di sini. Saat Dossier perkara selesai, status mahasiswa praktikan otomatis kembali <strong>Tidak Aktif / Tersedia</strong>.
+              Pilih perkara yang sudah memiliki Advokat, lalu centang <strong>satu atau lebih mahasiswa praktikan</strong> yang ingin ditugaskan. Saat Dossier perkara selesai, status seluruh mahasiswa praktikan otomatis kembali <strong>Tidak Aktif / Tersedia</strong>.
             </p>
 
             <div style={{ marginBottom: 14 }}>
@@ -320,67 +355,161 @@ export default function PraktikanClient({
               </label>
               <select
                 value={assignCaseId}
-                onChange={(e) => setAssignCaseId(e.target.value)}
+                onChange={(e) => {
+                  setAssignCaseId(e.target.value);
+                  setSelectedPractitionerIds([]);
+                }}
                 style={{ width: '100%', padding: '11px 14px', borderRadius: 8, border: '1.5px solid #86efac', fontSize: 14.5, background: '#fff' }}
               >
                 <option value="">-- Pilih Perkara Berjalan ({cases.length}) --</option>
-                {cases.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.code} — {c.title} ({c.status}) {c.practitioner ? `[Praktikan: ${c.practitioner.name}]` : '[Perlu Delegasi Praktikan]'}
-                  </option>
-                ))}
+                {cases.map((c) => {
+                  const prCount = (c.practitioners || []).length;
+                  return (
+                    <option key={c.id} value={c.id}>
+                      {c.code} — {c.title} ({c.status}){' '}
+                      {prCount > 0 ? `[${prCount} Praktikan Ditugaskan]` : '[Perlu Delegasi Praktikan]'}
+                    </option>
+                  );
+                })}
               </select>
             </div>
 
             {selectedCase && (
-              selectedCase.practitioner ? (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '14px 16px', borderRadius: 8, background: '#fff', border: '1px solid #86efac' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <CheckCircle2 size={18} color="#16a34a" />
-                    <span style={{ fontSize: 14.5, fontWeight: 700, color: '#166534' }}>
-                      Sudah Didelegasikan: {selectedCase.practitioner.name} (NIM/NRP: {selectedCase.practitioner.nim})
-                    </span>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                {(selectedCase.practitioners || []).length > 0 && (
+                  <div style={{ padding: '14px 16px', borderRadius: 10, background: '#fff', border: '1px solid #86efac' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, fontWeight: 800, color: '#166534' }}>
+                        <CheckCircle2 size={18} color="#16a34a" />
+                        Mahasiswa Praktikan Bertugas ({selectedCase.practitioners.length} Mahasiswa)
+                      </div>
+                      <button
+                        type="button"
+                        disabled={assigning}
+                        onClick={() => handleCancelAllAssignments(selectedCase.id)}
+                        style={{
+                          padding: '6px 12px',
+                          borderRadius: 6,
+                          border: '1px solid #dc2626',
+                          background: '#fef2f2',
+                          color: '#dc2626',
+                          fontSize: 12.5,
+                          fontWeight: 700,
+                          cursor: assigning ? 'wait' : 'pointer',
+                        }}
+                      >
+                        Batalkan Semua
+                      </button>
+                    </div>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                      {selectedCase.practitioners.map((pr) => (
+                        <div
+                          key={pr.id}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 8,
+                            padding: '6px 12px',
+                            borderRadius: 999,
+                            background: '#dcfce7',
+                            border: '1px solid #86efac',
+                            color: '#14532d',
+                            fontSize: 13.5,
+                            fontWeight: 700,
+                          }}
+                        >
+                          <span>
+                            {pr.name} (NIM {pr.nim})
+                          </span>
+                          <button
+                            type="button"
+                            disabled={assigning}
+                            onClick={() => handleRemoveOnePractitioner(selectedCase.id, pr.id)}
+                            title="Lepas dari perkara ini"
+                            style={{
+                              display: 'grid',
+                              placeItems: 'center',
+                              width: 20,
+                              height: 20,
+                              borderRadius: '50%',
+                              border: 'none',
+                              background: '#fee2e2',
+                              color: '#b91c1c',
+                              cursor: assigning ? 'wait' : 'pointer',
+                            }}
+                          >
+                            <X size={13} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    disabled={assigning}
-                    onClick={() => handleCancelAssignment(selectedCase.id)}
-                    style={{
-                      padding: '8px 14px',
-                      borderRadius: 6,
-                      border: '1px solid #dc2626',
-                      background: '#fef2f2',
-                      color: '#dc2626',
-                      fontSize: 13.5,
-                      fontWeight: 700,
-                      cursor: assigning ? 'wait' : 'pointer',
-                    }}
-                  >
-                    Batalkan Penugasan
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleAssignPractitioner} style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-                  <select
-                    value={assignPractitionerId}
-                    onChange={(e) => setAssignPractitionerId(e.target.value)}
-                    style={{ flex: 1, minWidth: 260, padding: '11px 14px', borderRadius: 8, border: '1.5px solid #86efac', fontSize: 14.5, background: '#fff' }}
-                  >
-                    <option value="">-- Pilih Mahasiswa Praktikan ({eligiblePractitioners.length}) --</option>
-                    {eligiblePractitioners.map((p) => {
-                      const isActive = (p.assignedCases || []).length > 0;
-                      return (
-                        <option key={p.id} value={p.id}>
-                          {p.name} ({p.nim}){p.angkatan ? ` · Semester ${p.angkatan}` : ''} — {isActive ? 'Sedang Aktif' : 'Tersedia'}
-                        </option>
-                      );
-                    })}
-                  </select>
-                  <button type="submit" disabled={assigning || !assignPractitionerId} className="button primary" style={{ padding: '11px 18px', fontSize: 14.5 }}>
-                    {assigning ? 'Menetapkan...' : 'Tetapkan Praktikan'}
-                  </button>
+                )}
+
+                <form onSubmit={handleAssignPractitioners} style={{ padding: '14px 16px', borderRadius: 10, background: '#fff', border: '1px solid #bbf7d0' }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', marginBottom: 10 }}>
+                    Tambah / Tugaskan Mahasiswa Praktikan (bisa pilih lebih dari 1):
+                  </div>
+                  {availableToAdd.length === 0 ? (
+                    <div style={{ fontSize: 13.5, color: '#64748b' }}>
+                      {eligiblePractitioners.length === 0
+                        ? 'Belum ada mahasiswa praktikan terdaftar yang memenuhi Pakta Kode Etik. Tambahkan di tab Daftar Mahasiswa.'
+                        : 'Seluruh mahasiswa praktikan yang memenuhi syarat sudah ditugaskan pada perkara ini.'}
+                    </div>
+                  ) : (
+                    <>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 8, marginBottom: 12 }}>
+                        {availableToAdd.map((p) => {
+                          const checked = selectedPractitionerIds.includes(p.id);
+                          const isActive = (p.assignedCases || []).length > 0;
+                          return (
+                            <label
+                              key={p.id}
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: 10,
+                                padding: '10px 12px',
+                                borderRadius: 8,
+                                border: `1.5px solid ${checked ? '#16a34a' : '#cbd5e1'}`,
+                                background: checked ? '#f0fdf4' : '#f8fafc',
+                                cursor: 'pointer',
+                                fontSize: 14,
+                              }}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => togglePractitionerCheckbox(p.id)}
+                                style={{ width: 17, height: 17 }}
+                              />
+                              <div>
+                                <div style={{ fontWeight: 700, color: '#0f172a' }}>
+                                  {p.name} ({p.nim})
+                                </div>
+                                <div style={{ fontSize: 12, color: isActive ? '#0369a1' : '#15803d', fontWeight: 600 }}>
+                                  {p.angkatan ? `${p.angkatan} · ` : ''}
+                                  {isActive ? `Aktif (${p.assignedCases.length} perkara)` : 'Tersedia'}
+                                </div>
+                              </div>
+                            </label>
+                          );
+                        })}
+                      </div>
+                      <button
+                        type="submit"
+                        disabled={assigning || selectedPractitionerIds.length === 0}
+                        className="button primary"
+                        style={{ padding: '11px 18px', fontSize: 14.5 }}
+                      >
+                        {assigning
+                          ? 'Menetapkan...'
+                          : `Tugaskan Praktikan Terpilih (${selectedPractitionerIds.length})`}
+                      </button>
+                    </>
+                  )}
                 </form>
-              )
+              </div>
             )}
             <InlineNotice notice={assignMsg} />
           </div>
@@ -391,7 +520,7 @@ export default function PraktikanClient({
             </div>
             {cases.length === 0 ? (
               <div style={{ padding: 32, textAlign: 'center', color: '#64748b', fontSize: 14.5 }}>
-                Belum ada perkara aktif yang menunggu delegasi (atau seluruh Dossier perkara sudah selesai).
+                Belum ada perkara aktif yang sudah memiliki Advokat (atau seluruh Dossier perkara sudah selesai).
               </div>
             ) : (
               <div style={{ overflowX: 'auto' }}>
@@ -400,53 +529,64 @@ export default function PraktikanClient({
                     <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', textAlign: 'left' }}>
                       <th style={{ padding: '12px 14px' }}>Kode &amp; Judul Perkara</th>
                       <th style={{ padding: '12px 14px' }}>Status</th>
-                      <th style={{ padding: '12px 14px' }}>Petugas LKBH</th>
+                      <th style={{ padding: '12px 14px' }}>Tim Advokat LKBH</th>
                       <th style={{ padding: '12px 14px' }}>Paralegal</th>
                       <th style={{ padding: '12px 14px' }}>Mahasiswa Praktikan</th>
                       <th style={{ padding: '12px 14px' }}>Aksi</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {cases.map((c) => (
-                      <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                        <td style={{ padding: '12px 14px' }}>
-                          <div style={{ fontWeight: 700, color: '#0f172a' }}>{c.code}</div>
-                          <div style={{ fontSize: 13, color: '#475569' }}>{c.title}</div>
-                        </td>
-                        <td style={{ padding: '12px 14px', fontSize: 13, fontWeight: 700 }}>{c.status}</td>
-                        <td style={{ padding: '12px 14px', fontSize: 13.5 }}>{c.advocateName}</td>
-                        <td style={{ padding: '12px 14px', fontSize: 13.5 }}>{c.paralegalName}</td>
-                        <td style={{ padding: '12px 14px', fontSize: 13.5 }}>
-                          {c.practitioner ? (
-                            <span style={{ color: '#166534', fontWeight: 700 }}>
-                              {c.practitioner.name} ({c.practitioner.nim})
-                            </span>
-                          ) : (
-                            <span style={{ color: '#b45309', fontWeight: 600 }}>Perlu delegasi praktikan</span>
-                          )}
-                        </td>
-                        <td style={{ padding: '12px 14px' }}>
-                          {c.practitioner ? (
-                            <button
-                              type="button"
-                              disabled={assigning}
-                              onClick={() => handleCancelAssignment(c.id)}
-                              style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #dc2626', background: '#fef2f2', color: '#dc2626', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
-                            >
-                              Batalkan
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => setAssignCaseId(c.id)}
-                              style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #16a34a', background: '#f0fdf4', color: '#166534', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
-                            >
-                              Pilih
-                            </button>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                    {cases.map((c) => {
+                      const prList = c.practitioners || [];
+                      return (
+                        <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                          <td style={{ padding: '12px 14px' }}>
+                            <div style={{ fontWeight: 700, color: '#0f172a' }}>{c.code}</div>
+                            <div style={{ fontSize: 13, color: '#475569' }}>{c.title}</div>
+                          </td>
+                          <td style={{ padding: '12px 14px', fontSize: 13, fontWeight: 700 }}>{c.status}</td>
+                          <td style={{ padding: '12px 14px', fontSize: 13.5 }}>{c.advocateName}</td>
+                          <td style={{ padding: '12px 14px', fontSize: 13.5 }}>{c.paralegalName}</td>
+                          <td style={{ padding: '12px 14px', fontSize: 13.5 }}>
+                            {prList.length > 0 ? (
+                              <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                                {prList.map((pr) => (
+                                  <span key={pr.id} style={{ color: '#166534', fontWeight: 700 }}>
+                                    • {pr.name} ({pr.nim})
+                                  </span>
+                                ))}
+                              </div>
+                            ) : (
+                              <span style={{ color: '#b45309', fontWeight: 600 }}>Perlu delegasi praktikan</span>
+                            )}
+                          </td>
+                          <td style={{ padding: '12px 14px' }}>
+                            <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setAssignCaseId(c.id);
+                                  setSelectedPractitionerIds([]);
+                                }}
+                                style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #16a34a', background: '#f0fdf4', color: '#166534', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                              >
+                                {prList.length > 0 ? 'Kelola / Tambah' : 'Pilih'}
+                              </button>
+                              {prList.length > 0 && (
+                                <button
+                                  type="button"
+                                  disabled={assigning}
+                                  onClick={() => handleCancelAllAssignments(c.id)}
+                                  style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #dc2626', background: '#fef2f2', color: '#dc2626', fontSize: 12.5, fontWeight: 700, cursor: 'pointer' }}
+                                >
+                                  Lepas Semua
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>

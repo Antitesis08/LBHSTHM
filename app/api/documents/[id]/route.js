@@ -1,6 +1,7 @@
 import { prisma } from '../../../../lib/prisma';
 import { requireRole } from '../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../lib/roles';
+import { isAdvocateAssignedToCase } from '../../../../lib/caseAssignments';
 
 /**
  * PATCH /api/documents/:id
@@ -16,7 +17,14 @@ export async function PATCH(request, { params }) {
 
   const doc = await prisma.document.findUnique({
     where: { id },
-    include: { case: { include: { consultant: true } } },
+    include: {
+      case: {
+        include: {
+          consultant: true,
+          caseAdvocates: { include: { consultant: { select: { userId: true } } } },
+        },
+      },
+    },
   });
   if (!doc) {
     return Response.json({ error: 'Dokumen tidak ditemukan.' }, { status: 404 });
@@ -25,7 +33,7 @@ export async function PATCH(request, { params }) {
   if (user.role === 'CUSTOMER' && doc.case?.clientId !== user.id) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
-  if (isAdvocateRole(user.role) && doc.case?.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(doc.case, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
@@ -54,12 +62,19 @@ export async function DELETE(request, { params }) {
   const { id } = await params;
   const doc = await prisma.document.findUnique({
     where: { id },
-    include: { case: { include: { consultant: true } } },
+    include: {
+      case: {
+        include: {
+          consultant: true,
+          caseAdvocates: { include: { consultant: { select: { userId: true } } } },
+        },
+      },
+    },
   });
   if (!doc) {
     return Response.json({ error: 'Dokumen tidak ditemukan.' }, { status: 404 });
   }
-  if (isAdvocateRole(user.role) && doc.case?.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(doc.case, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 

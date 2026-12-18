@@ -1,6 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase } from '../../../../../lib/caseAssignments';
 import { saveFileBuffer, validateFileSize } from '../../../../../lib/storage';
 import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
@@ -20,6 +21,7 @@ export async function POST(request, { params }) {
     where: { id: caseId },
     include: {
       consultant: { select: { userId: true, user: { select: { name: true } } } },
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
       client: { select: { id: true, name: true } },
       documents: {
         where: { isAnonymized: false },
@@ -33,8 +35,8 @@ export async function POST(request, { params }) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
   }
 
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
-    return Response.json({ error: 'Akses ditolak. Anda bukan konsultan yang ditugaskan.' }, { status: 403 });
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
+    return Response.json({ error: 'Akses ditolak. Anda bukan petugas yang ditugaskan.' }, { status: 403 });
   }
 
   let formData;

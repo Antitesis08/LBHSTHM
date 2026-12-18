@@ -123,7 +123,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
       });
       const data = await res.json();
       if (res.ok) {
-        notify(`Berkas perkara [${rejectCase.code}] telah ditolak dan dikembalikan ke konsultan untuk direvisi.`, 'info');
+        notify(`Berkas perkara [${rejectCase.code}] telah ditolak dan dikembalikan ke petugas untuk direvisi.`, 'info');
         setRejectCase(null);
         setRejectionReason('');
         window.dispatchEvent(new Event('lbh:refresh-badges'));
@@ -406,7 +406,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
             </div>
 
             <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.5, marginBottom: 16 }}>
-              Status perkara akan dikembalikan ke <strong>PROSES</strong> pada workspace konsultan ({rejectCase.consultant?.user?.name || 'Petugas'}). Petugas akan menerima notifikasi beserta catatan alasan perbaikan yang Anda masukkan di bawah ini.
+              Status perkara akan dikembalikan ke <strong>PROSES</strong> pada workspace petugas ({rejectCase.consultant?.user?.name || 'Petugas'}). Petugas akan menerima notifikasi beserta catatan alasan perbaikan yang Anda masukkan di bawah ini.
             </p>
 
             <form onSubmit={handleConfirmReject} noValidate>

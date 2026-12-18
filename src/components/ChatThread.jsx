@@ -110,7 +110,7 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
     <div style={{ border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
       <div style={{ padding: '14px 16px', borderBottom: '1px solid #e5e7eb', background: '#f9fafb' }}>
         <strong style={{ fontSize: 14 }}>Pesan Kasus</strong>
-        <div style={{ fontSize: 12, color: '#657068' }}>Diskusi aman untuk klien dan konsultan terkait kasus ini.</div>
+        <div style={{ fontSize: 12, color: '#657068' }}>Diskusi aman untuk klien dan petugas terkait kasus ini.</div>
       </div>
       <div style={{ maxHeight: 320, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {loading && !sortedMessages.length ? <div style={{ fontSize: 13, color: '#657068' }}>Memuat pesan...</div> : null}

@@ -1,13 +1,14 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { validateSafeText } from '../../../../../lib/inputSanitizer';
+import { getCaseAdvocateUserIds } from '../../../../../lib/caseAssignments';
 
 const TARGET_LABELS = {
   PEMBINA: 'Ketua Pembina (Ketua STHM)',
   PENGAWAS: 'Dewan Pengawas',
   PENASIHAT: 'Penasihat LKBH',
   BENDAHARA: 'Bendahara LKBH',
-  CONSULTANT: 'Konsultan / Advokat',
+  CONSULTANT: 'Petugas / Advokat',
   DIVISI_KLINIK_HUKUM: 'Divisi Klinik Hukum',
   PARALEGAL: 'Paralegal Tersertifikasi',
 };
@@ -47,6 +48,7 @@ export async function POST(request, { params }) {
     where: { id: caseId },
     include: {
       consultant: { select: { userId: true } },
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
       documents: {
         orderBy: { createdAt: 'desc' },
         select: { id: true, fileName: true, fileUrl: true },
@@ -72,9 +74,12 @@ export async function POST(request, { params }) {
   const recipientIds = new Set();
   const sentTargetLabels = [];
 
-  if (targets.includes('CONSULTANT') && caseRecord.consultant?.userId) {
-    recipientIds.add(caseRecord.consultant.userId);
-    sentTargetLabels.push(TARGET_LABELS.CONSULTANT);
+  if (targets.includes('CONSULTANT')) {
+    const advUserIds = getCaseAdvocateUserIds(caseRecord);
+    if (advUserIds.length > 0) {
+      advUserIds.forEach((uid) => recipientIds.add(uid));
+      sentTargetLabels.push(TARGET_LABELS.CONSULTANT);
+    }
   }
   if (targets.includes('PARALEGAL') && caseRecord.assignedParalegalId) {
     recipientIds.add(caseRecord.assignedParalegalId);
@@ -99,7 +104,7 @@ export async function POST(request, { params }) {
 
   if (recipientIds.size === 0) {
     return Response.json(
-      { error: 'Tidak ada penerima aktif yang cocok dengan target yang dipilih (pastikan konsultan/paralegal sudah ditugaskan bila dipilih).' },
+      { error: 'Tidak ada penerima aktif yang cocok dengan target yang dipilih (pastikan petugas/paralegal sudah ditugaskan bila dipilih).' },
       { status: 400 }
     );
   }

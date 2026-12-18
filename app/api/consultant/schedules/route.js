@@ -11,7 +11,7 @@ export async function GET(request) {
   });
 
   if (!profile) {
-    return Response.json({ error: 'Profil konsultan tidak ditemukan.' }, { status: 404 });
+    return Response.json({ error: 'Profil petugas tidak ditemukan.' }, { status: 404 });
   }
 
   const schedules = await prisma.schedule.findMany({

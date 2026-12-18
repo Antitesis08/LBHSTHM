@@ -43,7 +43,7 @@ export default function UserActions({ user }) {
     const emailErr = validateSafeEmail(rawEmail, { label: 'Email' });
     const phoneErr = validateSafePhone(rawPhone, { label: 'Nomor telepon', minLength: 8, required: false });
     const bioErr = isAdvocateRole(selectedRole)
-      ? validateSafeText(rawBio, { label: 'Bio konsultan', minLength: 10, required: false })
+      ? validateSafeText(rawBio, { label: 'Bio petugas', minLength: 10, required: false })
       : null;
     if (nameErr || emailErr || phoneErr || bioErr) {
       const m = nameErr || emailErr || phoneErr || bioErr;

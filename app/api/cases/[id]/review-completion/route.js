@@ -73,7 +73,7 @@ export async function POST(request, { params }) {
       },
     });
 
-    // Notifikasi ke Konsultan
+    // Notifikasi ke Petugas
     if (caseRecord.consultant?.user?.id) {
       await prisma.notification.create({
         data: {
@@ -112,7 +112,7 @@ export async function POST(request, { params }) {
       },
     });
 
-    // Notifikasi ke Konsultan agar segera merevisi
+    // Notifikasi ke Petugas agar segera merevisi
     if (caseRecord.consultant?.user?.id) {
       await prisma.notification.create({
         data: {
@@ -125,11 +125,11 @@ export async function POST(request, { params }) {
 
     await notifyPengawas({
       title: `[SOP-05 Tidak Sesuai] Revisi Berkas Akhir [${caseRecord.code}]`,
-      body: `Sekretaris mengembalikan berkas hasil perkara "${caseRecord.title}" ke konsultan untuk revisi. Catatan: "${reasonText}".`,
+      body: `Sekretaris mengembalikan berkas hasil perkara "${caseRecord.title}" ke petugas untuk revisi. Catatan: "${reasonText}".`,
     });
 
     return Response.json({
-      message: 'Pengajuan berkas ditolak dan dikembalikan ke konsultan untuk direvisi.',
+      message: 'Pengajuan berkas ditolak dan dikembalikan ke petugas untuk direvisi.',
       case: updatedCase,
     });
   }

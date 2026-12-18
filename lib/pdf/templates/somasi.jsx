@@ -120,7 +120,7 @@ export function SomasiPdf({ data }) {
     title = 'Perkara Hukum',
     description = '',
     clientName = 'Klien Pemohon',
-    consultantName = 'Advokat / Konsultan LKBH STHM',
+    consultantName = 'Petugas / Advokat LKBH STHM',
     sprinNumber = 'Sprin/LKBH-STHM/2026',
     notes = '',
     dateStr = new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date()),
@@ -212,7 +212,7 @@ export function SomasiPdf({ data }) {
             <Text style={styles.signTitle}>Kuasa Hukum Klien,</Text>
             <View style={styles.signSpace} />
             <Text style={styles.signName}>{consultantName}</Text>
-            <Text style={styles.signTitle}>Tim Advokat & Konsultan LKBH STHM</Text>
+            <Text style={styles.signTitle}>Tim Advokat & Petugas LKBH STHM</Text>
           </View>
         </View>
       </Page>

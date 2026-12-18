@@ -4,7 +4,7 @@ import { requireRole } from '../../lib/auth';
 import { getLatestAnonymizedDocs } from '../../lib/dossierHelper';
 import ArsipDossierClient from './ArsipDossierClient';
 
-const ARSIP_DOSSIER_ROLES = ['SEKRETARIS', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA'];
+const ARSIP_DOSSIER_ROLES = ['SEKRETARIS', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA', 'PENASIHAT'];
 
 export const metadata = {
   title: 'Arsip Dossier Perkara | LKBH STHM',

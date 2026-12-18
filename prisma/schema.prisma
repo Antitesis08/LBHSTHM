@@ -90,8 +90,13 @@ model ConsultantProfile {
   bio String? @db.Text
   photoUrl String?
   barNumber String?
+  displayRole String?
+  educationHistory String? @db.Text
+  experienceText String? @db.Text
+  showOnLanding Boolean @default(true)
   isAvailable Boolean @default(true)
   casesAssigned Case[] @relation("AssignedCases")
+  caseAssignments CaseAdvocate[]
   availabilities Availability[]
   schedules Schedule[]
 }
@@ -154,6 +159,8 @@ model Case {
   clientRating ClientRating?
   clinicDrafts ClinicDraft[]
   clinicLppmReport ClinicLppmReport?
+  caseAdvocates CaseAdvocate[]
+  casePractitioners CasePractitioner[]
   @@index([status])
   @@index([serviceType])
   @@index([clientId])
@@ -272,13 +279,15 @@ model AuditReport {
   id String @id @default(cuid())
   title String
   notes String? @db.Text
-  fileUrl String
-  fileName String
-  fileType String
+  fileUrl String?
+  fileName String?
+  fileType String?
   senderId String
   sender User @relation("SentAuditReports", fields: [senderId], references: [id])
   sentToPembina Boolean @default(true)
   sentToKepala Boolean @default(true)
+  targetRole String?
+  targetUserIds String? @db.Text
   createdAt DateTime @default(now())
 }
 
@@ -308,8 +317,33 @@ model ClinicPractitioner {
   ethicsSignedAt DateTime?
   ethicsNote String? @db.Text
   assignedCases Case[] @relation("PractitionerCases")
+  caseAssignments CasePractitioner[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model CaseAdvocate {
+  id           String            @id @default(cuid())
+  caseId       String
+  case         Case              @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  consultantId String
+  consultant   ConsultantProfile @relation(fields: [consultantId], references: [id], onDelete: Cascade)
+  createdAt    DateTime          @default(now())
+
+  @@unique([caseId, consultantId])
+  @@index([consultantId])
+}
+
+model CasePractitioner {
+  id             String             @id @default(cuid())
+  caseId         String
+  case           Case               @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  practitionerId String
+  practitioner   ClinicPractitioner @relation(fields: [practitionerId], references: [id], onDelete: Cascade)
+  createdAt      DateTime           @default(now())
+
+  @@unique([caseId, practitionerId])
+  @@index([practitionerId])
 }
 
 model ClinicDraft {

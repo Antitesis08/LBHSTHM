@@ -1,6 +1,7 @@
 import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { ADVOCATE_ROLES, LEADERSHIP_ROLES, isAdvocateRole } from '../../../../../lib/roles';
+import { isAdvocateAssignedToCase } from '../../../../../lib/caseAssignments';
 import { validateSafeText } from '../../../../../lib/inputSanitizer';
 
 /**
@@ -20,14 +21,18 @@ export async function PATCH(request, { params }) {
 
   const caseRecord = await prisma.case.findUnique({
     where: { id: caseId },
-    include: { consultant: true, client: true },
+    include: {
+      consultant: true,
+      caseAdvocates: { include: { consultant: { select: { userId: true } } } },
+      client: true,
+    },
   });
 
   if (!caseRecord) {
     return Response.json({ error: 'Kasus tidak ditemukan.' }, { status: 404 });
   }
 
-  if (isAdvocateRole(user.role) && caseRecord.consultant?.userId !== user.id) {
+  if (isAdvocateRole(user.role) && !isAdvocateAssignedToCase(caseRecord, user.id)) {
     return Response.json({ error: 'Akses ditolak.' }, { status: 403 });
   }
 
@@ -35,7 +40,7 @@ export async function PATCH(request, { params }) {
 
   if (body.consultationNotes !== undefined) {
     const notesErr = validateSafeText(body.consultationNotes, {
-      label: 'Catatan rekomendasi konsultan',
+      label: 'Catatan rekomendasi petugas',
       minLength: 20,
     });
     if (notesErr) {
@@ -65,7 +70,7 @@ export async function PATCH(request, { params }) {
   if (body.status !== undefined) {
     if (body.status === 'SELESAI' && isAdvocateRole(user.role)) {
       return Response.json({
-        error: 'Penyelesaian perkara oleh konsultan wajib melalui pengunggahan dokumen hasil dan verifikasi Sekretaris LKBH.'
+        error: 'Penyelesaian perkara oleh petugas wajib melalui pengunggahan dokumen hasil dan verifikasi Sekretaris LKBH.'
       }, { status: 400 });
     }
     if (!['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'].includes(body.status)) {
@@ -93,7 +98,7 @@ export async function PATCH(request, { params }) {
       data: {
         userId: caseRecord.clientId,
         title: 'Arahan Konsultasi Hukum Baru',
-        body: `Konsultan ${caseRecord.consultant?.user?.name || 'LBH'} telah memberikan catatan rekomendasi hukum baru untuk perkara Anda.`,
+        body: `Petugas ${caseRecord.consultant?.user?.name || 'LBH'} telah memberikan catatan rekomendasi hukum baru untuk perkara Anda.`,
       },
     });
   }

@@ -369,9 +369,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
     courtLevel: 'TINGKAT_PERTAMA',
     caseTrack: defaultTrack,
     stage: defaultStages[0],
-    location: 'Pengadilan Negeri Jakarta Timur',
+    location: '',
     notes: ''
   });
+  const [customCaseTrack, setCustomCaseTrack] = useState('');
   const [savingHearing, setSavingHearing] = useState(false);
   const [resubmitting, setResubmitting] = useState(false);
 
@@ -442,7 +443,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
   // Save consultation advice / notes (for consultant)
   const handleSaveNotes = async () => {
     const notesErr = validateSafeText(notesInput, {
-      label: 'Catatan rekomendasi konsultan',
+      label: 'Catatan rekomendasi petugas',
       minLength: 20,
     });
     if (notesErr) {
@@ -538,12 +539,22 @@ export default function CaseDetailClient({ caseData, user, role }) {
       return;
     }
 
+    const effectiveCaseTrack = newHearing.caseTrack === 'LAINNYA'
+      ? customCaseTrack.trim()
+      : newHearing.caseTrack;
+    if (newHearing.caseTrack === 'LAINNYA' && effectiveCaseTrack.length < 2) {
+      const msg = 'Harap tuliskan bidang hukum saat memilih Lainnya (minimal 2 karakter).';
+      showValidationAlert(msg);
+      notify(msg);
+      return;
+    }
+
     setSavingHearing(true);
     try {
       const res = await fetch(`/api/cases/${caseData.id}/hearings`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(newHearing)
+        body: JSON.stringify({ ...newHearing, caseTrack: effectiveCaseTrack })
       });
       const data = await res.json();
       if (res.ok) {
@@ -554,13 +565,14 @@ export default function CaseDetailClient({ caseData, user, role }) {
           litigationStage: `${getCourtLevelLabel(newHearing.courtLevel)} — ${newHearing.stage}`,
         }));
         setShowAddHearing(false);
+        setCustomCaseTrack('');
         setNewHearing({
           title: '',
           date: new Date().toISOString().split('T')[0],
           courtLevel: newHearing.courtLevel,
           caseTrack: newHearing.caseTrack,
           stage: getStagesForLevel(newHearing.courtLevel, newHearing.caseTrack)[0],
-          location: 'Pengadilan Negeri Jakarta Timur',
+          location: '',
           notes: ''
         });
         notify('Agenda sidang/pendampingan berhasil ditambahkan.');
@@ -1947,13 +1959,14 @@ export default function CaseDetailClient({ caseData, user, role }) {
                 </label>
 
                 <label>
-                  Jalur Perkara
+                  Bidang Hukum
                   <select
                     value={newHearing.caseTrack}
                     onChange={(e) => {
                       const nextTrack = e.target.value;
                       const nextStages = getStagesForLevel(newHearing.courtLevel, nextTrack);
                       setNewHearing({ ...newHearing, caseTrack: nextTrack, stage: nextStages[0] });
+                      if (nextTrack !== 'LAINNYA') setCustomCaseTrack('');
                     }}
                   >
                     {CASE_TRACKS.map((tr) => (
@@ -1962,6 +1975,19 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   </select>
                 </label>
               </div>
+
+              {newHearing.caseTrack === 'LAINNYA' && (
+                <label>
+                  Tuliskan Bidang Hukum
+                  <input
+                    type="text"
+                    required
+                    placeholder="Contoh: Tata Usaha Negara, Militer, Adat, atau Lainnya"
+                    value={customCaseTrack}
+                    onChange={(e) => setCustomCaseTrack(filterSafeTextInput(e.target.value, notify))}
+                  />
+                </label>
+              )}
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                 <label>
@@ -1997,7 +2023,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                 Lokasi Sidang / Kantor
                 <input
                   type="text"
-                  placeholder="Misal: Pengadilan Negeri Jakarta Timur"
+                  placeholder="Masukkan lokasi sidang"
                   value={newHearing.location}
                   onChange={(e) => setNewHearing({ ...newHearing, location: filterSafeTextInput(e.target.value, notify) })}
                 />

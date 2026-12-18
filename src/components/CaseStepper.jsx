@@ -6,7 +6,7 @@ import { CheckCircle2, CircleDashed, Clock3, AlertCircle, UserRound, Star } from
 const STEPS = [
   { key: 'DIAJUKAN', label: 'Diajukan' },
   { key: 'DIVERIFIKASI', label: 'Diverifikasi' },
-  { key: 'MENUNGGU_LO_ST', label: 'Menunggu Legal Opinion dan Surat Tugas' },
+  { key: 'MENUNGGU_LO_ST', label: 'Menunggu Legal Opinion dan Surat Perintah' },
   { key: 'DITUGASKAN', label: 'Penugasan Petugas/Penasehat' },
   { key: 'PROSES', label: 'Dalam Proses' },
   { key: 'MENUNGGU_VERIFIKASI_SEKRETARIS', label: 'Verifikasi Berkas' },
@@ -113,7 +113,7 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
           padding: '12px 16px', color: '#1e40af', fontSize: 13,
         }}>
           <CheckCircle2 size={18} />
-          <span>Permohonan telah diverifikasi. Saat ini sedang dalam tahap <strong>Menunggu Legal Opinion dan Surat Tugas</strong> sebelum Penugasan Petugas/Penasehat.</span>
+          <span>Permohonan telah diverifikasi. Saat ini sedang dalam tahap <strong>Menunggu Legal Opinion dan Surat Perintah</strong> sebelum Penugasan Petugas/Penasehat.</span>
         </div>
       )}
 

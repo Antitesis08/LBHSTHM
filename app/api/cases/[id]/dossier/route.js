@@ -2,6 +2,7 @@ import { prisma } from '../../../../../lib/prisma';
 import { requireRole } from '../../../../../lib/auth';
 import { LEADERSHIP_ROLES } from '../../../../../lib/roles';
 import { notifyPengawas } from '../../../../../lib/pengawasNotify';
+import { getCaseAdvocateUserIds } from '../../../../../lib/caseAssignments';
 
 /**
  * POST /api/cases/:id/dossier
@@ -28,6 +29,9 @@ export async function POST(request, { params }) {
           userId: true,
           user: { select: { id: true, name: true } },
         },
+      },
+      caseAdvocates: {
+        include: { consultant: { select: { userId: true } } },
       },
       clinicLppmReport: true,
       documents: { where: { isAnonymized: true }, select: { id: true } },
@@ -68,13 +72,13 @@ export async function POST(request, { params }) {
     }
 
     const notifications = [];
-    if (caseRecord.consultant?.userId) {
+    getCaseAdvocateUserIds(caseRecord).forEach((uid) => {
       notifications.push({
-        userId: caseRecord.consultant.userId,
+        userId: uid,
         title: `Perbaikan Berkas Penyelesaian [${caseRecord.code}]`,
         body: `Sekretaris LKBH mengembalikan berkas penyelesaian perkara ${caseRecord.code} ke tahap PROSES: "${reviewNotes}".`,
       });
-    }
+    });
 
     const klinikUsers = await prisma.user.findMany({
       where: { role: 'DIVISI_KLINIK_HUKUM', isActive: true },
@@ -222,13 +226,13 @@ export async function POST(request, { params }) {
     })),
   ];
 
-  if (caseRecord.consultant?.userId) {
+  getCaseAdvocateUserIds(caseRecord).forEach((uid) => {
     approvalNotifs.push({
-      userId: caseRecord.consultant.userId,
+      userId: uid,
       title: `Berkas Disetujui (ACC) & Masuk Dossier [${caseRecord.code}]`,
       body: `Perkara ${caseRecord.code} telah resmi disetujui (ACC) dan diarsipkan dalam Dossier (${dossierNumber}).`,
     });
-  }
+  });
 
   await prisma.notification.createMany({ data: approvalNotifs });
 
