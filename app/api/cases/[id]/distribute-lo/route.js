@@ -116,7 +116,7 @@ export async function POST(request, { params }) {
     data: Array.from(recipientIds).map((uid) => ({
       userId: uid,
       title: `Legal Opinion Resmi Disebarkan [${caseRecord.code}]`,
-      body: `${user.name} (Kepala LKBH STHM) menyebarkan dokumen Legal Opinion "${loDoc.fileName}" untuk perkara "${caseRecord.title}". Silakan preview atau unduh pada detail perkara.${noteSuffix}`,
+      body: `${user.name} menyebarkan dokumen Legal Opinion "${loDoc.fileName}" untuk perkara "${caseRecord.title}". Silakan preview atau unduh pada detail perkara.${noteSuffix}`,
     })),
   });
 

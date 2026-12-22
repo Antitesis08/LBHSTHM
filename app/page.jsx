@@ -148,7 +148,7 @@ export default function Home() {
       });
       if (oauthError) setError(oauthError.message);
     } catch (oauthError) {
-      setError(oauthError instanceof Error ? oauthError.message : 'Google OAuth tidak dapat dimulai.');
+      setError(oauthError instanceof Error ? oauthError.message : 'Masuk dengan Google tidak dapat dimulai.');
     }
   }
 

@@ -229,7 +229,7 @@ export default function PraktikanClient({
 
   async function handleDelete(practitioner) {
     const ok = window.confirm(
-      `Hapus data mahasiswa praktikan "${practitioner.name} (${practitioner.nim})"? Penugasannya pada perkara aktif juga akan dilepas.`
+      `Hapus data mahasiswa praktikan "${practitioner.name}"? Penugasannya pada perkara aktif juga akan dilepas.`
     );
     if (!ok) return;
 
@@ -419,7 +419,7 @@ export default function PraktikanClient({
                           }}
                         >
                           <span>
-                            {pr.name} (NIM {pr.nim})
+                            {pr.name}
                           </span>
                           <button
                             type="button"
@@ -485,7 +485,7 @@ export default function PraktikanClient({
                               />
                               <div>
                                 <div style={{ fontWeight: 700, color: '#0f172a' }}>
-                                  {p.name} ({p.nim})
+                                  {p.name}
                                 </div>
                                 <div style={{ fontSize: 12, color: isActive ? '#0369a1' : '#15803d', fontWeight: 600 }}>
                                   {p.angkatan ? `${p.angkatan} · ` : ''}
@@ -552,7 +552,7 @@ export default function PraktikanClient({
                               <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                                 {prList.map((pr) => (
                                   <span key={pr.id} style={{ color: '#166534', fontWeight: 700 }}>
-                                    • {pr.name} ({pr.nim})
+                                    • {pr.name}
                                   </span>
                                 ))}
                               </div>

@@ -64,7 +64,7 @@ export default async function PembinaDashboardPage() {
         </div>
         <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px' }}>Dashboard Pengawasan Ketua Pembina</h1>
         <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1', maxWidth: 740 }}>
-          Pengawasan read-only atas alur proses perkara dari pengajuan hingga arsip dossier, pemantauan arus kas lembaga, serta penerimaan file laporan resmi dari Dewan Pengawas.
+          Pengawasan atas alur proses perkara dari pengajuan hingga arsip dossier, pemantauan arus kas lembaga, serta penerimaan file laporan resmi dari Dewan Pengawas.
         </p>
       </div>
 
@@ -98,13 +98,13 @@ export default async function PembinaDashboardPage() {
           Buka File Laporan Masuk dari Pengawas ({incomingReportsCount})
         </Link>
         <Link href="/bendahara/dashboard" style={{ padding: '10px 16px', background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, textDecoration: 'none', color: '#0f172a', fontSize: 13, fontWeight: 600 }}>
-          Pantau Keuangan LKBH (Read-Only)
+          Pantau Keuangan LKBH
         </Link>
       </div>
 
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 18 }}>
         <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>
-          Pengawasan Progres Perkara (Pengajuan → Dossier) — Read-Only
+          Pengawasan Progres Perkara
         </div>
         <GroupedCaseAccordion
           cases={cases.map((c) => ({

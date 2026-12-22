@@ -134,7 +134,7 @@ export async function renderLaporanAuditSop({
           </View>
           <View style={styles.metaRow}>
             <Text style={styles.metaLabel}>Pengirim (Auditor)</Text>
-            <Text style={styles.metaValue}>: {auditorName} (Dewan Pengawas)</Text>
+            <Text style={styles.metaValue}>: {auditorName}</Text>
           </View>
           <View style={styles.metaRow}>
             <Text style={styles.metaLabel}>Ditujukan Kepada</Text>

@@ -177,7 +177,7 @@ export async function POST(request) {
       data: recipients.map((r) => ({
         userId: r.id,
         title: `Hasil Audit ${sopKey} Masuk`,
-        body: `${user.name} (Dewan Pengawas) mengirim PDF "${fileName}" (${nonCompliantCases.length} temuan ketidaksesuaian).`,
+        body: `${user.name} mengirim PDF "${fileName}".`,
       })),
     });
   }

@@ -132,7 +132,7 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
       if (!res.ok) throw new Error(data.error || 'Gagal mengirim PDF hasil audit.');
       setSendResult({
         type: 'success',
-        text: `PDF hasil audit ${activeMatrix.key} (${data.findingsCount} temuan) berhasil digenerate & dikirim ke penerima terpilih.`,
+        text: `PDF hasil audit ${activeMatrix.key} (${data.findingsCount} temuan) berhasil dibuat & dikirim ke penerima terpilih.`,
         fileUrl: data.report?.fileUrl || '',
       });
       setAuditNotes('');

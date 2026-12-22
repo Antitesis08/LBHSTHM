@@ -100,7 +100,7 @@ export default function AdminUserCreatePage() {
   return (
     <div style={{ maxWidth: 800, margin: '0 auto', padding: 24 }}>
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Tambah User Baru</h1>
-      <p style={{ color: '#657068', marginBottom: 24 }}>Tambahkan pengguna baru untuk sistem ini dengan menetapkan peran (role) secara spesifik.</p>
+      <p style={{ color: '#657068', marginBottom: 24 }}>Tambahkan pengguna baru LKBH STHM dengan menetapkan jabatan secara spesifik.</p>
 
       {message.text && (
         <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: message.type === 'error' ? '#fee2e2' : '#dcfce7', color: message.type === 'error' ? '#991b1b' : '#166534' }}>
@@ -110,10 +110,10 @@ export default function AdminUserCreatePage() {
 
       <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 24, border: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
-          Peran (Role)
+          Jabatan / Peran
           <select value={role} onChange={e => setRole(e.target.value)} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
             {ALL_ROLES.map((r) => (
-              <option key={r} value={r}>{ROLE_LABELS[r]} ({r})</option>
+              <option key={r} value={r}>{ROLE_LABELS[r]}</option>
             ))}
           </select>
         </label>

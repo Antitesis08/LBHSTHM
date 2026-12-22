@@ -127,7 +127,7 @@ export default async function ConsultantCaseDetailPage({ params }) {
         {practitionerList.length > 0 && (
           <div style={{ marginBottom: 14, padding: '10px 14px', borderRadius: 10, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 13.5, color: '#0f766e', fontWeight: 600 }}>
             Mahasiswa Praktikan Klinik Hukum yang Ditempatkan ({practitionerList.length}):{' '}
-            <strong>{practitionerList.map((p) => `${p.name} (NIM ${p.nim})`).join(', ')}</strong> — ditugaskan oleh Divisi Klinik Hukum.
+            <strong>{practitionerList.map((p) => p.name).join(', ')}</strong> — ditugaskan oleh Divisi Klinik Hukum.
           </div>
         )}
       </div>

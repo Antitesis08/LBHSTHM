@@ -461,7 +461,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                               key={tr.id}
                               style={{ padding: '3px 8px', borderRadius: 999, background: '#f0fdfa', border: '1px solid #99f6e4', color: '#0f766e', fontSize: 12, fontWeight: 700 }}
                             >
-                              {tr.name} ({tr.roleLabel})
+                              {tr.name} — {tr.roleLabel}
                             </span>
                           ))}
                         </div>

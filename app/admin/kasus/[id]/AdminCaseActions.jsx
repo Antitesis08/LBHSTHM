@@ -864,7 +864,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
               </span>
               {assignedPractitionerList.length > 0 && (
                 <div style={{ fontSize: 13, color: '#0f766e', marginTop: 4, fontWeight: 600 }}>
-                  Praktikan Klinik Hukum ({assignedPractitionerList.length}): {assignedPractitionerList.map((p) => `${p.name} (NIM ${p.nim})`).join(', ')}
+                  Praktikan Klinik Hukum ({assignedPractitionerList.length}): {assignedPractitionerList.map((p) => p.name).join(', ')}
                 </div>
               )}
             </div>
@@ -1031,7 +1031,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                 <option value="">-- Pilih Paralegal Tersertifikasi --</option>
                 {paralegals.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.name} ({p.email})
+                    {p.name}
                   </option>
                 ))}
               </select>
@@ -1057,7 +1057,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
 
           {assignedPractitionerList.length > 0 && (
             <div style={{ marginTop: 12, padding: '8px 12px', borderRadius: 8, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 12.5, color: '#0f766e', fontWeight: 600 }}>
-              Asisten Mahasiswa Praktikan ({assignedPractitionerList.length} — ditugaskan Divisi Klinik Hukum): {assignedPractitionerList.map((p) => `${p.name} (NIM ${p.nim})`).join(', ')}
+              Asisten Mahasiswa Praktikan ({assignedPractitionerList.length} — ditugaskan Divisi Klinik Hukum): {assignedPractitionerList.map((p) => p.name).join(', ')}
             </div>
           )}
         </div>

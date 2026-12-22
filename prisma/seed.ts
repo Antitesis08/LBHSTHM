@@ -63,10 +63,10 @@ async function main() {
   // 2. Ketua Pembina (Ketua STHM ex-officio — AD Pasal 21.1, Sprin hlm. 37)
   const pembina = await prisma.user.upsert({
     where: { email: 'pembina@sthm.ac.id' },
-    update: { role: 'PEMBINA', name: 'Brigjen TNI R. Deltanto Sarwi Diatmiko, S.H., M.H. (Ketua Pembina)', isActive: true, hasManualPassword: true },
+    update: { role: 'PEMBINA', name: 'Brigjen TNI R. Deltanto Sarwi Diatmiko, S.H., M.H.', isActive: true, hasManualPassword: true },
     create: {
       email: 'pembina@sthm.ac.id',
-      name: 'Brigjen TNI R. Deltanto Sarwi Diatmiko, S.H., M.H. (Ketua Pembina)',
+      name: 'Brigjen TNI R. Deltanto Sarwi Diatmiko, S.H., M.H.',
       passwordHash,
       role: 'PEMBINA',
       isVerified: true,
@@ -79,10 +79,10 @@ async function main() {
   // 3. Dewan Pengawas (AD Pasal 21.2, Sprin hlm. 37)
   const pengawas = await prisma.user.upsert({
     where: { email: 'pengawas@sthm.ac.id' },
-    update: { role: 'PENGAWAS', name: 'Kolonel Chk Iga Kalaringga J, S.H., M.H. (Ketua Dewan Pengawas)', isActive: true, hasManualPassword: true },
+    update: { role: 'PENGAWAS', name: 'Kolonel Chk Iga Kalaringga J, S.H., M.H.', isActive: true, hasManualPassword: true },
     create: {
       email: 'pengawas@sthm.ac.id',
-      name: 'Kolonel Chk Iga Kalaringga J, S.H., M.H. (Ketua Dewan Pengawas)',
+      name: 'Kolonel Chk Iga Kalaringga J, S.H., M.H.',
       passwordHash,
       role: 'PENGAWAS',
       isVerified: true,
@@ -111,10 +111,10 @@ async function main() {
   // 4. Kepala LKBH STHM (AD Pasal 22.1, Sgas hlm. 38)
   const kepala = await prisma.user.upsert({
     where: { email: 'kepala@sthm.ac.id' },
-    update: { role: 'KEPALA_LKBH', name: 'Dr. Prastopo, S.H., M.H. (Kepala LKBH STHM)', isActive: true, hasManualPassword: true },
+    update: { role: 'KEPALA_LKBH', name: 'Dr. Prastopo, S.H., M.H.', isActive: true, hasManualPassword: true },
     create: {
       email: 'kepala@sthm.ac.id',
-      name: 'Dr. Prastopo, S.H., M.H. (Kepala LKBH STHM)',
+      name: 'Dr. Prastopo, S.H., M.H.',
       passwordHash,
       role: 'KEPALA_LKBH',
       isVerified: true,
@@ -127,10 +127,10 @@ async function main() {
   // 5. Sekretaris LKBH STHM (AD Pasal 22.2, Sprin hlm. 37)
   const sekretaris = await prisma.user.upsert({
     where: { email: 'sekretaris@sthm.ac.id' },
-    update: { role: 'SEKRETARIS', name: 'Mayor Chk Dedy Faisal, S.I.P., S.H., M.H. (Sekretaris LKBH)', isActive: true, hasManualPassword: true },
+    update: { role: 'SEKRETARIS', name: 'Letkol Chk Dedy Faisal, S.I.P., S.H., M.H.', isActive: true, hasManualPassword: true },
     create: {
       email: 'sekretaris@sthm.ac.id',
-      name: 'Mayor Chk Dedy Faisal, S.I.P., S.H., M.H. (Sekretaris LKBH)',
+      name: 'Letkol Chk Dedy Faisal, S.I.P., S.H., M.H.',
       passwordHash,
       role: 'SEKRETARIS',
       isVerified: true,
@@ -143,10 +143,10 @@ async function main() {
   // 6. Bendahara LKBH STHM (AD Pasal 22.3, Sprin hlm. 37)
   const bendahara = await prisma.user.upsert({
     where: { email: 'bendahara@sthm.ac.id' },
-    update: { role: 'BENDAHARA', name: 'Letda Chk Febi Biyanto, S.H. (Bendahara LKBH)', isActive: true, hasManualPassword: true },
+    update: { role: 'BENDAHARA', name: 'Letda Chk Febi Biyanto, S.H.', isActive: true, hasManualPassword: true },
     create: {
       email: 'bendahara@sthm.ac.id',
-      name: 'Letda Chk Febi Biyanto, S.H. (Bendahara LKBH)',
+      name: 'Letda Chk Febi Biyanto, S.H.',
       passwordHash,
       role: 'BENDAHARA',
       isVerified: true,
@@ -159,7 +159,7 @@ async function main() {
   // 7. Konsultan / Advokat (Kategori Litigasi — AD Pasal 23.1, Sgas hlm. 38)
   const divLitigasi = await upsertAdvocate(
     'litigasi@sthm.ac.id',
-    'Muhammad Budiyanto, S.H. (Konsultan Litigasi)',
+    'Muhammad Budiyanto, S.H.',
     'CONSULTANT',
     passwordHash,
     {
@@ -173,7 +173,7 @@ async function main() {
   // 8. Konsultan / Advokat (Kategori Non-Litigasi — AD Pasal 23.2, Sprin hlm. 37)
   const divNonLitigasi = await upsertAdvocate(
     'nonlitigasi@sthm.ac.id',
-    'Letkol Chk Bungak Sarira Kadompi, S.Th., S.H. (Konsultan Non-Litigasi)',
+    'Letkol Chk Bungak Sarira Kadompi, S.Th., S.H.',
     'CONSULTANT',
     passwordHash,
     {
@@ -187,7 +187,7 @@ async function main() {
   // 9. Divisi Unit Pelaksana Klinik Hukum (AD Pasal 23.3, Sprin hlm. 37)
   const divKlinik = await upsertAdvocate(
     'klinik@sthm.ac.id',
-    'Mayor Chk Moh. Faisal H, S.Pd., S.H., M.H. (Kepala Divisi Klinik Hukum)',
+    'Mayor Chk Moh. Faisal H, S.Pd., S.H., M.H.',
     'DIVISI_KLINIK_HUKUM',
     passwordHash,
     {
@@ -200,10 +200,10 @@ async function main() {
   // 10. Paralegal Tersertifikasi (Non-Sarjana Bersertifikasi Hukum Sah)
   const paralegal = await prisma.user.upsert({
     where: { email: 'paralegal@sthm.ac.id' },
-    update: { role: 'PARALEGAL', name: 'Ahmad Fauzi (Paralegal Tersertifikasi LKBH STHM)', isActive: true, hasManualPassword: true },
+    update: { role: 'PARALEGAL', name: 'Ahmad Fauzi', isActive: true, hasManualPassword: true },
     create: {
       email: 'paralegal@sthm.ac.id',
-      name: 'Ahmad Fauzi (Paralegal Tersertifikasi LKBH STHM)',
+      name: 'Ahmad Fauzi',
       passwordHash,
       role: 'PARALEGAL',
       isVerified: true,
@@ -216,10 +216,10 @@ async function main() {
   // 11. Customer / Pengguna di luar STHM (ART Pasal 1.9)
   const customer = await prisma.user.upsert({
     where: { email: 'customer@gmail.com' },
-    update: { role: 'CUSTOMER', name: 'Budi Santoso (Klien / Pengguna Luar STHM)', isActive: true, hasManualPassword: true },
+    update: { role: 'CUSTOMER', name: 'Budi Santoso', isActive: true, hasManualPassword: true },
     create: {
       email: 'customer@gmail.com',
-      name: 'Budi Santoso (Klien / Pengguna Luar STHM)',
+      name: 'Budi Santoso',
       passwordHash,
       role: 'CUSTOMER',
       isVerified: true,

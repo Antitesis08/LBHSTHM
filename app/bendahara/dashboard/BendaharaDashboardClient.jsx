@@ -167,7 +167,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
 
       {readOnly && (
         <div style={{ marginBottom: 18, padding: '12px 16px', borderRadius: 10, background: '#eff6ff', border: '1px solid #bfdbfe', color: '#1e3a8a', fontSize: 13, fontWeight: 600 }}>
-          Mode Pengawasan Keuangan (Read-Only): Anda hanya dapat memantau ikhtisar dan rincian kas. Pencatatan transaksi hanya dilakukan oleh Bendahara LKBH.
+          Mode Pengawasan Keuangan: Anda hanya dapat memantau ikhtisar dan rincian kas. Pencatatan transaksi hanya dilakukan oleh Bendahara LKBH.
         </div>
       )}
 

@@ -8,7 +8,7 @@ const ARSIP_DOSSIER_ROLES = ['SEKRETARIS', 'KEPALA_LKBH', 'PENGAWAS', 'PEMBINA',
 
 export const metadata = {
   title: 'Arsip Dossier Perkara | LKBH STHM',
-  description: 'Daftar dossier perkara selesai yang tersimpan di database LKBH STHM beserta fitur pratinjau dan unduh.',
+  description: 'Daftar arsip dossier perkara selesai LKBH STHM beserta fitur pratinjau dan unduh.',
 };
 
 export default async function ArsipDossierPage() {

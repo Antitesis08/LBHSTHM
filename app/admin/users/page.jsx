@@ -98,7 +98,7 @@ export default async function AdminUsersPage({ searchParams }) {
           <thead style={{ background: '#f9fafb' }}>
             <tr>
               <th style={{ textAlign: 'left', padding: 12 }}>Nama Pengguna</th>
-              <th style={{ textAlign: 'left', padding: 12 }}>Peran (Role)</th>
+              <th style={{ textAlign: 'left', padding: 12 }}>Jabatan / Peran</th>
               <th style={{ textAlign: 'left', padding: 12 }}>Tanggal Daftar</th>
               <th style={{ textAlign: 'left', padding: 12 }}>Status Sesi</th>
               <th style={{ textAlign: 'right', padding: 12 }}>Aksi</th>

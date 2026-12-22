@@ -335,7 +335,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               letterSpacing: '0.05em',
             }}
           >
-            CMS Portal Publik — TIM IT STHM
+            Pengelolaan Halaman Utama LKBH STHM
           </span>
           <h1 style={{ fontSize: 26, fontWeight: 800, color: '#0f172a', margin: '4px 0 6px' }}>
             Edit Konten Landing Page

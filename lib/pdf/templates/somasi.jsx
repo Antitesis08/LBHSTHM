@@ -155,7 +155,7 @@ export function SomasiPdf({ data }) {
           </View>
           <View style={styles.fieldRow}>
             <Text style={styles.fieldLabel}>Kuasa Hukum</Text>
-            <Text style={styles.fieldValue}>: {consultantName} (LKBH STHM)</Text>
+            <Text style={styles.fieldValue}>: {consultantName}</Text>
           </View>
         </View>
 

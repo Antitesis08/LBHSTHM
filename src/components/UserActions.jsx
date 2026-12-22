@@ -138,7 +138,7 @@ export default function UserActions({ user }) {
         style={{ padding: '6px 12px', borderRadius: 6, background: user.isActive === false ? '#f3f4f6' : '#fee2e2', border: 'none', cursor: user.isActive === false ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 500, color: user.isActive === false ? '#9ca3af' : '#991b1b' }}
       >
         {isSoftDelete ? <UserX size={14} /> : <Trash2 size={14} />} 
-        {isSoftDelete ? 'Nonaktifkan' : 'Hapus Permanen'}
+        {isSoftDelete ? 'Nonaktifkan' : 'Hapus User'}
       </button>
 
       {/* Edit Modal */}
@@ -159,7 +159,7 @@ export default function UserActions({ user }) {
               </label>
               
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
-                Email Baru (Admin Override)
+                Email Baru
                 <input name="email" type="email" defaultValue={user.email} onInput={(e) => { e.target.value = filterSafeEmailInput(e.target.value, setError); }} required style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
               </label>
 
@@ -169,7 +169,7 @@ export default function UserActions({ user }) {
               </label>
 
               <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
-                Peran (Role)
+                Jabatan / Peran
                 <select name="role" value={editRole} onChange={(e) => setEditRole(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }}>
                   {ALL_ROLES.map((r) => (
                     <option key={r} value={r}>{ROLE_LABELS[r]}</option>
@@ -247,14 +247,14 @@ export default function UserActions({ user }) {
               </p>
             ) : (
               <p style={{ color: '#4b5563', fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>
-                Pengguna <strong>{user.name}</strong> belum memiliki kasus apapun. Anda yakin ingin <strong>menghapus permanen</strong> akun ini beserta profilnya? Tindakan ini tidak dapat dibatalkan.
+                Pengguna <strong>{user.name}</strong> belum memiliki kasus apapun. Anda yakin ingin <strong>menghapus user</strong> ini beserta profilnya? Tindakan ini tidak dapat dibatalkan.
               </p>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
               <button onClick={() => setDeleteModal(false)} style={{ padding: '10px 16px', background: '#f3f4f6', border: 'none', borderRadius: 8, fontWeight: 500, cursor: 'pointer' }}>Batal</button>
               <button onClick={handleDelete} disabled={loading} style={{ padding: '10px 16px', background: '#dc2626', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}>
-                {loading ? 'Memproses...' : isSoftDelete ? 'Ya, Nonaktifkan' : 'Ya, Hapus Permanen'}
+                {loading ? 'Memproses...' : isSoftDelete ? 'Ya, Nonaktifkan' : 'Ya, Hapus User'}
               </button>
             </div>
           </div>

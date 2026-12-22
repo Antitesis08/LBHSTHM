@@ -106,7 +106,7 @@ export async function POST(request) {
       data: recipients.map((r) => ({
         userId: r.id,
         title: `Laporan Pengawasan Masuk: ${title}`,
-        body: `${user.name} (Dewan Pengawas) mengirimkan file laporan "${file.name}".`,
+        body: `${user.name} mengirimkan file laporan "${file.name}".`,
       })),
     });
   }

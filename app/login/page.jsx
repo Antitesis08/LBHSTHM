@@ -18,14 +18,14 @@ import {
 
 const DEMO_ROLES = [
   { label: 'TIM IT STHM', email: 'superadmin@sthm.ac.id', role: 'SUPER_ADMIN', color: '#7c3aed' },
-  { label: 'Ketua Pembina (STHM)', email: 'pembina@sthm.ac.id', role: 'PEMBINA', color: '#1e3a8a' },
+  { label: 'Ketua Pembina STHM', email: 'pembina@sthm.ac.id', role: 'PEMBINA', color: '#1e3a8a' },
   { label: 'Dewan Pengawas', email: 'pengawas@sthm.ac.id', role: 'PENGAWAS', color: '#334155' },
   { label: 'Penasihat LKBH', email: 'penasihat@sthm.ac.id', role: 'PENASIHAT', color: '#0f766e' },
   { label: 'Kepala LKBH STHM', email: 'kepala@sthm.ac.id', role: 'KEPALA_LKBH', color: '#b45309' },
   { label: 'Sekretaris LKBH', email: 'sekretaris@sthm.ac.id', role: 'SEKRETARIS', color: '#0369a1' },
   { label: 'Bendahara LKBH', email: 'bendahara@sthm.ac.id', role: 'BENDAHARA', color: '#b91c1c' },
-  { label: 'Petugas Litigasi (Muhammad Budiyanto)', email: 'litigasi@sthm.ac.id', role: 'CONSULTANT', color: '#4338ca' },
-  { label: 'Petugas Non-Litigasi (Dian Pratama)', email: 'konsultan@sthm.ac.id', role: 'CONSULTANT', color: '#0f766e' },
+  { label: 'Petugas Litigasi — Muhammad Budiyanto', email: 'litigasi@sthm.ac.id', role: 'CONSULTANT', color: '#4338ca' },
+  { label: 'Petugas Non-Litigasi — Dian Pratama', email: 'konsultan@sthm.ac.id', role: 'CONSULTANT', color: '#0f766e' },
   { label: 'Divisi Klinik Hukum', email: 'klinik@sthm.ac.id', role: 'DIVISI_KLINIK_HUKUM', color: '#9333ea' },
   { label: 'Paralegal Tersertifikasi', email: 'paralegal@sthm.ac.id', role: 'PARALEGAL', color: '#047857' },
   { label: 'Klien / Luar STHM', email: 'customer@gmail.com', role: 'CUSTOMER', color: '#16a34a' },
@@ -154,7 +154,7 @@ export default function LoginPage() {
       });
       if (oauthError) setError(oauthError.message);
     } catch (oauthError) {
-      setError(oauthError instanceof Error ? oauthError.message : 'Google OAuth tidak dapat dimulai.');
+      setError(oauthError instanceof Error ? oauthError.message : 'Masuk dengan Google tidak dapat dimulai.');
     }
   }
 

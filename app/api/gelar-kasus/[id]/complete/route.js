@@ -82,7 +82,7 @@ export async function POST(request, { params }) {
       data: recipients.map((r) => ({
         userId: r.id,
         title: `Gelar Kasus Selesai & Legal Opinion Dibagikan [${hearing.case.code}]`,
-        body: `${user.name} (Kepala LKBH) menyatakan Gelar Kasus perkara "${hearing.case.title}" telah SELESAI dan membagikan dokumen Legal Opinion "${loFileName}".`,
+        body: `${user.name} menyatakan Gelar Kasus perkara "${hearing.case.title}" telah SELESAI dan membagikan dokumen Legal Opinion "${loFileName}".`,
       })),
     });
   }

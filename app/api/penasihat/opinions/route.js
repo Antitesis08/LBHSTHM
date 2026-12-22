@@ -170,7 +170,7 @@ export async function POST(request) {
     data: recipients.map((r) => ({
       userId: r.id,
       title: `Masukan & Nasihat Penasihat LKBH: ${title}`,
-      body: `${user.name} (Dewan Penasihat LKBH) mengirimkan masukan/nasihat kepada Anda (${ROLE_LABELS[r.role] || r.role})${savedFileName ? ` beserta lampiran "${savedFileName}"` : ''}. Lihat di menu Masukan Penasihat.`,
+      body: `${user.name} mengirimkan masukan/nasihat kepada Anda${savedFileName ? ` beserta lampiran "${savedFileName}"` : ''}. Lihat di menu Masukan Penasihat.`,
     })),
   });
 

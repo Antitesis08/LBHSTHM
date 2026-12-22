@@ -99,7 +99,7 @@ export async function POST(request, { params }) {
         data: kepalaUsers.map((k) => ({
           userId: k.id,
           title: `Draf Legal Opinion Gelar Kasus Masuk [${hearing.case.code}]`,
-          body: `${user.name} (Sekretaris) telah mengunggah Draf Legal Opinion "${file.name}". Silakan unduh/cetak untuk meminta tanda tangan Ketua STHM / Pembina STHM secara offline, lalu unggah versi bertanda tangan untuk disebarkan ke seluruh pengguna LKBH.`,
+          body: `${user.name} telah mengunggah Draf Legal Opinion "${file.name}". Silakan unduh/cetak untuk meminta tanda tangan Ketua STHM / Pembina STHM secara offline, lalu unggah versi bertanda tangan untuk disebarkan ke seluruh pengguna LKBH.`,
         })),
       });
     }

@@ -178,7 +178,7 @@ export async function DELETE(request, context) {
       await prisma.document.deleteMany({ where: { uploaderId: id } });
 
       await prisma.user.delete({ where: { id } });
-      return Response.json({ message: 'User berhasil dihapus permanen.', softDeleted: false });
+      return Response.json({ message: 'User berhasil dihapus.', softDeleted: false });
     }
   } catch (error) {
     console.error('Delete user error:', error);

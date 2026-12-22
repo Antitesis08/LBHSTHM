@@ -101,7 +101,7 @@ export async function POST(request, { params }) {
         data: kepalaUsers.map((k) => ({
           userId: k.id,
           title: `Legal Opinion Bertanda Tangan Masuk [${caseRecord.code}]`,
-          body: `${user.name} (Sekretaris) telah mengunggah PDF Legal Opinion "${file.name}" yang sudah ditandatangani Ketua STHM untuk perkara "${caseRecord.title}".`,
+          body: `${user.name} telah mengunggah PDF Legal Opinion "${file.name}" yang sudah ditandatangani Ketua STHM untuk perkara "${caseRecord.title}".`,
         })),
       });
     }
@@ -158,7 +158,7 @@ export async function POST(request, { params }) {
       data: kepalaUsers.map((k) => ({
         userId: k.id,
         title: `Surat Perintah (SPRIN) / Kuasa Masuk [${caseRecord.code}]`,
-        body: `${user.name} (Sekretaris) telah mengirim PDF Surat Perintah (SPRIN) "${file.name}" bertanda tangan Ketua STHM. Akses penugasan perkara "${caseRecord.title}" kini terbuka.`,
+        body: `${user.name} telah mengirim PDF Surat Perintah SPRIN "${file.name}" bertanda tangan Ketua STHM. Akses penugasan perkara "${caseRecord.title}" kini terbuka.`,
       })),
     });
   }

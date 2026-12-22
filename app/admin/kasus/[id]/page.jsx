@@ -185,10 +185,10 @@ export default async function AdminCaseDetailPage({ params }) {
             <strong style={{ fontSize: 14, color: caseData.consultant || (caseData.caseAdvocates || []).length > 0 ? '#16a34a' : '#d97706' }}>
               {(caseData.caseAdvocates || []).length > 0
                 ? caseData.caseAdvocates
-                    .map((ca) => `${ca.consultant?.user?.name || '-'} (${(ca.consultant?.type || '').replaceAll('_', ' ')})`)
+                    .map((ca) => ca.consultant?.user?.name || '-')
                     .join(', ')
                 : caseData.consultant
-                ? `${caseData.consultant.user.name} (${caseData.consultant.type.replaceAll('_', ' ')})`
+                ? caseData.consultant.user.name
                 : 'Belum ditugaskan'}
             </strong>
           </div>

@@ -60,7 +60,7 @@ export default function RatingsBoardClient({
           <p style={{ margin: 0, fontSize: 13.5, color: '#64748b' }}>
             {canDelete
               ? 'Super Admin dapat memantau seluruh rating kepuasan klien yang masuk dan menghapus data rating apabila diperlukan.'
-              : 'Tampilan baca (read-only) daftar rating dan testimoni kepuasan klien atas layanan LKBH STHM.'}
+              : 'Daftar penilaian dan testimoni kepuasan klien atas layanan LKBH STHM.'}
           </p>
         </div>
 

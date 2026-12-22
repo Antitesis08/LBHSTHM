@@ -146,7 +146,7 @@ export async function POST(request, { params }) {
           data: recipients.map((uid) => ({
             userId: uid,
             title: `Dokumen Baru dari Paralegal [${caseRecord.code}]`,
-            body: `${user.name} (Paralegal) mengunggah dokumen "${file.name}" pada perkara "${caseRecord.title}".`,
+            body: `${user.name} mengunggah dokumen "${file.name}" pada perkara "${caseRecord.title}".`,
           })),
         });
       }

@@ -155,11 +155,11 @@ export async function POST(request) {
   });
 
   const finalList = getCasePractitionerList(updated);
-  const names = practitioners.map((p) => `${p.name} (${p.nim})`).join(', ');
+  const names = practitioners.map((p) => p.name).join(', ');
 
   return Response.json({
     case: { ...updated, practitioners: finalList },
     practitioners: finalList,
-    message: `${practitioners.length} Mahasiswa Praktikan (${names}) berhasil didelegasikan ke perkara ${updated.code}.`,
+    message: `${practitioners.length} Mahasiswa Praktikan — ${names} — berhasil didelegasikan ke perkara ${updated.code}.`,
   });
 }
