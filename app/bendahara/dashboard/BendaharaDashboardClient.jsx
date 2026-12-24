@@ -386,9 +386,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       borderRadius: 8,
                       fontSize: 13,
                       fontWeight: 600,
-                      border: `1.5px solid ${type === 'INCOME' ? '#173B32' : 'var(--card-border)'}`,
-                      background: type === 'INCOME' ? '#EDF5F0' : 'var(--surface-subtle)',
-                      color: type === 'INCOME' ? '#0F2A24' : 'var(--muted)',
+                      border: `1.5px solid ${type === 'INCOME' ? '#15803D' : 'var(--card-border)'}`,
+                      background: type === 'INCOME' ? '#ECFDF3' : 'var(--surface-subtle)',
+                      color: type === 'INCOME' ? '#166534' : 'var(--muted)',
                       cursor: 'pointer',
                     }}
                   >
@@ -605,9 +605,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                                 fontWeight: 600,
                                 padding: '3px 10px',
                                 borderRadius: 6,
-                                background: isIncome ? '#EDF5F0' : '#FEF2F2',
-                                color: isIncome ? '#0F2A24' : '#991B1B',
-                                border: `1px solid ${isIncome ? '#9CC5AE' : '#FCA5A5'}`,
+                                background: isIncome ? '#ECFDF3' : '#FEF2F2',
+                                color: isIncome ? '#166534' : '#991B1B',
+                                border: `1px solid ${isIncome ? '#A7D7B8' : '#FCA5A5'}`,
                               }}
                             >
                               {isIncome ? 'Masuk' : 'Keluar'}
@@ -624,7 +624,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                               textAlign: 'right',
                               fontWeight: 700,
                               fontVariantNumeric: 'tabular-nums',
-                              color: isIncome ? '#173B32' : '#991B1B',
+                              color: isIncome ? '#166534' : '#991B1B',
                               whiteSpace: 'nowrap',
                               fontSize: 13.5,
                             }}

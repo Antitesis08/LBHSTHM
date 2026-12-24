@@ -171,21 +171,12 @@ export async function GET() {
       badges['/bendahara/anggaran'] = unbudgetedCasesCount;
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     } else if (user.role === 'PENGAWAS' || user.role === 'PENASIHAT') {
-      const [nonCompliantCount, gelarActiveCount] = await Promise.all([
-        prisma.case.count({
-          where: {
-            status: { not: 'DITOLAK' },
-            OR: [
-              { registrationNumber: null },
-              { bagkNumber: null },
-              { AND: [{ status: 'SELESAI' }, { isArchived: false }] },
-            ],
-          },
-        }),
-        countPendingGelarKasusHearings(user, ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
+      const gelarActiveCount = await countPendingGelarKasusHearings(user, [
+        'GELAR_KASUS',
+        'GELAR_KASUS_LO_SENT',
+        'GELAR_KASUS_LO_SIGNED',
       ]);
 
-      badges['/pengawas/kepatuhan'] = nonCompliantCount;
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     } else if (user.role === 'PEMBINA') {
       const gelarActiveCount = await countPendingGelarKasusHearings(user, [

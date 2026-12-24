@@ -1,28 +1,23 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import FileActionButtons from '../../../src/components/FileActionButtons';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import {
-  ShieldAlert,
   ShieldCheck,
-  CheckCircle2,
   AlertTriangle,
-  Scale,
-  FileText,
-  DollarSign,
-  GraduationCap,
-  Users,
-  Archive,
   ArrowRight,
   Send,
-  Star,
-  X
+  X,
+  CheckCircle2,
 } from 'lucide-react';
 
-export default function PengawasDashboardClient({ metrics, cases, ratings = [] }) {
+export default function PengawasDashboardClient({ metrics, cases }) {
+  const prefersReducedMotion = useReducedMotion();
   const [selectedSop, setSelectedSop] = useState(null);
   const [auditNotes, setAuditNotes] = useState('');
   const [sendToPembina, setSendToPembina] = useState(true);
@@ -34,24 +29,22 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
     new Intl.NumberFormat('id-ID', {
       style: 'currency',
       currency: 'IDR',
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     }).format(val || 0);
 
   const sopMatrix = [
     {
       key: 'SOP-01',
-      title: 'SOP-01 Registrasi Buku Induk',
+      title: 'Registrasi Buku Induk',
       summary: `${metrics.registeredCases} Terdaftar`,
-      description: 'Verifikasi identitas pemohon, dokumen kelayakan Pro Bono (SKTM), dan penomoran Buku Induk Registrasi.',
       nonCompliant: cases
         .filter((c) => !c.registrationNumber)
         .map((c) => ({ ...c, issue: 'Belum tercatat Nomor Registrasi Buku Induk oleh Sekretaris.' })),
     },
     {
       key: 'SOP-02',
-      title: 'SOP-02 Gelar Perkara & Konflik',
+      title: 'Gelar Perkara & Uji Konflik',
       summary: `${metrics.conflictCheckedCases} Lolos Uji`,
-      description: 'Pemeriksaan benturan kepentingan & notulensi rapat BAGK sebelum terbit Legal Opinion.',
       nonCompliant: cases
         .filter((c) => !c.bagkNumber || !c.conflictOfInterestCheck)
         .map((c) => {
@@ -63,9 +56,8 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
     },
     {
       key: 'SOP-04',
-      title: 'SOP-04 & Lampiran F Keuangan',
+      title: 'Keuangan Pro Bono & Lampiran F',
       summary: formatRupiah(metrics.totalExpense),
-      description: 'Kepatuhan asas Pro Bono (zero fee) dan kelengkapan bukti kuitansi biaya operasional perkara.',
       nonCompliant: cases
         .filter((c) => !c.isProBono || (c.expenses || []).some((e) => !e.receiptUrl))
         .map((c) => {
@@ -78,9 +70,8 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
     },
     {
       key: 'SOP-06',
-      title: 'SOP-06 Pengarsipan & LPPM',
+      title: 'Pengarsipan Dossier & LPPM',
       summary: `${metrics.archivedCases} Terarsip`,
-      description: 'Penomoran lemari arsip (dossier box) untuk perkara selesai dan sinkronisasi Tri Dharma Perguruan Tinggi.',
       nonCompliant: cases
         .filter((c) => c.status === 'SELESAI' && !c.isArchived)
         .map((c) => ({ ...c, issue: 'Perkara berstatus SELESAI namun belum diarsipkan ke Dossier Permanen.' })),
@@ -88,6 +79,23 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
   ];
 
   const activeMatrix = sopMatrix.find((m) => m.key === selectedSop) || null;
+
+  // Close drawer on Escape & lock scroll while open
+  useEffect(() => {
+    if (!activeMatrix) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedSop(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [activeMatrix]);
 
   const handleOpenMatrix = (key) => {
     setSelectedSop(key);
@@ -144,66 +152,45 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
   };
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 20px 80px' }}>
-      {/* Header Banner */}
-      <div
-        style={{
-          background: 'var(--olive-deep)',
-          borderBottom: '3px solid var(--gold)',
-          color: '#fff',
-          borderRadius: 12,
-          padding: '24px 28px',
-          marginBottom: 24,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
-          <ShieldCheck size={18} strokeWidth={1.75} color="var(--gold-soft)" />
-          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold-soft)' }}>
-            Dewan Pengawas LKBH STHM
+    <div className="cust-page">
+      {/* 1. Clean Header Bar */}
+      <div className="cust-header-row">
+        <div>
+          <p className="cust-eyebrow">Dewan Pengawas LKBH STHM · Pasal 18 Bab VII AD/ART</p>
+          <h1 className="cust-title">Audit Pengawasan &amp; Integritas</h1>
+          <p className="cust-subtitle">
+            Supervisi kepatuhan SOP AD/ART, jaminan bantuan hukum cuma-cuma (zero fee), dan pelaporan audit ke pimpinan.
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 12px',
+              borderRadius: 999,
+              background: '#ECFDF3',
+              border: '1px solid #A7D7B8',
+              color: '#166534',
+              fontSize: 12.5,
+              fontWeight: 600,
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <ShieldCheck size={15} /> Zero-Fee 100% Patuh
           </span>
+          <Link href="/pengawas/kepatuhan" className="cust-primary-cta">
+            Audit Per Perkara <ArrowRight size={16} />
+          </Link>
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 600, margin: '0 0 8px', fontFamily: 'Space Grotesk, sans-serif', letterSpacing: '-0.02em' }}>
-          Portal Pengawasan &amp; Audit Integritas
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: '#cbd5cd', maxWidth: 700, lineHeight: 1.6 }}>
-          Supervisi kepatuhan SOP AD/ART LKBH STHM, jaminan bantuan hukum cuma-cuma (zero fee), dan monitoring tri dharma perguruan tinggi bersama LPPM STHM.
-        </p>
       </div>
 
-      {/* Zero Fee Integrity Guarantee Alert */}
-      <div
-        style={{
-          background: '#f0fdf4',
-          border: '1px solid #86efac',
-          borderRadius: 10,
-          padding: '16px 20px',
-          marginBottom: 24,
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: 12
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <ShieldCheck size={28} color="#16a34a" />
-          <div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: '#166534' }}>
-              Zero-Fee Guarantee: 100% Terverifikasi Patuh
-            </div>
-            <div style={{ fontSize: 12, color: '#15803d', marginTop: 2 }}>
-              Tidak ditemukan pemungutan biaya jasa hukum (success fee/lawyer fee) kepada para pencari keadilan kurang mampu. Sesuai Pasal 18 Bab VII AD/ART.
-            </div>
-          </div>
-        </div>
-        <span style={{ background: '#16a34a', color: '#fff', fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 20 }}>
-          INTEGRITAS TERJAGA
-        </span>
-      </div>
-
-      {/* Key Audit Charts */}
+      {/* 2. Grafik Kepatuhan SOP */}
       <DashboardChartSection
         title="Visualisasi Kepatuhan SOP AD/ART"
+        style={{ marginBottom: 0 }}
         charts={[
           {
             title: 'Capaian Kepatuhan SOP',
@@ -216,348 +203,341 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
               metrics.paralegalAssistedCases,
               metrics.archivedCases,
             ],
-            colors: ['#5a7690', '#3b4a2e', '#6d8b66', '#c99d2b', '#22352b'],
+            colors: ['#173B32', '#2E6B52', '#52806A', '#C59A3B', '#0F2A24'],
           },
           {
             title: 'Skor Kepatuhan (%)',
             type: 'doughnut',
             labels: ['Patuh SOP (%)', 'Belum Patuh (%)'],
             values: [metrics.sopCompliancePct, Math.max(0, 100 - metrics.sopCompliancePct)],
-            colors: ['#3b4a2e', '#e2e6df'],
+            colors: ['#15803D', '#E5DDD0'],
           },
         ]}
         highlights={[
-          { label: 'Skor SOP', value: `${metrics.sopCompliancePct}%`, accent: '#3b4a2e' },
-          { label: 'Total Perkara', value: metrics.totalCases, accent: '#1e2923' },
-          { label: 'Arsip Dossier', value: metrics.archivedCases, accent: '#22352b' },
+          { label: 'Skor SOP', value: `${metrics.sopCompliancePct}%`, accent: '#166534' },
+          { label: 'Total Perkara', value: metrics.totalCases, accent: '#0F2A24' },
+          { label: 'Arsip Dossier', value: metrics.archivedCases, accent: '#0F2A24', href: '/arsip-dossier' },
           {
             label: 'Kepuasan Klien',
             value: metrics.ratingCount > 0 ? `${metrics.averageRating}/5 (${metrics.ratingCount})` : 'Belum ada',
-            accent: '#854d0e',
+            accent: '#8A671F',
+            href: '/rating-klien',
           },
         ]}
       />
 
-      {/* Compliance Detailed Checklist */}
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 22, marginBottom: 24 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-          <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, fontFamily: 'Space Grotesk' }}>
-            Matriks Supervisi Kepatuhan SOP Terintegrasi
-          </h2>
-          <Link
-            href="/pengawas/kepatuhan"
-            style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 13, color: 'var(--olive, #3b4a2e)', fontWeight: 600, textDecoration: 'none' }}
-          >
-            Lihat Audit Per Perkara <ArrowRight size={14} />
-          </Link>
+      {/* 3. Matriks 4 SOP (2x2 Ringkas — klik buka Slide-Over Drawer) */}
+      <section className="ui-card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
+          <div>
+            <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+              Matriks Supervisi 4 SOP Utama
+            </h2>
+            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+              Klik kartu SOP untuk meninjau daftar temuan dan mengirim PDF hasil audit ke pimpinan
+            </span>
+          </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
           {sopMatrix.map((item) => {
-            const isSelected = selectedSop === item.key;
             const hasViolation = item.nonCompliant.length > 0;
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => handleOpenMatrix(item.key)}
+                className="ui-card-interactive-lift"
                 style={{
                   textAlign: 'left',
-                  border: `1.5px solid ${isSelected ? '#0f172a' : hasViolation ? '#fecaca' : '#e2e8f0'}`,
-                  background: isSelected ? '#f8fafc' : '#fafafa',
-                  borderRadius: 10,
-                  padding: 14,
+                  border: `1.5px solid ${hasViolation ? '#F3C6C6' : 'var(--card-border)'}`,
+                  borderLeft: `4px solid ${hasViolation ? '#DC2626' : '#15803D'}`,
+                  background: 'var(--paper)',
+                  borderRadius: 12,
+                  padding: '16px 18px',
                   cursor: 'pointer',
-                  transition: 'background-color 150ms ease, border-color 150ms ease',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 12,
+                  boxShadow: 'var(--card-shadow)',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{item.title}</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#16a34a' }}>{item.summary}</span>
-                </div>
-                <div style={{ fontSize: 12, color: '#64748b', marginTop: 4, lineHeight: 1.45 }}>
-                  {item.description}
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 }}>
+                  <span className={`ui-sop-code-badge ${hasViolation ? 'is-fail' : 'is-pass'}`}>
+                    {item.key}
+                  </span>
                   <span
                     style={{
-                      fontSize: 11,
-                      fontWeight: 700,
-                      padding: '3px 8px',
-                      borderRadius: 999,
-                      background: hasViolation ? '#fee2e2' : '#dcfce7',
-                      color: hasViolation ? '#991b1b' : '#166534',
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      padding: '3px 9px',
+                      borderRadius: 6,
+                      background: hasViolation ? '#FEF2F2' : '#ECFDF3',
+                      color: hasViolation ? '#991B1B' : '#166534',
+                      border: `1px solid ${hasViolation ? '#FCA5A5' : '#A7D7B8'}`,
                     }}
                   >
-                    {hasViolation ? `${item.nonCompliant.length} Kasus Tidak Sesuai` : '100% Patuh (0 Temuan)'}
+                    {hasViolation ? `${item.nonCompliant.length} Temuan` : '100% Patuh'}
                   </span>
-                  <span style={{ fontSize: 11, fontWeight: 700, color: '#1d4ed8' }}>
-                    Klik Lihat Detail & Kirim Audit →
-                  </span>
+                </div>
+
+                <div>
+                  <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.35 }}>
+                    {item.title}
+                  </div>
+                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--forest-deep)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+                    {item.summary}
+                  </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--line)', fontSize: 12.5, fontWeight: 600, color: 'var(--forest-deep)' }}>
+                  <span>Periksa &amp; Kirim Audit</span>
+                  <ArrowRight size={14} />
                 </div>
               </button>
             );
           })}
         </div>
+      </section>
 
-        {/* Card View Detail Kasus Tidak Sesuai Matriks + Kirim PDF Audit */}
-        {activeMatrix && (
-          <div style={{ marginTop: 20, padding: 20, borderRadius: 12, border: '1.5px solid #cbd5e1', background: '#f8fafc' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 14 }}>
-              <div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: '#991b1b', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                  Detail Temuan Ketidaksesuaian — {activeMatrix.key}
-                </div>
-                <h3 style={{ margin: '4px 0 2px', fontSize: 16, fontWeight: 800, color: '#0f172a' }}>
-                  {activeMatrix.title} ({activeMatrix.nonCompliant.length} Kasus Belum Patuh)
-                </h3>
-                <p style={{ margin: 0, fontSize: 12, color: '#475569' }}>{activeMatrix.description}</p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedSop(null)}
-                aria-label="Tutup detail matriks"
-                style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 6, padding: 6, cursor: 'pointer' }}
+      {/* Slide-Over Detail Drawer untuk Temuan SOP + Quick SOP Switcher */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {activeMatrix && (
+              <motion.div
+                key="sop-drawer-backdrop"
+                className="ui-case-drawer-backdrop"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) setSelectedSop(null);
+                }}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Detail Temuan ${activeMatrix.key}`}
               >
-                <X size={16} />
-              </button>
-            </div>
+                <motion.aside
+                  key="sop-drawer-panel"
+                  className="ui-case-drawer"
+                  initial={prefersReducedMotion ? false : { x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={prefersReducedMotion ? undefined : { x: '100%' }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* Forest Cream Header + Quick Switcher SOP-01..06 */}
+                  <div className="ui-case-drawer-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                        {sopMatrix.map((m) => {
+                          const isCurrent = m.key === activeMatrix.key;
+                          return (
+                            <button
+                              key={m.key}
+                              type="button"
+                              onClick={() => handleOpenMatrix(m.key)}
+                              style={{
+                                padding: '4px 10px',
+                                borderRadius: 7,
+                                fontSize: 12,
+                                fontWeight: 600,
+                                cursor: 'pointer',
+                                border: `1px solid ${isCurrent ? 'var(--gold-cream)' : 'rgba(242,238,227,0.22)'}`,
+                                background: isCurrent ? 'rgba(216,194,138,0.22)' : 'rgba(255,255,255,0.08)',
+                                color: isCurrent ? 'var(--gold-cream)' : 'var(--cream-text)',
+                              }}
+                            >
+                              {m.key}
+                            </button>
+                          );
+                        })}
+                      </div>
 
-            {activeMatrix.nonCompliant.length === 0 ? (
-              <div style={{ padding: 16, borderRadius: 8, background: '#dcfce7', color: '#166534', fontSize: 13, fontWeight: 600, marginBottom: 16 }}>
-                Tidak ada kasus yang melanggar {activeMatrix.title}. Anda tetap dapat mengirim PDF berita acara kepatuhan ini ke pimpinan.
-              </div>
-            ) : (
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12, marginBottom: 18 }}>
-                {activeMatrix.nonCompliant.map((c) => (
-                  <div
-                    key={c.id}
-                    style={{
-                      background: '#fff',
-                      border: '1px solid #fecaca',
-                      borderLeft: '4px solid #dc2626',
-                      borderRadius: 8,
-                      padding: 14,
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <strong style={{ fontSize: 13, color: '#0f172a' }}>{c.code}</strong>
-                      <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#fef3c7', color: '#92400e' }}>
-                        {c.status.replaceAll('_', ' ')}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSop(null)}
+                        className="ui-case-drawer-close"
+                        aria-label="Tutup panel audit SOP"
+                        title="Tutup (Esc)"
+                      >
+                        <X size={18} />
+                      </button>
                     </div>
-                    <div style={{ fontSize: 13, fontWeight: 600, color: '#1e293b', marginTop: 4 }}>{c.title}</div>
-                    <div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
-                      Klien: {c.client?.name || '-'} • Petugas: {c.consultant?.user?.name || 'Belum ditugaskan'}
-                    </div>
-                    <div style={{ marginTop: 8, padding: '6px 8px', borderRadius: 6, background: '#fef2f2', color: '#991b1b', fontSize: 12, fontWeight: 600 }}>
-                      <AlertTriangle size={12} style={{ display: 'inline', marginRight: 4, verticalAlign: 'middle' }} />
-                      {c.issue}
+
+                    <div>
+                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                        {activeMatrix.key} · {activeMatrix.title}
+                      </h2>
+                      <div style={{ fontSize: 12.5, color: 'var(--sage-muted)', marginTop: 4 }}>
+                        Capaian: <strong style={{ color: 'var(--cream-text)' }}>{activeMatrix.summary}</strong> ·{' '}
+                        {activeMatrix.nonCompliant.length === 0
+                          ? '100% Patuh (0 Temuan)'
+                          : `${activeMatrix.nonCompliant.length} Perkara Belum Patuh`}
+                      </div>
                     </div>
                   </div>
-                ))}
-              </div>
+
+                  {/* Drawer Body */}
+                  <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {/* 1. Panel Generate PDF & Kirim Hasil Audit */}
+                    <div
+                      style={{
+                        background: 'var(--paper)',
+                        border: '1.5px solid var(--card-border)',
+                        borderLeft: '4px solid var(--forest-deep)',
+                        borderRadius: 12,
+                        padding: '16px 18px',
+                        boxShadow: 'var(--card-shadow)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: 10,
+                      }}
+                    >
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                        Generate PDF &amp; Kirim Hasil Audit {activeMatrix.key}
+                      </div>
+
+                      {sendResult.text && (
+                        <div
+                          style={{
+                            padding: '10px 12px',
+                            borderRadius: 8,
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            background: sendResult.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+                            color: sendResult.type === 'error' ? '#991B1B' : '#166534',
+                            border: `1px solid ${sendResult.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 10,
+                            flexWrap: 'wrap',
+                          }}
+                        >
+                          <span>{sendResult.text}</span>
+                          {sendResult.fileUrl && (
+                            <FileActionButtons
+                              fileUrl={sendResult.fileUrl}
+                              fileName={`Laporan_Audit_${activeMatrix.key}.pdf`}
+                              previewLabel="Preview PDF"
+                              downloadLabel="Unduh PDF"
+                              variant="green"
+                            />
+                          )}
+                        </div>
+                      )}
+
+                      <textarea
+                        rows={2}
+                        value={auditNotes}
+                        onChange={(e) =>
+                          setAuditNotes(
+                            filterSafeTextInput(e.target.value, (m) =>
+                              setSendResult({ type: 'error', text: m, fileUrl: '' })
+                            )
+                          )
+                        }
+                        placeholder="Catatan atau rekomendasi tindak lanjut Dewan Pengawas (opsional)..."
+                        style={{
+                          width: '100%',
+                          padding: '10px 12px',
+                          borderRadius: 8,
+                          border: '1.5px solid var(--card-border)',
+                          fontSize: 13.5,
+                          boxSizing: 'border-box',
+                        }}
+                      />
+
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
+                        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12.5, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                            <input type="checkbox" checked={sendToPembina} onChange={(e) => setSendToPembina(e.target.checked)} style={{ accentColor: 'var(--forest-deep)' }} />
+                            Ketua Pembina
+                          </label>
+                          <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
+                            <input type="checkbox" checked={sendToKepala} onChange={(e) => setSendToKepala(e.target.checked)} style={{ accentColor: 'var(--forest-deep)' }} />
+                            Kepala LKBH
+                          </label>
+                        </div>
+
+                        <button
+                          type="button"
+                          disabled={sending}
+                          onClick={handleSendAuditPdf}
+                          className="cust-primary-cta"
+                          style={{ height: 38, padding: '0 14px', fontSize: 13, cursor: sending ? 'wait' : 'pointer' }}
+                        >
+                          <Send size={14} /> {sending ? 'Mengirim...' : 'Generate PDF & Kirim'}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* 2. Daftar Temuan Ketidaksesuaian */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                      <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                        Daftar Temuan ({activeMatrix.nonCompliant.length})
+                      </div>
+
+                      {activeMatrix.nonCompliant.length === 0 ? (
+                        <div
+                          style={{
+                            padding: 16,
+                            borderRadius: 12,
+                            background: '#ECFDF3',
+                            border: '1px solid #A7D7B8',
+                            color: '#166534',
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: 10,
+                          }}
+                        >
+                          <CheckCircle2 size={18} />
+                          <span>Seluruh perkara telah mematuhi {activeMatrix.key} ({activeMatrix.title}).</span>
+                        </div>
+                      ) : (
+                        activeMatrix.nonCompliant.map((c) => (
+                          <div
+                            key={c.id}
+                            style={{
+                              background: 'var(--paper)',
+                              border: '1px solid #F3C6C6',
+                              borderLeft: '4px solid #DC2626',
+                              borderRadius: 10,
+                              padding: '13px 15px',
+                              boxShadow: 'var(--card-shadow)',
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                              <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>{c.code}</span>
+                              <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 6, background: '#FDF8EC', color: '#7A5312', border: '1px solid #E5D2A3' }}>
+                                {c.status.replaceAll('_', ' ')}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginTop: 6, lineHeight: 1.4 }}>
+                              {c.title}
+                            </div>
+                            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
+                              Pemohon: {c.client?.name || '-'} · Petugas: {c.consultant?.user?.name || 'Belum ditugaskan'}
+                            </div>
+                            <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 7, background: '#FEF2F2', color: '#991B1B', fontSize: 12, fontWeight: 600 }}>
+                              <AlertTriangle size={12} style={{ display: 'inline', marginRight: 5, verticalAlign: 'middle' }} />
+                              {c.issue}
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                </motion.aside>
+              </motion.div>
             )}
-
-            {/* Panel Generate PDF & Kirim Hasil Audit */}
-            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 16 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 10 }}>
-                Generate PDF & Kirim Hasil Audit {activeMatrix.key} ke Pimpinan
-              </div>
-
-              {sendResult.text && (
-                <div style={{
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  marginBottom: 12,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  background: sendResult.type === 'error' ? '#fee2e2' : '#dcfce7',
-                  color: sendResult.type === 'error' ? '#991b1b' : '#166534',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 10,
-                  flexWrap: 'wrap',
-                }}>
-                  <span>{sendResult.text}</span>
-                  {sendResult.fileUrl && (
-                    <FileActionButtons
-                      fileUrl={sendResult.fileUrl}
-                      fileName={`Laporan_Audit_${activeMatrix?.key || 'SOP'}.pdf`}
-                      previewLabel="Preview PDF"
-                      downloadLabel="Unduh PDF"
-                      variant="green"
-                    />
-                  )}
-                </div>
-              )}
-
-              <textarea
-                rows={2}
-                value={auditNotes}
-                onChange={(e) => setAuditNotes(filterSafeTextInput(e.target.value, (m) => setSendResult({ type: 'error', text: m, fileUrl: '' })))}
-                placeholder="Tambahkan catatan atau rekomendasi tindak lanjut Dewan Pengawas."
-                style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box', marginBottom: 10 }}
-              />
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, fontWeight: 600, color: '#334155' }}>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-                    <input type="checkbox" checked={sendToPembina} onChange={(e) => setSendToPembina(e.target.checked)} />
-                    Ketua Pembina (Ketua STHM)
-                  </label>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
-                    <input type="checkbox" checked={sendToKepala} onChange={(e) => setSendToKepala(e.target.checked)} />
-                    Kepala LKBH STHM
-                  </label>
-                </div>
-
-                <button
-                  type="button"
-                  disabled={sending}
-                  onClick={handleSendAuditPdf}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '9px 16px',
-                    borderRadius: 8,
-                    border: 'none',
-                    background: '#0f172a',
-                    color: '#fff',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    cursor: sending ? 'wait' : 'pointer',
-                  }}
-                >
-                  <Send size={14} /> {sending ? 'Membuat PDF & Mengirim...' : 'Generate PDF & Kirim Hasil Audit'}
-                </button>
-              </div>
-            </div>
-          </div>
+          </AnimatePresence>,
+          document.body
         )}
-      </div>
-
-      {/* Rekap Rating & Testimoni Kepuasan Klien (Evaluasi Anti-Pungli & Mutu Layanan) */}
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, padding: 22, marginBottom: 24 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 16 }}>
-          <div>
-            <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0, fontFamily: 'Space Grotesk', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Star size={18} color="#d97706" fill="#fbbf24" />
-              Rekap Rating &amp; Testimoni Kepuasan Klien
-            </h2>
-            <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748b' }}>
-              Umpan balik langsung dari pemohon bantuan hukum untuk memantau mutu pelayanan dan memastikan tidak adanya pungutan liar.
-            </p>
-          </div>
-          <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            background: '#fffbeb',
-            border: '1px solid #fde68a',
-            borderRadius: 10,
-            padding: '8px 14px',
-          }}>
-            <span style={{ fontSize: 22, fontWeight: 800, color: '#b45309' }}>
-              {metrics.ratingCount > 0 ? metrics.averageRating.toFixed(1) : '—'}
-            </span>
-            <div style={{ fontSize: 11, color: '#92400e', lineHeight: 1.3 }}>
-              <div style={{ fontWeight: 700 }}>Rata-rata / 5.0</div>
-              <div>{metrics.ratingCount} responden</div>
-            </div>
-          </div>
-        </div>
-
-        {ratings.length === 0 ? (
-          <div style={{ padding: '20px', textAlign: 'center', background: '#f8fafc', borderRadius: 8, border: '1px dashed #cbd5e1', fontSize: 13, color: '#64748b' }}>
-            Belum ada rating kepuasan yang dikirimkan klien.
-          </div>
-        ) : (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 12 }}>
-            {ratings.slice(0, 6).map((r) => (
-              <div
-                key={r.id}
-                style={{
-                  background: '#f8fafc',
-                  border: '1px solid #e2e8f0',
-                  borderRadius: 8,
-                  padding: 14,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 6,
-                }}
-              >
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#0f172a' }}>{r.clientName}</span>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#d97706', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                    <Star size={13} fill="#fbbf24" color="#d97706" /> {r.rating}/5
-                  </span>
-                </div>
-                <div style={{ fontSize: 11, color: '#64748b' }}>
-                  <strong>{r.caseCode}</strong> — {r.caseTitle}
-                </div>
-                <p style={{ margin: '2px 0 0', fontSize: 12.5, color: '#334155', lineHeight: 1.5, fontStyle: r.comment ? 'normal' : 'italic' }}>
-                  {r.comment || 'Klien tidak menuliskan komentar tambahan.'}
-                </p>
-                <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 'auto' }}>
-                  {new Date(r.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Quick Access to LPPM & Kepatuhan */}
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap' }}>
-        <Link
-          href="/pengawas/kepatuhan"
-          style={{
-            flex: 1,
-            minWidth: 260,
-            background: '#fff',
-            border: '1px solid #e2e8f0',
-            borderRadius: 10,
-            padding: 18,
-            textDecoration: 'none',
-            color: 'inherit',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>Laporan Kepatuhan SOP</div>
-            <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Audit detail tiap berkas perkara per SOP 01-06</div>
-          </div>
-          <ArrowRight size={18} color="#94a3b8" />
-        </Link>
-
-        <Link
-          href="/pengawas/lppm"
-          style={{
-            flex: 1,
-            minWidth: 260,
-            background: '#fff',
-            border: '1px solid #e2e8f0',
-            borderRadius: 10,
-            padding: 18,
-            textDecoration: 'none',
-            color: 'inherit',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center'
-          }}
-        >
-          <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>Sinkronisasi Data LPPM STHM</div>
-            <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>Ekspor laporan pengabdian masyarakat Tri Dharma</div>
-          </div>
-          <ArrowRight size={18} color="#94a3b8" />
-        </Link>
-      </div>
     </div>
   );
 }

@@ -7,11 +7,11 @@ import PageBreadcrumbs from './PageBreadcrumbs';
 import { showToast } from './GlobalToast';
 
 const STAR_BAR_COLORS = {
-  5: '#173B32',
+  5: '#15803D',
   4: '#3D705B',
   3: '#C59A3B',
   2: '#D97706',
-  1: '#B91C1C',
+  1: '#991B1B',
 };
 
 function renderStars(score, size = 16) {

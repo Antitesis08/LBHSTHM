@@ -1,7 +1,7 @@
 'use client';
 
-import Link from 'next/link';
-import { ArrowLeft, Printer, FolderArchive } from 'lucide-react';
+import { Printer, FolderArchive, FileText } from 'lucide-react';
+import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 
 export default function LppmClient({ cases }) {
@@ -10,7 +10,6 @@ export default function LppmClient({ cases }) {
   const archivedCases = cases.filter((c) => c.isArchived).length;
   const paralegalAssisted = cases.filter((c) => c.assignedParalegalId).length;
 
-  // Breakdown per kategori penanganan (Litigasi / Non-Litigasi)
   const serviceMap = {};
   cases.forEach((c) => {
     const label = c.categoryLabel || 'Non-Litigasi';
@@ -20,135 +19,137 @@ export default function LppmClient({ cases }) {
   const serviceValues = Object.values(serviceMap);
 
   return (
-    <div style={{ maxWidth: 1050, margin: '0 auto', padding: '24px 20px 80px' }}>
-      <Link
-        href="/pengawas/dashboard"
-        style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: '#64748b', textDecoration: 'none', fontSize: 13, marginBottom: 16 }}
-      >
-        <ArrowLeft size={16} /> Kembali ke Dashboard Pengawas
-      </Link>
+    <div className="cust-page">
+      <div>
+        <PageBreadcrumbs
+          items={[
+            { label: 'Audit Pengawasan', href: '/pengawas/dashboard' },
+            { label: 'Data LPPM STHM' },
+          ]}
+          backHref="/pengawas/dashboard"
+        />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
-        <div>
-          <span style={{ fontSize: 13, fontWeight: 700, color: '#1e40af', background: '#eff6ff', padding: '4px 10px', borderRadius: 6 }}>
-            Tri Dharma Perguruan Tinggi STHM
-          </span>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '6px 0 2px', fontFamily: 'Space Grotesk' }}>
-            Sinkronisasi Laporan Pengabdian Masyarakat (LPPM)
-          </h1>
-          <p style={{ margin: 0, color: '#657068', fontSize: 13 }}>
-            Rekapitulasi berkas perkara terarsip & jam terbang asistensi klinik hukum untuk akreditasi institusi STHM.
-          </p>
+        <div className="cust-header-row" style={{ marginTop: 8 }}>
+          <div>
+            <p className="cust-eyebrow">Tri Dharma Perguruan Tinggi STHM</p>
+            <h1 className="cust-title">Laporan Pengabdian Masyarakat (LPPM)</h1>
+            <p className="cust-subtitle">
+              Rekapitulasi berkas perkara terarsip dan jam terbang asistensi klinik hukum untuk akreditasi institusi STHM.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="cust-primary-cta"
+            style={{ cursor: 'pointer' }}
+          >
+            <Printer size={16} /> Cetak Lembar LPPM
+          </button>
         </div>
-
-        <button
-          onClick={() => window.print()}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            backgroundColor: '#f8fafc',
-            border: '1px solid #cbd5e1',
-            padding: '8px 16px',
-            borderRadius: 8,
-            fontSize: 13,
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
-        >
-          <Printer size={16} /> Cetak Lembar LPPM
-        </button>
       </div>
 
-      {/* Visualisasi Chart.js LPPM */}
+      {/* Visualisasi Statistik LPPM */}
       <DashboardChartSection
         title="Ringkasan Statistik Pengabdian Masyarakat (LPPM STHM)"
+        style={{ marginBottom: 0 }}
         charts={[
           {
             title: 'Capaian Pengabdian & Praktik Klinik Hukum',
             type: 'bar',
             labels: ['Total Pengabdian', 'Selesai / Inkracht', 'Asistensi Paralegal', 'Terarsip Dossier'],
             values: [totalCases, closedCases, paralegalAssisted, archivedCases],
-            colors: ['#22352b', '#3b4a2e', '#5a7690', '#c99d2b'],
+            colors: ['#0F2A24', '#173B32', '#52806A', '#C59A3B'],
           },
           {
             title: 'Distribusi Jenis Layanan Pengabdian',
             type: 'doughnut',
             labels: serviceLabels.length > 0 ? serviceLabels : ['Belum Ada Data'],
             values: serviceValues.length > 0 ? serviceValues : [0],
+            colors: ['#173B32', '#C59A3B', '#52806A'],
           },
         ]}
         highlights={[
-          { label: 'Total Pengabdian', value: `${totalCases} Perkara`, accent: '#0f172a' },
-          { label: 'Selesai / Inkracht', value: `${closedCases} Perkara`, accent: '#15803d' },
-          { label: 'Asistensi Paralegal', value: `${paralegalAssisted} Perkara`, accent: '#2563eb' },
+          { label: 'Total Pengabdian', value: `${totalCases} Perkara`, accent: '#0F2A24' },
+          { label: 'Selesai / Inkracht', value: `${closedCases} Perkara`, accent: '#173B32' },
+          { label: 'Asistensi Paralegal', value: `${paralegalAssisted} Perkara`, accent: '#8A671F' },
         ]}
       />
 
-      {/* Table of Disseminated Cases */}
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 10, overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
-          <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Daftar Rekapitulasi Perkara untuk Lembar Pengabdian LPPM</h3>
+      {/* Numbered Table of Disseminated Cases */}
+      <section className="ui-card" style={{ padding: 20 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+          <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 16.5, fontWeight: 600, color: 'var(--ink)' }}>
+            Daftar Rekapitulasi Perkara untuk Lembar Pengabdian LPPM ({cases.length})
+          </h2>
         </div>
 
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-            <thead>
-              <tr style={{ background: '#fafafa', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#475569' }}>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>No. Registrasi</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Judul Perkara & Bidang</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Petugas Pembimbing</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600 }}>Paralegal Asisten</th>
-                <th style={{ padding: '10px 14px', fontWeight: 600, textAlign: 'center' }}>No. Dossier</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cases.map((c) => (
-                <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '10px 14px', fontWeight: 700, color: 'var(--olive, #3b4a2e)' }}>
-                    {c.registrationNumber || c.code}
-                  </td>
-                  <td style={{ padding: '10px 14px' }}>
-                    <div style={{ fontWeight: 600, color: '#0f172a' }}>{c.title}</div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>
-                      Kategori: {c.categoryLabel || 'Non-Litigasi'}
-                    </div>
-                  </td>
-                  <td style={{ padding: '10px 14px', color: '#334155' }}>
-                    {c.consultant ? c.consultant.user.name : '-'}
-                  </td>
-                  <td style={{ padding: '10px 14px', color: '#334155' }}>
-                    {c.paralegal ? c.paralegal.name : '-'}
-                  </td>
-                  <td style={{ padding: '10px 14px', textAlign: 'center', fontWeight: 600, color: 'var(--olive-deep)', fontVariantNumeric: 'tabular-nums' }}>
-                    <div>{c.dossierNumber || (c.isArchived ? 'DOSSIER-READY' : '-')}</div>
-                    {c.isArchived && (
-                      <a
-                        href={`/api/cases/${c.id}/dossier/download`}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          marginTop: 4,
-                          padding: '4px 8px',
-                          borderRadius: 5,
-                          background: '#0f766e',
-                          color: '#fff',
-                          fontSize: 11,
-                          fontWeight: 700,
-                          textDecoration: 'none',
-                        }}
-                      >
-                        <FolderArchive size={12} /> Unduh ZIP
-                      </a>
-                    )}
-                  </td>
+        <div className="ui-table-card">
+          <div className="ui-table-wrap">
+            <table className="ui-table">
+              <thead>
+                <tr>
+                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th style={{ minWidth: 165 }}>No. Registrasi</th>
+                  <th style={{ minWidth: 260 }}>Judul Perkara &amp; Kategori</th>
+                  <th style={{ minWidth: 180 }}>Petugas Pembimbing</th>
+                  <th style={{ minWidth: 150 }}>Paralegal Asisten</th>
+                  <th style={{ textAlign: 'center', minWidth: 160 }}>No. Dossier &amp; ZIP</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {cases.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                      <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+                      Belum ada perkara yang tercatat untuk rekapitulasi LPPM.
+                    </td>
+                  </tr>
+                ) : (
+                  cases.map((c, idx) => (
+                    <tr key={c.id}>
+                      <td className="ui-table-num">{idx + 1}</td>
+                      <td>
+                        <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                          {c.registrationNumber || c.code}
+                        </span>
+                      </td>
+                      <td>
+                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.4 }}>
+                          {c.title}
+                        </div>
+                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                          Kategori: {c.categoryLabel || 'Non-Litigasi'}
+                        </div>
+                      </td>
+                      <td style={{ color: 'var(--ink-secondary)', fontSize: 13 }}>
+                        {c.consultant ? c.consultant.user.name : '-'}
+                      </td>
+                      <td style={{ color: 'var(--ink-secondary)', fontSize: 13 }}>
+                        {c.paralegal ? c.paralegal.name : '-'}
+                      </td>
+                      <td style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
+                        <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                          {c.dossierNumber || (c.isArchived ? 'DOSSIER-READY' : '-')}
+                        </div>
+                        {c.isArchived && (
+                          <a
+                            href={`/api/cases/${c.id}/dossier/download`}
+                            className="ui-table-detail-btn"
+                            style={{ textDecoration: 'none', marginTop: 6, height: 30, fontSize: 11.5 }}
+                          >
+                            <FolderArchive size={13} /> Unduh ZIP
+                          </a>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { FileText } from 'lucide-react';
 import { requireRole } from '../../lib/auth';
 import { prisma } from '../../lib/prisma';
 import { ROLE_LABELS } from '../../lib/roles';
@@ -36,52 +37,94 @@ export default async function MasukanPenasihatPage() {
   });
 
   return (
-    <div style={{ maxWidth: 1050, margin: '0 auto', paddingBottom: 48 }}>
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          Arahan &amp; masukan Dewan Penasihat · {ROLE_LABELS[user.role] || user.role}
+    <div className="cust-page">
+      <div className="cust-header-row">
+        <div>
+          <p className="cust-eyebrow">Arahan Dewan Penasihat · {ROLE_LABELS[user.role] || user.role}</p>
+          <h1 className="cust-title">Masukan &amp; Nasihat Penasihat LKBH</h1>
+          <p className="cust-subtitle">
+            Daftar masukan, arahan strategis, dan dokumen pendukung resmi dari Dewan Penasihat LKBH STHM untuk Anda.
+          </p>
+        </div>
+        <span className="cust-case-code" style={{ fontSize: 13 }}>
+          Total: {visibleOpinions.length} Masukan
         </span>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 6px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
-          Masukan &amp; Nasihat Penasihat LKBH
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-          Daftar masukan, arahan, dan dokumen pendukung resmi yang disampaikan oleh Dewan Penasihat LKBH STHM kepada Anda.
-        </p>
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        {visibleOpinions.length === 0 ? (
-          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 36, textAlign: 'center', color: '#64748b', fontSize: 15 }}>
-            Belum ada masukan atau nasihat dari Dewan Penasihat LKBH untuk Anda.
-          </div>
-        ) : (
-          visibleOpinions.map((op) => (
-            <div key={op.id} style={{ background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 12, padding: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 8 }}>
-                <div>
-                  <h2 style={{ margin: '0 0 4px', fontSize: 18, fontWeight: 800, color: '#0f172a' }}>{op.title}</h2>
-                  <div style={{ fontSize: 13.5, color: '#64748b' }}>
-                    Dari: <strong>{op.sender?.name || 'Dewan Penasihat'}</strong> · {new Date(op.createdAt).toLocaleString('id-ID')}
-                  </div>
-                </div>
-                {op.fileUrl && (
-                  <FileActionButtons
-                    fileUrl={op.fileUrl}
-                    fileName={op.fileName || 'Masukan_Penasihat.pdf'}
-                    previewLabel="Preview PDF"
-                    downloadLabel="Unduh PDF"
-                    variant="green"
-                  />
-                )}
-              </div>
-              {op.notes && (
-                <div style={{ marginTop: 10, padding: '12px 14px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0', fontSize: 14.5, color: '#1e293b', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                  {op.notes}
-                </div>
+      <div className="ui-table-card">
+        <div className="ui-table-wrap">
+          <table className="ui-table">
+            <thead>
+              <tr>
+                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                <th style={{ minWidth: 320 }}>Perihal &amp; Isi Masukan</th>
+                <th style={{ minWidth: 210 }}>Pengirim &amp; Tanggal</th>
+                <th style={{ textAlign: 'center', minWidth: 170 }}>Lampiran PDF</th>
+              </tr>
+            </thead>
+            <tbody>
+              {visibleOpinions.length === 0 ? (
+                <tr>
+                  <td colSpan={4} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                    <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+                    Belum ada masukan atau nasihat dari Dewan Penasihat LKBH untuk Anda.
+                  </td>
+                </tr>
+              ) : (
+                visibleOpinions.map((op, idx) => (
+                  <tr key={op.id}>
+                    <td className="ui-table-num">{idx + 1}</td>
+                    <td style={{ maxWidth: 460 }}>
+                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14, lineHeight: 1.4 }}>
+                        {op.title}
+                      </div>
+                      {op.notes && (
+                        <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 6, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                          {op.notes}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>
+                        {op.sender?.name || 'Dewan Penasihat'}
+                      </div>
+                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>
+                        {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
+                          new Date(op.createdAt)
+                        )}
+                      </div>
+                    </td>
+                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                      {op.fileUrl ? (
+                        <FileActionButtons
+                          fileUrl={op.fileUrl}
+                          fileName={op.fileName || 'Masukan_Penasihat.pdf'}
+                          previewLabel="Preview"
+                          downloadLabel="Unduh"
+                          variant="green"
+                        />
+                      ) : (
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            padding: '4px 10px',
+                            borderRadius: 6,
+                            background: 'var(--surface-warm)',
+                            color: 'var(--ink-secondary)',
+                            fontSize: 12,
+                            fontWeight: 500,
+                          }}
+                        >
+                          Catatan tertulis
+                        </span>
+                      )}
+                    </td>
+                  </tr>
+                ))
               )}
-            </div>
-          ))
-        )}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

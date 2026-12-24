@@ -15,6 +15,8 @@ import {
   MapPin,
   Clock,
   FolderOpen,
+  Shirt,
+  FileBadge2,
 } from 'lucide-react';
 import JadwalGelarKasusActions from './JadwalGelarKasusActions';
 import FileActionButtons from './FileActionButtons';
@@ -22,7 +24,7 @@ import SuratUndanganPreviewModal, { ATTENDANCE_NOTE } from './SuratUndanganPrevi
 
 function getStatusBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai', bg: '#EDF5F0', color: '#0F2A24', border: '#9CC5AE' };
+    return { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
     return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
@@ -35,7 +37,7 @@ function getStatusBadge(stage) {
 
 function getLoTabBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai & Disebarkan', bg: '#EDF5F0', color: '#0F2A24', border: '#9CC5AE' };
+    return { label: 'Selesai & Disebarkan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
     return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
@@ -524,69 +526,150 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                   <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {activeTab === 'jadwal' ? (
                       <>
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                            gap: 12,
-                          }}
-                        >
-                          {[
-                            { label: 'No. Surat Undangan', val: selectedSchedule.invitationNumber || '-' },
-                            { label: 'Hari & Tanggal', val: selectedSchedule.dayDateStr },
-                            { label: 'Waktu', val: `${selectedSchedule.timeStr} WIB` },
-                            { label: 'Lokasi', val: selectedSchedule.location || '-' },
-                            { label: 'Dresscode', val: selectedSchedule.dresscode || 'Pakaian yang berlaku pada hari tersebut' },
-                            { label: 'Nomor BAGK', val: selectedSchedule.bagkNumber || '-' },
-                          ].map((meta) => (
-                            <div
-                              key={meta.label}
-                              style={{
-                                padding: '12px 14px',
-                                borderRadius: 10,
-                                background: 'var(--surface-subtle)',
-                                border: '1px solid var(--card-border)',
-                              }}
-                            >
-                              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>{meta.label}</div>
-                              <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginTop: 4, lineHeight: 1.4 }}>
-                                {meta.val}
-                              </div>
-                            </div>
-                          ))}
+                        {/* Baris Atas: Label + Tombol Lihat Surat Undangan di Kanan Atas */}
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                            Informasi Pelaksanaan Rapat
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewSchedule(selectedSchedule)}
+                            className="cust-primary-cta"
+                            style={{ height: 38, padding: '0 14px', fontSize: 13, cursor: 'pointer' }}
+                          >
+                            <Eye size={15} /> {canPrintPhysical ? 'Preview & Cetak Surat Undangan' : 'Lihat Surat Undangan'}
+                          </button>
                         </div>
 
-                        <div style={{ padding: '14px 16px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 4 }}>Agenda Rapat</div>
-                          <div style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
+                        {/* 1. Kartu Sorotan Utama: Waktu, Lokasi & Dresscode (2x2) */}
+                        <div
+                          style={{
+                            background: 'var(--paper)',
+                            border: '1.5px solid var(--card-border)',
+                            borderLeft: '4px solid var(--forest-deep)',
+                            borderRadius: 12,
+                            padding: '16px 18px',
+                            boxShadow: 'var(--card-shadow)',
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                            gap: 16,
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                            <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                              <CalendarDays size={16} />
+                            </span>
+                            <div>
+                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Hari &amp; Tanggal</div>
+                              <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.3 }}>
+                                {selectedSchedule.dayDateStr}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                            <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                              <Clock size={16} />
+                            </span>
+                            <div>
+                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Waktu Pelaksanaan</div>
+                              <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                                {selectedSchedule.timeStr} WIB
+                              </div>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                            <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                              <MapPin size={16} />
+                            </span>
+                            <div>
+                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Lokasi / Ruang Rapat</div>
+                              <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.35 }}>
+                                {selectedSchedule.location || '-'}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                            <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                              <Shirt size={16} />
+                            </span>
+                            <div>
+                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Dresscode</div>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.35 }}>
+                                {selectedSchedule.dresscode || 'Pakaian yang berlaku pada hari tersebut'}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* 2. Agenda Rapat */}
+                        <div
+                          style={{
+                            background: 'var(--paper)',
+                            border: '1.5px solid var(--card-border)',
+                            borderRadius: 12,
+                            padding: '14px 18px',
+                            boxShadow: 'var(--card-shadow)',
+                          }}
+                        >
+                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)', marginBottom: 4 }}>
+                            Agenda Rapat
+                          </div>
+                          <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)', lineHeight: 1.65 }}>
                             {selectedSchedule.notes || '-'}
                           </div>
                         </div>
 
+                        {/* 3. Grid Ringkas Info Administrasi (2 Kolom) */}
                         <div
                           style={{
-                            padding: '12px 16px',
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                            gap: 10,
+                          }}
+                        >
+                          {[
+                            { label: 'No. Surat Undangan', val: selectedSchedule.invitationNumber || '-', icon: FileBadge2 },
+                            { label: 'Nomor BAGK', val: selectedSchedule.bagkNumber || '-', icon: FileText },
+                          ].map((meta) => {
+                            const Icon = meta.icon;
+                            return (
+                              <div
+                                key={meta.label}
+                                style={{
+                                  padding: '11px 14px',
+                                  borderRadius: 10,
+                                  background: 'var(--paper)',
+                                  border: '1px solid var(--card-border)',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>
+                                  <Icon size={12} /> {meta.label}
+                                </div>
+                                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginTop: 4, lineHeight: 1.4, wordBreak: 'break-word' }}>
+                                  {meta.val}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {/* 4. Catatan Kehadiran */}
+                        <div
+                          style={{
+                            padding: '11px 14px',
                             borderRadius: 10,
                             background: '#FDF8EC',
-                            border: '1.5px solid #D8C28A',
-                            fontSize: 13,
+                            border: '1px solid #E5D2A3',
+                            fontSize: 12.5,
                             fontWeight: 600,
                             color: '#7A5312',
                             lineHeight: 1.5,
                           }}
                         >
                           Catatan Kehadiran: {ATTENDANCE_NOTE}
-                        </div>
-
-                        <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                          <button
-                            type="button"
-                            onClick={() => setPreviewSchedule(selectedSchedule)}
-                            className="cust-primary-cta"
-                            style={{ cursor: 'pointer' }}
-                          >
-                            <Eye size={16} /> {canPrintPhysical ? 'Preview & Cetak Surat Undangan' : 'Lihat Surat Undangan'}
-                          </button>
                         </div>
 
                         {userRole === 'KEPALA_LKBH' && (

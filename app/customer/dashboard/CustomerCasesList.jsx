@@ -16,12 +16,12 @@ import CaseStepper from '../../../src/components/CaseStepper';
 
 function statusBadge(status, hasRating = false) {
   if (status === 'SELESAI' && hasRating) {
-    return { label: 'Selesai ✓', bg: '#EDF5F0', color: '#0F2A24', border: '#9CC5AE', accent: 'ui-card-accent-forest' };
+    return { label: 'Selesai ✓', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8', accent: 'ui-card-accent-forest' };
   }
   const map = {
     DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3', accent: 'ui-card-accent-gold' },
     DIVERIFIKASI: { label: 'Diverifikasi', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE', accent: 'ui-card-accent-forest' },
-    DITUGASKAN: { label: 'Petugas Ditunjuk', bg: '#EDF5F0', color: '#0F2A24', border: '#B8D4C4', accent: 'ui-card-accent-forest' },
+    DITUGASKAN: { label: 'Petugas Ditunjuk', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8', accent: 'ui-card-accent-forest' },
     PROSES: { label: 'Sedang Diproses', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE', accent: 'ui-card-accent-forest' },
     MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5', accent: 'ui-card-accent-danger' },
     MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3', accent: 'ui-card-accent-gold' },

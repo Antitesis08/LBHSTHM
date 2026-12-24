@@ -26,8 +26,9 @@ Gunakan CSS Custom Properties di `:root` pada `src/styles.css` sebagai sumber ke
 
 | Token CSS | Hex | Peran Fungsional |
 | :--- | :--- | :--- |
-| `--forest-deep` | `#0F2A24` | Latar utama sidebar, *brand header*, header tabel (`thead`), banner gelap portal, tombol primer gelap. |
-| `--forest-surface` | `#173B32` | Permukaan hover & item aktif di sidebar, hover tombol primer, kartu/panel gelap sekunder. |
+| `--forest-deep` | `#0F2A24` | Latar utama sidebar & *brand header* (jangkar navigasi paling gelap). |
+| `--forest-surface` | `#173B32` | Item aktif/hover sidebar, serta warna hijau utama di dalam area konten: header tabel (`thead`), tombol primer, header Drawer, tab pill aktif, dan lencana kode SOP. |
+| `--forest-hover` (konten) | `#1F4E42` | Warna hover tombol & elemen interaktif hijau di dalam area konten (1 tingkat lebih muda dari `#173B32`). |
 | `--forest-darker` | `#0B201B` | Bagian footer akun di bawah sidebar (langkah kedalaman lebih dalam tanpa shadow). |
 | `--cream-text` | `#F2EEE3` | Teks utama di atas permukaan gelap (`--forest-deep` / `--forest-surface`). |
 | `--gold-cream` | `#D8C28A` | Aksen kehormatan utama: garis aktif sidebar `3px`, ikon aktif gelap, border aksen header/banner. |
@@ -56,7 +57,7 @@ Gunakan CSS Custom Properties di `:root` pada `src/styles.css` sebagai sumber ke
 
 | Status / Arti | Text Color | Background | Border | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| **Sukses / ACC / Selesai / Pro Bono** | `#0F2A24` | `#EDF5F0` | `#B8D4C4` | `SELESAI`, berkas valid, tombol ACC (`#173B32` / `#166534`). |
+| **Sukses / Lolos / Selesai / Sudah Dilakukan** | `#166534` (solid `#15803D` teks `#FFFFFF`) | `#ECFDF3` | `#A7D7B8` | `SELESAI`, `Lolos SOP`, `Terunggah`, `Sudah ditugaskan`, `100% Patuh`, `Masuk` kas, notifikasi berhasil. |
 | **Menunggu / Antrean / Peringatan** | `#7A5312` | `#FDF8EC` | `#E5D2A3` | `DIAJUKAN`, `MENUNGGU_VERIFIKASI_SEKRETARIS`, reminder rating. |
 | **Error / Revisi / Ditolak / Perlu Aksi** | `#991B1B` | `#FEF2F2` | `#FCA5A5` | `MENUNGGU_DOKUMEN`, `DITOLAK`, validasi gagal, badge `Perlu Aksi`. |
 | **Info / Proses / Litigasi / Surat** | `#1E3A5F` | `#F0F6FC` | `#C5DAF0` | `DIVERIFIKASI`, `DITUGASKAN`, `PROSES`, dokumen resmi (SKK, SPRIN). |

@@ -240,9 +240,9 @@ export default function RatingClient({ initialCases }) {
                         fontWeight: 600,
                         padding: '6px 12px',
                         borderRadius: 999,
-                        background: '#EDF5F0',
-                        color: 'var(--forest-deep)',
-                        border: '1px solid #B8D4C4',
+                        background: '#ECFDF3',
+                        color: '#166534',
+                        border: '1px solid #A7D7B8',
                         whiteSpace: 'nowrap',
                       }}
                     >

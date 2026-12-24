@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Send, UploadCloud, CheckCircle2, Trash2 } from 'lucide-react';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../lib/inputSanitizer';
 
 export default function SendAuditReportForm() {
@@ -9,6 +10,7 @@ export default function SendAuditReportForm() {
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
   const [file, setFile] = useState(null);
+  const [fileKey, setFileKey] = useState(0);
   const [sentToPembina, setSentToPembina] = useState(true);
   const [sentToKepala, setSentToKepala] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -57,6 +59,7 @@ export default function SendAuditReportForm() {
       setTitle('');
       setNotes('');
       setFile(null);
+      setFileKey((k) => k + 1);
       router.refresh();
     } catch (err) {
       setMsg({ type: 'error', text: err.message });
@@ -67,54 +70,118 @@ export default function SendAuditReportForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Kirim File Cetakan Hasil Pengawasan</h2>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>
+    <form onSubmit={handleSubmit} noValidate className="ui-card ui-card-accent-forest" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div>
+        <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 17, fontWeight: 600, color: 'var(--ink)' }}>
+          Kirim File Cetakan Hasil Pengawasan
+        </h2>
+        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--muted)' }}>
+          Lampirkan laporan PDF resmi dan pilih pimpinan tujuan pengiriman.
+        </p>
+      </div>
+
+      {msg.text && (
+        <div
+          style={{
+            padding: '11px 14px',
+            borderRadius: 10,
+            fontSize: 13.5,
+            fontWeight: 600,
+            background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+            color: msg.type === 'error' ? '#991B1B' : '#166534',
+            border: `1.5px solid ${msg.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+          }}
+        >
+          {msg.text}
+        </div>
+      )}
+
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
         Judul Laporan Pengawasan
         <input
           value={title}
           onChange={(e) => setTitle(filterSafeTextInput(e.target.value, (m) => setMsg({ type: 'error', text: m })))}
           required
-          placeholder="Misal: Laporan Hasil Audit Kepatuhan SOP Triwulan I 2026"
-          style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13 }}
+          placeholder="Misal: Laporan Hasil Audit Kepatuhan SOP Triwulan II 2026"
+          style={{ padding: '11px 14px', borderRadius: 10, border: '1.5px solid var(--card-border)', fontSize: 14 }}
         />
       </label>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>
-        Catatan / Ringkasan Aduan & Temuan (Opsional)
+
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+        Catatan / Ringkasan Temuan (Opsional)
         <textarea
           value={notes}
           onChange={(e) => setNotes(filterSafeTextInput(e.target.value, (m) => setMsg({ type: 'error', text: m })))}
           rows={3}
-          placeholder="Ringkasan temuan pengawasan atau rekomendasi tindak lanjut."
-          style={{ padding: 10, borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13 }}
+          placeholder="Ringkasan temuan pengawasan atau rekomendasi tindak lanjut..."
+          style={{ padding: '11px 14px', borderRadius: 10, border: '1.5px solid var(--card-border)', fontSize: 14, lineHeight: 1.55 }}
         />
       </label>
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13, fontWeight: 600 }}>
-        File Cetakan Laporan (Wajib PDF)
-        <input type="file" accept="application/pdf,.pdf" required onChange={(e) => setFile(e.target.files?.[0] || null)} />
-      </label>
-      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 13 }}>
+
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+          File Cetakan Laporan (Wajib PDF)
+        </span>
+        {file ? (
+          <div className="cust-file-chip">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+              <CheckCircle2 size={18} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
+              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {file.name}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setFile(null);
+                setFileKey((k) => k + 1);
+              }}
+              aria-label="Hapus file laporan"
+              style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}
+            >
+              <Trash2 size={15} />
+            </button>
+          </div>
+        ) : (
+          <button
+            type="button"
+            className="cust-dropzone-btn"
+            onClick={() => document.getElementById('pengawas-report-pdf')?.click()}
+          >
+            <span className="cust-dropzone-icon"><UploadCloud size={18} /></span>
+            <span>Pilih File Laporan Pengawasan (PDF)</span>
+          </button>
+        )}
+        <input
+          id="pengawas-report-pdf"
+          key={fileKey}
+          type="file"
+          accept="application/pdf,.pdf"
+          required
+          onChange={(e) => setFile(e.target.files?.[0] || null)}
+          style={{ display: 'none' }}
+        />
+      </div>
+
+      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 13.5, fontWeight: 500, color: 'var(--ink-secondary)' }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-          <input type="checkbox" checked={sentToPembina} onChange={(e) => setSentToPembina(e.target.checked)} />
+          <input type="checkbox" checked={sentToPembina} onChange={(e) => setSentToPembina(e.target.checked)} style={{ accentColor: 'var(--forest-deep)', width: 16, height: 16 }} />
           Kirim ke Ketua Pembina (Ketua STHM)
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
-          <input type="checkbox" checked={sentToKepala} onChange={(e) => setSentToKepala(e.target.checked)} />
+          <input type="checkbox" checked={sentToKepala} onChange={(e) => setSentToKepala(e.target.checked)} style={{ accentColor: 'var(--forest-deep)', width: 16, height: 16 }} />
           Kirim ke Kepala LKBH STHM
         </label>
       </div>
+
       <button
         type="submit"
         disabled={loading}
-        style={{ alignSelf: 'flex-start', padding: '10px 18px', borderRadius: 8, border: 'none', background: '#0f172a', color: '#fff', fontSize: 13, fontWeight: 700, cursor: loading ? 'wait' : 'pointer' }}
+        className="cust-primary-cta"
+        style={{ alignSelf: 'flex-start', cursor: loading ? 'wait' : 'pointer' }}
       >
-        {loading ? 'Mengirim...' : 'Kirim File Laporan Pengawasan'}
+        <Send size={15} /> {loading ? 'Mengirim...' : 'Kirim File Laporan Pengawasan'}
       </button>
-      {msg.text && (
-        <div style={{ padding: '9px 12px', borderRadius: 8, fontSize: 12.5, fontWeight: 600, background: msg.type === 'error' ? '#fee2e2' : '#dcfce7', color: msg.type === 'error' ? '#991b1b' : '#166534', border: `1px solid ${msg.type === 'error' ? '#fecaca' : '#bbf7d0'}` }}>
-          {msg.text}
-        </div>
-      )}
     </form>
   );
 }

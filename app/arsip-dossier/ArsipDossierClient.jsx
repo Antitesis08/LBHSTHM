@@ -259,9 +259,9 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                                 fontWeight: 600,
                                 padding: '3px 9px',
                                 borderRadius: 6,
-                                background: '#EDF5F0',
-                                color: '#0F2A24',
-                                border: '1px solid #9CC5AE',
+                                background: '#ECFDF3',
+                                color: '#166534',
+                                border: '1px solid #A7D7B8',
                                 fontVariantNumeric: 'tabular-nums',
                               }}
                             >
@@ -421,113 +421,154 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                       <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
                         {selected.title}
                       </h2>
-                      <div style={{ marginTop: 10 }}>
-                        <ZipDownloadButton
-                          href={`/api/cases/${selected.id}/dossier/download`}
-                          defaultFileName={`Dossier_${(selected.dossierNumber && selected.dossierNumber !== '-' ? selected.dossierNumber : selected.code || selected.id).replace(/[^a-zA-Z0-9._-]/g, '_')}.zip`}
-                          label="Unduh Seluruh Paket Dossier (ZIP)"
-                        />
-                      </div>
                     </div>
                   </div>
 
                   {/* Drawer Body */}
-                  <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                    {/* 4-Item Metadata Grid */}
+                  <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {/* Baris Atas: Label + Tombol Unduh ZIP di Kanan Atas */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                        Informasi Arsip Dossier
+                      </span>
+                      <ZipDownloadButton
+                        href={`/api/cases/${selected.id}/dossier/download`}
+                        defaultFileName={`Dossier_${(selected.dossierNumber && selected.dossierNumber !== '-' ? selected.dossierNumber : selected.code || selected.id).replace(/[^a-zA-Z0-9._-]/g, '_')}.zip`}
+                        label="Unduh Paket Dossier (ZIP)"
+                      />
+                    </div>
+
+                    {/* 1. Kartu Sorotan Utama 2x2 (Kode Anonim, Bidang Hukum, Petugas, Tanggal Arsip) */}
                     <div
                       style={{
+                        background: 'var(--paper)',
+                        border: '1.5px solid var(--card-border)',
+                        borderLeft: '4px solid var(--forest-deep)',
+                        borderRadius: 12,
+                        padding: '16px 18px',
+                        boxShadow: 'var(--card-shadow)',
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                        gap: 12,
+                        gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+                        gap: 16,
                       }}
                     >
-                      <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                          <ShieldCheck size={14} /> Kode Anonim
-                        </div>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14 }}>
-                          {selected.anonymizedCode}
-                        </div>
-                      </div>
-
-                      <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                          <Scale size={14} /> Bidang Hukum
-                        </div>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14 }}>
-                          {selected.lawField}
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                        <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                          <ShieldCheck size={16} />
+                        </span>
+                        <div>
+                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Kode Anonim</div>
+                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.3 }}>
+                            {selected.anonymizedCode}
+                          </div>
                         </div>
                       </div>
 
-                      <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                          <UserCheck size={14} /> Petugas Penanggung Jawab
-                        </div>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14 }}>
-                          {selected.consultantName}
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                        <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                          <Scale size={16} />
+                        </span>
+                        <div>
+                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Bidang Hukum</div>
+                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.3 }}>
+                            {selected.lawField}
+                          </div>
                         </div>
                       </div>
 
-                      <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                          <Calendar size={14} /> Tanggal Diarsipkan
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                        <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                          <UserCheck size={16} />
+                        </span>
+                        <div>
+                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Petugas Penanggung Jawab</div>
+                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.35 }}>
+                            {selected.consultantName}
+                          </div>
                         </div>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
-                          {formatTanggal(selected.archivedAt)}
+                      </div>
+
+                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                        <span className="cust-kpi-icon" style={{ width: 34, height: 34 }}>
+                          <Calendar size={16} />
+                        </span>
+                        <div>
+                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Tanggal Diarsipkan</div>
+                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                            {formatTanggal(selected.archivedAt)}
+                          </div>
                         </div>
                       </div>
                     </div>
 
-                    {/* Ringkasan Riset & Policy Brief LPPM */}
+                    {/* 2. Ringkasan Riset & Policy Brief LPPM */}
                     {(selected.policyBriefTitle || selected.researchSummary || selected.policyBriefDraft) && (
                       <div
                         style={{
-                          padding: '16px 18px',
+                          background: 'var(--paper)',
+                          border: '1.5px solid var(--card-border)',
+                          borderLeft: '4px solid #15803D',
                           borderRadius: 12,
-                          background: '#EDF5F0',
-                          border: '1px solid #B8D4C4',
-                          borderLeft: '4px solid var(--forest-deep)',
+                          padding: '15px 18px',
+                          boxShadow: 'var(--card-shadow)',
                           display: 'flex',
                           flexDirection: 'column',
                           gap: 8,
                         }}
                       >
-                        <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--forest-deep)', display: 'flex', alignItems: 'center', gap: 8 }}>
-                          <ShieldCheck size={17} /> Ringkasan Riset &amp; Policy Brief LPPM
+                        <div style={{ fontSize: 12, fontWeight: 600, color: '#166534', display: 'flex', alignItems: 'center', gap: 6 }}>
+                          <ShieldCheck size={14} /> Ringkasan Riset &amp; Policy Brief LPPM
                         </div>
                         {selected.policyBriefTitle && (
-                          <div style={{ fontSize: 13.5, color: 'var(--ink)' }}>
-                            <strong>Judul Kajian:</strong> {selected.policyBriefTitle}
+                          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.4 }}>
+                            {selected.policyBriefTitle}
                           </div>
                         )}
                         {selected.researchSummary && (
                           <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                            <strong>Ringkasan Anonim:</strong> {selected.researchSummary}
+                            {selected.researchSummary}
                           </div>
                         )}
                         {selected.policyBriefDraft && (
-                          <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                            <strong>Draf Policy Brief / Catatan Anonimisasi:</strong> {selected.policyBriefDraft}
+                          <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6, paddingTop: 6, borderTop: '1px solid var(--line)' }}>
+                            <strong style={{ color: 'var(--ink-secondary)' }}>Catatan / Draf:</strong> {selected.policyBriefDraft}
                           </div>
                         )}
                       </div>
                     )}
 
-                    {/* Ringkasan Penyelesaian Perkara */}
+                    {/* 3. Ringkasan Penyelesaian Perkara */}
                     {selected.closingNotes && (
-                      <div style={{ padding: '16px 18px', borderRadius: 12, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                        <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>
+                      <div
+                        style={{
+                          background: 'var(--paper)',
+                          border: '1.5px solid var(--card-border)',
+                          borderLeft: '4px solid #C59A3B',
+                          borderRadius: 12,
+                          padding: '15px 18px',
+                          boxShadow: 'var(--card-shadow)',
+                        }}
+                      >
+                        <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)', marginBottom: 4 }}>
                           Ringkasan Penyelesaian Perkara
                         </div>
-                        <div style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
+                        <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)', lineHeight: 1.65 }}>
                           {selected.closingNotes}
                         </div>
                       </div>
                     )}
 
-                    {/* Berkas di Dalam Dossier */}
-                    <div>
-                      <h3 style={{ margin: '0 0 12px', fontFamily: 'Poppins, sans-serif', fontSize: 15.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    {/* 4. Berkas di Dalam Dossier */}
+                    <div
+                      style={{
+                        background: 'var(--paper)',
+                        border: '1.5px solid var(--card-border)',
+                        borderRadius: 12,
+                        padding: '16px 18px',
+                        boxShadow: 'var(--card-shadow)',
+                      }}
+                    >
+                      <h3 style={{ margin: '0 0 12px', fontFamily: 'Poppins, sans-serif', fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>
                         Berkas di Dalam Dossier ({selected.documents.length})
                       </h3>
                       <DossierFilesFilterPanel caseId={selected.id} documents={selected.documents} />

@@ -3,6 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Send,
   Eye,
@@ -13,6 +14,11 @@ import {
   ShieldCheck,
   Archive,
   ClipboardList,
+  History,
+  UploadCloud,
+  Trash2,
+  FileText,
+  ArrowUpRight,
 } from 'lucide-react';
 import FileActionButtons from '../../../src/components/FileActionButtons';
 import FilePreviewModal from '../../../src/components/FilePreviewModal';
@@ -22,6 +28,8 @@ import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../../lib/fileL
 
 export default function PenasihatClient({ initialOpinions = [], recipients = [] }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+  const [activeTab, setActiveTab] = useState('COMPOSE');
   const [opinions, setOpinions] = useState(initialOpinions);
   const [title, setTitle] = useState('');
   const [notes, setNotes] = useState('');
@@ -79,6 +87,13 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
   const closeLocalPreview = () => {
     if (previewBlob?.url) URL.revokeObjectURL(previewBlob.url);
     setPreviewBlob(null);
+  };
+
+  const clearSelectedFile = () => {
+    setFile(null);
+    setFileBaseName('');
+    setFileExt('.pdf');
+    setFileKey((k) => k + 1);
   };
 
   const handleFileChange = (e) => {
@@ -155,10 +170,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
       setTitle('');
       setNotes('');
       setSelectedIds([]);
-      setFile(null);
-      setFileBaseName('');
-      setFileExt('.pdf');
-      setFileKey((k) => k + 1);
+      clearSelectedFile();
       setMsg({ type: 'success', text: data.message });
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       router.refresh();
@@ -169,330 +181,460 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
     }
   };
 
+  const shortcuts = [
+    {
+      href: '/pengawas/dashboard',
+      title: 'Audit Pengawasan',
+      desc: 'Pantau statistik penanganan perkara, keuangan, dan kepatuhan.',
+      icon: ShieldCheck,
+    },
+    {
+      href: '/pengawas/kepatuhan',
+      title: 'Kepatuhan SOP',
+      desc: 'Periksa kesesuaian tahapan administrasi dan SOP setiap perkara.',
+      icon: ClipboardList,
+    },
+    {
+      href: '/arsip-dossier',
+      title: 'Arsip Dossier',
+      desc: 'Tinjau dan unduh arsip Dossier perkara yang telah selesai.',
+      icon: Archive,
+    },
+  ];
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          Dewan Penasihat · LKBH Sekolah Tinggi Hukum Militer
-        </span>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 6px', letterSpacing: '-0.02em' }}>
-          Masukan, Nasihat &amp; Pemantauan LKBH STHM
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
-          Akses pemantauan kinerja LKBH STHM serta penyampaian masukan dan nasihat kepada pejabat maupun petugas LKBH.
-        </p>
-      </div>
-
-      {/* Pintasan Pemantauan seperti Dewan Pengawas */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
-        <Link href="/pengawas/dashboard" className="ui-card-interactive" style={{ textDecoration: 'none', background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 16, color: 'var(--ink)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: 'var(--olive-deep)', marginBottom: 4 }}>
-            <ShieldCheck size={18} strokeWidth={1.75} color="var(--olive)" /> Audit Pengawasan
-          </div>
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Pantau statistik penanganan perkara, keuangan, dan kepatuhan.</div>
-        </Link>
-        <Link href="/pengawas/kepatuhan" className="ui-card-interactive" style={{ textDecoration: 'none', background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 16, color: 'var(--ink)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: 'var(--olive-deep)', marginBottom: 4 }}>
-            <ClipboardList size={18} strokeWidth={1.75} color="var(--olive)" /> Kepatuhan SOP
-          </div>
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Periksa kesesuaian tahapan administrasi dan SOP setiap perkara.</div>
-        </Link>
-        <Link href="/arsip-dossier" className="ui-card-interactive" style={{ textDecoration: 'none', background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 16, color: 'var(--ink)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: 'var(--olive-deep)', marginBottom: 4 }}>
-            <Archive size={18} strokeWidth={1.75} color="var(--olive)" /> Arsip Dossier
-          </div>
-          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Tinjau dan unduh arsip Dossier perkara yang telah selesai.</div>
-        </Link>
-      </div>
-
-      {/* Formulir Kirim Masukan & Nasihat */}
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        style={{
-          background: '#fff',
-          border: '1.5px solid #cbd5e1',
-          borderRadius: 12,
-          padding: 24,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 16,
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
-          <MessageSquarePlus size={20} color="#0f766e" /> Kirim Masukan &amp; Nasihat ke Pejabat / Petugas LKBH
+    <div className="cust-page">
+      {/* Header Bar */}
+      <div className="cust-header-row">
+        <div>
+          <p className="cust-eyebrow">Dewan Penasihat · LKBH Sekolah Tinggi Hukum Militer</p>
+          <h1 className="cust-title">Masukan, Nasihat &amp; Pemantauan</h1>
+          <p className="cust-subtitle">
+            Sampaikan arahan strategis serta dokumen Legal Opinion kepada pejabat maupun petugas LKBH STHM.
+          </p>
         </div>
+        <span className="cust-case-code" style={{ fontSize: 13 }}>
+          {opinions.length} Masukan Terkirim
+        </span>
+      </div>
 
-        {msg.text && (
-          <div
-            style={{
-              padding: '12px 14px',
-              borderRadius: 8,
-              fontSize: 14,
-              fontWeight: 600,
-              background: msg.type === 'error' ? '#fee2e2' : '#dcfce7',
-              border: `1px solid ${msg.type === 'error' ? '#f87171' : '#86efac'}`,
-              color: msg.type === 'error' ? '#991b1b' : '#166534',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            {msg.type === 'success' && <CheckCircle2 size={17} />}
-            <span>{msg.text}</span>
-          </div>
-        )}
-
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14.5, fontWeight: 700, color: '#0f172a' }}>
-          Judul / Perihal Masukan &amp; Nasihat
-          <span style={{ fontSize: 12.5, fontWeight: 500, color: '#64748b' }}>
-            Contoh: <strong>Masukan Penanganan Perkara &amp; Evaluasi Prosedur</strong>
-          </span>
-          <input
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="Judul atau perihal masukan"
-            style={{ padding: '11px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 14.5 }}
-          />
-        </label>
-
-        {/* Pilih Penerima (Semua Role LKBH kecuali Klien & Ketua STHM) */}
-        <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 10, padding: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 10 }}>
-            <strong style={{ fontSize: 14.5, color: '#0f172a' }}>
-              Penerima Masukan &amp; Nasihat ({selectedIds.length} / {recipients.length} dipilih — seluruh peran internal kecuali Klien &amp; Ketua STHM)
-            </strong>
-            <button
-              type="button"
-              onClick={toggleAll}
+      {/* 3 Compact Shortcut Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+        {shortcuts.map((item) => {
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="ui-card ui-card-interactive-lift"
               style={{
-                display: 'inline-flex', alignItems: 'center', gap: 6,
-                padding: '6px 12px', borderRadius: 6, border: '1px solid #cbd5e1',
-                background: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', color: '#0f172a',
+                padding: '16px 18px',
+                textDecoration: 'none',
+                color: 'var(--ink)',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 12,
+                borderLeft: '3.5px solid var(--forest-deep)',
               }}
             >
-              {allSelected ? <CheckSquare size={15} /> : <Square size={15} />}
-              {allSelected ? 'Hapus Semua' : 'Pilih Semua Pejabat/Petugas'}
-            </button>
-          </div>
+              <span className="cust-kpi-icon" style={{ width: 38, height: 38 }}>
+                <Icon size={18} strokeWidth={1.8} />
+              </span>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
+                  <strong style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>{item.title}</strong>
+                  <ArrowUpRight size={15} color="var(--muted)" />
+                </div>
+                <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.45 }}>
+                  {item.desc}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
 
-          {/* Pintasan Pilih Per Jabatan */}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-            {availableRoles.map((r) => {
-              const roleIds = recipients.filter((u) => u.role === r.role).map((u) => u.id);
-              const allIn = roleIds.length > 0 && roleIds.every((id) => selectedIds.includes(id));
-              return (
-                <button
-                  key={r.role}
-                  type="button"
-                  onClick={() => toggleRoleGroup(r.role)}
-                  style={{
-                    padding: '5px 10px',
-                    borderRadius: 999,
-                    border: `1.5px solid ${allIn ? '#0f766e' : '#cbd5e1'}`,
-                    background: allIn ? '#f0fdfa' : '#fff',
-                    color: allIn ? '#0f766e' : '#334155',
-                    fontSize: 12.5,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  {allIn ? '✓ ' : '+ '} {r.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ marginBottom: 10 }}>
-            <select
-              value={roleFilter}
-              onChange={(e) => setRoleFilter(e.target.value)}
-              style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13.5, background: '#fff' }}
+      {/* Sliding Pill Tabs (Forest Cream) */}
+      <div className="cust-tabs-bar" style={{ marginBottom: 0, alignSelf: 'flex-start' }} role="tablist" aria-label="Tab Dewan Penasihat">
+        {[
+          { key: 'COMPOSE', label: 'Kirim Masukan & Nasihat', icon: MessageSquarePlus },
+          { key: 'HISTORY', label: `Riwayat Terkirim (${opinions.length})`, icon: History },
+        ].map((tab) => {
+          const active = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveTab(tab.key)}
+              className={`cust-tab-btn${active ? ' is-active' : ''}`}
             >
-              <option value="ALL">Tampilkan Semua Peran ({recipients.length})</option>
-              {availableRoles.map((r) => (
-                <option key={r.role} value={r.role}>
-                  Filter: {r.label}
-                </option>
-              ))}
-            </select>
-          </div>
+              {active && (
+                <motion.span
+                  layoutId="penasihat-active-tab"
+                  className="cust-tab-pill-bg"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 420, damping: 32 }
+                  }
+                />
+              )}
+              <tab.icon size={15} />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
 
-          <div style={{ maxHeight: 230, overflowY: 'auto', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: 8 }}>
-            {filteredRecipients.map((u) => {
-              const checked = selectedIds.includes(u.id);
-              return (
-                <label
-                  key={u.id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 10,
-                    padding: '9px 12px',
-                    borderRadius: 8,
-                    border: `1.5px solid ${checked ? '#16a34a' : '#e2e8f0'}`,
-                    background: checked ? '#f0fdf4' : '#fff',
-                    cursor: 'pointer',
-                    fontSize: 14,
-                  }}
-                >
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => toggleUser(u.id)}
-                    style={{ width: 17, height: 17 }}
-                  />
-                  <div>
-                    <div style={{ fontWeight: 700, color: '#0f172a' }}>{u.name}</div>
-                    <div style={{ fontSize: 12, color: '#0369a1', fontWeight: 600 }}>{u.roleLabel}</div>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-        </div>
-
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14.5, fontWeight: 700, color: '#0f172a' }}>
-          Isi Masukan &amp; Nasihat Hukum
-          <textarea
-            rows={4}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Tuliskan masukan, arahan, atau nasihat hukum untuk pejabat/petugas yang dipilih..."
-            style={{ padding: 12, borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 14.5, lineHeight: 1.5 }}
-          />
-        </label>
-
-        <div style={{ padding: 16, borderRadius: 10, background: '#f8fafc', border: '1px dashed #cbd5e1', display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <label style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
-            Lampiran Dokumen PDF Pendukung / Legal Opinion (Opsional, maks. {MAX_DOCUMENT_SIZE_MB} MB)
-          </label>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <input key={fileKey} type="file" accept="application/pdf,.pdf" onChange={handleFileChange} style={{ fontSize: 14 }} />
-            {file && (
-              <button
-                type="button"
-                onClick={openLocalPreview}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '8px 14px',
-                  borderRadius: 6,
-                  border: '1px solid #bfdbfe',
-                  background: '#eff6ff',
-                  color: '#1d4ed8',
-                  fontSize: 13.5,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                <Eye size={15} /> Preview PDF
-              </button>
-            )}
-          </div>
-          {file && (
-            <UploadFileNameInput
-              baseName={fileBaseName}
-              ext={fileExt}
-              disabled={loading}
-              onChange={setFileBaseName}
-              label="Nama File sebelum diunggah"
-            />
+      {/* TAB 1: 2-Column Compose Form */}
+      {activeTab === 'COMPOSE' && (
+        <form onSubmit={handleSubmit} noValidate className="ui-card" style={{ padding: 24 }}>
+          {msg.text && (
+            <div
+              style={{
+                padding: '12px 14px',
+                borderRadius: 10,
+                marginBottom: 18,
+                fontSize: 13.5,
+                fontWeight: 600,
+                background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+                border: `1.5px solid ${msg.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+                color: msg.type === 'error' ? '#991B1B' : '#166534',
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+              }}
+            >
+              {msg.type === 'success' && <CheckCircle2 size={17} />}
+              <span>{msg.text}</span>
+            </div>
           )}
-        </div>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{
-            alignSelf: 'flex-start',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '12px 20px',
-            borderRadius: 8,
-            border: 'none',
-            background: '#0f766e',
-            color: '#fff',
-            fontSize: 15,
-            fontWeight: 700,
-            cursor: loading ? 'wait' : 'pointer',
-          }}
-        >
-          <Send size={17} /> {loading ? 'Mengirim...' : `Kirim Masukan & Nasihat (${selectedIds.length} Penerima)`}
-        </button>
-      </form>
+          <div className="ui-penasihat-form-grid">
+            {/* Left Column: Title, Notes, PDF Attachment */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div>
+                <label htmlFor="penasihat-title" style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>
+                  Judul / Perihal Masukan &amp; Nasihat <span style={{ color: '#DC2626' }}>*</span>
+                </label>
+                <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>
+                  Contoh: <strong>Masukan Penanganan Perkara &amp; Evaluasi Prosedur</strong>
+                </span>
+                <input
+                  id="penasihat-title"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder="Tuliskan judul atau perihal masukan"
+                  style={{
+                    width: '100%',
+                    padding: '11px 14px',
+                    borderRadius: 10,
+                    border: '1.5px solid var(--card-border)',
+                    fontSize: 14,
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
 
-      {/* Riwayat Masukan & Nasihat Terkirim */}
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-        <div style={{ padding: '14px 18px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 800, fontSize: 16 }}>
-          Riwayat Masukan &amp; Nasihat Terkirim ({opinions.length})
-        </div>
-        <div style={{ overflowX: 'auto' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
-            <thead>
-              <tr style={{ background: '#fafafa', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#475569' }}>
-                <th style={{ padding: '12px 14px' }}>Perihal &amp; Isi Masukan</th>
-                <th style={{ padding: '12px 14px' }}>Penerima</th>
-                <th style={{ padding: '12px 14px' }}>Tanggal Kirim</th>
-                <th style={{ padding: '12px 14px', textAlign: 'right' }}>Lampiran PDF</th>
-              </tr>
-            </thead>
-            <tbody>
-              {opinions.length === 0 ? (
-                <tr>
-                  <td colSpan="4" style={{ padding: 28, textAlign: 'center', color: '#64748b' }}>
-                    Belum ada masukan atau nasihat yang dikirimkan.
-                  </td>
-                </tr>
-              ) : (
-                opinions.map((op) => (
-                  <tr key={op.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                    <td style={{ padding: '12px 14px' }}>
-                      <div style={{ fontWeight: 700, color: '#0f172a' }}>{op.title}</div>
-                      {op.notes && <div style={{ fontSize: 13.5, color: '#334155', marginTop: 4, whiteSpace: 'pre-wrap' }}>{op.notes}</div>}
-                    </td>
-                    <td style={{ padding: '12px 14px' }}>
-                      {(op.targetedRecipients || []).length > 0 ? (
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                          {op.targetedRecipients.map((tr) => (
-                            <span
-                              key={tr.id}
-                              style={{ padding: '3px 8px', borderRadius: 999, background: '#f0fdfa', border: '1px solid #99f6e4', color: '#0f766e', fontSize: 12, fontWeight: 700 }}
-                            >
-                              {tr.name} — {tr.roleLabel}
-                            </span>
-                          ))}
-                        </div>
-                      ) : (
-                        <span style={{ padding: '3px 9px', borderRadius: 999, background: '#fef3c7', color: '#92400e', fontSize: 12, fontWeight: 700 }}>
-                          Ketua / Kepala LKBH STHM
+              <div>
+                <label htmlFor="penasihat-notes" style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+                  Isi Masukan &amp; Nasihat Hukum
+                </label>
+                <textarea
+                  id="penasihat-notes"
+                  rows={5}
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Tuliskan masukan, arahan, atau nasihat hukum untuk pejabat/petugas yang dipilih..."
+                  style={{
+                    width: '100%',
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    border: '1.5px solid var(--card-border)',
+                    fontSize: 14,
+                    lineHeight: 1.6,
+                    resize: 'vertical',
+                    boxSizing: 'border-box',
+                  }}
+                />
+              </div>
+
+              {/* PDF Dropzone */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  Lampiran Dokumen PDF (Opsional · Maks. {MAX_DOCUMENT_SIZE_MB} MB)
+                </span>
+                {file ? (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <div className="cust-file-chip">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                        <CheckCircle2 size={18} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
+                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {file.name}
                         </span>
-                      )}
-                    </td>
-                    <td style={{ padding: '12px 14px', color: '#64748b', fontSize: 13, whiteSpace: 'nowrap' }}>
-                      {new Date(op.createdAt).toLocaleString('id-ID')}
-                    </td>
-                    <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                      {op.fileUrl ? (
-                        <FileActionButtons
-                          fileUrl={op.fileUrl}
-                          fileName={op.fileName || 'Lampiran_Penasihat.pdf'}
-                          previewLabel="Preview"
-                          downloadLabel="Unduh"
-                        />
-                      ) : (
-                        <span style={{ fontSize: 12.5, color: '#94a3b8' }}>Tanpa PDF</span>
-                      )}
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                        <button type="button" onClick={openLocalPreview} className="portal-back-btn" style={{ padding: '5px 9px', fontSize: 12 }}>
+                          <Eye size={13} /> Preview
+                        </button>
+                        <button type="button" onClick={clearSelectedFile} aria-label="Hapus lampiran" style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}>
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
+                    </div>
+                    <UploadFileNameInput
+                      baseName={fileBaseName}
+                      ext={fileExt}
+                      disabled={loading}
+                      onChange={setFileBaseName}
+                      label="Nama File sebelum diunggah"
+                    />
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="cust-dropzone-btn"
+                    onClick={() => document.getElementById('penasihat-pdf-input')?.click()}
+                  >
+                    <span className="cust-dropzone-icon">
+                      <UploadCloud size={18} />
+                    </span>
+                    <span>Pilih Lampiran Dokumen PDF</span>
+                    <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--muted)' }}>
+                      Format .pdf · Maks. {MAX_DOCUMENT_SIZE_MB} MB
+                    </span>
+                  </button>
+                )}
+                <input
+                  id="penasihat-pdf-input"
+                  key={fileKey}
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={handleFileChange}
+                  style={{ display: 'none' }}
+                />
+              </div>
+
+              <div style={{ paddingTop: 4 }}>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="cust-primary-cta"
+                  style={{ cursor: loading ? 'wait' : 'pointer' }}
+                >
+                  <Send size={16} /> {loading ? 'Mengirim...' : `Kirim Masukan (${selectedIds.length} Penerima)`}
+                </button>
+              </div>
+            </div>
+
+            {/* Right Column: Recipient Picker */}
+            <aside
+              style={{
+                background: 'var(--surface-subtle)',
+                border: '1.5px solid var(--card-border)',
+                borderRadius: 12,
+                padding: 16,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+              }}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                <div>
+                  <strong style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', display: 'block' }}>
+                    Penerima Masukan &amp; Nasihat
+                  </strong>
+                  <span style={{ fontSize: 12, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                    {selectedIds.length} dari {recipients.length} pejabat/petugas dipilih
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleAll}
+                  className="ui-filter-toggle"
+                  style={{ height: 34, padding: '0 10px', fontSize: 12 }}
+                >
+                  {allSelected ? <CheckSquare size={14} /> : <Square size={14} />}
+                  {allSelected ? 'Hapus Semua' : 'Pilih Semua'}
+                </button>
+              </div>
+
+              {/* Quick Select by Role */}
+              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                {availableRoles.map((r) => {
+                  const roleIds = recipients.filter((u) => u.role === r.role).map((u) => u.id);
+                  const allIn = roleIds.length > 0 && roleIds.every((id) => selectedIds.includes(id));
+                  return (
+                    <button
+                      key={r.role}
+                      type="button"
+                      onClick={() => toggleRoleGroup(r.role)}
+                      style={{
+                        padding: '4px 10px',
+                        borderRadius: 999,
+                        border: `1px solid ${allIn ? 'var(--forest-deep)' : 'var(--card-border)'}`,
+                        background: allIn ? 'var(--forest-deep)' : 'var(--paper)',
+                        color: allIn ? 'var(--cream-text)' : 'var(--ink-secondary)',
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {allIn ? '✓ ' : '+ '} {r.label}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <select
+                aria-label="Filter peran penerima"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
+                className="ui-filter-select"
+                style={{ width: '100%', maxWidth: '100%' }}
+              >
+                <option value="ALL">Tampilkan Semua Peran ({recipients.length})</option>
+                {availableRoles.map((r) => (
+                  <option key={r.role} value={r.role}>
+                    Filter: {r.label}
+                  </option>
+                ))}
+              </select>
+
+              <div style={{ maxHeight: 300, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8, paddingRight: 2 }}>
+                {filteredRecipients.map((u) => {
+                  const checked = selectedIds.includes(u.id);
+                  return (
+                    <label
+                      key={u.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: '9px 12px',
+                        borderRadius: 9,
+                        border: `1.5px solid ${checked ? '#A7D7B8' : 'var(--line)'}`,
+                        background: checked ? '#ECFDF3' : 'var(--paper)',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleUser(u.id)}
+                        style={{ width: 16, height: 16, accentColor: 'var(--forest-deep)' }}
+                      />
+                      <div style={{ minWidth: 0 }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{u.name}</div>
+                        <div style={{ fontSize: 11.5, color: 'var(--forest-surface)', fontWeight: 500 }}>{u.roleLabel}</div>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            </aside>
+          </div>
+        </form>
+      )}
+
+      {/* TAB 2: Numbered History Table */}
+      {activeTab === 'HISTORY' && (
+        <div className="ui-table-card">
+          <div className="ui-table-wrap">
+            <table className="ui-table">
+              <thead>
+                <tr>
+                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th style={{ minWidth: 280 }}>Perihal &amp; Isi Masukan</th>
+                  <th style={{ minWidth: 220 }}>Penerima</th>
+                  <th style={{ minWidth: 160 }}>Tanggal Kirim</th>
+                  <th style={{ textAlign: 'center', minWidth: 165 }}>Lampiran PDF</th>
+                </tr>
+              </thead>
+              <tbody>
+                {opinions.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                      <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+                      Belum ada masukan atau nasihat yang dikirimkan.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : (
+                  opinions.map((op, idx) => (
+                    <tr key={op.id}>
+                      <td className="ui-table-num">{idx + 1}</td>
+                      <td style={{ maxWidth: 420 }}>
+                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14 }}>{op.title}</div>
+                        {op.notes && (
+                          <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 4, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                            {op.notes}
+                          </div>
+                        )}
+                      </td>
+                      <td>
+                        {(op.targetedRecipients || []).length > 0 ? (
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 5 }}>
+                            {op.targetedRecipients.map((tr) => (
+                              <span
+                                key={tr.id}
+                                style={{
+                                  padding: '3px 9px',
+                                  borderRadius: 6,
+                                  background: '#EDF5F0',
+                                  border: '1px solid #B8D4C4',
+                                  color: '#0F2A24',
+                                  fontSize: 11.5,
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {tr.name} · {tr.roleLabel}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span
+                            style={{
+                              padding: '3px 9px',
+                              borderRadius: 6,
+                              background: '#FDF8EC',
+                              border: '1px solid #E5D2A3',
+                              color: '#7A5312',
+                              fontSize: 11.5,
+                              fontWeight: 600,
+                            }}
+                          >
+                            Ketua / Kepala LKBH STHM
+                          </span>
+                        )}
+                      </td>
+                      <td style={{ color: 'var(--muted)', fontSize: 12.5, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                        {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
+                          new Date(op.createdAt)
+                        )}
+                      </td>
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        {op.fileUrl ? (
+                          <FileActionButtons
+                            fileUrl={op.fileUrl}
+                            fileName={op.fileName || 'Lampiran_Penasihat.pdf'}
+                            previewLabel="Preview"
+                            downloadLabel="Unduh"
+                            variant="green"
+                          />
+                        ) : (
+                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Tanpa PDF</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
       <FilePreviewModal
         open={Boolean(previewBlob)}
