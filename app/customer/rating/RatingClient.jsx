@@ -1,11 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import { Star, CheckCircle2 } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Star, CheckCircle2, MessageSquareHeart } from 'lucide-react';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import { showToast } from '../../../src/components/GlobalToast';
 
+const RATING_SCALE = [
+  { value: 1, label: 'Sangat Kurang' },
+  { value: 2, label: 'Kurang' },
+  { value: 3, label: 'Cukup' },
+  { value: 4, label: 'Puas' },
+  { value: 5, label: 'Sangat Puas' },
+];
+
 export default function RatingClient({ initialCases }) {
+  const shouldReduceMotion = useReducedMotion();
   const [cases, setCases] = useState(initialCases || []);
   const unratedCases = cases.filter((c) => !c.rating);
   const [selectedCaseId, setSelectedCaseId] = useState(unratedCases[0]?.id || '');
@@ -52,41 +62,74 @@ export default function RatingClient({ initialCases }) {
   }
 
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: '16px 0 64px' }}>
-      <PageBreadcrumbs
-        items={[
-          { label: 'Kasus Saya', href: '/customer/dashboard' },
-          { label: 'Rating Kepuasan' },
-        ]}
-        backHref="/customer/dashboard"
-      />
+    <div className="cust-page" style={{ maxWidth: 920, paddingBottom: 48 }}>
+      <div>
+        <PageBreadcrumbs
+          items={[
+            { label: 'Kasus Saya', href: '/customer/dashboard' },
+            { label: 'Rating Kepuasan' },
+          ]}
+          backHref="/customer/dashboard"
+        />
 
-      <div style={{ marginBottom: 20 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#15803d', background: '#f0fdf4', padding: '4px 10px', borderRadius: 6 }}>
-          Evaluasi Mutu Pelayanan LKBH STHM
-        </span>
-        <h1 style={{ fontSize: 22, fontWeight: 800, margin: '6px 0 4px', fontFamily: 'Space Grotesk' }}>
-          Rating Kepuasan Layanan Klien
-        </h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-          Penilaian hanya dapat diberikan setelah seluruh proses perkara selesai.
-        </p>
+        <div className="cust-header-row" style={{ marginTop: 8 }}>
+          <div>
+            <p className="cust-eyebrow">Evaluasi Layanan</p>
+            <h1 className="cust-title">Rating Kepuasan Layanan</h1>
+            <p className="cust-subtitle">
+              Masukan Anda membantu LKBH STHM meningkatkan kualitas pendampingan hukum.
+            </p>
+          </div>
+        </div>
       </div>
 
       {cases.length === 0 ? (
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 32, textAlign: 'center', color: '#64748b', fontSize: 13 }}>
-          Belum ada perkara yang selesai seluruh prosesnya untuk dinilai.
+        <div
+          className="ui-card"
+          style={{
+            padding: '48px 24px',
+            textAlign: 'center',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 10,
+          }}
+        >
+          <div className="cust-kpi-icon" style={{ width: 48, height: 48 }}>
+            <MessageSquareHeart size={22} />
+          </div>
+          <h2 style={{ margin: '4px 0 0', fontSize: 17, fontWeight: 600, color: 'var(--ink)' }}>
+            Belum Ada Perkara yang Selesai
+          </h2>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', maxWidth: 420, lineHeight: 1.6 }}>
+            Penilaian dapat diberikan setelah seluruh tahapan perkara Anda dinyatakan selesai oleh LKBH STHM.
+          </p>
         </div>
       ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 18 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
           {/* Form hanya tampil jika masih ada perkara selesai yang belum dinilai */}
           {unratedCases.length > 0 && (
-            <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20 }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Pilih Perkara Selesai</label>
+            <form onSubmit={handleSubmit} className="ui-card ui-card-accent-gold">
+              <h2 style={{ margin: '0 0 18px', fontSize: 18, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+                Beri Penilaian Perkara Selesai
+              </h2>
+
+              <label style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+                Pilih Perkara
+              </label>
               <select
                 value={selectedCaseId || unratedCases[0]?.id || ''}
                 onChange={(e) => handleSelect(e.target.value)}
-                style={{ width: '100%', padding: '9px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, background: '#fff', marginBottom: 16 }}
+                style={{
+                  width: '100%',
+                  padding: '11px 14px',
+                  borderRadius: 10,
+                  border: '1.5px solid var(--card-border)',
+                  fontSize: 14,
+                  background: '#fff',
+                  color: 'var(--ink)',
+                  marginBottom: 20,
+                }}
               >
                 {unratedCases.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -95,63 +138,130 @@ export default function RatingClient({ initialCases }) {
                 ))}
               </select>
 
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 8 }}>Tingkat Kepuasan</label>
-              <div style={{ display: 'flex', gap: 8, marginBottom: 16 }}>
-                {[1, 2, 3, 4, 5].map((n) => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => setStars(n)}
-                    style={{
-                      background: n <= stars ? '#fef3c7' : '#f8fafc',
-                      border: `1px solid ${n <= stars ? '#f59e0b' : '#cbd5e1'}`,
-                      borderRadius: 8,
-                      padding: '8px 12px',
-                      cursor: 'pointer',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                      fontWeight: 700,
-                      color: n <= stars ? '#b45309' : '#64748b',
-                    }}
-                  >
-                    <Star size={16} fill={n <= stars ? '#f59e0b' : 'none'} color={n <= stars ? '#f59e0b' : '#94a3b8'} />
-                    {n}
-                  </button>
-                ))}
+              <label style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 10 }}>
+                Seberapa puas Anda dengan layanan kami?
+              </label>
+              <div className="cust-star-grid">
+                {RATING_SCALE.map((item) => {
+                  const isFilled = item.value <= stars;
+                  const isSelected = item.value === stars;
+                  return (
+                    <motion.button
+                      key={item.value}
+                      type="button"
+                      whileTap={shouldReduceMotion ? undefined : { scale: 0.96 }}
+                      onClick={() => setStars(item.value)}
+                      className={`cust-star-btn ${isSelected ? 'is-selected' : ''}`}
+                      aria-pressed={isSelected}
+                    >
+                      <Star
+                        size={22}
+                        fill={isFilled ? '#D8A93A' : 'none'}
+                        color={isFilled ? '#B4831D' : '#9E907F'}
+                      />
+                      <span style={{ fontSize: 16, fontWeight: 700, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+                        {item.value}
+                      </span>
+                      <span style={{ fontSize: 11.5, fontWeight: 600, color: isSelected ? 'var(--forest-deep)' : 'var(--muted)', textAlign: 'center' }}>
+                        {item.label}
+                      </span>
+                    </motion.button>
+                  );
+                })}
               </div>
 
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 700, marginBottom: 6 }}>Ulasan / Saran Perbaikan (Opsional)</label>
+              <label style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+                Ulasan atau Saran (Opsional)
+              </label>
               <textarea
                 rows={4}
                 value={comment}
                 onChange={(e) => setComment(e.target.value)}
-                placeholder="Tuliskan pengalaman, apresiasi, atau saran Anda terhadap pelayanan LKBH STHM..."
-                style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box', marginBottom: 14 }}
+                placeholder="Ceritakan pengalaman atau saran Anda untuk peningkatan layanan LKBH STHM..."
+                style={{
+                  width: '100%',
+                  padding: '12px 14px',
+                  borderRadius: 10,
+                  border: '1.5px solid var(--card-border)',
+                  fontSize: 14,
+                  lineHeight: 1.6,
+                  boxSizing: 'border-box',
+                  marginBottom: 18,
+                  background: '#fff',
+                  color: 'var(--ink)',
+                }}
               />
 
-              <button type="submit" disabled={saving} className="button primary">
+              <button type="submit" disabled={saving} className="cust-primary-cta" style={{ cursor: saving ? 'wait' : 'pointer' }}>
                 {saving ? 'Menyimpan...' : 'Kirim Penilaian'}
               </button>
             </form>
           )}
 
-          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 18 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 700 }}>Riwayat Penilaian Anda</h3>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="ui-card">
+            <h3 style={{ margin: '0 0 16px', fontSize: 16, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+              Riwayat Penilaian Anda
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {cases.map((c) => (
-                <div key={c.id} style={{ padding: 12, borderRadius: 8, border: '1px solid #f1f5f9', background: '#f8fafc', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <div>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{c.code} — {c.title}</div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>Petugas: {c.petugasName}</div>
-                    {c.comment && <div style={{ fontSize: 12.5, color: '#334155', marginTop: 4 }}>&ldquo;{c.comment}&rdquo;</div>}
+                <div
+                  key={c.id}
+                  style={{
+                    padding: '16px 18px',
+                    borderRadius: 12,
+                    border: '1.5px solid var(--line)',
+                    background: 'var(--surface-subtle)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 14,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div style={{ minWidth: 0, flex: '1 1 260px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+                      <span className="cust-case-code" style={{ fontSize: 12 }}>{c.code}</span>
+                      <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>{c.title}</span>
+                    </div>
+                    <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Petugas: {c.petugasName}</div>
+                    {c.comment && (
+                      <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', margin: '8px 0 0', lineHeight: 1.5 }}>
+                        &ldquo;{c.comment}&rdquo;
+                      </p>
+                    )}
                   </div>
                   {c.rating > 0 ? (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#dcfce7', color: '#166534' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        padding: '6px 12px',
+                        borderRadius: 999,
+                        background: '#EDF5F0',
+                        color: 'var(--forest-deep)',
+                        border: '1px solid #B8D4C4',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
                       <CheckCircle2 size={14} /> {c.rating} / 5 Bintang
                     </span>
                   ) : (
-                    <span style={{ fontSize: 11.5, color: '#94a3b8' }}>Belum dinilai</span>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: '5px 10px',
+                        borderRadius: 999,
+                        background: '#FDF8EC',
+                        color: '#7A5312',
+                        border: '1px solid #D8C28A',
+                      }}
+                    >
+                      Menunggu Penilaian
+                    </span>
                   )}
                 </div>
               ))}

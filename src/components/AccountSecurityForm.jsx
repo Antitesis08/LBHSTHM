@@ -138,12 +138,12 @@ export default function AccountSecurityForm({ user }) {
   };
 
   return (
-    <div style={{ marginTop: 32 }}>
-      <h2 style={{ fontSize: 20, fontWeight: 700, marginBottom: 16 }}>Keamanan Akun</h2>
-      
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* UBAH EMAIL SECTION */}
-      <div style={{ background: '#fff', borderRadius: 12, padding: 20, border: '1px solid #e5e7eb', marginBottom: 24 }}>
-        <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Ubah Email</h3>
+      <div className="ui-card">
+        <h3 style={{ fontSize: 17, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)', margin: '0 0 14px' }}>
+          Ubah Alamat Email
+        </h3>
         
         {isGoogleNoPassword && (
           <div style={{ display: 'flex', gap: 12, padding: 16, background: '#fef3c7', color: '#92400e', borderRadius: 8, marginBottom: 16 }}>
@@ -186,15 +186,22 @@ export default function AccountSecurityForm({ user }) {
             </>
           )}
 
-          <button type="submit" disabled={emailLoading} style={{ padding: '10px 16px', background: 'var(--primary, #3b4a2e)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 500, cursor: emailLoading ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>
+          <button
+            type="submit"
+            disabled={emailLoading}
+            className="cust-primary-cta"
+            style={{ height: 40, padding: '0 18px', cursor: emailLoading ? 'wait' : 'pointer', alignSelf: 'flex-start' }}
+          >
             {emailLoading ? 'Menyimpan...' : 'Simpan Email'}
           </button>
         </form>
       </div>
 
       {/* UBAH PASSWORD SECTION */}
-      <div style={{ background: '#fff', borderRadius: 12, padding: 20, border: '1px solid #e5e7eb' }}>
-        <h3 style={{ fontSize: 16, fontWeight: 600, marginBottom: 12 }}>Ubah Password</h3>
+      <div className="ui-card">
+        <h3 style={{ fontSize: 17, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)', margin: '0 0 14px' }}>
+          Ubah Kata Sandi
+        </h3>
         
         {isGoogleNoPassword ? (
           <p style={{ fontSize: 14, color: '#657068', margin: 0 }}>Akun ini login via Google, tidak memiliki password terpisah.</p>
@@ -220,8 +227,13 @@ export default function AccountSecurityForm({ user }) {
                 <input type="password" value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
               </label>
 
-              <button type="submit" disabled={passwordLoading} style={{ padding: '10px 16px', background: 'var(--primary, #3b4a2e)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 500, cursor: passwordLoading ? 'wait' : 'pointer', alignSelf: 'flex-start' }}>
-                {passwordLoading ? 'Menyimpan...' : 'Simpan Password'}
+              <button
+                type="submit"
+                disabled={passwordLoading}
+                className="cust-primary-cta"
+                style={{ height: 40, padding: '0 18px', cursor: passwordLoading ? 'wait' : 'pointer', alignSelf: 'flex-start' }}
+              >
+                {passwordLoading ? 'Menyimpan...' : 'Simpan Kata Sandi'}
               </button>
             </form>
           </>

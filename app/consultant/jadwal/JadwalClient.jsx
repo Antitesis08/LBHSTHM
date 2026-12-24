@@ -227,7 +227,7 @@ export default function JadwalClient({ initialSchedules, initialIsAvailable }) {
                               display: 'inline-flex', alignItems: 'center', gap: 6,
                               padding: '6px 12px', borderRadius: 6, border: '1px solid #d1d5db',
                               background: '#fff', color: '#374151', fontSize: 13, fontWeight: 500,
-                              textDecoration: 'none', transition: 'all 0.2s', cursor: 'pointer'
+                              textDecoration: 'none', transition: 'background-color 150ms ease, border-color 150ms ease', cursor: 'pointer'
                             }}
                           >
                             <Eye size={14} /> Lihat Detail

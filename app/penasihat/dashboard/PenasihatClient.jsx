@@ -172,36 +172,36 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <div>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Dewan Penasihat — LKBH Sekolah Tinggi Hukum Militer
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          Dewan Penasihat · LKBH Sekolah Tinggi Hukum Militer
         </span>
-        <h1 style={{ fontSize: 24, fontWeight: 800, color: '#0f172a', margin: '4px 0 6px' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 6px', letterSpacing: '-0.02em' }}>
           Masukan, Nasihat &amp; Pemantauan LKBH STHM
         </h1>
-        <p style={{ margin: 0, fontSize: 14.5, color: '#475569', lineHeight: 1.5 }}>
-          Anda memiliki akses pemantauan menyeluruh terhadap kinerja LKBH STHM serta dapat memberikan masukan dan nasihat kepada seluruh pejabat maupun petugas LKBH (kecuali Klien dan Ketua STHM / Pembina).
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
+          Akses pemantauan kinerja LKBH STHM serta penyampaian masukan dan nasihat kepada pejabat maupun petugas LKBH.
         </p>
       </div>
 
       {/* Pintasan Pemantauan seperti Dewan Pengawas */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-        <Link href="/pengawas/dashboard" style={{ textDecoration: 'none', background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 12, padding: 16, color: '#0f172a' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15, color: '#1e40af', marginBottom: 4 }}>
-            <ShieldCheck size={18} /> Audit Pengawasan
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16 }}>
+        <Link href="/pengawas/dashboard" className="ui-card-interactive" style={{ textDecoration: 'none', background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 16, color: 'var(--ink)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: 'var(--olive-deep)', marginBottom: 4 }}>
+            <ShieldCheck size={18} strokeWidth={1.75} color="var(--olive)" /> Audit Pengawasan
           </div>
-          <div style={{ fontSize: 13, color: '#64748b' }}>Pantau statistik penanganan perkara, keuangan, dan kepatuhan.</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Pantau statistik penanganan perkara, keuangan, dan kepatuhan.</div>
         </Link>
-        <Link href="/pengawas/kepatuhan" style={{ textDecoration: 'none', background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 12, padding: 16, color: '#0f172a' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15, color: '#047857', marginBottom: 4 }}>
-            <ClipboardList size={18} /> Kepatuhan SOP
+        <Link href="/pengawas/kepatuhan" className="ui-card-interactive" style={{ textDecoration: 'none', background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 16, color: 'var(--ink)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: 'var(--olive-deep)', marginBottom: 4 }}>
+            <ClipboardList size={18} strokeWidth={1.75} color="var(--olive)" /> Kepatuhan SOP
           </div>
-          <div style={{ fontSize: 13, color: '#64748b' }}>Periksa kesesuaian tahapan administrasi dan SOP setiap perkara.</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Periksa kesesuaian tahapan administrasi dan SOP setiap perkara.</div>
         </Link>
-        <Link href="/arsip-dossier" style={{ textDecoration: 'none', background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 12, padding: 16, color: '#0f172a' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 800, fontSize: 15, color: '#0f766e', marginBottom: 4 }}>
-            <Archive size={18} /> Arsip Dossier
+        <Link href="/arsip-dossier" className="ui-card-interactive" style={{ textDecoration: 'none', background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 16, color: 'var(--ink)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600, fontSize: 15, color: 'var(--olive-deep)', marginBottom: 4 }}>
+            <Archive size={18} strokeWidth={1.75} color="var(--olive)" /> Arsip Dossier
           </div>
-          <div style={{ fontSize: 13, color: '#64748b' }}>Tinjau dan unduh arsip Dossier perkara yang telah selesai.</div>
+          <div style={{ fontSize: 13, color: 'var(--muted)' }}>Tinjau dan unduh arsip Dossier perkara yang telah selesai.</div>
         </Link>
       </div>
 

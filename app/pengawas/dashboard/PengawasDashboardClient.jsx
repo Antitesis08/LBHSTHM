@@ -148,24 +148,24 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
       {/* Header Banner */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #1c1917 0%, #292524 100%)',
+          background: 'var(--olive-deep)',
+          borderBottom: '3px solid var(--gold)',
           color: '#fff',
           borderRadius: 12,
           padding: '24px 28px',
           marginBottom: 24,
-          boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <ShieldCheck size={22} color="#fbbf24" />
-          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#fbbf24' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <ShieldCheck size={18} strokeWidth={1.75} color="var(--gold-soft)" />
+          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold-soft)' }}>
             Dewan Pengawas LKBH STHM
           </span>
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px', fontFamily: 'Space Grotesk' }}>
-          Portal Pengawasan & Audit Integritas
+        <h1 style={{ fontSize: 24, fontWeight: 600, margin: '0 0 8px', fontFamily: 'Space Grotesk, sans-serif', letterSpacing: '-0.02em' }}>
+          Portal Pengawasan &amp; Audit Integritas
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#d6d3d1', maxWidth: 700, lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: 14, color: '#cbd5cd', maxWidth: 700, lineHeight: 1.6 }}>
           Supervisi kepatuhan SOP AD/ART LKBH STHM, jaminan bantuan hukum cuma-cuma (zero fee), dan monitoring tri dharma perguruan tinggi bersama LPPM STHM.
         </p>
       </div>
@@ -216,24 +216,24 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
               metrics.paralegalAssistedCases,
               metrics.archivedCases,
             ],
-            colors: ['#2563eb', '#0d9488', '#16a34a', '#d97706', '#7c3aed'],
+            colors: ['#5a7690', '#3b4a2e', '#6d8b66', '#c99d2b', '#22352b'],
           },
           {
             title: 'Skor Kepatuhan (%)',
             type: 'doughnut',
             labels: ['Patuh SOP (%)', 'Belum Patuh (%)'],
             values: [metrics.sopCompliancePct, Math.max(0, 100 - metrics.sopCompliancePct)],
-            colors: ['#16a34a', '#fecaca'],
+            colors: ['#3b4a2e', '#e2e6df'],
           },
         ]}
         highlights={[
-          { label: 'Skor SOP', value: `${metrics.sopCompliancePct}%`, accent: '#16a34a' },
-          { label: 'Total Perkara', value: metrics.totalCases, accent: '#0f172a' },
-          { label: 'Arsip Dossier', value: metrics.archivedCases, accent: '#7c3aed' },
+          { label: 'Skor SOP', value: `${metrics.sopCompliancePct}%`, accent: '#3b4a2e' },
+          { label: 'Total Perkara', value: metrics.totalCases, accent: '#1e2923' },
+          { label: 'Arsip Dossier', value: metrics.archivedCases, accent: '#22352b' },
           {
             label: 'Kepuasan Klien',
             value: metrics.ratingCount > 0 ? `${metrics.averageRating}/5 (${metrics.ratingCount})` : 'Belum ada',
-            accent: '#d97706',
+            accent: '#854d0e',
           },
         ]}
       />
@@ -268,7 +268,7 @@ export default function PengawasDashboardClient({ metrics, cases, ratings = [] }
                   borderRadius: 10,
                   padding: 14,
                   cursor: 'pointer',
-                  transition: 'all 0.15s ease',
+                  transition: 'background-color 150ms ease, border-color 150ms ease',
                 }}
               >
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>

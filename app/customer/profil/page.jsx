@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { Mail, Phone, ShieldCheck } from 'lucide-react';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
 import AccountSecurityForm from '../../../src/components/AccountSecurityForm';
@@ -8,35 +9,117 @@ export default async function CustomerProfilePage() {
   if (error) redirect('/unauthorized');
 
   const dbUser = await prisma.user.findUnique({
-    where: { id: user.id }
+    where: { id: user.id },
   });
 
   if (!dbUser) redirect('/login');
 
+  const initials = (dbUser.name || 'K')
+    .split(' ')
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
+
   return (
-    <div style={{ maxWidth: 900, margin: '0 auto' }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Profil Akun</h1>
-      <p style={{ color: '#657068', marginBottom: 24 }}>Kelola informasi pribadi dan keamanan akun Anda.</p>
-      
-      <div style={{ background: '#fff', borderRadius: 12, padding: 20, border: '1px solid #e5e7eb' }}>
-        <h2 style={{ fontSize: 18, fontWeight: 600, marginBottom: 16 }}>Informasi Pribadi</h2>
-        <div style={{ display: 'grid', gap: 16 }}>
-          <div>
-            <div style={{ fontSize: 13, color: '#657068', marginBottom: 4 }}>Nama Lengkap</div>
-            <div style={{ fontWeight: 500 }}>{dbUser.name}</div>
-          </div>
-          <div>
-            <div style={{ fontSize: 13, color: '#657068', marginBottom: 4 }}>Alamat Email</div>
-            <div style={{ fontWeight: 500 }}>{dbUser.email}</div>
-          </div>
-          <div>
-            <div style={{ fontSize: 13, color: '#657068', marginBottom: 4 }}>Nomor Telepon</div>
-            <div style={{ fontWeight: 500 }}>{dbUser.phone || '-'}</div>
-          </div>
+    <div className="cust-page" style={{ maxWidth: 1040, paddingBottom: 48 }}>
+      <div className="cust-header-row">
+        <div>
+          <p className="cust-eyebrow">Pengaturan Akun</p>
+          <h1 className="cust-title">Profil &amp; Keamanan Akun</h1>
+          <p className="cust-subtitle">
+            Periksa data identitas Anda dan kelola email atau kata sandi untuk keamanan akun.
+          </p>
         </div>
       </div>
 
-      <AccountSecurityForm user={dbUser} />
+      <div className="cust-profile-grid">
+        {/* Identity Summary Card */}
+        <aside className="ui-card ui-card-accent-forest" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+            <div
+              style={{
+                width: 56,
+                height: 56,
+                borderRadius: 14,
+                background: 'var(--forest-deep)',
+                color: 'var(--gold-cream)',
+                display: 'grid',
+                placeItems: 'center',
+                fontFamily: 'Poppins, sans-serif',
+                fontSize: 20,
+                fontWeight: 700,
+                flexShrink: 0,
+              }}
+            >
+              {initials}
+            </div>
+            <div style={{ minWidth: 0 }}>
+              <h2
+                style={{
+                  margin: 0,
+                  fontSize: 18,
+                  fontWeight: 600,
+                  fontFamily: 'Poppins, sans-serif',
+                  color: 'var(--ink)',
+                  wordBreak: 'break-word',
+                }}
+              >
+                {dbUser.name}
+              </h2>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  marginTop: 6,
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  background: '#EDF5F0',
+                  border: '1px solid #B8D4C4',
+                  color: 'var(--forest-deep)',
+                  fontSize: 12,
+                  fontWeight: 600,
+                }}
+              >
+                <ShieldCheck size={13} /> Pemohon Bantuan Hukum
+              </span>
+            </div>
+          </div>
+
+          <div
+            style={{
+              borderTop: '1px solid var(--line)',
+              paddingTop: 16,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 14,
+            }}
+          >
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Mail size={13} /> Alamat Email
+              </div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)', wordBreak: 'break-word' }}>
+                {dbUser.email}
+              </div>
+            </div>
+
+            <div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                <Phone size={13} /> Nomor Telepon
+              </div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)' }}>
+                {dbUser.phone || 'Belum diisi'}
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        {/* Security Forms */}
+        <AccountSecurityForm user={dbUser} />
+      </div>
     </div>
   );
 }

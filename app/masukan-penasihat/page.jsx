@@ -37,14 +37,14 @@ export default async function MasukanPenasihatPage() {
 
   return (
     <div style={{ maxWidth: 1050, margin: '0 auto', paddingBottom: 48 }}>
-      <div style={{ marginBottom: 20 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#0f766e', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Arahan &amp; Masukan Dewan Penasihat — {ROLE_LABELS[user.role] || user.role}
+      <div style={{ marginBottom: 24 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          Arahan &amp; masukan Dewan Penasihat · {ROLE_LABELS[user.role] || user.role}
         </span>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '4px 0 6px', color: '#0f172a' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 6px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
           Masukan &amp; Nasihat Penasihat LKBH
         </h1>
-        <p style={{ margin: 0, fontSize: 14.5, color: '#475569' }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
           Daftar masukan, arahan, dan dokumen pendukung resmi yang disampaikan oleh Dewan Penasihat LKBH STHM kepada Anda.
         </p>
       </div>

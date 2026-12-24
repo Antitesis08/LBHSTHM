@@ -99,13 +99,13 @@ export default function DossierClient({ cases }) {
       />
 
       <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Verifikasi Akhir, Anonimisasi Dossier &amp; LPPM STHM
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          SOP-06 · Verifikasi akhir, anonimisasi dossier &amp; LPPM STHM
         </span>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0f172a', margin: '4px 0 8px' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
           Verifikasi Akhir &amp; Buku Induk Dossier
         </h1>
-        <p style={{ margin: 0, fontSize: 14, color: '#64748b' }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
           Periksa ringkasan akhir Petugas serta hasil anonimisasi dokumen dari Divisi Klinik Hukum. Jika sudah sesuai, berikan ACC dan Nomor Dossier untuk menyelesaikan perkara, pengarsipan Dossier, dan pencatatan LPPM STHM.
         </p>
       </div>

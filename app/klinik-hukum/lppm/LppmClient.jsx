@@ -201,13 +201,13 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
   return (
     <div style={{ maxWidth: 980, margin: '0 auto', padding: '16px 0 64px' }}>
       <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#0f766e', background: '#f0fdfa', padding: '4px 10px', borderRadius: 6 }}>
-          SOP-KH-07 · Anonimisasi Berkas Kasus
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          SOP-KH-07 · Anonimisasi berkas kasus &amp; LPPM STHM
         </span>
-        <h1 style={{ fontSize: 28, fontWeight: 800, margin: '8px 0 6px', fontFamily: 'Space Grotesk' }}>
+        <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 6px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
           Anonimisasi Berkas Kasus
         </h1>
-        <p style={{ margin: 0, fontSize: 15.5, color: '#475569', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
           {!selectedCase
             ? 'Pilih perkara untuk mengunduh berkas, menyamarkan identitas klien, mengunggah dokumen anonimisasi, dan mengirimkannya ke Sekretaris.'
             : 'Unduh berkas perkara, unggah kembali dokumen hasil anonimisasi, lalu kirim ke Sekretaris untuk verifikasi akhir.'}

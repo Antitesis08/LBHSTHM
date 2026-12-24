@@ -70,14 +70,14 @@ export default function NeracaClient({ records }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--olive, #3b4a2e)', background: '#f5f7f2', padding: '4px 10px', borderRadius: 6 }}>
-            Lampiran (F) Format AD/ART
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+            Lampiran F · Format AD/ART
           </span>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '6px 0 2px', fontFamily: 'Space Grotesk' }}>
-            Buku Kas Umum & Neraca LKBH STHM
+          <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
+            Buku Kas Umum &amp; Neraca LKBH STHM
           </h1>
-          <p style={{ margin: 0, color: '#657068', fontSize: 13 }}>
-            Laporan pertanggungjawaban keuangan berkala untuk Ketua LKBH dan Dewan Pengawas.
+          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
+            Laporan pertanggungjawaban keuangan berkala untuk Kepala LKBH dan Dewan Pengawas.
           </p>
         </div>
 

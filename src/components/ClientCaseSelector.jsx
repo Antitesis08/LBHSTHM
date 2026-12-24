@@ -16,8 +16,8 @@ export default function ClientCaseSelector({
   renderCaseMeta,
   title = 'Daftar Klien & Perkara',
   emptyText = 'Belum ada perkara.',
-  accentColor = '#16a34a',
-  accentBg = '#f0fdf4',
+  accentColor = '#3b4a2e',
+  accentBg = '#eef3ec',
   large = false,
 }) {
   const [search, setSearch] = useState('');
@@ -79,12 +79,13 @@ export default function ClientCaseSelector({
   return (
     <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: large ? 24 : 18 }}>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: large ? 16 : 12, gap: 10, flexWrap: 'wrap' }}>
-        <h3 style={{ margin: 0, fontSize: large ? 19 : 15, fontWeight: 700, color: '#0f172a' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
+        <h3 style={{ margin: 0, fontFamily: 'Space Grotesk, sans-serif', fontSize: large ? 18 : 16, fontWeight: 600, color: 'var(--ink)' }}>
           {title} ({groupedClients.length} Klien)
         </h3>
         {totalPendingClients > 0 && (
-          <span style={{ fontSize: large ? 13.5 : 11, fontWeight: 800, padding: large ? '5px 12px' : '3px 9px', borderRadius: 999, background: '#dc2626', color: '#fff' }}>
+          <span className="portal-action-pill">
+            <span className="portal-action-pill-dot" aria-hidden="true" />
             {totalPendingClients} Klien Perlu Aksi
           </span>
         )}
@@ -215,11 +216,12 @@ export default function ClientCaseSelector({
                   </div>
 
                   {client.pendingCount > 0 ? (
-                    <span style={{ fontSize: large ? 13 : 10.5, fontWeight: 800, padding: large ? '5px 12px' : '3px 8px', borderRadius: 999, background: '#dc2626', color: '#fff', flexShrink: 0 }}>
+                    <span className="portal-action-pill" style={{ flexShrink: 0 }}>
+                      <span className="portal-action-pill-dot" aria-hidden="true" />
                       {client.pendingCount} Perlu Aksi
                     </span>
                   ) : (
-                    <span style={{ fontSize: large ? 13 : 10.5, fontWeight: 700, padding: large ? '5px 12px' : '3px 8px', borderRadius: 999, background: '#dcfce7', color: '#166534', flexShrink: 0 }}>
+                    <span style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 6, background: '#f5f9f4', color: 'var(--olive-deep)', border: '1px solid #c6dfc4', flexShrink: 0 }}>
                       Selesai
                     </span>
                   )}

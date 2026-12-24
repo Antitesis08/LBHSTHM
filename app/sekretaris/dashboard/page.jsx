@@ -35,14 +35,14 @@ export default async function SekretarisDashboardPage() {
     <div>
       {/* Title */}
       <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          SOP-01: Prosedur Pendaftaran Perkara & Tata Kelola Administrasi
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          SOP-01 · Prosedur pendaftaran perkara &amp; tata kelola administrasi
         </span>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0f172a', margin: '4px 0 8px' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
           Buku Induk Registrasi Perkara LKBH STHM
         </h1>
-        <p style={{ margin: 0, fontSize: 14, color: '#64748b' }}>
-          Pencatatan resmi nomor agenda permohonan bantuan hukum masuk dan validasi kelengkapan berkas sebelum diteruskan ke Kepala LKBH untuk tahapan Gelar Kasus.
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+          Pencatatan nomor agenda permohonan bantuan hukum masuk dan validasi kelengkapan berkas sebelum diteruskan ke Kepala LKBH untuk tahapan Gelar Kasus.
         </p>
       </div>
 
@@ -55,52 +55,52 @@ export default async function SekretarisDashboardPage() {
             type: 'bar',
             labels: ['Validasi Awal', 'Tervalidasi', 'Penanganan', 'Verifikasi Akhir', 'Dossier'],
             values: [pendingScreening, verifiedScreening, activeCases, pendingVerification, archivedCount],
-            colors: ['#f59e0b', '#3b82f6', '#0ea5e9', '#c2410c', '#16a34a'],
+            colors: ['#c99d2b', '#5a7690', '#3b4a2e', '#a35d4b', '#22352b'],
           },
           {
             title: 'Status Arsip Dossier',
             type: 'doughnut',
             labels: ['Sudah Dossier', 'Belum Dossier'],
             values: [archivedCount, Math.max(0, totalRegistered - archivedCount)],
-            colors: ['#16a34a', '#e2e8f0'],
+            colors: ['#3b4a2e', '#e2e6df'],
           },
         ]}
         highlights={[
-          { label: 'Total Registrasi', value: totalRegistered, accent: '#0f172a' },
-          { label: 'Validasi Awal', value: pendingScreening, accent: '#b45309', href: '/sekretaris/gelar-kasus' },
-          { label: 'Verifikasi Akhir', value: pendingVerification, accent: '#c2410c', href: '/sekretaris/dossier' },
+          { label: 'Total Registrasi', value: totalRegistered, accent: '#1e2923' },
+          { label: 'Validasi Awal', value: pendingScreening, accent: '#854d0e', href: '/sekretaris/gelar-kasus' },
+          { label: 'Verifikasi Akhir', value: pendingVerification, accent: '#991b1b', href: '/sekretaris/dossier' },
         ]}
       />
 
       {/* Table Buku Induk */}
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-        <div style={{ padding: '18px 24px', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid var(--line)', overflow: 'hidden' }}>
+        <div style={{ padding: '20px 24px', borderBottom: '1px solid var(--line)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
           <div>
-            <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+            <h3 style={{ margin: 0, fontFamily: 'Space Grotesk, sans-serif', fontSize: 16, fontWeight: 600, color: 'var(--ink)' }}>
               Daftar Nomor Registrasi Perkara Masuk
             </h3>
-            <span style={{ fontSize: 12, color: '#64748b' }}>Urutan kronologis pendaftaran pemohon bantuan hukum</span>
+            <span style={{ fontSize: 13, color: 'var(--muted)' }}>Urutan kronologis pendaftaran pemohon bantuan hukum</span>
           </div>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Link
               href="/sekretaris/dossier"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
-                background: '#c2410c', color: '#fff', padding: '8px 14px',
-                borderRadius: 6, fontSize: 13, fontWeight: 600, textDecoration: 'none'
+                background: 'var(--surface-subtle)', color: 'var(--ink)', border: '1px solid var(--line-strong)', padding: '8px 14px',
+                borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: 'none'
               }}
             >
-              Verifikasi Akhir &amp; Dossier ({pendingVerification}) <ArrowUpRight size={15} />
+              Verifikasi Akhir &amp; Dossier ({pendingVerification}) <ArrowUpRight size={15} strokeWidth={1.75} />
             </Link>
             <Link
               href="/sekretaris/gelar-kasus"
               style={{
                 display: 'inline-flex', alignItems: 'center', gap: 6,
-                background: '#16a34a', color: '#fff', padding: '8px 14px',
-                borderRadius: 6, fontSize: 13, fontWeight: 600, textDecoration: 'none'
+                background: 'var(--olive-deep)', color: '#fff', padding: '8px 14px',
+                borderRadius: 8, fontSize: 13, fontWeight: 600, textDecoration: 'none'
               }}
             >
-              Validasi Berkas Masuk ({pendingScreening}) <ArrowUpRight size={15} />
+              Validasi Berkas Masuk ({pendingScreening}) <ArrowUpRight size={15} strokeWidth={1.75} />
             </Link>
           </div>
         </div>

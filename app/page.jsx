@@ -186,11 +186,11 @@ export default function Home() {
           <img
             src="/img/logo_LKBH-removebg-preview.png"
             alt="Logo LKBH STHM"
-            style={{ width: 52, height: 52, objectFit: 'contain', flexShrink: 0 }}
+            style={{ width: 44, height: 44, objectFit: 'contain', flexShrink: 0 }}
           />
           <span>
-            <strong>LBH STHM</strong>
-            <small>RUANG KERJA HUKUM</small>
+            <strong>LKBH STHM</strong>
+            <small>Sekolah Tinggi Hukum Militer</small>
           </span>
         </a>
         <nav className={mobileOpen ? 'mobile-open' : ''}>
@@ -203,7 +203,7 @@ export default function Home() {
         </nav>
         <div className="public-actions">
           <button
-            className="button secondary"
+            className="public-login-link"
             onClick={() => {
               setMode('login');
               setAuthOpen(true);
@@ -218,7 +218,7 @@ export default function Home() {
               setAuthOpen(true);
             }}
           >
-            Ajukan Bantuan Hukum <ArrowUpRight size={15} />
+            Ajukan Bantuan Hukum <ArrowUpRight size={16} strokeWidth={1.75} />
           </button>
         </div>
         <button
@@ -226,7 +226,7 @@ export default function Home() {
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="Buka menu"
         >
-          {mobileOpen ? <X size={21} /> : <Menu size={21} />}
+          {mobileOpen ? <X size={20} strokeWidth={1.75} /> : <Menu size={20} strokeWidth={1.75} />}
         </button>
       </header>
 
@@ -290,7 +290,7 @@ export default function Home() {
         <div className="vision-mission-grid">
           <div className="vision-card">
             <span className="vm-badge">
-              <Compass size={14} /> VISI LKBH STHM
+              <Compass size={14} strokeWidth={1.75} /> Visi LKBH STHM
             </span>
             <h3>Arah &amp; Tujuan Pengabdian</h3>
             <p>{landing.visionText}</p>
@@ -298,7 +298,7 @@ export default function Home() {
 
           <div className="mission-card">
             <span className="vm-badge">
-              <Target size={14} /> MISI LKBH STHM
+              <Target size={14} strokeWidth={1.75} /> Misi LKBH STHM
             </span>
             <ul className="mission-list">
               {missionList.map((mission, idx) => (
@@ -315,8 +315,8 @@ export default function Home() {
       <section className="public-section services-section" id="layanan">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">LAYANAN KAMI</p>
-            <h2>Temukan bantuan yang Anda perlukan.</h2>
+            <p className="eyebrow">Layanan kami</p>
+            <h2>Temukan bantuan hukum yang Anda perlukan</h2>
           </div>
           <span>01 — 06</span>
         </div>
@@ -464,11 +464,11 @@ export default function Home() {
             <img
               src="/img/logo_LKBH-removebg-preview.png"
               alt="Logo LKBH STHM"
-              style={{ width: 52, height: 52, objectFit: 'contain', flexShrink: 0 }}
+              style={{ width: 44, height: 44, objectFit: 'contain', flexShrink: 0 }}
             />
             <span>
-              <strong>LBH STHM</strong>
-              <small>RUANG KERJA HUKUM</small>
+              <strong>LKBH STHM</strong>
+              <small>Sekolah Tinggi Hukum Militer</small>
             </span>
           </a>
           <p>
@@ -478,13 +478,13 @@ export default function Home() {
           </p>
         </div>
         <div>
-          <p className="eyebrow">HUBUNGI KAMI</p>
+          <p className="eyebrow">Hubungi kami</p>
           <strong>{landing.contactEmail}</strong>
           <br />
           <strong>{landing.contactPhone}</strong>
         </div>
         <div>
-          <p className="eyebrow">TAUTAN</p>
+          <p className="eyebrow">Tautan</p>
           <a href="#visi-misi">Visi &amp; Misi</a>
           <a href="#layanan">Layanan</a>
           <a href="#petugas">Profil Petugas</a>
@@ -502,11 +502,11 @@ export default function Home() {
           >
             <div className="modal-head">
               <div>
-                <p className="eyebrow">AKSES RUANG KERJA</p>
+                <p className="eyebrow">Akses portal LKBH</p>
                 <h2>{mode === 'register' ? 'Daftar akun' : 'Masuk ke portal'}</h2>
               </div>
               <button type="button" className="icon-button" onClick={() => setAuthOpen(false)}>
-                <X size={19} />
+                <X size={18} strokeWidth={1.75} />
               </button>
             </div>
             {mode === 'register' && (
@@ -566,9 +566,12 @@ export default function Home() {
               className="button secondary full google-button"
               onClick={handleGoogleLogin}
             >
-              <span className="google-logo" aria-hidden="true">
-                G
-              </span>
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z" />
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.1A12 12 0 0 0 12 24z" />
+                <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.1z" />
+                <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.1c.95-2.85 3.6-4.96 6.72-4.96z" />
+              </svg>
               {mode === 'register' ? 'Daftar dengan Google' : 'Masuk dengan Google'}
             </button>
             <p className="auth-switch">

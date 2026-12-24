@@ -5,18 +5,18 @@ import Link from 'next/link';
 import { ArrowLeft, ChevronDown, ChevronRight, Search, User, FolderOpen, ArrowRight } from 'lucide-react';
 
 const STATUS_META = {
-  DIAJUKAN: { label: 'Diajukan', bg: '#fef3c7', color: '#92400e' },
-  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#fee2e2', color: '#991b1b' },
-  DIVERIFIKASI: { label: 'Diverifikasi', bg: '#dbeafe', color: '#1e40af' },
-  DITUGASKAN: { label: 'Ditugaskan', bg: '#e0e7ff', color: '#3730a3' },
-  PROSES: { label: 'Proses', bg: '#eff6ff', color: '#1d4ed8' },
-  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#fff7ed', color: '#c2410c' },
-  SELESAI: { label: 'Selesai', bg: '#dcfce7', color: '#166534' },
-  DITOLAK: { label: 'Ditolak', bg: '#fee2e2', color: '#991b1b' },
+  DIAJUKAN: { label: 'Diajukan', bg: '#fdfbf3', color: '#854d0e', border: '#ead9a2' },
+  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#fef2f2', color: '#991b1b', border: '#fca5a5' },
+  DIVERIFIKASI: { label: 'Diverifikasi', bg: '#f0f6fc', color: '#1e3a5f', border: '#c5daf0' },
+  DITUGASKAN: { label: 'Ditugaskan', bg: '#f0f6fc', color: '#1e3a5f', border: '#c5daf0' },
+  PROSES: { label: 'Proses', bg: '#f0f6fc', color: '#1e3a5f', border: '#c5daf0' },
+  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#fdfbf3', color: '#854d0e', border: '#ead9a2' },
+  SELESAI: { label: 'Selesai', bg: '#f5f9f4', color: '#22352b', border: '#c6dfc4' },
+  DITOLAK: { label: 'Ditolak', bg: '#fef2f2', color: '#991b1b', border: '#fca5a5' },
 };
 
 function getStatusBadge(status) {
-  return STATUS_META[status] || { label: status || '-', bg: '#f1f5f9', color: '#475569' };
+  return STATUS_META[status] || { label: status || '-', bg: '#f8fafc', color: '#475569', border: '#e2e6df' };
 }
 
 function getUserName(item) {
@@ -327,33 +327,25 @@ export default function GroupedCaseAccordion({
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
           {needsAction && (
-            <span
-              style={{
-                fontSize: 12.5,
-                fontWeight: 800,
-                padding: '4px 10px',
-                borderRadius: 999,
-                background: '#dc2626',
-                color: '#fff',
-                whiteSpace: 'nowrap',
-              }}
-            >
+            <span className="portal-action-pill">
+              <span className="portal-action-pill-dot" aria-hidden="true" />
               Perlu Aksi
             </span>
           )}
           {renderRightSummary && (
-            <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
               {renderRightSummary(item)}
             </span>
           )}
           <span
             style={{
-              fontSize: 13,
-              fontWeight: 700,
-              padding: '4px 11px',
-              borderRadius: 999,
+              fontSize: 12,
+              fontWeight: 600,
+              padding: '4px 10px',
+              borderRadius: 6,
               background: badge.bg,
               color: badge.color,
+              border: `1px solid ${badge.border}`,
               whiteSpace: 'nowrap',
             }}
           >
@@ -500,29 +492,33 @@ export default function GroupedCaseAccordion({
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    {isOpen ? <ChevronDown size={20} color="#334155" /> : <ChevronRight size={20} color="#64748b" />}
+                    {isOpen ? (
+                      <ChevronDown size={18} strokeWidth={1.75} color="var(--ink-secondary)" />
+                    ) : (
+                      <ChevronRight size={18} strokeWidth={1.75} color="var(--muted)" />
+                    )}
                     <div
                       style={{
                         width: 36,
                         height: 36,
                         borderRadius: '50%',
-                        background: '#e0e7ff',
-                        color: '#3730a3',
+                        background: '#eef3ec',
+                        color: 'var(--olive-deep)',
                         display: 'grid',
                         placeItems: 'center',
-                        fontSize: 13.5,
-                        fontWeight: 800,
+                        fontSize: 13,
+                        fontWeight: 600,
                         flexShrink: 0,
                       }}
                     >
-                      {initials || <User size={16} />}
+                      {initials || <User size={16} strokeWidth={1.75} />}
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 16.5, fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {group.name}
                       </div>
                       {group.email && (
-                        <div style={{ fontSize: 13.5, color: '#475569', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <div style={{ fontSize: 13, color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {group.email}
                         </div>
                       )}
@@ -533,30 +529,13 @@ export default function GroupedCaseAccordion({
                     {pendingCount > 0 && (
                       <span
                         title={`${pendingCount} perkara di bawah ${group.name} memerlukan tindakan`}
-                        style={{
-                          fontSize: 13,
-                          fontWeight: 800,
-                          padding: '5px 12px',
-                          borderRadius: 999,
-                          background: '#dc2626',
-                          color: '#fff',
-                          whiteSpace: 'nowrap',
-                        }}
+                        className="portal-action-pill"
                       >
+                        <span className="portal-action-pill-dot" aria-hidden="true" />
                         {pendingCount} Perlu Aksi
                       </span>
                     )}
-                    <span
-                      style={{
-                        fontSize: 13,
-                        fontWeight: 700,
-                        padding: '5px 12px',
-                        borderRadius: 999,
-                        background: isOpen ? '#0f172a' : '#f1f5f9',
-                        color: isOpen ? '#fff' : '#334155',
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
+                    <span className={`portal-count-pill${isOpen ? ' is-open' : ''}`}>
                       {group.items.length} Perkara
                     </span>
                   </div>

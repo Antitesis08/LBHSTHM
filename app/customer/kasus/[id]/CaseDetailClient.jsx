@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
   FileText,
@@ -55,6 +56,7 @@ const NON_LITIGATION_STAGES = [
 
 export default function CaseDetailClient({ caseData, user, role }) {
   const router = useRouter();
+  const shouldReduceMotion = useReducedMotion();
   const [currentCase, setCurrentCase] = useState(caseData);
   const [docs, setDocs] = useState(caseData.documents || []);
   const [hearings, setHearings] = useState(caseData.hearings || []);
@@ -708,14 +710,20 @@ export default function CaseDetailClient({ caseData, user, role }) {
       </button>
 
       {/* Case Header Card */}
-      <div style={{
-        background: '#fff', borderRadius: 12, padding: '24px 28px',
-        border: '1px solid var(--line, #e2e6e3)', marginBottom: 20,
-      }}>
+      <div
+        className={`ui-card ${
+          currentCase.status === 'MENUNGGU_DOKUMEN'
+            ? 'ui-card-accent-danger'
+            : currentCase.status === 'DIAJUKAN'
+              ? 'ui-card-accent-gold'
+              : 'ui-card-accent-forest'
+        }`}
+        style={{ marginBottom: 20 }}
+      >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <p style={{ fontSize: 18, color: 'var(--primary, #3b4a2e)', fontWeight: 800, letterSpacing: '0.04em', background: '#f0fdf4', padding: '6px 14px', borderRadius: 8, border: '1px solid #bbf7d0', margin: 0 }}>
+              <p className="cust-case-code" style={{ fontSize: 15, margin: 0 }}>
                 {currentCase.code}
               </p>
               <button 
@@ -723,13 +731,13 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   navigator.clipboard.writeText(currentCase.code);
                   notify('Kode disalin!');
                 }}
-                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 6, border: 'none', background: '#f3f4f6', color: '#6b7280', cursor: 'pointer' }}
+                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 8, border: '1.5px solid var(--card-border)', background: 'var(--surface-subtle)', color: 'var(--ink-secondary)', cursor: 'pointer' }}
                 title="Salin Kode"
               >
-                <Copy size={16} />
+                <Copy size={15} strokeWidth={1.75} />
               </button>
             </div>
-            <h1 style={{ fontSize: 22, fontWeight: 700, color: '#1a1f1b', marginBottom: 8, lineHeight: 1.3 }}>
+            <h1 style={{ fontSize: 24, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)', marginBottom: 8, lineHeight: 1.3 }}>
               {currentCase.title}
             </h1>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -833,24 +841,24 @@ export default function CaseDetailClient({ caseData, user, role }) {
       {/* SPOTLIGHT: Legal Opinion Document */}
       {legalOpinionDoc ? (
         <div style={{
-          background: 'linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%)',
-          borderRadius: 12, padding: '20px 24px', border: '1px solid #86efac',
+          background: '#f5f9f4',
+          borderRadius: 12, padding: '20px 24px', border: '1px solid #c6dfc4',
+          borderLeft: '3px solid var(--olive)',
           marginBottom: 20, display: 'flex', justifyContent: 'space-between',
-          alignItems: 'center', flexWrap: 'wrap', gap: 16,
-          boxShadow: '0 4px 14px rgba(22, 163, 74, 0.08)'
+          alignItems: 'center', flexWrap: 'wrap', gap: 16
         }}>
-          <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-            <div style={{ width: 44, height: 44, borderRadius: 10, background: '#16a34a', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-              <FileCheck size={24} />
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--olive-deep)', color: 'var(--gold-soft)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+              <FileCheck size={20} strokeWidth={1.75} />
             </div>
             <div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                PERMOHONAN DISETUJUI (ACC OLEH LKBH)
+              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--olive)' }}>
+                Permohonan disetujui oleh LKBH STHM
               </span>
-              <h3 style={{ margin: '2px 0 4px', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+              <h3 style={{ margin: '2px 0 4px', fontSize: 16, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
                 Dokumen Legal Opinion Resmi Tersedia
               </h3>
-              <p style={{ margin: 0, fontSize: 13, color: '#334155' }}>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-secondary)' }}>
                 Perkara Anda telah dinyatakan layak menerima bantuan hukum berupa: <strong>{serviceLabel(currentCase.serviceType)}</strong>.
               </p>
             </div>
@@ -951,7 +959,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
       ) : null}
 
       {/* Case Stepper */}
-      <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', border: '1px solid var(--line, #e2e6e3)', marginBottom: 20 }}>
+      <div className="ui-card" style={{ marginBottom: 20 }}>
         <CaseStepper
           status={currentCase.status}
           consultant={role === 'CUSTOMER' ? currentCase.consultant : null}
@@ -960,8 +968,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
         />
       </div>
 
-      {/* Tab Navigation */}
-      <div style={{ display: 'flex', gap: 0, marginBottom: 20, borderBottom: '1px solid var(--line, #e2e6e3)' }}>
+      {/* Tab Navigation (Sliding Pill with Framer Motion) */}
+      <div className="cust-tabs-bar" role="tablist" aria-label="Navigasi Detail Perkara">
         {[
           { key: 'layanan', label: 'Layanan & Pendampingan', icon: Scale },
           { key: 'detail', label: 'Kronologi Kasus', icon: ClipboardList },
@@ -969,48 +977,59 @@ export default function CaseDetailClient({ caseData, user, role }) {
           ...((currentCase.consultantId || currentCase.consultant)
             ? [{ key: 'pesan', label: 'Pesan / Diskusi', icon: Send, badgeCount: unreadChatCount }]
             : []),
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => {
-              setActiveTab(tab.key);
-              if (tab.key === 'pesan') {
-                markChatAsRead();
-              }
-            }}
-            style={{
-              display: 'flex', alignItems: 'center', gap: 6,
-              padding: '12px 20px', fontSize: 13, fontWeight: 500,
-              background: 'none', border: 'none', cursor: 'pointer',
-              color: activeTab === tab.key ? '#16a34a' : '#657068',
-              borderBottom: activeTab === tab.key ? '2px solid #16a34a' : '2px solid transparent',
-              transition: 'all 0.2s',
-            }}
-          >
-            <tab.icon size={15} /> {tab.label}
-            {Number(tab.badgeCount || 0) > 0 && (
-              <span
-                aria-label={`${tab.badgeCount} pesan belum dibaca`}
-                style={{
-                  minWidth: 20,
-                  height: 20,
-                  padding: '0 6px',
-                  borderRadius: 999,
-                  background: '#dc2626',
-                  color: '#fff',
-                  fontSize: 11.5,
-                  fontWeight: 800,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  lineHeight: 1,
-                }}
-              >
-                {tab.badgeCount > 99 ? '99+' : tab.badgeCount}
-              </span>
-            )}
-          </button>
-        ))}
+        ].map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => {
+                setActiveTab(tab.key);
+                if (tab.key === 'pesan') {
+                  markChatAsRead();
+                }
+              }}
+              className={`cust-tab-btn ${isActive ? 'is-active' : ''}`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="case-detail-active-tab"
+                  className="cust-tab-pill-bg"
+                  transition={
+                    shouldReduceMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 420, damping: 32 }
+                  }
+                />
+              )}
+              <tab.icon size={15} />
+              <span>{tab.label}</span>
+              {Number(tab.badgeCount || 0) > 0 && (
+                <span
+                  aria-label={`${tab.badgeCount} pesan belum dibaca`}
+                  style={{
+                    minWidth: 20,
+                    height: 20,
+                    padding: '0 6px',
+                    borderRadius: 999,
+                    background: '#dc2626',
+                    color: '#fff',
+                    fontSize: 11.5,
+                    fontWeight: 800,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    lineHeight: 1,
+                  }}
+                >
+                  {tab.badgeCount > 99 ? '99+' : tab.badgeCount}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* TAB 1: LAYANAN & PENDAMPINGAN (The Core Legal Workflow) */}
@@ -1180,7 +1199,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
           {/* TAHAPAN PROGRES NON-LITIGASI */}
           {!isLitigationCase && (
-            <div style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', border: '1px solid var(--line, #e2e6e3)' }}>
+            <div className="ui-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
                 <div>
                   <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: '#0f172a' }}>
@@ -1253,7 +1272,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
           )}
 
           {/* SECTION A: KONSULTASI HUKUM / LEGAL ADVICE */}
-          <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', border: '1px solid var(--line, #e2e6e3)' }}>
+          <div className="ui-card">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <div style={{ width: 32, height: 32, borderRadius: 8, background: '#f0fdf4', color: '#16a34a', display: 'grid', placeItems: 'center' }}>
@@ -1326,10 +1345,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
           {/* SECTION B: UPLOAD SURAT KUASA KHUSUS (SKK) — KHUSUS LITIGASI */}
           {isLitigationCase && (
-            <div style={{
-              background: '#fff', borderRadius: 12, padding: '24px 28px',
-              border: '1px solid var(--line, #e2e6e3)'
-            }}>
+            <div className="ui-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   <div style={{ width: 36, height: 36, borderRadius: 8, background: '#eff6ff', color: '#2563eb', display: 'grid', placeItems: 'center' }}>
@@ -1472,7 +1488,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
           )}
 
           {/* Bagian Terpisah: Dokumen Penanganan Perkara (Berita Acara Konsultasi, Somasi, Legal Opinion Perkara, Berita Acara Mediasi) */}
-          <div style={{ background: '#fff', borderRadius: 12, padding: '20px 24px', border: '1px solid var(--line, #e2e6e3)' }}>
+          <div className="ui-card">
             <div style={{ marginBottom: 14 }}>
               <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
                 {isLitigationCase
@@ -1648,7 +1664,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
           {/* SECTION C: LINIMASA AGENDA SIDANG (Khusus Litigasi) */}
           {isLitigationCase && (
             <>
-              <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', border: '1px solid var(--line, #e2e6e3)' }}>
+              <div className="ui-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
                   <div>
                     <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
@@ -1861,8 +1877,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
             </div>
           </div>
 
-          <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', border: '1px solid var(--line, #e2e6e3)' }}>
-            <h2 style={{ fontSize: 15, fontWeight: 600, marginBottom: 12, color: '#1a1f1b' }}>Deskripsi Perkara & Kronologi</h2>
+          <div className="ui-card">
+            <h2 style={{ fontSize: 16, fontWeight: 600, margin: '0 0 12px', color: 'var(--ink)' }}>Deskripsi Perkara &amp; Kronologi</h2>
             <p style={{ fontSize: 14, color: '#3a4a3d', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
               {currentCase.description || 'Tidak ada deskripsi.'}
             </p>
@@ -1872,9 +1888,9 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
       {/* TAB 3: DOKUMEN */}
       {activeTab === 'dokumen' && (
-        <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', border: '1px solid var(--line, #e2e6e3)' }}>
+        <div className="ui-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h2 style={{ fontSize: 15, fontWeight: 600, color: '#1a1f1b' }}>Dokumen Bukti Kelayakan &amp; Berkas Perkara</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0, color: 'var(--ink)' }}>Dokumen Bukti Kelayakan &amp; Berkas Perkara</h2>
           </div>
 
           {/* Upload form (disabled when consultant is locked or completed) */}
@@ -1904,7 +1920,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
       {/* TAB 4: PESAN & DISKUSI */}
       {activeTab === 'pesan' && (currentCase.consultantId || currentCase.consultant) && (
-        <div style={{ background: '#fff', borderRadius: 12, padding: '24px 28px', border: '1px solid var(--line, #e2e6e3)' }}>
+        <div className="ui-card">
           <ChatThread caseId={currentCase.id} user={user} role={role} onMessagesRead={markChatAsRead} />
         </div>
       )}

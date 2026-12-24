@@ -7,17 +7,17 @@ import Link from 'next/link';
 import UserActions from '../../../src/components/UserActions';
 
 const ROLE_COLORS = {
-  SUPER_ADMIN: { color: '#6d28d9', bg: '#ede9fe' },
-  PEMBINA: { color: '#1e3a8a', bg: '#dbeafe' },
-  PENGAWAS: { color: '#334155', bg: '#e2e8f0' },
-  PENASIHAT: { color: '#0f766e', bg: '#ccfbf1' },
-  KEPALA_LKBH: { color: '#92400e', bg: '#fef3c7' },
-  SEKRETARIS: { color: '#0369a1', bg: '#e0f2fe' },
-  BENDAHARA: { color: '#991b1b', bg: '#fee2e2' },
-  CONSULTANT: { color: '#3730a3', bg: '#e0e7ff' },
-  DIVISI_KLINIK_HUKUM: { color: '#7e22ce', bg: '#f3e8ff' },
-  PARALEGAL: { color: '#065f46', bg: '#d1fae5' },
-  CUSTOMER: { color: '#166534', bg: '#dcfce7' },
+  SUPER_ADMIN: { color: '#22352b', bg: '#eef3ec' },
+  PEMBINA: { color: '#1e3a5f', bg: '#f0f6fc' },
+  PENGAWAS: { color: '#334155', bg: '#f1f5f9' },
+  PENASIHAT: { color: '#0f766e', bg: '#f0fdfa' },
+  KEPALA_LKBH: { color: '#854d0e', bg: '#fdfbf3' },
+  SEKRETARIS: { color: '#1e3a5f', bg: '#f0f6fc' },
+  BENDAHARA: { color: '#991b1b', bg: '#fef2f2' },
+  CONSULTANT: { color: '#22352b', bg: '#eef3ec' },
+  DIVISI_KLINIK_HUKUM: { color: '#0f766e', bg: '#f0fdfa' },
+  PARALEGAL: { color: '#3b4a2e', bg: '#f5f9f4' },
+  CUSTOMER: { color: '#334155', bg: '#f8fafc' },
 };
 
 export default async function AdminUsersPage({ searchParams }) {
@@ -62,14 +62,17 @@ export default async function AdminUsersPage({ searchParams }) {
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto', padding: 24 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Manajemen User</h1>
-          <p style={{ color: '#657068' }}>Kelola seluruh akun pengguna dan kategorisasi Petugas (Litigasi / Non-Litigasi) oleh TIM IT STHM.</p>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+            Manajemen akun &amp; RBAC · TIM IT STHM
+          </span>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>Manajemen User</h1>
+          <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>Kelola akun pengguna dan kategorisasi Petugas (Litigasi / Non-Litigasi) oleh TIM IT STHM.</p>
         </div>
         <Link
           href="/admin/users/tambah"
-          style={{ padding: '10px 16px', background: 'var(--primary, #3b4a2e)', color: '#fff', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600 }}
+          style={{ padding: '10px 16px', background: 'var(--olive-deep)', color: '#fff', borderRadius: 8, textDecoration: 'none', fontSize: 13, fontWeight: 600 }}
         >
           + Tambah User
         </Link>

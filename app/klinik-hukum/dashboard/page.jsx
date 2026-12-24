@@ -144,24 +144,25 @@ export default async function KlinikHukumDashboardPage() {
       {/* Header */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #22352b 0%, #3b4a2e 100%)',
+          background: 'var(--olive-deep)',
+          borderBottom: '3px solid var(--gold)',
           color: '#fff',
-          borderRadius: 14,
+          borderRadius: 12,
           padding: '24px 28px',
           marginBottom: 24,
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <GraduationCap size={22} color="#bbf7d0" />
-          <span style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#bbf7d0' }}>
-            Lampiran (D) · SOP Pelaksanaan Klinik Hukum (Clinical Legal Education)
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <GraduationCap size={18} strokeWidth={1.75} color="var(--gold-soft)" />
+          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold-soft)' }}>
+            Lampiran D · SOP Pelaksanaan Klinik Hukum
           </span>
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px', fontFamily: 'Space Grotesk' }}>
+        <h1 style={{ fontSize: 24, fontWeight: 600, margin: '0 0 8px', fontFamily: 'Space Grotesk, sans-serif', letterSpacing: '-0.02em' }}>
           Portal Divisi Klinik Hukum LKBH STHM
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#e2e8f0', maxWidth: 780, lineHeight: 1.55 }}>
-          Selamat datang, <strong>{user?.name}</strong>. Seluruh 5 pilar operasional dan 7 prosedur baku (SOP-KH-01 s.d. SOP-KH-07) Klinik Hukum terintegrasi di sini untuk pembinaan mahasiswa praktikan STHM di bawah supervisi Petugas & Pengurus LKBH.
+        <p style={{ margin: 0, fontSize: 14, color: '#cbd5cd', maxWidth: 780, lineHeight: 1.6 }}>
+          Pengelolaan 5 pilar operasional dan 7 prosedur baku (SOP-KH-01 s.d. SOP-KH-07) untuk pembinaan mahasiswa praktikan STHM serta anonimisasi berkas perkara.
         </p>
       </div>
 

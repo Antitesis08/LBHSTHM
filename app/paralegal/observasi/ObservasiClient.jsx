@@ -186,14 +186,14 @@ export default function ObservasiClient({ initialCases = [], user }) {
 
   return (
     <div style={{ maxWidth: 1050, margin: '0 auto', padding: '16px 12px 80px' }}>
-      <div style={{ marginBottom: 22 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#1e40af', background: '#eff6ff', padding: '5px 11px', borderRadius: 6 }}>
-          Asistensi Paralegal Tersertifikasi · Lampiran C &amp; D
+      <div style={{ marginBottom: 24 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          Asistensi paralegal tersertifikasi · Lampiran C &amp; D
         </span>
-        <h1 style={{ fontSize: 26, fontWeight: 800, margin: '8px 0 4px', fontFamily: 'Space Grotesk', color: '#0f172a' }}>
+        <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
           Observasi Kasus &amp; Dokumen Perkara
         </h1>
-        <p style={{ margin: 0, color: '#475569', fontSize: 15, lineHeight: 1.5 }}>
+        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14, lineHeight: 1.6 }}>
           {!selectedCase
             ? 'Langkah 1: Pilih pemohon dan perkara yang ditugaskan untuk melihat seluruh dokumen perkara, mengirimkan dokumen asistensi, serta mencatat observasi kasus.'
             : 'Langkah 2: Tinjau seluruh berkas perkara, unggah dokumen hasil asistensi/telaah Paralegal, dan catat observasi agenda kasus.'}

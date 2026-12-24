@@ -49,15 +49,15 @@ export default function RatingsBoardClient({
         backHref={homeHref}
       />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 22 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
         <div>
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#d97706', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Evaluasi Mutu Pelayanan Bantuan Hukum
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+            Evaluasi mutu pelayanan bantuan hukum
           </span>
-          <h1 style={{ fontSize: 24, fontWeight: 800, color: '#0f172a', margin: '4px 0 6px' }}>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 6px', letterSpacing: '-0.02em' }}>
             Rating &amp; Testimoni Kepuasan Klien
           </h1>
-          <p style={{ margin: 0, fontSize: 13.5, color: '#64748b' }}>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
             {canDelete
               ? 'Super Admin dapat memantau seluruh rating kepuasan klien yang masuk dan menghapus data rating apabila diperlukan.'
               : 'Daftar penilaian dan testimoni kepuasan klien atas layanan LKBH STHM.'}
@@ -69,18 +69,18 @@ export default function RatingsBoardClient({
             display: 'flex',
             alignItems: 'center',
             gap: 12,
-            background: '#fffbeb',
-            border: '1px solid #fde68a',
+            background: '#fdfbf3',
+            border: '1px solid #ead9a2',
             borderRadius: 12,
-            padding: '12px 18px',
+            padding: '12px 16px',
           }}
         >
-          <Star size={26} color="#d97706" fill="#fbbf24" />
+          <Star size={24} strokeWidth={1.75} color="var(--gold)" fill="var(--gold)" />
           <div>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#b45309', lineHeight: 1.1 }}>
+            <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 22, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
               {count > 0 ? avg.toFixed(2) : '—'} / 5.0
             </div>
-            <div style={{ fontSize: 12, color: '#92400e', fontWeight: 600 }}>{count} rating masuk</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>{count} rating masuk</div>
           </div>
         </div>
       </div>

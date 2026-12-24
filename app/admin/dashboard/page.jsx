@@ -52,8 +52,11 @@ export default async function AdminDashboardPage() {
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
       <div style={{ marginBottom: 24 }}>
-        <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Dashboard Admin</h1>
-        <p style={{ color: '#657068', fontSize: 14 }}>Ringkasan sistem LBH STHM.</p>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          Ikhtisar pimpinan LKBH STHM
+        </span>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>Dashboard Kepala LKBH</h1>
+        <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>Ringkasan perkara dan komposisi petugas aktif LKBH STHM</p>
       </div>
 
       {/* Chart.js Summary */}
@@ -71,20 +74,20 @@ export default async function AdminDashboardPage() {
               statusMap.SELESAI || 0,
               statusMap.DITOLAK || 0,
             ],
-            colors: ['#f59e0b', '#3b82f6', '#0ea5e9', '#16a34a', '#dc2626'],
+            colors: ['#c99d2b', '#5a7690', '#3b4a2e', '#22352b', '#a35d4b'],
           },
           {
             title: 'Petugas per Kategori',
             type: 'doughnut',
             labels: ['Litigasi', 'Non-Litigasi'],
             values: [divisionMap.LITIGASI || 0, divisionMap.NON_LITIGASI || 0],
-            colors: ['#4338ca', '#0f766e'],
+            colors: ['#22352b', '#c99d2b'],
           },
         ]}
         highlights={[
-          { label: 'Total Kasus', value: totalCases, accent: '#3b4a2e', href: '/admin/kasus' },
-          { label: 'Menunggu Proses', value: pendingCount, accent: '#92400e', href: '/admin/kasus?status=DIAJUKAN' },
-          { label: 'Petugas Aktif', value: consultants, accent: '#166534', href: '/admin/konsultan' },
+          { label: 'Total Kasus', value: totalCases, accent: '#1e2923', href: '/admin/kasus' },
+          { label: 'Menunggu Proses', value: pendingCount, accent: '#854d0e', href: '/admin/kasus?status=DIAJUKAN' },
+          { label: 'Petugas Aktif', value: consultants, accent: '#3b4a2e', href: '/admin/konsultan' },
         ]}
       />
 

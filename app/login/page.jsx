@@ -2,42 +2,62 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { ArrowUpRight, ShieldCheck, Zap } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Users } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../../lib/supabase/browserClient';
 import { getRoleHome } from '../../lib/roles';
 import {
   filterSafeTextInput,
-  filterSafePhoneInput,
   filterSafeEmailInput,
   validateSafeText,
-  validateSafePhone,
   validateSafeEmail,
   showValidationAlert,
 } from '../../lib/inputSanitizer';
 
 const DEMO_ROLES = [
-  { label: 'TIM IT STHM', email: 'superadmin@sthm.ac.id', role: 'SUPER_ADMIN', color: '#7c3aed' },
-  { label: 'Ketua Pembina STHM', email: 'pembina@sthm.ac.id', role: 'PEMBINA', color: '#1e3a8a' },
-  { label: 'Dewan Pengawas', email: 'pengawas@sthm.ac.id', role: 'PENGAWAS', color: '#334155' },
-  { label: 'Penasihat LKBH', email: 'penasihat@sthm.ac.id', role: 'PENASIHAT', color: '#0f766e' },
-  { label: 'Kepala LKBH STHM', email: 'kepala@sthm.ac.id', role: 'KEPALA_LKBH', color: '#b45309' },
-  { label: 'Sekretaris LKBH', email: 'sekretaris@sthm.ac.id', role: 'SEKRETARIS', color: '#0369a1' },
-  { label: 'Bendahara LKBH', email: 'bendahara@sthm.ac.id', role: 'BENDAHARA', color: '#b91c1c' },
-  { label: 'Petugas Litigasi — Muhammad Budiyanto', email: 'litigasi@sthm.ac.id', role: 'CONSULTANT', color: '#4338ca' },
-  { label: 'Petugas Non-Litigasi — Dian Pratama', email: 'konsultan@sthm.ac.id', role: 'CONSULTANT', color: '#0f766e' },
-  { label: 'Divisi Klinik Hukum', email: 'klinik@sthm.ac.id', role: 'DIVISI_KLINIK_HUKUM', color: '#9333ea' },
-  { label: 'Paralegal Tersertifikasi', email: 'paralegal@sthm.ac.id', role: 'PARALEGAL', color: '#047857' },
-  { label: 'Klien / Luar STHM', email: 'customer@gmail.com', role: 'CUSTOMER', color: '#16a34a' },
+  { label: 'TIM IT STHM', email: 'superadmin@sthm.ac.id', role: 'SUPER_ADMIN' },
+  { label: 'Ketua Pembina STHM', email: 'pembina@sthm.ac.id', role: 'PEMBINA' },
+  { label: 'Dewan Pengawas', email: 'pengawas@sthm.ac.id', role: 'PENGAWAS' },
+  { label: 'Penasihat LKBH', email: 'penasihat@sthm.ac.id', role: 'PENASIHAT' },
+  { label: 'Kepala LKBH STHM', email: 'kepala@sthm.ac.id', role: 'KEPALA_LKBH' },
+  { label: 'Sekretaris LKBH', email: 'sekretaris@sthm.ac.id', role: 'SEKRETARIS' },
+  { label: 'Bendahara LKBH', email: 'bendahara@sthm.ac.id', role: 'BENDAHARA' },
+  { label: 'Petugas Litigasi', email: 'litigasi@sthm.ac.id', role: 'CONSULTANT' },
+  { label: 'Petugas Non-Litigasi', email: 'konsultan@sthm.ac.id', role: 'CONSULTANT' },
+  { label: 'Divisi Klinik Hukum', email: 'klinik@sthm.ac.id', role: 'DIVISI_KLINIK_HUKUM' },
+  { label: 'Paralegal Tersertifikasi', email: 'paralegal@sthm.ac.id', role: 'PARALEGAL' },
+  { label: 'Klien / Pemohon', email: 'customer@gmail.com', role: 'CUSTOMER' },
 ];
 
+function GoogleIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.54 5.54 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.29v3.1A12 12 0 0 0 12 24z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.29A12 12 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.99-3.1z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.29 6.62l3.99 3.1c.95-2.85 3.6-4.96 6.72-4.96z"
+      />
+    </svg>
+  );
+}
+
 export default function LoginPage() {
-  const router = useRouter();
   const [mode, setMode] = useState('login');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('customer@gmail.com');
   const [password, setPassword] = useState('password123');
+  const [demoOpen, setDemoOpen] = useState(false);
 
   async function performLogin(targetEmail, targetPassword) {
     setError('');
@@ -165,265 +185,179 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      style={{
-        minHeight: '100vh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px 16px',
-        background: 'var(--olive-deep, #22352b)',
-      }}
-    >
-      <div
-        className="modal"
-        style={{
-          width: '100%',
-          maxWidth: '460px',
-          boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.4)',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-          <img
-            src="/img/logo_LKBH-removebg-preview.png"
-            alt="Logo LKBH STHM"
-            style={{
-              width: '78px',
-              height: '78px',
-              objectFit: 'contain',
-              margin: '0 auto 12px',
-              display: 'block',
-            }}
-          />
-          <p className="eyebrow" style={{ margin: 0 }}>
-            LKBH STHM
-          </p>
-          <h2 style={{ margin: '4px 0 0', fontFamily: 'Space Grotesk, sans-serif' }}>
-            {mode === 'register' ? 'Daftar Akun Baru' : 'Masuk ke Portal'}
-          </h2>
-          <p style={{ margin: '4px 0 0', fontSize: '12px', color: '#657068' }}>
-            Sistem Informasi Pelayanan Bantuan Hukum Terintegrasi AD/ART
-          </p>
-        </div>
-
-        <form onSubmit={submit} noValidate>
-          {mode === 'register' && (
-            <>
-              <label>
-                Nama Lengkap
-                <input name="name" required placeholder="Nama sesuai identitas" onInput={(e) => { e.target.value = filterSafeTextInput(e.target.value, setError); }} />
-              </label>
-              <label>
-                No. HP / WhatsApp (Khusus Indonesia +62)
-                <div style={{ display: 'flex', alignItems: 'center', gap: 0, marginTop: 4 }}>
-                  <span
-                    style={{
-                      padding: '10px 12px',
-                      background: '#f1f5f9',
-                      border: '1px solid var(--line, #cbd5e1)',
-                      borderRight: 'none',
-                      borderRadius: '8px 0 0 8px',
-                      fontSize: 13,
-                      fontWeight: 700,
-                      color: '#0f172a',
-                    }}
-                  >
-                    +62
-                  </span>
-                  <input
-                    name="phone"
-                    required
-                    placeholder="81234567890 (tanpa angka 0 di depan)"
-                    style={{ borderRadius: '0 8px 8px 0', marginTop: 0, flex: 1 }}
-                    onInput={(e) => {
-                      const cleaned = e.target.value.replace(/\D/g, '').replace(/^62/, '').replace(/^0+/, '');
-                      e.target.value = cleaned.slice(0, 13);
-                    }}
-                  />
-                </div>
-              </label>
-            </>
-          )}
-
-          <label>
-            Email
-            <input
-              name="email"
-              type="email"
-              required
-              placeholder="nama@email.com"
-              value={email}
-              onChange={(e) => setEmail(filterSafeEmailInput(e.target.value, setError))}
+    <div className="auth-shell">
+      <div className="auth-stack">
+        <div className="auth-panel">
+          <div className="auth-header">
+            <img
+              src="/img/logo_LKBH-removebg-preview.png"
+              alt="Logo LKBH STHM"
+              className="auth-logo"
             />
-          </label>
-
-          <label>
-            Kata Sandi
-            <input
-              name="password"
-              type="password"
-              minLength={8}
-              required
-              placeholder="Minimal 8 karakter"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </label>
-
-          {mode === 'register' && (
-            <label>
-              Konfirmasi Kata Sandi
-              <input
-                name="confirmPassword"
-                type="password"
-                minLength={8}
-                required
-                placeholder="Ulangi kata sandi"
-              />
-            </label>
-          )}
-
-          {error && (
-            <p
-              style={{
-                color: '#dc2626',
-                fontSize: '13px',
-                background: '#fee2e2',
-                padding: '10px',
-                borderRadius: '6px',
-                marginTop: '12px',
-              }}
-            >
-              {error}
+            <p className="auth-org">LKBH Sekolah Tinggi Hukum Militer</p>
+            <h1 className="auth-title">
+              {mode === 'register' ? 'Daftar akun pemohon' : 'Masuk ke portal LKBH'}
+            </h1>
+            <p className="auth-subtitle">
+              Layanan konsultasi dan bantuan hukum pro bono terintegrasi
             </p>
-          )}
-
-          <button
-            className="button primary full"
-            type="submit"
-            disabled={loading}
-            style={{ marginTop: '16px' }}
-          >
-            {loading ? 'Memproses...' : mode === 'register' ? 'Buat Akun' : 'Masuk'} <ArrowUpRight size={16} />
-          </button>
-
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              margin: '18px 0',
-              color: '#9ca3af',
-              fontSize: '12px',
-            }}
-          >
-            <div style={{ flex: 1, height: '1px', background: '#e5e7eb' }} />
-            <span style={{ padding: '0 10px' }}>atau</span>
-            <div style={{ flex: 1, height: '1px', background: '#e5e7eb' }} />
           </div>
 
-          <button
-            type="button"
-            className="button secondary full"
-            onClick={handleGoogleLogin}
-            style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
-          >
-            <span
-              style={{
-                fontWeight: 'bold',
-                fontFamily: 'serif',
-                color: '#4285F4',
-              }}
-            >
-              G
-            </span>
+          <form onSubmit={submit} noValidate className="auth-form">
+            {mode === 'register' && (
+              <>
+                <label className="auth-field">
+                  Nama lengkap
+                  <input
+                    name="name"
+                    className="auth-input"
+                    required
+                    placeholder="Nama sesuai KTP"
+                    onInput={(e) => {
+                      e.target.value = filterSafeTextInput(e.target.value, setError);
+                    }}
+                  />
+                </label>
+
+                <label className="auth-field">
+                  Nomor HP / WhatsApp (+62)
+                  <div className="auth-phone-group">
+                    <span className="auth-phone-prefix">+62</span>
+                    <input
+                      name="phone"
+                      className="auth-input auth-phone-input"
+                      required
+                      placeholder="81234567890"
+                      onInput={(e) => {
+                        const cleaned = e.target.value.replace(/\D/g, '').replace(/^62/, '').replace(/^0+/, '');
+                        e.target.value = cleaned.slice(0, 13);
+                      }}
+                    />
+                  </div>
+                </label>
+              </>
+            )}
+
+            <label className="auth-field">
+              Email
+              <input
+                name="email"
+                type="email"
+                className="auth-input"
+                required
+                placeholder="nama@email.com"
+                value={email}
+                onChange={(e) => setEmail(filterSafeEmailInput(e.target.value, setError))}
+              />
+            </label>
+
+            <label className="auth-field">
+              Kata sandi
+              <input
+                name="password"
+                type="password"
+                className="auth-input"
+                minLength={8}
+                required
+                placeholder="Minimal 8 karakter"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </label>
+
+            {mode === 'register' && (
+              <label className="auth-field">
+                Konfirmasi kata sandi
+                <input
+                  name="confirmPassword"
+                  type="password"
+                  className="auth-input"
+                  minLength={8}
+                  required
+                  placeholder="Ulangi kata sandi"
+                />
+              </label>
+            )}
+
+            {error && <p className="auth-error">{error}</p>}
+
+            <button className="auth-submit-btn" type="submit" disabled={loading}>
+              {loading ? 'Memproses...' : mode === 'register' ? 'Buat akun' : 'Masuk'}
+              <ArrowUpRight size={16} strokeWidth={1.75} />
+            </button>
+          </form>
+
+          <div className="auth-divider-row">atau</div>
+
+          <button type="button" className="auth-google-btn" onClick={handleGoogleLogin}>
+            <GoogleIcon />
             {mode === 'register' ? 'Daftar dengan Google' : 'Masuk dengan Google'}
           </button>
 
-          <p
-            style={{
-              textAlign: 'center',
-              fontSize: '13px',
-              marginTop: '18px',
-              color: '#6b7280',
-            }}
-          >
-            {mode === 'register' ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
-            <button
-              type="button"
-              onClick={() => {
-                setMode(mode === 'register' ? 'login' : 'register');
-                setError('');
-              }}
-              style={{
-                background: 'none',
-                color: 'var(--olive, #3b4a2e)',
-                fontWeight: 700,
-                textDecoration: 'underline',
-                padding: 0,
-              }}
-            >
-              {mode === 'register' ? 'Masuk di sini' : 'Daftar di sini'}
-            </button>
-          </p>
-
-          <p style={{ textAlign: 'center', marginTop: '12px', fontSize: '12px' }}>
-            <Link href="/" style={{ color: '#9ca3af', textDecoration: 'none' }}>
-              &larr; Kembali ke Beranda
+          <div className="auth-footer-links">
+            <div>
+              {mode === 'register' ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
+              <button
+                type="button"
+                className="auth-switch-btn"
+                onClick={() => {
+                  setMode(mode === 'register' ? 'login' : 'register');
+                  setError('');
+                }}
+              >
+                {mode === 'register' ? 'Masuk di sini' : 'Daftar di sini'}
+              </button>
+            </div>
+            <Link href="/" className="auth-back-link">
+              <ArrowLeft size={14} strokeWidth={1.75} /> Kembali ke beranda
             </Link>
-          </p>
-        </form>
-      </div>
-
-      {/* 1-Click Role Switcher Demo Cards */}
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '460px',
-          marginTop: '16px',
-          background: 'rgba(255, 255, 255, 0.08)',
-          border: '1px solid rgba(255, 255, 255, 0.15)',
-          backdropFilter: 'blur(10px)',
-          borderRadius: '12px',
-          padding: '16px',
-          color: '#fff',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 10 }}>
-          <Zap size={16} color="#fbbf24" />
-          <span style={{ fontSize: '12px', fontWeight: 700, letterSpacing: '0.04em', textTransform: 'uppercase', color: '#fbbf24' }}>
-            Akses Cepat Pengujian 11 Role AD/ART (1-Click)
-          </span>
+          </div>
         </div>
-        <p style={{ margin: '0 0 12px', fontSize: '11px', color: '#cbd5e1' }}>
-          Pilih salah satu role di bawah untuk langsung login dan mencoba alur kerja SOP masing-masing:
-        </p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '8px' }}>
-          {DEMO_ROLES.map((r) => (
-            <button
-              key={r.email}
-              type="button"
-              disabled={loading}
-              onClick={() => handleQuickLogin(r)}
-              style={{
-                background: 'rgba(255, 255, 255, 0.95)',
-                color: '#1e293b',
-                border: 'none',
-                borderRadius: '6px',
-                padding: '8px 10px',
-                textAlign: 'left',
-                cursor: loading ? 'not-allowed' : 'pointer',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 2,
-                transition: 'all 0.15s ease',
-              }}
-            >
-              <span style={{ fontSize: '11px', fontWeight: 700, color: r.color }}>{r.label}</span>
-              <span style={{ fontSize: '10px', color: '#64748b' }}>{r.email}</span>
-            </button>
-          ))}
+        {/* Collapsible 1-Click Role Switcher Demo Panel */}
+        <div className="demo-roles-box">
+          <button
+            type="button"
+            className="demo-roles-toggle"
+            aria-expanded={demoOpen}
+            onClick={() => setDemoOpen((prev) => !prev)}
+          >
+            <span className="demo-roles-toggle-meta">
+              <Users size={16} strokeWidth={1.75} color="var(--olive)" />
+              <span>Akses cepat pengujian peran</span>
+              <span className="demo-roles-count">({DEMO_ROLES.length} akun)</span>
+            </span>
+            {demoOpen ? (
+              <ChevronUp size={16} strokeWidth={1.75} color="var(--muted)" />
+            ) : (
+              <ChevronDown size={16} strokeWidth={1.75} color="var(--muted)" />
+            )}
+          </button>
+
+          {demoOpen && (
+            <div className="demo-roles-body">
+              <p className="demo-roles-hint">
+                Pilih satu peran untuk langsung masuk dan mencoba alur SOP LKBH STHM.
+              </p>
+              <div className="demo-roles-grid">
+                {DEMO_ROLES.map((r) => (
+                  <button
+                    key={r.email}
+                    type="button"
+                    disabled={loading}
+                    onClick={() => handleQuickLogin(r)}
+                    className="demo-role-btn"
+                  >
+                    <span className="demo-role-title">
+                      <span className="demo-role-dot" aria-hidden="true" />
+                      <span>{r.label}</span>
+                    </span>
+                    <span className="demo-role-email">{r.email}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

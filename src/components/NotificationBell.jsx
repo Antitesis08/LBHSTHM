@@ -721,23 +721,22 @@ export default function NotificationBell() {
         <Bell size={18} />
         {unreadCount > 0 && (
           <span
-            className="ui-badge-pulse"
             style={{
               position: 'absolute',
-              top: -5,
-              right: -5,
+              top: -4,
+              right: -4,
               minWidth: 18,
               height: 18,
               padding: '0 4px',
               borderRadius: 999,
               background: '#dc2626',
               color: '#fff',
-              fontSize: 10,
-              fontWeight: 800,
+              fontSize: 11,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 1px 4px rgba(220,38,38,0.4)',
             }}
           >
             {unreadCount > 99 ? '99+' : unreadCount}

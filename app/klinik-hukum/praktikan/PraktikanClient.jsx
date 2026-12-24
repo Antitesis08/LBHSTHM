@@ -262,14 +262,14 @@ export default function PraktikanClient({
 
   return (
     <div style={{ maxWidth: 1120, margin: '0 auto', padding: '16px 0 64px' }}>
-      <div style={{ marginBottom: 20 }}>
-        <span style={{ fontSize: 12.5, fontWeight: 700, color: '#1e40af', background: '#eff6ff', padding: '5px 11px', borderRadius: 6 }}>
-          Delegasi &amp; Data Mahasiswa Praktikan Klinik Hukum
+      <div style={{ marginBottom: 24 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          Delegasi &amp; data mahasiswa praktikan Klinik Hukum
         </span>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '8px 0 4px', fontFamily: 'Space Grotesk' }}>
+        <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
           Manajemen &amp; Penugasan Mahasiswa Praktikan
         </h1>
-        <p style={{ margin: 0, fontSize: 14.5, color: '#475569', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
           Perkara tampil otomatis segera setelah Advokat ditugaskan dan perkara berjalan. Anda dapat mendelegasikan <strong>lebih dari satu mahasiswa praktikan</strong> pada setiap perkara, dan penugasan otomatis berakhir ketika Dossier selesai diarsipkan.
         </p>
       </div>

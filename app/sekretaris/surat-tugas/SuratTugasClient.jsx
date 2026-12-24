@@ -223,13 +223,13 @@ export default function SuratTugasClient({ cases }) {
         backHref="/sekretaris/dashboard"
       />
       <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#0369a1', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          SOP-03: Surat Perintah (SPRIN) / Surat Kuasa — Khusus SPRIN
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          SOP-03 · Surat Perintah (SPRIN) / Surat Kuasa
         </span>
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: '#0f172a', margin: '6px 0 8px' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
           Pengiriman Surat Perintah (SPRIN) ke Kepala LKBH
         </h1>
-        <p style={{ margin: 0, fontSize: 15.5, color: '#475569', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
           {!selectedCase
             ? 'Langkah 1: Pilih nama klien dan kasus untuk mengunggah PDF Surat Perintah (SPRIN).'
             : `Langkah 2: Unggah dan pratinjau PDF Surat Perintah (SPRIN) bertanda tangan Ketua STHM (maks. ${MAX_DOCUMENT_SIZE_MB} MB).`}

@@ -47,25 +47,25 @@ export default function ParalegalDashboardClient({ cases, user }) {
       {/* Header Banner */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 100%)',
+          background: 'var(--olive-deep)',
+          borderBottom: '3px solid var(--gold)',
           color: '#fff',
           borderRadius: 12,
           padding: '24px 28px',
           marginBottom: 24,
-          boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)'
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <GraduationCap size={22} color="#93c5fd" />
-          <span style={{ fontSize: 13, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#93c5fd' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <GraduationCap size={18} strokeWidth={1.75} color="var(--gold-soft)" />
+          <span style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold-soft)' }}>
             Portal Paralegal Tersertifikasi LKBH STHM
           </span>
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px', fontFamily: 'Space Grotesk' }}>
-          Selamat Datang, {user?.name || 'Paralegal Tersertifikasi'}
+        <h1 style={{ fontSize: 24, fontWeight: 600, margin: '0 0 8px', fontFamily: 'Space Grotesk, sans-serif', letterSpacing: '-0.02em' }}>
+          Ruang Kerja Asistensi — {user?.name || 'Paralegal Tersertifikasi'}
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#e0e7ff', maxWidth: 680, lineHeight: 1.5 }}>
-          Ruang kerja paralegal tersertifikasi (tenaga bantuan hukum non-sarjana yang memiliki sertifikasi hukum sah dan pengetahuan hukum) untuk asistensi advokasi, penelaahan alat bukti, dan pendampingan sidang di bawah supervisi petugas LKBH STHM.
+        <p style={{ margin: 0, fontSize: 14, color: '#cbd5cd', maxWidth: 680, lineHeight: 1.6 }}>
+          Asistensi advokasi, penelaahan alat bukti, dan observasi persidangan di bawah supervisi Petugas LKBH STHM.
         </p>
       </div>
 
@@ -78,18 +78,18 @@ export default function ParalegalDashboardClient({ cases, user }) {
             type: 'bar',
             labels: ['Kasus Aktif', 'Kasus Selesai', 'Agenda Sidang', 'Berkas Perkara'],
             values: [activeCount, completedCount, totalHearings, totalDocs],
-            colors: ['#1d4ed8', '#16a34a', '#d97706', '#7c3aed'],
+            colors: ['#5a7690', '#3b4a2e', '#c99d2b', '#22352b'],
           },
         ]}
         highlights={[
-          { label: 'Perkara Asistensi', value: cases.length, accent: '#1e3a8a' },
-          { label: 'Agenda Sidang', value: totalHearings, accent: '#d97706' },
-          { label: 'Status Sertifikasi', value: 'Aktif', accent: '#15803d' },
+          { label: 'Perkara Asistensi', value: cases.length, accent: '#1e2923' },
+          { label: 'Agenda Sidang', value: totalHearings, accent: '#854d0e' },
+          { label: 'Status Sertifikasi', value: 'Aktif', accent: '#3b4a2e' },
         ]}
       />
 
       {/* Case List — 2-level Grouped by Client */}
-      <h2 style={{ fontSize: 18, fontWeight: 800, margin: '0 0 14px', fontFamily: 'Space Grotesk' }}>
+      <h2 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 16px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)' }}>
         Daftar Perkara yang Ditugaskan
       </h2>
 

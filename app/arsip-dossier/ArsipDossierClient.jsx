@@ -53,26 +53,14 @@ export default function ArsipDossierClient({ dossiers = [] }) {
 
   return (
     <div style={{ maxWidth: 1080, margin: '0 auto', padding: '12px 0 64px' }}>
-      <div style={{ marginBottom: 22 }}>
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            fontSize: 13,
-            fontWeight: 700,
-            color: '#15803d',
-            background: '#dcfce7',
-            padding: '5px 12px',
-            borderRadius: 6,
-          }}
-        >
-          <Archive size={15} /> Buku Induk Arsip Dossier LKBH STHM
+      <div style={{ marginBottom: 24 }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          <Archive size={16} strokeWidth={1.75} /> Buku induk arsip dossier LKBH STHM
         </span>
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: '#0f172a', margin: '8px 0 6px' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 6px', letterSpacing: '-0.02em' }}>
           Arsip Dossier Perkara Selesai
         </h1>
-        <p style={{ margin: 0, fontSize: 15.5, color: '#475569', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
           Seluruh dossier perkara yang telah selesai diverifikasi dan tersimpan sebagai arsip resmi dapat dilihat detailnya serta diunduh di sini.
         </p>
       </div>

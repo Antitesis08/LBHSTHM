@@ -76,27 +76,30 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 4px' }}>Dashboard TIM IT STHM</h1>
-          <p style={{ margin: 0, color: '#657068', fontSize: 14 }}>
-            Pusat pemantauan sesi aktif pengguna (online / terakhir dilihat), manajemen akun, dan kontrol sistem LKBH STHM.
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+            Super Admin · Sistem Informasi LKBH STHM
+          </span>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>Dashboard TIM IT STHM</h1>
+          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
+            Pemantauan sesi aktif pengguna, manajemen akun, dan kontrol sistem LKBH STHM.
           </p>
         </div>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link
             href="/super-admin/backup"
-            style={{ padding: '10px 16px', background: '#fff', border: '1px solid #d1d5db', borderRadius: 8, textDecoration: 'none', color: '#1f2937', fontSize: 14, fontWeight: 600 }}
+            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--ink)', fontSize: 13, fontWeight: 600 }}
           >
-            Backup & Restore Data
+            Backup &amp; Restore Data
           </Link>
           <Link
             href="/admin/users"
-            style={{ padding: '10px 16px', background: '#fff', border: '1px solid #d1d5db', borderRadius: 8, textDecoration: 'none', color: '#1f2937', fontSize: 14, fontWeight: 600 }}
+            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--ink)', fontSize: 13, fontWeight: 600 }}
           >
             Kelola Semua User
           </Link>
           <Link
             href="/admin/users/tambah"
-            style={{ padding: '10px 16px', background: 'var(--primary, #3b4a2e)', color: '#fff', borderRadius: 8, textDecoration: 'none', fontSize: 14, fontWeight: 600 }}
+            style={{ padding: '10px 16px', background: 'var(--olive-deep)', color: '#fff', borderRadius: 8, textDecoration: 'none', fontSize: 13, fontWeight: 600 }}
           >
             + Tambah User
           </Link>

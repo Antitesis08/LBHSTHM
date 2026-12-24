@@ -21,44 +21,21 @@ export default function PageBreadcrumbs({ items = [], backHref = '', backLabel =
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        gap: 10,
-        marginBottom: 16,
-        padding: '10px 14px',
-        background: '#ffffff',
-        border: '1px solid #e2e8f0',
-        borderRadius: 10,
-      }}
-    >
-      <nav aria-label="Breadcrumb" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, fontSize: 12.5 }}>
+    <div className="portal-breadcrumb-bar">
+      <nav aria-label="Breadcrumb" className="portal-breadcrumb-nav">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
           return (
-            <span key={`${item.label}-${idx}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              {idx > 0 && <ChevronRight size={14} color="#94a3b8" />}
+            <span key={`${item.label}-${idx}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              {idx > 0 && <ChevronRight size={14} strokeWidth={1.75} color="var(--muted)" />}
               {item.href && !isLast ? (
-                <Link
-                  href={item.href}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    color: '#475569',
-                    textDecoration: 'none',
-                    fontWeight: 500,
-                  }}
-                >
-                  {idx === 0 && <Home size={13} color="#64748b" />}
+                <Link href={item.href} className="portal-breadcrumb-link">
+                  {idx === 0 && <Home size={14} strokeWidth={1.75} />}
                   {item.label}
                 </Link>
               ) : (
-                <span style={{ color: '#0f172a', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  {idx === 0 && <Home size={13} color="#16a34a" />}
+                <span className="portal-breadcrumb-current">
+                  {idx === 0 && <Home size={14} strokeWidth={1.75} color="var(--olive)" />}
                   {item.label}
                 </span>
               )}
@@ -68,24 +45,8 @@ export default function PageBreadcrumbs({ items = [], backHref = '', backLabel =
       </nav>
 
       {(backHref || items.length > 1) && (
-        <button
-          type="button"
-          onClick={handleBack}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '6px 12px',
-            borderRadius: 7,
-            border: '1px solid #cbd5e1',
-            background: '#f8fafc',
-            color: '#0f172a',
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: 'pointer',
-          }}
-        >
-          <ArrowLeft size={14} /> {backLabel}
+        <button type="button" onClick={handleBack} className="portal-back-btn">
+          <ArrowLeft size={14} strokeWidth={1.75} /> {backLabel}
         </button>
       )}
     </div>

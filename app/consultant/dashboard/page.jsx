@@ -63,17 +63,17 @@ export default async function ConsultantDashboardPage() {
 
   return (
     <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Dashboard Petugas</h1>
-          <p style={{ color: '#657068', fontSize: 14 }}>Selamat datang, {user.name}. Berikut kasus yang ditugaskan kepada Anda.</p>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '0 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>Dashboard Petugas</h1>
+          <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>Ringkasan perkara yang ditugaskan kepada {user.name}</p>
         </div>
         <Link
           href="/consultant/profil"
           style={{
             display: 'inline-flex', alignItems: 'center', gap: 8,
-            padding: '10px 20px', borderRadius: 8, fontWeight: 600, fontSize: 14,
-            background: 'var(--primary, #3b4a2e)', color: '#fff', textDecoration: 'none',
+            padding: '10px 18px', borderRadius: 8, fontWeight: 600, fontSize: 14,
+            background: 'var(--olive-deep)', color: '#fff', textDecoration: 'none',
           }}
         >
           Edit Profil
@@ -89,7 +89,7 @@ export default async function ConsultantDashboardPage() {
             type: 'doughnut',
             labels: ['Aktif / Proses', 'Verifikasi Akhir', 'Selesai / Tuntas'],
             values: [countByStatus.active, countByStatus.waitingReview, countByStatus.completed],
-            colors: ['#2563eb', '#c2410c', '#16a34a'],
+            colors: ['#5a7690', '#c99d2b', '#3b4a2e'],
           },
         ]}
         highlights={[

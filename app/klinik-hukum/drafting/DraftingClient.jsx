@@ -77,15 +77,15 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '16px 0 64px' }}>
-      <div style={{ marginBottom: 20 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#7c3aed', background: '#f5f3ff', padding: '4px 10px', borderRadius: 6 }}>
-          SOP-KH-03, SOP-KH-04 & SOP-KH-05 · Legal Research, Drafting & Evaluasi
+      <div style={{ marginBottom: 24 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          SOP-KH-03, SOP-KH-04 &amp; SOP-KH-05 · Legal research, drafting &amp; evaluasi
         </span>
-        <h1 style={{ fontSize: 22, fontWeight: 800, margin: '6px 0 4px', fontFamily: 'Space Grotesk' }}>
-          Penyusunan Draf Hukum & Lembar Evaluasi Petugas Pembimbing
+        <h1 style={{ fontSize: 24, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)' }}>
+          Penyusunan Draf Hukum &amp; Lembar Evaluasi Petugas Pembimbing
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-          Ruang penyusunan Resume Kasus Awal, Draf Legal Opinion, Somasi, Kontrak, Materi Mediasi, hingga Draf Dokumen Persidangan di bawah supervisi dan koreksi Petugas Pembimbing.
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+          Ruang penyusunan Resume Kasus Awal, Draf Legal Opinion, Somasi, Kontrak, Materi Mediasi, hingga Draf Dokumen Persidangan di bawah supervisi Petugas Pembimbing.
         </p>
       </div>
 

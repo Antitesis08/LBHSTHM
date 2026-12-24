@@ -158,7 +158,7 @@ export default function ConsultantCasesClient({ cases = [], user }) {
                     borderColor: isActive ? 'var(--primary, #3b4a2e)' : '#e2e8f0',
                     background: isActive ? 'var(--primary, #3b4a2e)' : '#f8fafc',
                     color: isActive ? '#fff' : '#475569',
-                    transition: 'all 0.15s ease',
+                    transition: 'background-color 150ms ease, border-color 150ms ease, color 150ms ease',
                   }}
                 >
                   {tab.label}

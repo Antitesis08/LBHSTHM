@@ -1,20 +1,10 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { FileCheck2, Wallet } from 'lucide-react';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
-
-const STAGE_LABELS = {
-  DIAJUKAN: '1. Pengajuan',
-  MENUNGGU_DOKUMEN: '1b. Perbaikan Dokumen',
-  DIVERIFIKASI: '2. Terverifikasi Sekretaris',
-  DITUGASKAN: '3. Ditugaskan',
-  PROSES: '4. Penanganan Berjalan',
-  MENUNGGU_VERIFIKASI_SEKRETARIS: '5. Verifikasi Akhir',
-  SELESAI: '6. Selesai',
-  DITOLAK: 'Ditolak',
-};
 
 export default async function PembinaDashboardPage() {
   const { error } = await requireRole(['PEMBINA']);
@@ -49,63 +39,65 @@ export default async function PembinaDashboardPage() {
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
 
   return (
-    <div>
-      <div
-        style={{
-          background: 'linear-gradient(135deg, #1e3a8a 0%, #1e293b 100%)',
-          color: '#fff',
-          borderRadius: 12,
-          padding: '24px 28px',
-          marginBottom: 24,
-        }}
-      >
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#fbbf24', marginBottom: 6 }}>
-          Ketua Pembina (Ketua STHM Ex-Officio) — AD Pasal 21 Ayat 1
+    <div className="cust-page">
+      {/* Clean Header Bar with Forest Cream CTA Actions */}
+      <div className="cust-header-row">
+        <div>
+          <p className="cust-eyebrow">Ketua Pembina (Ketua STHM Ex-Officio) · AD Pasal 21 Ayat 1</p>
+          <h1 className="cust-title">Dashboard Ketua Pembina</h1>
+          <p className="cust-subtitle">
+            Pengawasan progres perkara, arus kas lembaga, dan laporan resmi dari Dewan Pengawas.
+          </p>
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px' }}>Dashboard Pengawasan Ketua Pembina</h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#cbd5e1', maxWidth: 740 }}>
-          Pengawasan atas alur proses perkara dari pengajuan hingga arsip dossier, pemantauan arus kas lembaga, serta penerimaan file laporan resmi dari Dewan Pengawas.
-        </p>
+
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          <Link href="/pembina/laporan" className="cust-primary-cta">
+            <FileCheck2 size={17} strokeWidth={1.8} /> Laporan Pengawas ({incomingReportsCount})
+          </Link>
+          <Link href="/bendahara/dashboard" className="cust-secondary-cta">
+            <Wallet size={17} strokeWidth={1.8} /> Keuangan LKBH
+          </Link>
+        </div>
       </div>
 
+      {/* Ringkasan Pengawasan Perkara & Keuangan */}
       <DashboardChartSection
         title="Ringkasan Pengawasan Perkara & Keuangan"
+        style={{ marginBottom: 0 }}
         charts={[
           {
             title: 'Progres Perkara',
             type: 'doughnut',
             labels: ['Berjalan', 'Selesai (Belum Dossier)', 'Arsip Dossier'],
             values: [ongoingCases, unarchivedCompleted, archivedCases],
-            colors: ['#f59e0b', '#22c55e', '#1d4ed8'],
+            colors: ['#C59A3B', '#52806A', '#0F2A24'],
           },
           {
             title: 'Arus Kas Lembaga (Rp)',
             type: 'bar',
             labels: ['Pemasukan', 'Pengeluaran'],
             values: [totalIncome, totalExpense],
-            colors: ['#16a34a', '#dc2626'],
+            colors: ['#173B32', '#B91C1C'],
           },
         ]}
         highlights={[
-          { label: 'Total Perkara', value: totalCases, accent: '#0f172a' },
-          { label: 'Saldo Kas', value: formatRupiah(totalIncome - totalExpense), accent: '#15803d', href: '/bendahara/dashboard' },
-          { label: 'Laporan Pengawas', value: `${incomingReportsCount} File`, accent: '#1e3a8a', href: '/pembina/laporan' },
+          { label: 'Total Perkara', value: totalCases, accent: '#0F2A24' },
+          { label: 'Saldo Kas', value: formatRupiah(totalIncome - totalExpense), accent: '#173B32', href: '/bendahara/dashboard' },
+          { label: 'Laporan Pengawas', value: `${incomingReportsCount} File`, accent: '#8A671F', href: '/pembina/laporan' },
         ]}
       />
 
-      <div style={{ display: 'flex', gap: 12, marginBottom: 24, flexWrap: 'wrap' }}>
-        <Link href="/pembina/laporan" style={{ padding: '10px 16px', background: '#1e3a8a', borderRadius: 8, textDecoration: 'none', color: '#fff', fontSize: 13, fontWeight: 600 }}>
-          Buka File Laporan Masuk dari Pengawas ({incomingReportsCount})
-        </Link>
-        <Link href="/bendahara/dashboard" style={{ padding: '10px 16px', background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, textDecoration: 'none', color: '#0f172a', fontSize: 13, fontWeight: 600 }}>
-          Pantau Keuangan LKBH
-        </Link>
-      </div>
-
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 18 }}>
-        <div style={{ fontWeight: 700, fontSize: 15, marginBottom: 12 }}>
-          Pengawasan Progres Perkara
+      {/* Daftar Pengawasan Progres Perkara */}
+      <section className="ui-card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
+          <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 17, fontWeight: 600, margin: 0, color: 'var(--ink)' }}>
+            Pengawasan Progres Perkara ({totalCases})
+          </h2>
+          <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+            Dikelompokkan berdasarkan pemohon bantuan hukum
+          </span>
         </div>
+
         <GroupedCaseAccordion
           cases={cases.map((c) => ({
             id: c.id,
@@ -126,7 +118,7 @@ export default async function PembinaDashboardPage() {
           groupByUser={true}
           emptyMessage="Belum ada data perkara."
         />
-      </div>
+      </section>
     </div>
   );
 }

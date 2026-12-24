@@ -122,13 +122,13 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
     <div>
       {/* Header */}
       <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Lampiran F: Standar Pelaporan Keuangan LKBH STHM
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          Lampiran F · Standar pelaporan keuangan LKBH STHM
         </span>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0f172a', margin: '4px 0 8px' }}>
-          Buku Kas & Ikhtisar Arus Keuangan Lembaga
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
+          Buku Kas &amp; Ikhtisar Arus Keuangan Lembaga
         </h1>
-        <p style={{ margin: 0, fontSize: 14, color: '#64748b' }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
           Pengelolaan alokasi DIPA/APBN, operasional bantuan hukum pro bono, administrasi kesekretariatan, dan transparansi anggaran penanganan perkara.
         </p>
       </div>
@@ -142,7 +142,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
             type: 'bar',
             labels: ['Pemasukan', 'Pengeluaran'],
             values: [liveIncome, liveExpense],
-            colors: ['#16a34a', '#dc2626'],
+            colors: ['#3b4a2e', '#a35d4b'],
           },
           {
             title: 'Alokasi Pengeluaran per Kategori',
@@ -152,9 +152,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
           },
         ]}
         highlights={[
-          { label: 'Total Pemasukan', value: formatRupiah(liveIncome), accent: '#16a34a' },
-          { label: 'Total Pengeluaran', value: formatRupiah(liveExpense), accent: '#dc2626' },
-          { label: 'Saldo Kas Bersih', value: formatRupiah(liveBalance), accent: liveBalance >= 0 ? '#15803d' : '#b91c1c' },
+          { label: 'Total Pemasukan', value: formatRupiah(liveIncome), accent: '#3b4a2e' },
+          { label: 'Total Pengeluaran', value: formatRupiah(liveExpense), accent: '#991b1b' },
+          { label: 'Saldo Kas Bersih', value: formatRupiah(liveBalance), accent: liveBalance >= 0 ? '#22352b' : '#991b1b' },
         ]}
       />
 

@@ -69,7 +69,7 @@ export default function LppmClient({ cases }) {
             type: 'bar',
             labels: ['Total Pengabdian', 'Selesai / Inkracht', 'Asistensi Paralegal', 'Terarsip Dossier'],
             values: [totalCases, closedCases, paralegalAssisted, archivedCases],
-            colors: ['#0f172a', '#16a34a', '#2563eb', '#7c3aed'],
+            colors: ['#22352b', '#3b4a2e', '#5a7690', '#c99d2b'],
           },
           {
             title: 'Distribusi Jenis Layanan Pengabdian',
@@ -120,7 +120,7 @@ export default function LppmClient({ cases }) {
                   <td style={{ padding: '10px 14px', color: '#334155' }}>
                     {c.paralegal ? c.paralegal.name : '-'}
                   </td>
-                  <td style={{ padding: '10px 14px', textAlign: 'center', fontWeight: 600, color: '#7c3aed' }}>
+                  <td style={{ padding: '10px 14px', textAlign: 'center', fontWeight: 600, color: 'var(--olive-deep)', fontVariantNumeric: 'tabular-nums' }}>
                     <div>{c.dossierNumber || (c.isArchived ? 'DOSSIER-READY' : '-')}</div>
                     {c.isArchived && (
                       <a

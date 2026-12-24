@@ -112,12 +112,12 @@ export default async function JadwalGelarKasusPage() {
 
   return (
     <div>
-      <div style={{ background: 'linear-gradient(135deg, #1e293b 0%, #0f172a 100%)', color: '#fff', borderRadius: 12, padding: '20px 24px', marginBottom: 18 }}>
-        <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: '#fbbf24', marginBottom: 4 }}>
-          Undangan Internal — {ROLE_LABELS[user.role] || user.role}
+      <div style={{ background: 'var(--olive-deep)', borderBottom: '3px solid var(--gold)', color: '#fff', borderRadius: 12, padding: '24px 28px', marginBottom: 20 }}>
+        <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold-soft)', marginBottom: 6 }}>
+          Undangan internal · {ROLE_LABELS[user.role] || user.role}
         </div>
-        <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 6px' }}>Jadwal Gelar Kasus &amp; Legal Opinion</h1>
-        <p style={{ margin: 0, fontSize: 14.5, color: '#cbd5e1', lineHeight: 1.5 }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 24, fontWeight: 600, margin: '0 0 8px', letterSpacing: '-0.02em' }}>Jadwal Gelar Kasus &amp; Legal Opinion</h1>
+        <p style={{ margin: 0, fontSize: 14, color: '#cbd5cd', lineHeight: 1.6 }}>
           Pilih tab <strong>Jadwal &amp; Undangan</strong> atau <strong>Legal Opinion (LO)</strong>, lalu pilih pemohon dan perkara untuk melihat detail atau menindaklanjuti dokumen.
         </p>
       </div>

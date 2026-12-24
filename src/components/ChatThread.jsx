@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChatSkeleton } from './PageSkeleton';
 import { SendHorizonal } from 'lucide-react';
 
 export default function ChatThread({ caseId, user, role, onMessagesRead }) {
@@ -113,7 +114,7 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
         <div style={{ fontSize: 12, color: '#657068' }}>Diskusi aman untuk klien dan petugas terkait kasus ini.</div>
       </div>
       <div style={{ maxHeight: 320, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {loading && !sortedMessages.length ? <div style={{ fontSize: 13, color: '#657068' }}>Memuat pesan...</div> : null}
+        {loading && !sortedMessages.length ? <ChatSkeleton /> : null}
         {sortedMessages.map((message) => {
           const isMine = message.sender?.id === user.id;
           return (

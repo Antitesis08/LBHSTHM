@@ -151,37 +151,37 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
       />
       {/* Page Header */}
       <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 11, fontWeight: 700, color: '#16a34a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          SOP-06: Verifikasi Hasil Penanganan Perkara & Administrasi Dossier
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          SOP-06 · Verifikasi hasil penanganan perkara &amp; administrasi dossier
         </span>
-        <h1 style={{ fontSize: 24, fontWeight: 700, color: '#0f172a', margin: '4px 0 8px' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
           Verifikasi Berkas Hasil Penanganan Perkara
         </h1>
-        <p style={{ margin: 0, fontSize: 14, color: '#64748b' }}>
-          Penelaahan berkas bukti penyelesaian kasus (Berita Acara, Salinan Putusan, atau Laporan Akhir) yang diajukan oleh Petugas LKBH STHM. Berkas yang disetujui (ACC) akan resmi berstatus SELESAI dan diteruskan ke pengarsipan Dossier.
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+          Penelaahan berkas bukti penyelesaian kasus (Berita Acara, Salinan Putusan, atau Laporan Akhir) yang diajukan oleh Petugas LKBH STHM. Berkas yang disetujui akan berstatus SELESAI dan diteruskan ke pengarsipan Dossier.
         </p>
       </div>
 
       {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, marginBottom: 24 }}>
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 10, border: '1px solid #fed7aa' }}>
-          <span style={{ fontSize: 12, color: '#c2410c', fontWeight: 700, textTransform: 'uppercase' }}>
-            Menunggu Verifikasi Sekretaris
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 24 }}>
+        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 12, border: '1px solid var(--line)' }}>
+          <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
+            Menunggu verifikasi sekretaris
           </span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#c2410c', marginTop: 4 }}>
+          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 28, fontWeight: 600, color: '#991b1b', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {pendingCases.length}
           </div>
-          <span style={{ fontSize: 11, color: '#9a3412' }}>Berkas butuh ditelaah & diputuskan</span>
+          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Berkas perlu ditelaah &amp; diputuskan</span>
         </div>
 
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 10, border: '1px solid #bbf7d0' }}>
-          <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 700, textTransform: 'uppercase' }}>
-            Perkara Telah di-ACC (Selesai)
+        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 12, border: '1px solid var(--line)' }}>
+          <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
+            Perkara telah disetujui (Selesai)
           </span>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#15803d', marginTop: 4 }}>
+          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 28, fontWeight: 600, color: 'var(--olive-deep)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {historyCases.length}
           </div>
-          <span style={{ fontSize: 11, color: '#166534' }}>Telah diarsipkan ke Buku Induk Dossier</span>
+          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Telah diarsipkan ke Buku Induk Dossier</span>
         </div>
       </div>
 

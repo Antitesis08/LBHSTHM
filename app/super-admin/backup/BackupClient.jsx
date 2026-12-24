@@ -166,13 +166,16 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 22 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 4px', color: '#0f172a' }}>
-            Backup & Restore Data Sistem
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+            Pemeliharaan basis data · Super Admin TI
+          </span>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
+            Backup &amp; Restore Data Sistem
           </h1>
-          <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-            Kelola backup otomatis berkala setiap 2 minggu sekali (14 hari) serta backup & restore data secara manual khusus Super Admin TI.
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+            Kelola backup otomatis berkala setiap 14 hari serta backup dan restore data secara manual khusus Super Admin TI.
           </p>
         </div>
         <button

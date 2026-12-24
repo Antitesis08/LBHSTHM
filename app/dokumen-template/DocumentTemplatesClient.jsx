@@ -87,12 +87,12 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
           ]}
         />
 
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 18 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
           <div>
-            <span style={{ fontSize: 11, fontWeight: 700, color: '#0369a1', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
               {selected.category}
             </span>
-            <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', margin: '4px 0 0' }}>
+            <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 24, fontWeight: 600, color: 'var(--ink)', margin: '4px 0 0' }}>
               Edit Format: {selected.name}
             </h1>
           </div>

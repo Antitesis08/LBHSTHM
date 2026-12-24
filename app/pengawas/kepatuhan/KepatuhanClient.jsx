@@ -78,13 +78,16 @@ export default function KepatuhanClient({ cases }) {
         <ArrowLeft size={16} /> Kembali ke Dashboard Pengawas
       </Link>
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 16 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 4px', fontFamily: 'Space Grotesk' }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+            Dewan Pengawas · SOP-01 s.d. SOP-06
+          </span>
+          <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
             Audit Kepatuhan SOP AD/ART Per Kasus
           </h1>
-          <p style={{ margin: 0, color: '#657068', fontSize: 13 }}>
-            Uji kepatuhan 6 Standar Operasional Prosedur (SOP-01 s/d SOP-06) LKBH STHM.
+          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
+            Uji kepatuhan 6 Standar Operasional Prosedur (SOP-01 s.d. SOP-06) LKBH STHM.
           </p>
         </div>
 

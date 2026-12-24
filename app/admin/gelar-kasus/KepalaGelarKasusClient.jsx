@@ -143,13 +143,13 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
   return (
     <div style={{ maxWidth: 980, margin: '0 auto', paddingBottom: 48 }}>
       <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: '#b45309', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-          Kewenangan Kepala LKBH STHM — SOP-02 Penjadwalan Gelar Kasus
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          SOP-02 · Penjadwalan gelar kasus (Kepala LKBH STHM)
         </span>
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: '#0f172a', margin: '6px 0 8px' }}>
+        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
           Penjadwalan &amp; Undangan Gelar Kasus
         </h1>
-        <p style={{ margin: 0, fontSize: 15.5, color: '#475569', lineHeight: 1.6 }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
           {!selectedCase
             ? 'Langkah 1: Pilih nama klien dan perkara yang akan dijadwalkan Gelar Kasus.'
             : 'Langkah 2: Atur jadwal rapat Gelar Kasus dan pilih pejabat internal LKBH yang diundang.'}

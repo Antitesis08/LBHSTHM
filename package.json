@@ -21,6 +21,7 @@
     "bcryptjs": "latest",
     "chart.js": "^4.6.3",
     "docx": "^9.15.0",
+    "framer-motion": "^15.0.3",
     "jose": "latest",
     "jszip": "^3.10.2",
     "lucide-react": "latest",

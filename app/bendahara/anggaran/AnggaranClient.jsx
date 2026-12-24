@@ -159,14 +159,14 @@ export default function AnggaranClient({ initialCases }) {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--olive, #3b4a2e)', background: '#f5f7f2', padding: '4px 10px', borderRadius: 6 }}>
+          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
             Lampiran F · AD/ART LKBH STHM
           </span>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '6px 0 2px', fontFamily: 'Space Grotesk' }}>
+          <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
             Anggaran Biaya Operasional Perkara
           </h1>
-          <p style={{ margin: 0, color: '#657068', fontSize: 13 }}>
-            Monitoring dan alokasi dana bantuan hukum cuma-cuma (pro bono) bersumber dari DIPA & Hibah STHM.
+          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
+            Monitoring dan alokasi dana bantuan hukum cuma-cuma (pro bono) bersumber dari DIPA &amp; Hibah STHM.
           </p>
         </div>
 
@@ -211,28 +211,28 @@ export default function AnggaranClient({ initialCases }) {
 
       {/* Metric Card */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, padding: 18 }}>
+        <div style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: '#657068', fontWeight: 600 }}>Total Realisasi Biaya Kasus</span>
-            <DollarSign size={20} color="#d97706" />
+            <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>Total Realisasi Biaya Kasus</span>
+            <DollarSign size={18} strokeWidth={1.75} color="var(--gold)" />
           </div>
-          <div style={{ fontSize: 26, fontWeight: 800, marginTop: 8, color: '#0f172a' }}>
+          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, marginTop: 8, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
             {formatRupiah(totalOperationalCost)}
           </div>
-          <div style={{ fontSize: 12, color: '#059669', marginTop: 4 }}>
-            Disalurkan untuk advokasi non-profit & peradilan pro bono
+          <div style={{ fontSize: 12, color: 'var(--olive)', marginTop: 4 }}>
+            Disalurkan untuk advokasi non-profit &amp; peradilan pro bono
           </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, padding: 18 }}>
+        <div style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: '#657068', fontWeight: 600 }}>Jumlah Perkara Berjalan</span>
-            <FileText size={20} color="#2563eb" />
+            <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>Jumlah Perkara Berjalan</span>
+            <FileText size={18} strokeWidth={1.75} color="var(--olive)" />
           </div>
-          <div style={{ fontSize: 26, fontWeight: 800, marginTop: 8, color: '#0f172a' }}>
+          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, marginTop: 8, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
             {cases.length} Perkara
           </div>
-          <div style={{ fontSize: 12, color: '#657068', marginTop: 4 }}>
+          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
             Terdaftar resmi di Sekretariat LKBH
           </div>
         </div>

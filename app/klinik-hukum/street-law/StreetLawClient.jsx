@@ -57,14 +57,14 @@ export default function StreetLawClient({ initialActivities, canCreate }) {
 
   return (
     <div style={{ maxWidth: 1100, margin: '0 auto', padding: '16px 0 64px' }}>
-      <div style={{ marginBottom: 20 }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: '#b45309', background: '#fffbeb', padding: '4px 10px', borderRadius: 6 }}>
+      <div style={{ marginBottom: 24 }}>
+        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
           SOP-KH-06 · Community Legal Education (Street Law)
         </span>
-        <h1 style={{ fontSize: 22, fontWeight: 800, margin: '6px 0 4px', fontFamily: 'Space Grotesk' }}>
-          Street Law, Penyuluhan Hukum & Intake Lapangan
+        <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
+          Street Law, Penyuluhan Hukum &amp; Intake Lapangan
         </h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
+        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
           Pengelolaan modul Street Law, edukasi kesadaran hukum masyarakat / Keluarga Besar TNI / Satuan TNI, rekap daftar hadir peserta, dan intake konsultasi hukum di lapangan.
         </p>
       </div>

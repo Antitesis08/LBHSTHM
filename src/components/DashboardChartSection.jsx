@@ -15,16 +15,16 @@ import { Bar, Doughnut } from 'react-chartjs-2';
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
 
 const DEFAULT_COLORS = [
-  '#2563eb',
-  '#16a34a',
-  '#d97706',
-  '#7c3aed',
-  '#0d9488',
-  '#dc2626',
-  '#0284c7',
-  '#4338ca',
-  '#c2410c',
-  '#475569',
+  '#3b4a2e',
+  '#c99d2b',
+  '#5a7690',
+  '#6d8b66',
+  '#a35d4b',
+  '#64748b',
+  '#22352b',
+  '#8c7a4b',
+  '#4c667d',
+  '#94a3b8',
 ];
 
 function SingleChartCard({ chart }) {
@@ -72,13 +72,13 @@ function SingleChartCard({ chart }) {
     };
 
     return (
-      <div style={{ background: '#f8fafc', borderRadius: 10, border: '1px solid #e2e8f0', padding: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 10 }}>{title}</div>
+      <div style={{ background: 'var(--surface-subtle)', borderRadius: 10, border: '1.5px solid var(--card-border)', padding: 16 }}>
+        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 12 }}>{title}</div>
         <div style={{ position: 'relative', height: 220, width: '100%' }}>
           <Doughnut data={doughnutData} options={doughnutOptions} />
         </div>
         {isAllZero && (
-          <div style={{ textAlign: 'center', fontSize: 11, color: '#94a3b8', marginTop: 4 }}>
+          <div style={{ textAlign: 'center', fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
             Belum ada data tercatat
           </div>
         )}
@@ -118,28 +118,20 @@ function SingleChartCard({ chart }) {
   };
 
   return (
-    <div style={{ background: '#f8fafc', borderRadius: 10, border: '1px solid #e2e8f0', padding: 14 }}>
-      <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 10 }}>{title}</div>
-      <div style={{ position: 'relative', height: 220, width: '100%' }}>
-        <Bar data={barData} options={barOptions} />
+      <div style={{ background: 'var(--surface-subtle)', borderRadius: 10, border: '1.5px solid var(--card-border)', padding: 16 }}>
+        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 12 }}>{title}</div>
+        <div style={{ position: 'relative', height: 220, width: '100%' }}>
+          <Bar data={barData} options={barOptions} />
+        </div>
       </div>
-    </div>
   );
 }
 
-export default function DashboardChartSection({ title, charts = [], highlights = [], children }) {
+export default function DashboardChartSection({ title, charts = [], highlights = [], children, style }) {
   return (
-    <section
-      style={{
-        background: '#fff',
-        border: '1px solid #e2e8f0',
-        borderRadius: 12,
-        padding: 20,
-        marginBottom: 24,
-      }}
-    >
+    <section className="ui-card" style={{ marginBottom: 24, ...style }}>
       {title && (
-        <h2 style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', margin: '0 0 14px' }}>
+        <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: 'var(--ink)', margin: '0 0 16px' }}>
           {title}
         </h2>
       )}
@@ -165,15 +157,15 @@ export default function DashboardChartSection({ title, charts = [], highlights =
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'center',
-              gap: 10,
-              background: '#f8fafc',
+              gap: 8,
+              background: 'var(--surface-subtle)',
               borderRadius: 10,
-              border: '1px solid #e2e8f0',
-              padding: 14,
+              border: '1.5px solid var(--card-border)',
+              padding: 16,
             }}
           >
-            <div style={{ fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-              Ringkasan Singkat
+            <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--muted)', marginBottom: 4 }}>
+              Ringkasan singkat
             </div>
             {highlights.map((item) => (
               <div
@@ -182,25 +174,34 @@ export default function DashboardChartSection({ title, charts = [], highlights =
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  gap: 10,
-                  padding: '8px 10px',
+                  gap: 12,
+                  padding: '8px 12px',
                   borderRadius: 8,
-                  background: '#fff',
-                  border: '1px solid #e2e8f0',
+                  background: '#ffffff',
+                  border: '1px solid var(--line)',
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 12, color: '#475569', fontWeight: 600 }}>{item.label}</div>
+                  <div style={{ fontSize: 13, color: 'var(--ink-secondary)', fontWeight: 500 }}>{item.label}</div>
                   {item.href && (
                     <Link
                       href={item.href}
-                      style={{ fontSize: 11, color: 'var(--primary, #3b4a2e)', fontWeight: 600, textDecoration: 'none' }}
+                      style={{ fontSize: 12, color: 'var(--olive)', fontWeight: 600, textDecoration: 'none' }}
                     >
-                      Lihat →
+                      Lihat
                     </Link>
                   )}
                 </div>
-                <strong style={{ fontSize: 16, fontWeight: 800, color: item.accent || '#0f172a', whiteSpace: 'nowrap' }}>
+                <strong
+                  style={{
+                    fontFamily: 'Poppins, sans-serif',
+                    fontSize: 18,
+                    fontWeight: 600,
+                    fontVariantNumeric: 'tabular-nums',
+                    color: item.accent || 'var(--ink)',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
                   {item.value}
                 </strong>
               </div>
