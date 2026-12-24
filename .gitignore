@@ -25,6 +25,7 @@ docs/interview/
 docs/laporan TA/
 docs/docx/
 docs/ppt/
+docs/redesign UI/
 *.docx
 !public/templates/*.docx
 *.ppt
