@@ -49,7 +49,7 @@ export default async function PembinaLaporanPage() {
                 <th style={{ minWidth: 320 }}>Judul Laporan &amp; Catatan</th>
                 <th style={{ minWidth: 210 }}>Pengirim (Dewan Pengawas)</th>
                 <th style={{ minWidth: 165 }}>Tanggal Diterima</th>
-                <th style={{ textAlign: 'right', minWidth: 160 }}>File Cetakan</th>
+                <th style={{ textAlign: 'center', minWidth: 180 }}>File Cetakan</th>
               </tr>
             </thead>
             <tbody>
@@ -84,7 +84,7 @@ export default async function PembinaLaporanPage() {
                         new Date(r.createdAt)
                       )}
                     </td>
-                    <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
+                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                       {r.fileUrl ? (
                         <FileActionButtons
                           fileUrl={r.fileUrl}

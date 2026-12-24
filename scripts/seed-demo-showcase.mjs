@@ -549,6 +549,9 @@ async function main() {
       data: {
         title: '[DEMO] Laporan Pengawasan Mutu Layanan & Kepatuhan SOP Triwulan II 2026',
         notes: 'Seluruh berkas pengajuan telah melalui validasi Sekretaris, Gelar Kasus, dan penugasan SPRIN tepat waktu. Rekomendasi: percepat sosialisasi fitur pengisian rating setelah perkara selesai.',
+        fileUrl: '/templates/Template_Legal_Opinion_Perkara_LKBH_STHM.docx',
+        fileName: 'Laporan_Pengawasan_Mutu_Triwulan_II_2026.pdf',
+        fileType: 'application/pdf',
         senderId: pengawas.id,
         sentToPembina: true,
         sentToKepala: true,

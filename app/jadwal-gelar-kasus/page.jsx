@@ -111,15 +111,18 @@ export default async function JadwalGelarKasusPage() {
   });
 
   return (
-    <div>
-      <div style={{ background: 'var(--olive-deep)', borderBottom: '3px solid var(--gold)', color: '#fff', borderRadius: 12, padding: '24px 28px', marginBottom: 20 }}>
-        <div style={{ fontSize: 13, fontWeight: 500, color: 'var(--gold-soft)', marginBottom: 6 }}>
-          Undangan internal · {ROLE_LABELS[user.role] || user.role}
+    <div className="cust-page">
+      <div className="cust-header-row">
+        <div>
+          <p className="cust-eyebrow">Undangan Internal · {ROLE_LABELS[user.role] || user.role}</p>
+          <h1 className="cust-title">Jadwal Gelar Kasus &amp; Legal Opinion</h1>
+          <p className="cust-subtitle">
+            Pantau undangan rapat gelar kasus, agenda persidangan internal, dan distribusi dokumen Legal Opinion (LO).
+          </p>
         </div>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 24, fontWeight: 600, margin: '0 0 8px', letterSpacing: '-0.02em' }}>Jadwal Gelar Kasus &amp; Legal Opinion</h1>
-        <p style={{ margin: 0, fontSize: 14, color: '#cbd5cd', lineHeight: 1.6 }}>
-          Pilih tab <strong>Jadwal &amp; Undangan</strong> atau <strong>Legal Opinion (LO)</strong>, lalu pilih pemohon dan perkara untuk melihat detail atau menindaklanjuti dokumen.
-        </p>
+        <span className="cust-case-code" style={{ fontSize: 13 }}>
+          {serializedSchedules.length} Agenda Terdaftar
+        </span>
       </div>
 
       <JadwalGelarKasusListClient

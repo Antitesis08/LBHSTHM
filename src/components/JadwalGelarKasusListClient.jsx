@@ -1,41 +1,49 @@
 'use client';
 
-import { useState, useMemo } from 'react';
-import { ChevronDown, ChevronRight, Search, User, Eye, ArrowLeft, CalendarDays, FileText } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  ChevronDown,
+  Search,
+  User,
+  Eye,
+  CalendarDays,
+  FileText,
+  X,
+  RotateCcw,
+  MapPin,
+  Clock,
+  FolderOpen,
+} from 'lucide-react';
 import JadwalGelarKasusActions from './JadwalGelarKasusActions';
 import FileActionButtons from './FileActionButtons';
 import SuratUndanganPreviewModal, { ATTENDANCE_NOTE } from './SuratUndanganPreviewModal';
 
 function getStatusBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai', bg: '#dcfce7', color: '#166534' };
+    return { label: 'Selesai', bg: '#EDF5F0', color: '#0F2A24', border: '#9CC5AE' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
-    return { label: 'LO Bertanda Tangan — Siap Disebarkan', bg: '#dbeafe', color: '#1e40af' };
+    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
   }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Draf LO di Kepala LKBH (TTD Ketua STHM)', bg: '#e0f2fe', color: '#0369a1' };
+    return { label: 'Draf LO di Kepala LKBH', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
   }
-  return { label: 'Terjadwal', bg: '#fef3c7', color: '#92400e' };
+  return { label: 'Terjadwal', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
 }
 
 function getLoTabBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai & Disebarkan', bg: '#dcfce7', color: '#166534' };
+    return { label: 'Selesai & Disebarkan', bg: '#EDF5F0', color: '#0F2A24', border: '#9CC5AE' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
-    return { label: 'LO Bertanda Tangan — Siap Disebarkan', bg: '#dbeafe', color: '#1e40af' };
+    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
   }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Menunggu TTD Ketua STHM & Unggah Kepala LKBH', bg: '#e0f2fe', color: '#0369a1' };
+    return { label: 'Menunggu TTD & Unggah Kepala LKBH', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
   }
-  return { label: 'Belum Ada Legal Opinion', bg: '#fef3c7', color: '#92400e' };
-}
-
-function isPendingForJadwalTab(schedule, userRole) {
-  if (!schedule) return false;
-  if (userRole === 'KEPALA_LKBH' || userRole === 'SEKRETARIS') return false;
-  return schedule.stage !== 'GELAR_KASUS_SELESAI';
+  return { label: 'Belum Ada Legal Opinion', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
 }
 
 function isPendingForLoTab(schedule, userRole) {
@@ -48,6 +56,7 @@ function isPendingForLoTab(schedule, userRole) {
 }
 
 export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUsers = [], userRole }) {
+  const prefersReducedMotion = useReducedMotion();
   const hasPendingLoForKepala =
     userRole === 'KEPALA_LKBH' &&
     schedules.some((s) => s.stage === 'GELAR_KASUS_LO_SENT' || s.stage === 'GELAR_KASUS_LO_SIGNED');
@@ -55,6 +64,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
   const [activeTab, setActiveTab] = useState(hasPendingLoForKepala ? 'lo' : 'jadwal');
   const [search, setSearch] = useState('');
   const [stageFilter, setStageFilter] = useState('ALL');
+  // Default: semua grup pemohon TERTUTUP agar tampilan awal rapi
   const [openUsers, setOpenUsers] = useState({});
   const [selectedScheduleId, setSelectedScheduleId] = useState(null);
   const [previewSchedule, setPreviewSchedule] = useState(null);
@@ -62,13 +72,9 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
   const canPrintPhysical = userRole === 'KEPALA_LKBH' || userRole === 'SEKRETARIS';
   const canManageLo = userRole === 'KEPALA_LKBH' || userRole === 'SEKRETARIS';
 
-  const hasPendingJadwal = useMemo(
-    () => schedules.some((s) => isPendingForJadwalTab(s, userRole)),
-    [schedules, userRole]
-  );
   const hasPendingLo = useMemo(
-    () => schedules.some((s) => isPendingForLoTab(s, userRole)),
-    [schedules, userRole]
+    () => canManageLo && schedules.some((s) => isPendingForLoTab(s, userRole)),
+    [schedules, userRole, canManageLo]
   );
 
   const tabBaseSchedules = useMemo(() => {
@@ -103,11 +109,49 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
   }, [filtered]);
 
   const selectedSchedule = useMemo(
-    () => schedules.find((s) => s.id === selectedScheduleId) || null,
+    () => (selectedScheduleId ? schedules.find((s) => s.id === selectedScheduleId) || null : null),
     [schedules, selectedScheduleId]
   );
 
-  const autoOpenUsers = search.trim().length > 0;
+  // Close drawer on Escape & lock scroll
+  useEffect(() => {
+    if (!selectedSchedule) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape' && !previewSchedule) setSelectedScheduleId(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedSchedule, previewSchedule]);
+
+  const isAutoExpand = search.trim().length > 0 || stageFilter !== 'ALL';
+  const hasActiveFilters = search.trim().length > 0 || stageFilter !== 'ALL';
+
+  const allExpanded =
+    grouped.length > 0 && grouped.every((g) => isAutoExpand || Boolean(openUsers[g.key]));
+
+  const toggleAllGroups = () => {
+    if (allExpanded) {
+      setOpenUsers({});
+    } else {
+      const next = {};
+      grouped.forEach((g) => {
+        next[g.key] = true;
+      });
+      setOpenUsers(next);
+    }
+  };
+
+  const resetFilters = () => {
+    setSearch('');
+    setStageFilter('ALL');
+  };
 
   const switchTab = (tab) => {
     setActiveTab(tab);
@@ -116,326 +160,502 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
   };
 
   return (
-    <div>
-      {/* 2 Tab Utama: Jadwal & Undangan vs Legal Opinion (LO) */}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 16 }}>
-        <button
-          type="button"
-          onClick={() => switchTab('jadwal')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '12px 20px',
-            borderRadius: 10,
-            border: `2px solid ${activeTab === 'jadwal' ? '#1e40af' : '#cbd5e1'}`,
-            background: activeTab === 'jadwal' ? '#eff6ff' : '#fff',
-            color: activeTab === 'jadwal' ? '#1e3a8a' : '#334155',
-            fontSize: 15.5,
-            fontWeight: 800,
-            cursor: 'pointer',
-          }}
-        >
-          <CalendarDays size={18} />
-          <span>Jadwal &amp; Undangan</span>
-          {hasPendingJadwal && (
-            <span
-              aria-label="Ada jadwal perlu perhatian"
-              style={{ width: 10, height: 10, borderRadius: '50%', background: '#dc2626', flexShrink: 0 }}
-            />
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => switchTab('lo')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '12px 20px',
-            borderRadius: 10,
-            border: `2px solid ${activeTab === 'lo' ? '#0f766e' : '#cbd5e1'}`,
-            background: activeTab === 'lo' ? '#f0fdfa' : '#fff',
-            color: activeTab === 'lo' ? '#115e59' : '#334155',
-            fontSize: 15.5,
-            fontWeight: 800,
-            cursor: 'pointer',
-          }}
-        >
-          <FileText size={18} />
-          <span>Legal Opinion (LO)</span>
-          {hasPendingLo && (
-            <span
-              aria-label="Ada Legal Opinion perlu tindakan"
-              style={{ width: 10, height: 10, borderRadius: '50%', background: '#dc2626', flexShrink: 0 }}
-            />
-          )}
-        </button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      {/* Sliding Pill Tabs (Forest Cream) */}
+      <div className="cust-tabs-bar" style={{ marginBottom: 0, alignSelf: 'flex-start' }} role="tablist" aria-label="Tab Gelar Kasus">
+        {[
+          { key: 'jadwal', label: 'Jadwal & Undangan', icon: CalendarDays, hasDot: false },
+          { key: 'lo', label: 'Legal Opinion (LO)', icon: FileText, hasDot: hasPendingLo },
+        ].map((tab) => {
+          const isActive = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              onClick={() => switchTab(tab.key)}
+              className={`cust-tab-btn${isActive ? ' is-active' : ''}`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="gelar-kasus-active-tab"
+                  className="cust-tab-pill-bg"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 420, damping: 32 }
+                  }
+                />
+              )}
+              <tab.icon size={15} />
+              <span>{tab.label}</span>
+              {tab.hasDot && (
+                <span
+                  aria-label="Ada dokumen perlu tindakan"
+                  style={{ width: 8, height: 8, borderRadius: '50%', background: '#dc2626', flexShrink: 0 }}
+                />
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* LANGKAH 1: Pilih Klien & Perkara */}
-      {!selectedSchedule ? (
-        <div>
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginBottom: 14, padding: '14px 16px', borderRadius: 12, background: '#fff', border: '1px solid #e2e8f0' }}>
-            <div style={{ position: 'relative', flex: '1 1 260px' }}>
-              <Search size={17} color="#64748b" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari pemohon, kode perkara, atau lokasi..."
-                style={{ width: '100%', padding: '10px 12px 10px 38px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15, boxSizing: 'border-box' }}
-              />
-            </div>
-            {(activeTab === 'jadwal' || canManageLo) && (
-              <select
-                value={stageFilter}
-                onChange={(e) => setStageFilter(e.target.value)}
-                style={{ padding: '10px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 14.5, fontWeight: 600, background: '#fff' }}
-              >
-                <option value="ALL">Semua Status ({tabBaseSchedules.length})</option>
-                <option value="GELAR_KASUS">Terjadwal</option>
-                <option value="GELAR_KASUS_LO_SENT">Menunggu TTD &amp; Unggah Kepala LKBH</option>
-                <option value="GELAR_KASUS_LO_SIGNED">LO Bertanda Tangan — Siap Disebarkan</option>
-                <option value="GELAR_KASUS_SELESAI">Selesai</option>
-              </select>
-            )}
+      {/* Main Card: Filter Toolbar + Per-Customer Collapsible Numbered Tables */}
+      <section className="ui-card" style={{ padding: 20 }}>
+        <div className="ui-filter-bar">
+          <div className="ui-filter-search">
+            <Search
+              size={16}
+              color="var(--muted)"
+              style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari pemohon, kode perkara, judul, atau lokasi..."
+              aria-label="Cari jadwal gelar kasus"
+            />
           </div>
 
-          {grouped.length === 0 ? (
-            <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 36, textAlign: 'center', color: '#475569', fontSize: 15.5, fontWeight: 600 }}>
+          {(activeTab === 'jadwal' || canManageLo) && (
+            <select
+              aria-label="Filter status gelar kasus"
+              value={stageFilter}
+              onChange={(e) => setStageFilter(e.target.value)}
+              className="ui-filter-select"
+            >
+              <option value="ALL">Semua Status ({tabBaseSchedules.length})</option>
+              <option value="GELAR_KASUS">Terjadwal</option>
+              <option value="GELAR_KASUS_LO_SENT">Draf LO di Kepala LKBH</option>
+              <option value="GELAR_KASUS_LO_SIGNED">LO Bertanda Tangan · Siap Disebarkan</option>
+              <option value="GELAR_KASUS_SELESAI">Selesai</option>
+            </select>
+          )}
+
+          {grouped.length > 0 && (
+            <button type="button" onClick={toggleAllGroups} className="ui-filter-toggle">
+              <ChevronDown
+                size={15}
+                style={{
+                  transition: 'transform 160ms ease',
+                  transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+                }}
+              />
+              {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
+            </button>
+          )}
+
+          {hasActiveFilters && (
+            <button type="button" onClick={resetFilters} className="ui-filter-toggle">
+              <RotateCcw size={14} /> Reset
+            </button>
+          )}
+        </div>
+
+        {grouped.length === 0 ? (
+          <div className="ui-table-card" style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+            <FolderOpen size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+            <div style={{ fontSize: 14, fontWeight: 500 }}>
               {activeTab === 'lo'
                 ? 'Belum ada dokumen Legal Opinion yang tersedia untuk ditampilkan.'
                 : 'Belum ada undangan Jadwal Gelar Kasus yang sesuai filter.'}
             </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {grouped.map((group) => {
-                const isUserOpen = autoOpenUsers || Boolean(openUsers[group.key]);
-                const pendingCount = group.items.filter((s) =>
-                  activeTab === 'lo'
-                    ? isPendingForLoTab(s, userRole)
-                    : isPendingForJadwalTab(s, userRole)
-                ).length;
-
-                return (
-                  <div key={group.key} style={{ background: '#fff', border: '1.5px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-                    <button
-                      type="button"
-                      onClick={() => setOpenUsers((p) => ({ ...p, [group.key]: !p[group.key] }))}
-                      style={{
-                        width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-                        padding: '15px 18px', background: isUserOpen ? '#f8fafc' : '#fff', border: 'none', cursor: 'pointer', textAlign: 'left',
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                        {isUserOpen ? <ChevronDown size={20} color="#334155" /> : <ChevronRight size={20} color="#64748b" />}
-                        <User size={19} color="#3730a3" />
-                        <strong style={{ fontSize: 17, color: '#0f172a' }}>{group.name}</strong>
-                      </div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                        {pendingCount > 0 && (
-                          <span
-                            style={{
-                              fontSize: 13,
-                              fontWeight: 800,
-                              padding: '4px 11px',
-                              borderRadius: 999,
-                              background: '#dc2626',
-                              color: '#fff',
-                              whiteSpace: 'nowrap',
-                            }}
-                          >
-                            {pendingCount} Perlu Aksi
-                          </span>
-                        )}
-                        <span style={{ fontSize: 13, fontWeight: 700, padding: '4px 11px', borderRadius: 999, background: '#f1f5f9', color: '#334155' }}>
-                          {group.items.length} Perkara
-                        </span>
-                      </div>
-                    </button>
-
-                    {isUserOpen && (
-                      <div style={{ padding: '12px 16px 14px 26px', borderTop: '1px solid #e2e8f0', background: '#fafafa', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                        {group.items.map((s) => {
-                          const badge = activeTab === 'lo' ? getLoTabBadge(s.stage) : getStatusBadge(s.stage);
-                          return (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => setSelectedScheduleId(s.id)}
-                              style={{
-                                width: '100%',
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                gap: 12,
-                                padding: '14px 16px',
-                                background: '#fff',
-                                border: '1.5px solid #cbd5e1',
-                                borderRadius: 10,
-                                cursor: 'pointer',
-                                textAlign: 'left',
-                              }}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1, flexWrap: 'wrap' }}>
-                                <span style={{ fontSize: 14, fontWeight: 800, background: '#f1f5f9', padding: '4px 9px', borderRadius: 6, color: '#0f172a', whiteSpace: 'nowrap' }}>
-                                  {s.caseCode}
-                                </span>
-                                <span style={{ fontSize: 15.5, fontWeight: 700, color: '#0f172a' }}>
-                                  {s.caseTitle}
-                                </span>
-                              </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
-                                <span style={{ fontSize: 13.5, color: '#475569', whiteSpace: 'nowrap', fontWeight: 600 }}>{s.dayDateStr}</span>
-                                <span style={{ fontSize: 13, fontWeight: 700, padding: '5px 11px', borderRadius: 999, background: badge.bg, color: badge.color }}>
-                                  {badge.label}
-                                </span>
-                                <ChevronRight size={18} color="#475569" />
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      ) : (
-        /* LANGKAH 2: Detail Lebar Penuh Sesuai Tab Aktif */
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div>
-            <button
-              type="button"
-              onClick={() => setSelectedScheduleId(null)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 16px',
-                borderRadius: 8,
-                border: '1.5px solid #cbd5e1',
-                background: '#fff',
-                color: '#0f172a',
-                fontSize: 15,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <ArrowLeft size={18} /> Kembali ke Daftar Klien
-            </button>
-          </div>
-
-          <div style={{ background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 12, padding: 24 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#475569' }}>
-                  {selectedSchedule.caseCode} · Pemohon: {selectedSchedule.clientName}
-                </div>
-                <h2 style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: '#0f172a' }}>
-                  {selectedSchedule.caseTitle}
-                </h2>
-              </div>
-              {(() => {
-                const badge = activeTab === 'lo' ? getLoTabBadge(selectedSchedule.stage) : getStatusBadge(selectedSchedule.stage);
-                return (
-                  <span style={{ fontSize: 13.5, fontWeight: 700, padding: '6px 12px', borderRadius: 999, background: badge.bg, color: badge.color }}>
-                    {badge.label}
-                  </span>
-                );
-              })()}
-            </div>
-
-            {activeTab === 'jadwal' ? (
-              <div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14, fontSize: 14.5, marginBottom: 16, background: '#f8fafc', padding: 16, borderRadius: 10, border: '1px solid #e2e8f0' }}>
-                  <div><div style={{ fontSize: 13, color: '#64748b', marginBottom: 2 }}>No. Surat Undangan</div><strong>{selectedSchedule.invitationNumber || '-'}</strong></div>
-                  <div><div style={{ fontSize: 13, color: '#64748b', marginBottom: 2 }}>Hari &amp; Tanggal</div><strong>{selectedSchedule.dayDateStr}</strong></div>
-                  <div><div style={{ fontSize: 13, color: '#64748b', marginBottom: 2 }}>Waktu</div><strong>{selectedSchedule.timeStr} WIB</strong></div>
-                  <div><div style={{ fontSize: 13, color: '#64748b', marginBottom: 2 }}>Lokasi</div><strong>{selectedSchedule.location || '-'}</strong></div>
-                  <div><div style={{ fontSize: 13, color: '#64748b', marginBottom: 2 }}>Dresscode</div><strong>{selectedSchedule.dresscode || 'Pakaian yang berlaku pada hari tersebut'}</strong></div>
-                  <div><div style={{ fontSize: 13, color: '#64748b', marginBottom: 2 }}>Nomor BAGK</div><strong>{selectedSchedule.bagkNumber || '-'}</strong></div>
-                </div>
-
-                <div style={{ fontSize: 15, color: '#1e293b', marginBottom: 14, lineHeight: 1.6 }}>
-                  <strong>Agenda:</strong> {selectedSchedule.notes || '-'}
-                </div>
-
-                <div style={{ padding: '12px 16px', borderRadius: 8, background: '#fef3c7', border: '1.5px solid #f59e0b', fontSize: 14.5, fontWeight: 700, color: '#92400e', marginBottom: 16 }}>
-                  Catatan: {ATTENDANCE_NOTE}
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewSchedule(selectedSchedule)}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 8,
-                      padding: '12px 18px', borderRadius: 8, border: 'none',
-                      background: '#1e40af', color: '#fff', fontSize: 15, fontWeight: 700, cursor: 'pointer',
-                    }}
-                  >
-                    <Eye size={17} /> {canPrintPhysical ? 'Preview & Cetak Surat Undangan' : 'Lihat Surat Undangan'}
-                  </button>
-                </div>
-
-                {userRole === 'KEPALA_LKBH' && (
-                  <JadwalGelarKasusActions
-                    hearingId={selectedSchedule.id}
-                    stage={selectedSchedule.stage}
-                    role={userRole}
-                    loFileName={selectedSchedule.loFileName}
-                    loFileUrl={selectedSchedule.loFileUrl}
-                    invitedOfficials={selectedSchedule.invitedOfficials}
-                    mode="jadwal"
-                  />
-                )}
-              </div>
-            ) : (
-              <div>
-                {selectedSchedule.canViewDistributedLo && selectedSchedule.normalizedLoUrl && (
-                  <div style={{ marginBottom: 16, padding: 18, borderRadius: 10, background: '#f0fdf4', border: '1.5px solid #86efac', display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                      <div style={{ fontSize: 15.5, fontWeight: 800, color: '#166534' }}>
-                        Legal Opinion: {selectedSchedule.loFileName}
-                      </div>
-                      <FileActionButtons
-                        fileUrl={selectedSchedule.normalizedLoUrl}
-                        fileName={selectedSchedule.loFileName || 'Legal_Opinion.pdf'}
-                        previewLabel="Preview Layar Penuh"
-                        downloadLabel="Unduh PDF"
-                        variant="green"
-                      />
-                    </div>
-                    <iframe
-                      src={selectedSchedule.normalizedLoUrl}
-                      title={`Preview ${selectedSchedule.loFileName}`}
-                      style={{ width: '100%', height: 420, border: '1px solid #bbf7d0', borderRadius: 8, background: '#fff' }}
-                    />
-                  </div>
-                )}
-
-                {canManageLo && (
-                  <JadwalGelarKasusActions
-                    hearingId={selectedSchedule.id}
-                    stage={selectedSchedule.stage}
-                    role={userRole}
-                    loFileName={selectedSchedule.loFileName}
-                    loFileUrl={selectedSchedule.loFileUrl}
-                    invitedOfficials={selectedSchedule.invitedOfficials}
-                    allLkbhUsers={allLkbhUsers}
-                    mode="lo"
-                  />
-                )}
-              </div>
+            {hasActiveFilters && (
+              <button type="button" onClick={resetFilters} className="ui-filter-toggle" style={{ marginTop: 12 }}>
+                <RotateCcw size={13} /> Tampilkan Semua Jadwal
+              </button>
             )}
           </div>
-        </div>
-      )}
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {grouped.map((group, groupIdx) => {
+              const isOpen = isAutoExpand || Boolean(openUsers[group.key]);
+              const isCollapsed = !isOpen;
+              const pendingCount =
+                activeTab === 'lo' && canManageLo
+                  ? group.items.filter((s) => isPendingForLoTab(s, userRole)).length
+                  : 0;
+
+              const initials = group.name
+                .split(' ')
+                .filter(Boolean)
+                .map((w) => w[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase();
+
+              return (
+                <div key={group.key} className="ui-customer-group">
+                  <button
+                    type="button"
+                    onClick={() => setOpenUsers((p) => ({ ...p, [group.key]: !p[group.key] }))}
+                    aria-expanded={isOpen}
+                    className={`ui-customer-group-head${isCollapsed ? ' is-collapsed' : ''}`}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <span className="ui-customer-group-chevron" aria-hidden="true">
+                        <ChevronDown size={16} strokeWidth={2.2} />
+                      </span>
+                      <span className="ui-customer-group-avatar">
+                        {initials || <User size={16} />}
+                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+                        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--forest-surface)', fontVariantNumeric: 'tabular-nums' }}>
+                          #{groupIdx + 1}
+                        </span>
+                        <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>
+                          {group.name}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flexShrink: 0 }}>
+                      {pendingCount > 0 && (
+                        <span className="portal-action-pill">
+                          <span className="portal-action-pill-dot" aria-hidden="true" />
+                          {pendingCount} Perlu Aksi
+                        </span>
+                      )}
+                      <span className={`portal-count-pill${isOpen ? ' is-open' : ''}`}>
+                        {group.items.length} Agenda
+                      </span>
+                    </div>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key={`gelar-group-${group.key}`}
+                        initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: 'auto' }}
+                        exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ overflow: 'hidden' }}
+                      >
+                        <div className="ui-table-wrap">
+                          <table className="ui-table">
+                            <thead>
+                              <tr>
+                                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                                <th style={{ minWidth: 280 }}>Kode &amp; Perkara</th>
+                                <th style={{ minWidth: 210 }}>Jadwal &amp; Lokasi</th>
+                                <th style={{ minWidth: 180 }}>Status</th>
+                                <th style={{ textAlign: 'center', width: 120 }}>Aksi</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {group.items.map((s, idx) => {
+                                const badge =
+                                  activeTab === 'lo' ? getLoTabBadge(s.stage) : getStatusBadge(s.stage);
+                                const rowNeedsAction =
+                                  activeTab === 'lo' && canManageLo && isPendingForLoTab(s, userRole);
+
+                                return (
+                                  <tr key={s.id}>
+                                    <td className="ui-table-num">{idx + 1}</td>
+
+                                    <td style={{ maxWidth: 420 }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
+                                        <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                                          {s.caseCode}
+                                        </span>
+                                        {rowNeedsAction && (
+                                          <span className="portal-action-pill" style={{ padding: '2px 8px', fontSize: 11 }}>
+                                            <span className="portal-action-pill-dot" aria-hidden="true" />
+                                            Perlu Aksi
+                                          </span>
+                                        )}
+                                      </div>
+                                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                                        {s.caseTitle}
+                                      </div>
+                                    </td>
+
+                                    <td>
+                                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>
+                                        {s.dayDateStr}
+                                      </div>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
+                                        <Clock size={12} /> {s.timeStr} WIB
+                                      </div>
+                                      {s.location && (
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                                          <MapPin size={12} style={{ flexShrink: 0 }} />
+                                          <span>{s.location}</span>
+                                        </div>
+                                      )}
+                                    </td>
+
+                                    <td>
+                                      <span
+                                        style={{
+                                          display: 'inline-block',
+                                          fontSize: 12,
+                                          fontWeight: 600,
+                                          padding: '4px 10px',
+                                          borderRadius: 6,
+                                          background: badge.bg,
+                                          color: badge.color,
+                                          border: `1px solid ${badge.border}`,
+                                          lineHeight: 1.35,
+                                        }}
+                                      >
+                                        {badge.label}
+                                      </span>
+                                    </td>
+
+                                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                      <button
+                                        type="button"
+                                        onClick={() => setSelectedScheduleId(s.id)}
+                                        className="ui-table-detail-btn"
+                                      >
+                                        <Eye size={14} strokeWidth={1.85} /> Detail
+                                      </button>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      {/* Slide-Over Detail Drawer (createPortal onto document.body) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedSchedule && (
+              <motion.div
+                key="gelar-drawer-backdrop"
+                className="ui-case-drawer-backdrop"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) setSelectedScheduleId(null);
+                }}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Detail Gelar Kasus ${selectedSchedule.caseCode}`}
+              >
+                <motion.aside
+                  key="gelar-drawer-panel"
+                  className="ui-case-drawer"
+                  initial={prefersReducedMotion ? false : { x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={prefersReducedMotion ? undefined : { x: '100%' }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* Forest Cream Header */}
+                  <div className="ui-case-drawer-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            fontVariantNumeric: 'tabular-nums',
+                            padding: '3px 10px',
+                            borderRadius: 6,
+                            background: 'rgba(216,194,138,0.2)',
+                            border: '1px solid rgba(216,194,138,0.48)',
+                            color: 'var(--gold-cream)',
+                          }}
+                        >
+                          {selectedSchedule.caseCode}
+                        </span>
+                        {(() => {
+                          const badge =
+                            activeTab === 'lo'
+                              ? getLoTabBadge(selectedSchedule.stage)
+                              : getStatusBadge(selectedSchedule.stage);
+                          return (
+                            <span
+                              style={{
+                                fontSize: 12,
+                                fontWeight: 600,
+                                padding: '3px 10px',
+                                borderRadius: 6,
+                                background: badge.bg,
+                                color: badge.color,
+                                border: `1px solid ${badge.border}`,
+                              }}
+                            >
+                              {badge.label}
+                            </span>
+                          );
+                        })()}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedScheduleId(null)}
+                        className="ui-case-drawer-close"
+                        aria-label="Tutup panel detail"
+                        title="Tutup (Esc)"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    <div>
+                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                        {selectedSchedule.caseTitle}
+                      </h2>
+                      <div style={{ fontSize: 12.5, color: 'var(--sage-muted)', marginTop: 4 }}>
+                        Pemohon: <strong style={{ color: 'var(--cream-text)', fontWeight: 500 }}>{selectedSchedule.clientName}</strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Drawer Body */}
+                  <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    {activeTab === 'jadwal' ? (
+                      <>
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                            gap: 12,
+                          }}
+                        >
+                          {[
+                            { label: 'No. Surat Undangan', val: selectedSchedule.invitationNumber || '-' },
+                            { label: 'Hari & Tanggal', val: selectedSchedule.dayDateStr },
+                            { label: 'Waktu', val: `${selectedSchedule.timeStr} WIB` },
+                            { label: 'Lokasi', val: selectedSchedule.location || '-' },
+                            { label: 'Dresscode', val: selectedSchedule.dresscode || 'Pakaian yang berlaku pada hari tersebut' },
+                            { label: 'Nomor BAGK', val: selectedSchedule.bagkNumber || '-' },
+                          ].map((meta) => (
+                            <div
+                              key={meta.label}
+                              style={{
+                                padding: '12px 14px',
+                                borderRadius: 10,
+                                background: 'var(--surface-subtle)',
+                                border: '1px solid var(--card-border)',
+                              }}
+                            >
+                              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>{meta.label}</div>
+                              <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginTop: 4, lineHeight: 1.4 }}>
+                                {meta.val}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+
+                        <div style={{ padding: '14px 16px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 4 }}>Agenda Rapat</div>
+                          <div style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.65 }}>
+                            {selectedSchedule.notes || '-'}
+                          </div>
+                        </div>
+
+                        <div
+                          style={{
+                            padding: '12px 16px',
+                            borderRadius: 10,
+                            background: '#FDF8EC',
+                            border: '1.5px solid #D8C28A',
+                            fontSize: 13,
+                            fontWeight: 600,
+                            color: '#7A5312',
+                            lineHeight: 1.5,
+                          }}
+                        >
+                          Catatan Kehadiran: {ATTENDANCE_NOTE}
+                        </div>
+
+                        <div style={{ display: 'flex', justifyContent: 'flex-start', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewSchedule(selectedSchedule)}
+                            className="cust-primary-cta"
+                            style={{ cursor: 'pointer' }}
+                          >
+                            <Eye size={16} /> {canPrintPhysical ? 'Preview & Cetak Surat Undangan' : 'Lihat Surat Undangan'}
+                          </button>
+                        </div>
+
+                        {userRole === 'KEPALA_LKBH' && (
+                          <JadwalGelarKasusActions
+                            hearingId={selectedSchedule.id}
+                            stage={selectedSchedule.stage}
+                            role={userRole}
+                            loFileName={selectedSchedule.loFileName}
+                            loFileUrl={selectedSchedule.loFileUrl}
+                            invitedOfficials={selectedSchedule.invitedOfficials}
+                            mode="jadwal"
+                          />
+                        )}
+                      </>
+                    ) : (
+                      <>
+                        {selectedSchedule.canViewDistributedLo && selectedSchedule.normalizedLoUrl && (
+                          <div
+                            style={{
+                              padding: 16,
+                              borderRadius: 12,
+                              background: '#EDF5F0',
+                              border: '1.5px solid #9CC5AE',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 12,
+                            }}
+                          >
+                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                              <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--forest-deep)' }}>
+                                Legal Opinion: {selectedSchedule.loFileName}
+                              </div>
+                              <FileActionButtons
+                                fileUrl={selectedSchedule.normalizedLoUrl}
+                                fileName={selectedSchedule.loFileName || 'Legal_Opinion.pdf'}
+                                previewLabel="Preview Layar Penuh"
+                                downloadLabel="Unduh PDF"
+                                variant="green"
+                              />
+                            </div>
+                            <iframe
+                              src={selectedSchedule.normalizedLoUrl}
+                              title={`Preview ${selectedSchedule.loFileName}`}
+                              style={{ width: '100%', height: 420, border: '1px solid #B8D4C4', borderRadius: 8, background: '#fff' }}
+                            />
+                          </div>
+                        )}
+
+                        {canManageLo && (
+                          <JadwalGelarKasusActions
+                            hearingId={selectedSchedule.id}
+                            stage={selectedSchedule.stage}
+                            role={userRole}
+                            loFileName={selectedSchedule.loFileName}
+                            loFileUrl={selectedSchedule.loFileUrl}
+                            invitedOfficials={selectedSchedule.invitedOfficials}
+                            allLkbhUsers={allLkbhUsers}
+                            mode="lo"
+                          />
+                        )}
+                      </>
+                    )}
+                  </div>
+                </motion.aside>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
 
       <SuratUndanganPreviewModal
         open={Boolean(previewSchedule)}

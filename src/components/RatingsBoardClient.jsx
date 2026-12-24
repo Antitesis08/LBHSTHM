@@ -1,10 +1,35 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Star, Trash2, ShieldCheck } from 'lucide-react';
+import { Star, Trash2, Search, RotateCcw, MessageSquareQuote, Briefcase } from 'lucide-react';
 import PageBreadcrumbs from './PageBreadcrumbs';
 import { showToast } from './GlobalToast';
+
+const STAR_BAR_COLORS = {
+  5: '#173B32',
+  4: '#3D705B',
+  3: '#C59A3B',
+  2: '#D97706',
+  1: '#B91C1C',
+};
+
+function renderStars(score, size = 16) {
+  const rounded = Math.round(score);
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 3 }} aria-label={`${score} dari 5 bintang`}>
+      {[1, 2, 3, 4, 5].map((n) => (
+        <Star
+          key={n}
+          size={size}
+          fill={n <= rounded ? '#D8A93A' : 'none'}
+          color={n <= rounded ? '#C08E1E' : '#CFC4B2'}
+          strokeWidth={1.8}
+        />
+      ))}
+    </span>
+  );
+}
 
 export default function RatingsBoardClient({
   ratings: initialRatings = [],
@@ -15,9 +40,56 @@ export default function RatingsBoardClient({
   const router = useRouter();
   const [ratings, setRatings] = useState(initialRatings);
   const [deletingId, setDeletingId] = useState(null);
+  const [search, setSearch] = useState('');
+  const [starFilter, setStarFilter] = useState('ALL');
+  const [sortBy, setSortBy] = useState('NEWEST');
 
   const count = ratings.length;
   const avg = count > 0 ? ratings.reduce((acc, r) => acc + r.rating, 0) / count : 0;
+
+  const distribution = useMemo(() => {
+    const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    ratings.forEach((r) => {
+      const k = Math.min(5, Math.max(1, Math.round(r.rating || 0)));
+      counts[k] += 1;
+    });
+    return [5, 4, 3, 2, 1].map((star) => ({
+      star,
+      total: counts[star],
+      pct: count > 0 ? Math.round((counts[star] / count) * 100) : 0,
+    }));
+  }, [ratings, count]);
+
+  const filteredRatings = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = ratings.filter((r) => {
+      if (starFilter !== 'ALL' && Number(r.rating) !== Number(starFilter)) return false;
+      if (!q) return true;
+      return (
+        (r.clientName || '').toLowerCase().includes(q) ||
+        (r.caseCode || '').toLowerCase().includes(q) ||
+        (r.caseTitle || '').toLowerCase().includes(q) ||
+        (r.consultantName || '').toLowerCase().includes(q) ||
+        (r.comment || '').toLowerCase().includes(q)
+      );
+    });
+
+    if (sortBy === 'HIGHEST') {
+      return [...list].sort((a, b) => b.rating - a.rating || new Date(b.createdAt) - new Date(a.createdAt));
+    }
+    if (sortBy === 'LOWEST') {
+      return [...list].sort((a, b) => a.rating - b.rating || new Date(b.createdAt) - new Date(a.createdAt));
+    }
+    return [...list].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  }, [ratings, search, starFilter, sortBy]);
+
+  const hasActiveFilters = search.trim().length > 0 || starFilter !== 'ALL' || sortBy !== 'NEWEST';
+
+  const resetFilters = () => {
+    setSearch('');
+    setStarFilter('ALL');
+    setSortBy('NEWEST');
+  };
 
   const handleDelete = async (id) => {
     if (!canDelete) return;
@@ -40,137 +112,305 @@ export default function RatingsBoardClient({
   };
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 20px 80px' }}>
-      <PageBreadcrumbs
-        items={[
-          { label: homeLabel, href: homeHref },
-          { label: 'Rating Kepuasan Klien' },
-        ]}
-        backHref={homeHref}
-      />
+    <div className="cust-page">
+      <div>
+        <PageBreadcrumbs
+          items={[
+            { label: homeLabel, href: homeHref },
+            { label: 'Rating Kepuasan Klien' },
+          ]}
+          backHref={homeHref}
+        />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 24 }}>
-        <div>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-            Evaluasi mutu pelayanan bantuan hukum
-          </span>
-          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 6px', letterSpacing: '-0.02em' }}>
-            Rating &amp; Testimoni Kepuasan Klien
-          </h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-            {canDelete
-              ? 'Super Admin dapat memantau seluruh rating kepuasan klien yang masuk dan menghapus data rating apabila diperlukan.'
-              : 'Daftar penilaian dan testimoni kepuasan klien atas layanan LKBH STHM.'}
-          </p>
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 12,
-            background: '#fdfbf3',
-            border: '1px solid #ead9a2',
-            borderRadius: 12,
-            padding: '12px 16px',
-          }}
-        >
-          <Star size={24} strokeWidth={1.75} color="var(--gold)" fill="var(--gold)" />
+        <div className="cust-header-row" style={{ marginTop: 8 }}>
           <div>
-            <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 22, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.1, fontVariantNumeric: 'tabular-nums' }}>
-              {count > 0 ? avg.toFixed(2) : '—'} / 5.0
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--muted)', fontWeight: 500, fontVariantNumeric: 'tabular-nums' }}>{count} rating masuk</div>
+            <p className="cust-eyebrow">Evaluasi Mutu Pelayanan · LKBH STHM</p>
+            <h1 className="cust-title">Rating &amp; Ulasan Klien</h1>
+            <p className="cust-subtitle">
+              {canDelete
+                ? 'Pantau indeks kepuasan pemohon bantuan hukum dan kelola ulasan yang masuk.'
+                : 'Ringkasan indeks kepuasan serta testimoni pemohon atas pendampingan hukum LKBH STHM.'}
+            </p>
           </div>
+          <span className="cust-case-code" style={{ fontSize: 13 }}>
+            {count} Ulasan Terverifikasi
+          </span>
         </div>
       </div>
 
-      {!canDelete && (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0', fontSize: 12.5, color: '#475569', marginBottom: 18 }}>
-          <ShieldCheck size={16} color="#0369a1" />
-          <span>Mode tampilan saja: Anda dapat melihat seluruh rating klien yang masuk. Hak penghapusan rating hanya dimiliki oleh Super Admin.</span>
-        </div>
-      )}
-
-      {ratings.length === 0 ? (
-        <div style={{ background: '#fff', border: '1px dashed #cbd5e1', borderRadius: 12, padding: 40, textAlign: 'center', color: '#64748b', fontSize: 14 }}>
-          Belum ada rating kepuasan klien yang masuk.
-        </div>
-      ) : (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))', gap: 14 }}>
-          {ratings.map((r) => (
-            <div
-              key={r.id}
-              style={{
-                background: '#fff',
-                border: '1px solid #e2e8f0',
-                borderRadius: 12,
-                padding: 18,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 8,
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>{r.clientName}</div>
-                  <div style={{ fontSize: 11.5, color: '#64748b' }}>
-                    <strong>{r.caseCode}</strong> — {r.caseTitle}
-                  </div>
-                </div>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    padding: '4px 10px',
-                    borderRadius: 999,
-                    background: '#fffbeb',
-                    border: '1px solid #fde68a',
-                    color: '#b45309',
-                    fontSize: 12.5,
-                    fontWeight: 800,
-                  }}
-                >
-                  <Star size={13} fill="#fbbf24" color="#d97706" /> {r.rating}/5
-                </span>
-              </div>
-
-              <p style={{ margin: '4px 0', fontSize: 13, color: '#334155', lineHeight: 1.55, fontStyle: r.comment ? 'normal' : 'italic' }}>
-                {r.comment || 'Klien tidak menuliskan komentar tambahan.'}
-              </p>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 8, borderTop: '1px solid #f1f5f9' }}>
-                <span style={{ fontSize: 11, color: '#94a3b8' }}>
-                  {new Date(r.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
-                </span>
-                {canDelete && (
-                  <button
-                    type="button"
-                    disabled={deletingId === r.id}
-                    onClick={() => handleDelete(r.id)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 5,
-                      padding: '5px 10px',
-                      borderRadius: 6,
-                      border: '1px solid #fecaca',
-                      background: '#fef2f2',
-                      color: '#b91c1c',
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: deletingId === r.id ? 'wait' : 'pointer',
-                    }}
-                  >
-                    <Trash2 size={13} /> {deletingId === r.id ? 'Menghapus...' : 'Hapus Rating'}
-                  </button>
-                )}
-              </div>
+      {/* 3-Column Unified Summary Card (Inspired by Reference, Forest Cream + Warm Cream) */}
+      <section className="ui-card" style={{ padding: '22px 26px' }}>
+        <div className="ui-rating-summary">
+          {/* Col 1: Total Penilaian */}
+          <div className="ui-rating-col">
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+              Total Penilaian
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontFamily: 'Poppins, sans-serif',
+                  fontSize: 34,
+                  fontWeight: 700,
+                  color: 'var(--ink)',
+                  lineHeight: 1.1,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {count}
+              </span>
+              <span
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: 600,
+                  padding: '3px 9px',
+                  borderRadius: 999,
+                  background: '#EDF5F0',
+                  color: '#0F2A24',
+                  border: '1px solid #9CC5AE',
+                }}
+              >
+                Pro Bono
+              </span>
             </div>
-          ))}
+            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+              Penilaian dari perkara selesai
+            </span>
+          </div>
+
+          {/* Col 2: Rata-rata Kepuasan */}
+          <div className="ui-rating-col">
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+              Rata-rata Kepuasan
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontFamily: 'Poppins, sans-serif',
+                  fontSize: 34,
+                  fontWeight: 700,
+                  color: 'var(--ink)',
+                  lineHeight: 1.1,
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                {count > 0 ? avg.toFixed(1) : '0.0'}
+              </span>
+              {renderStars(avg, 18)}
+            </div>
+            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+              Skala 1.0 hingga 5.0 bintang
+            </span>
+          </div>
+
+          {/* Col 3: Clickable 5 -> 1 Distribution Bars */}
+          <div className="ui-rating-col" style={{ gap: 4 }}>
+            {distribution.map((row) => {
+              const isSelected = starFilter === String(row.star);
+              return (
+                <button
+                  key={row.star}
+                  type="button"
+                  onClick={() => setStarFilter((prev) => (prev === String(row.star) ? 'ALL' : String(row.star)))}
+                  className={`ui-rating-bar-btn${isSelected ? ' is-active' : ''}`}
+                  title={`Filter ulasan ${row.star} bintang`}
+                >
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                    <Star size={12} fill="#D8A93A" color="#C08E1E" /> {row.star}
+                  </span>
+                  <span className="ui-rating-track">
+                    <span
+                      className="ui-rating-fill"
+                      style={{
+                        width: `${row.pct}%`,
+                        background: STAR_BAR_COLORS[row.star],
+                        minWidth: row.total > 0 ? 8 : 0,
+                      }}
+                    />
+                  </span>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-secondary)', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                    {row.total}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
-      )}
+      </section>
+
+      {/* Filter Toolbar + 2-Column Editorial Review Feed */}
+      <section className="ui-card" style={{ padding: 20 }}>
+        <div className="ui-filter-bar">
+          <div className="ui-filter-search">
+            <Search
+              size={16}
+              color="var(--muted)"
+              style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama pemohon, kode perkara, petugas, atau isi ulasan..."
+              aria-label="Cari ulasan klien"
+            />
+          </div>
+
+          <select
+            aria-label="Filter bintang"
+            value={starFilter}
+            onChange={(e) => setStarFilter(e.target.value)}
+            className="ui-filter-select"
+          >
+            <option value="ALL">Semua Bintang ({count})</option>
+            {[5, 4, 3, 2, 1].map((s) => (
+              <option key={s} value={String(s)}>
+                {s} Bintang
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label="Urutkan ulasan"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            className="ui-filter-select"
+          >
+            <option value="NEWEST">Terbaru</option>
+            <option value="HIGHEST">Rating Tertinggi</option>
+            <option value="LOWEST">Rating Terendah</option>
+          </select>
+
+          {hasActiveFilters && (
+            <button type="button" onClick={resetFilters} className="ui-filter-toggle">
+              <RotateCcw size={14} /> Reset
+            </button>
+          )}
+        </div>
+
+        <div className="ui-table-card">
+          {filteredRatings.length === 0 ? (
+            <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+              <MessageSquareQuote size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+              <div style={{ fontSize: 14, fontWeight: 500 }}>
+                {ratings.length === 0
+                  ? 'Belum ada rating kepuasan klien yang masuk.'
+                  : 'Tidak ada ulasan yang sesuai dengan filter.'}
+              </div>
+              {hasActiveFilters && (
+                <button type="button" onClick={resetFilters} className="ui-filter-toggle" style={{ marginTop: 12 }}>
+                  <RotateCcw size={13} /> Tampilkan Semua Ulasan
+                </button>
+              )}
+            </div>
+          ) : (
+            <div>
+              {filteredRatings.map((r) => {
+                const initials = (r.clientName || 'K')
+                  .split(' ')
+                  .filter(Boolean)
+                  .map((w) => w[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase();
+
+                return (
+                  <article key={r.id} className="ui-review-row">
+                    {/* Left Column: Client Identity & Case Metadata */}
+                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12 }}>
+                      <div
+                        style={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 11,
+                          background: 'var(--forest-deep)',
+                          color: 'var(--gold-cream)',
+                          display: 'grid',
+                          placeItems: 'center',
+                          fontSize: 14,
+                          fontWeight: 700,
+                          flexShrink: 0,
+                        }}
+                      >
+                        {initials}
+                      </div>
+
+                      <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.3 }}>
+                          {r.clientName}
+                        </div>
+                        <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px', alignSelf: 'flex-start' }}>
+                          {r.caseCode}
+                        </span>
+                        {r.consultantName && r.consultantName !== '-' && (
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                            <Briefcase size={12} style={{ flexShrink: 0 }} />
+                            <span>{r.consultantName}</span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Right Column: Stars + Date + Case Title + Comment */}
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, minWidth: 0 }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                          {renderStars(r.rating, 16)}
+                          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                            {r.rating}.0
+                          </span>
+                          <span style={{ fontSize: 12.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                            · {new Date(r.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
+                          </span>
+                        </div>
+
+                        {canDelete && (
+                          <button
+                            type="button"
+                            disabled={deletingId === r.id}
+                            onClick={() => handleDelete(r.id)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '5px 10px',
+                              borderRadius: 7,
+                              border: '1px solid #FCA5A5',
+                              background: '#FEF2F2',
+                              color: '#991B1B',
+                              fontSize: 12,
+                              fontWeight: 600,
+                              cursor: deletingId === r.id ? 'wait' : 'pointer',
+                            }}
+                          >
+                            <Trash2 size={13} /> {deletingId === r.id ? 'Menghapus...' : 'Hapus'}
+                          </button>
+                        )}
+                      </div>
+
+                      <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.4 }}>
+                        {r.caseTitle}
+                      </div>
+
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: 13.5,
+                          color: r.comment ? 'var(--ink-secondary)' : 'var(--muted)',
+                          lineHeight: 1.65,
+                          fontStyle: r.comment ? 'normal' : 'italic',
+                        }}
+                      >
+                        {r.comment || 'Pemohon tidak menuliskan ulasan tambahan.'}
+                      </p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }

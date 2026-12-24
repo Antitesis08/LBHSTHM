@@ -14,7 +14,13 @@ export default async function RatingKlienPage() {
   const rawRatings = await prisma.clientRating.findMany({
     include: {
       client: { select: { name: true } },
-      case: { select: { code: true, title: true } },
+      case: {
+        select: {
+          code: true,
+          title: true,
+          consultant: { include: { user: { select: { name: true } } } },
+        },
+      },
     },
     orderBy: { createdAt: 'desc' },
   });
@@ -27,6 +33,7 @@ export default async function RatingKlienPage() {
     clientName: r.client?.name || 'Klien',
     caseCode: r.case?.code || '-',
     caseTitle: r.case?.title || '-',
+    consultantName: r.case?.consultant?.user?.name || '-',
   }));
 
   const homeHref = getRoleHome(user.role);
