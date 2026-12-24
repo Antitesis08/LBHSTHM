@@ -45,27 +45,29 @@ export default async function PembinaLaporanPage() {
           <table className="ui-table">
             <thead>
               <tr>
-                <th>Judul Laporan &amp; Catatan</th>
-                <th>Pengirim (Dewan Pengawas)</th>
-                <th>Tanggal Diterima</th>
-                <th style={{ textAlign: 'right' }}>File Cetakan</th>
+                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                <th style={{ minWidth: 320 }}>Judul Laporan &amp; Catatan</th>
+                <th style={{ minWidth: 210 }}>Pengirim (Dewan Pengawas)</th>
+                <th style={{ minWidth: 165 }}>Tanggal Diterima</th>
+                <th style={{ textAlign: 'right', minWidth: 160 }}>File Cetakan</th>
               </tr>
             </thead>
             <tbody>
               {reports.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                  <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
                     <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.5 }} />
                     Belum ada file laporan pengawasan yang masuk.
                   </td>
                 </tr>
               ) : (
-                reports.map((r) => (
+                reports.map((r, idx) => (
                   <tr key={r.id}>
-                    <td style={{ maxWidth: 420 }}>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14 }}>{r.title}</div>
+                    <td className="ui-table-num">{idx + 1}</td>
+                    <td style={{ maxWidth: 440 }}>
+                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14, lineHeight: 1.4 }}>{r.title}</div>
                       {r.fileName && (
-                        <div style={{ fontSize: 12, color: 'var(--forest-surface)', marginTop: 2 }}>{r.fileName}</div>
+                        <div style={{ fontSize: 12, color: 'var(--forest-surface)', marginTop: 3, fontWeight: 500 }}>{r.fileName}</div>
                       )}
                       {r.notes && (
                         <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 6, lineHeight: 1.55 }}>
@@ -75,7 +77,7 @@ export default async function PembinaLaporanPage() {
                     </td>
                     <td>
                       <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{r.sender?.name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)' }}>{r.sender?.email}</div>
+                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{r.sender?.email}</div>
                     </td>
                     <td style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                       {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
@@ -92,7 +94,19 @@ export default async function PembinaLaporanPage() {
                           variant="green"
                         />
                       ) : (
-                        <span style={{ fontSize: 12, color: 'var(--muted)' }}>Catatan tertulis</span>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            padding: '4px 10px',
+                            borderRadius: 6,
+                            background: 'var(--surface-warm)',
+                            color: 'var(--ink-secondary)',
+                            fontSize: 12,
+                            fontWeight: 500,
+                          }}
+                        >
+                          Catatan tertulis
+                        </span>
                       )}
                     </td>
                   </tr>

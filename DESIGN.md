@@ -49,8 +49,8 @@ Gunakan CSS Custom Properties di `:root` pada `src/styles.css` sebagai sumber ke
 | Token CSS | Hex | Peran Fungsional |
 | :--- | :--- | :--- |
 | `--ink` | `#0F2A24` | Teks utama (judul halaman, nilai KPI, nama perkara) — kontras > 14:1 di atas putih. |
-| `--ink-secondary` | `#2D403A` | Teks paragraf, deskripsi kronologi, isi sel tabel. |
-| `--muted` | `#5F6E68` | Label sekunder, tanggal, subjudul, metadata (kontras ≥ 4.8:1 di atas `#FFFFFF` & `#F6EFE6`). |
+| `--ink-secondary` | `#1B2E28` | Teks paragraf, deskripsi kronologi, isi sel tabel — pekat dan sangat jelas di atas Warm Cream. |
+| `--muted` | `#364942` | Subjudul halaman, label sekunder, tanggal, metadata (kontras ~8.5:1 di atas `#FFFFFF` & `#F4E9D8`). |
 
 ### D. Semantic Status Tokens (Alur Perkara & Validasi SOP)
 

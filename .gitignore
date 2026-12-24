@@ -17,15 +17,8 @@ tsconfig.tsbuildinfo
 .DS_Store
 Thumbs.db
 
-# Dokumentasi non-kode, transkrip, diagram, wawancara & laporan TA
-docs/notes/
-docs/diagrams/
-docs/transcripts/
-docs/interview/
-docs/laporan TA/
-docs/docx/
-docs/ppt/
-docs/redesign UI/
+# Dokumentasi non-kode, transkrip, diagram, wawancara, screenshot & laporan TA
+docs/
 *.docx
 !public/templates/*.docx
 *.ppt

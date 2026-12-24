@@ -137,6 +137,7 @@ export default async function SekretarisDashboardPage() {
                 : 'Validasi Berkas',
             }))}
             groupByUser={true}
+            pendingMode="SEKRETARIS"
             emptyMessage="Belum ada perkara tercatat pada Buku Induk Registrasi."
           />
         </div>

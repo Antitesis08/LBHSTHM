@@ -1,22 +1,36 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { ArrowLeft, ChevronDown, ChevronRight, Search, User, FolderOpen, ArrowRight } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import {
+  Search,
+  FolderOpen,
+  ArrowRight,
+  Eye,
+  X,
+  RotateCcw,
+  User,
+  Briefcase,
+  Calendar,
+  FileText,
+  ChevronDown,
+} from 'lucide-react';
 
 const STATUS_META = {
-  DIAJUKAN: { label: 'Diajukan', bg: '#fdfbf3', color: '#854d0e', border: '#ead9a2' },
-  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#fef2f2', color: '#991b1b', border: '#fca5a5' },
-  DIVERIFIKASI: { label: 'Diverifikasi', bg: '#f0f6fc', color: '#1e3a5f', border: '#c5daf0' },
-  DITUGASKAN: { label: 'Ditugaskan', bg: '#f0f6fc', color: '#1e3a5f', border: '#c5daf0' },
-  PROSES: { label: 'Proses', bg: '#f0f6fc', color: '#1e3a5f', border: '#c5daf0' },
-  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#fdfbf3', color: '#854d0e', border: '#ead9a2' },
-  SELESAI: { label: 'Selesai', bg: '#f5f9f4', color: '#22352b', border: '#c6dfc4' },
-  DITOLAK: { label: 'Ditolak', bg: '#fef2f2', color: '#991b1b', border: '#fca5a5' },
+  DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
+  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
+  DIVERIFIKASI: { label: 'Diverifikasi', bg: '#F0F6FC', color: '#1E3A5F', border: '#C5DAF0' },
+  DITUGASKAN: { label: 'Ditugaskan', bg: '#EDF5F0', color: '#0F2A24', border: '#B8D4C4' },
+  PROSES: { label: 'Sedang Diproses', bg: '#F0F6FC', color: '#1E3A5F', border: '#C5DAF0' },
+  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
+  SELESAI: { label: 'Selesai', bg: '#EDF5F0', color: '#0F2A24', border: '#9CC5AE' },
+  DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
 };
 
 function getStatusBadge(status) {
-  return STATUS_META[status] || { label: status || '-', bg: '#f8fafc', color: '#475569', border: '#e2e6df' };
+  return STATUS_META[status] || { label: status || '-', bg: '#FAF6F0', color: '#1B2E28', border: '#CFC4B2' };
 }
 
 function getUserName(item) {
@@ -46,6 +60,13 @@ function isCasePending(item, pendingMode) {
   }
   if (pendingMode === 'VERIFIKASI') {
     return item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS';
+  }
+  if (pendingMode === 'SEKRETARIS') {
+    return (
+      item.status === 'DIAJUKAN' ||
+      item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ||
+      (item.status === 'SELESAI' && !item.isArchived)
+    );
   }
   if (pendingMode === 'ADMIN_ASSIGN') {
     const hasConsultant = Boolean(
@@ -86,11 +107,19 @@ export default function GroupedCaseAccordion({
   renderRightSummary,
   renderDetail,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [search, setSearch] = useState('');
   const [userFilter, setUserFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState(initialStatus || 'ALL');
+  const [onlyPending, setOnlyPending] = useState(false);
+  // Default: semua grup customer TERTUTUP agar tampilan awal rapi (simpan yang dibuka)
   const [openUsers, setOpenUsers] = useState({});
   const [selectedCaseId, setSelectedCaseId] = useState(null);
+
+  const pendingTotal = useMemo(
+    () => cases.filter((c) => isCasePending(c, pendingMode)).length,
+    [cases, pendingMode]
+  );
 
   const userOptions = useMemo(() => {
     const map = new Map();
@@ -115,6 +144,7 @@ export default function GroupedCaseAccordion({
   const filteredCases = useMemo(() => {
     const q = search.trim().toLowerCase();
     return cases.filter((c) => {
+      if (onlyPending && !isCasePending(c, pendingMode)) return false;
       if (statusFilter !== 'ALL' && c.status !== statusFilter) return false;
       if (userFilter !== 'ALL') {
         const name = getUserName(c);
@@ -131,7 +161,7 @@ export default function GroupedCaseAccordion({
         getConsultantName(c).toLowerCase().includes(q)
       );
     });
-  }, [cases, search, userFilter, statusFilter]);
+  }, [cases, search, userFilter, statusFilter, onlyPending, pendingMode]);
 
   const groupedUsers = useMemo(() => {
     const map = new Map();
@@ -145,272 +175,213 @@ export default function GroupedCaseAccordion({
     return Array.from(map.values());
   }, [filteredCases]);
 
-  const isAutoExpandUsers = search.trim().length > 0 || userFilter !== 'ALL';
+  const selectedCase = useMemo(
+    () => (selectedCaseId ? cases.find((c) => c.id === selectedCaseId) || null : null),
+    [cases, selectedCaseId]
+  );
 
-  const toggleUser = (key) => {
+  // Close drawer on Escape key & lock body scroll while open
+  useEffect(() => {
+    if (!selectedCase) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedCaseId(null);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [selectedCase]);
+
+  const hasActiveFilters =
+    search.trim().length > 0 || userFilter !== 'ALL' || statusFilter !== 'ALL' || onlyPending;
+
+  const resetFilters = () => {
+    setSearch('');
+    setUserFilter('ALL');
+    setStatusFilter('ALL');
+    setOnlyPending(false);
+  };
+
+  const isAutoExpand =
+    search.trim().length > 0 || userFilter !== 'ALL' || statusFilter !== 'ALL' || onlyPending;
+
+  const toggleGroup = (key) => {
     setOpenUsers((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const selectedCase = selectedCaseId
-    ? filteredCases.find((c) => c.id === selectedCaseId) || null
-    : null;
+  const allExpanded =
+    groupedUsers.length > 0 && groupedUsers.every((g) => isAutoExpand || Boolean(openUsers[g.key]));
 
-  // Step 2: Focused single-case detail panel (full width, large typography)
-  if (selectedCase) {
-    const badge = getStatusBadge(selectedCase.status);
-    const docsCount = selectedCase.documentsCount ?? selectedCase.documents?.length ?? null;
-    const dossierLabel = selectedCase.dossierNumber || selectedCase.dossierCode || null;
+  const toggleAllGroups = () => {
+    if (allExpanded) {
+      setOpenUsers({});
+    } else {
+      const next = {};
+      groupedUsers.forEach((g) => {
+        next[g.key] = true;
+      });
+      setOpenUsers(next);
+    }
+  };
 
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div>
-          <button
-            type="button"
-            onClick={() => setSelectedCaseId(null)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '10px 16px',
-              borderRadius: 8,
-              border: '1.5px solid #cbd5e1',
-              background: '#fff',
-              color: '#0f172a',
-              fontSize: 15,
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            <ArrowLeft size={18} /> Kembali ke Daftar Klien
-          </button>
-        </div>
+  const renderCasesTable = (items) => (
+    <div className="ui-table-wrap">
+      <table className="ui-table">
+        <thead>
+          <tr>
+            <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+            <th style={{ minWidth: 300 }}>Kode &amp; Perkara</th>
+            <th style={{ minWidth: 185 }}>Petugas</th>
+            <th style={{ minWidth: 165 }}>Status</th>
+            <th style={{ textAlign: 'center', width: 120 }}>Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item, idx) => {
+            const badge = getStatusBadge(item.status);
+            const needsAction = isCasePending(item, pendingMode);
+            const rightSummary = renderRightSummary ? renderRightSummary(item) : null;
 
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 24 }}>
-          <div style={{ borderBottom: '1px solid #e2e8f0', paddingBottom: 16, marginBottom: 18 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a', background: '#f1f5f9', padding: '4px 10px', borderRadius: 6 }}>
-                {selectedCase.code}
-              </span>
-              <span style={{ fontSize: 13.5, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: badge.bg, color: badge.color }}>
-                {badge.label}
-              </span>
-              <span style={{ fontSize: 14, fontWeight: 600, color: '#334155' }}>
-                Pemohon: <strong>{getUserName(selectedCase)}</strong>
-              </span>
-            </div>
-            <h3 style={{ margin: 0, fontSize: 20, fontWeight: 800, color: '#0f172a', lineHeight: 1.35 }}>
-              {selectedCase.title}
-            </h3>
-          </div>
+            return (
+              <tr key={item.id}>
+                <td className="ui-table-num">{idx + 1}</td>
 
-          <div style={{ fontSize: 14.5 }}>
-            {renderDetail ? (
-              renderDetail(selectedCase)
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14, fontSize: 15 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 14 }}>
-                  <div>
-                    <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Pemohon (Klien)</div>
-                    <div style={{ fontWeight: 700, color: '#0f172a', marginTop: 2 }}>{getUserName(selectedCase)}</div>
-                    {getUserEmail(selectedCase) && <div style={{ fontSize: 13.5, color: '#475569' }}>{getUserEmail(selectedCase)}</div>}
+                <td style={{ maxWidth: 460 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
+                    <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                      {item.code}
+                    </span>
+                    {needsAction && (
+                      <span className="portal-action-pill" style={{ padding: '2px 8px', fontSize: 11 }}>
+                        <span className="portal-action-pill-dot" aria-hidden="true" />
+                        Perlu Aksi
+                      </span>
+                    )}
+                    {item.createdAt && (
+                      <span style={{ fontSize: 11.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                        {formatDate(item.createdAt)}
+                      </span>
+                    )}
                   </div>
-                  <div>
-                    <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Petugas</div>
-                    <div style={{ fontWeight: 700, color: '#0f172a', marginTop: 2 }}>{getConsultantName(selectedCase)}</div>
+                  <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                    {item.title}
                   </div>
-                  <div>
-                    <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Tanggal Masuk</div>
-                    <div style={{ fontWeight: 700, color: '#0f172a', marginTop: 2 }}>{formatDate(selectedCase.createdAt)}</div>
-                  </div>
-                  {(docsCount !== null || dossierLabel || selectedCase.sprinNumber) && (
-                    <div>
-                      <div style={{ fontSize: 13, color: '#64748b', fontWeight: 600 }}>Info Administrasi</div>
-                      <div style={{ fontSize: 14, color: '#334155', fontWeight: 600, marginTop: 2 }}>
-                        {docsCount !== null ? `${docsCount} Berkas` : ''}
-                        {selectedCase.sprinNumber ? `${docsCount !== null ? ' · ' : ''}${selectedCase.sprinNumber}` : ''}
-                        {selectedCase.isArchived ? ` · Dossier: ${dossierLabel || 'Terarsip'}` : ''}
+                </td>
+
+                <td>
+                  {(() => {
+                    const consultantLabel = getConsultantName(item);
+                    const isAssigned = consultantLabel !== 'Belum ditugaskan';
+                    return (
+                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            padding: '4px 10px',
+                            borderRadius: 6,
+                            background: isAssigned ? '#EDF5F0' : '#FDF8EC',
+                            color: isAssigned ? '#0F2A24' : '#7A5312',
+                            border: `1px solid ${isAssigned ? '#B8D4C4' : '#E5D2A3'}`,
+                            lineHeight: 1.35,
+                          }}
+                        >
+                          <span
+                            style={{
+                              width: 6,
+                              height: 6,
+                              borderRadius: '50%',
+                              background: isAssigned ? '#173B32' : '#D97706',
+                              flexShrink: 0,
+                            }}
+                          />
+                          {consultantLabel}
+                        </span>
+                        {item.sprinNumber && (
+                          <span style={{ fontSize: 11.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                            {item.sprinNumber}
+                          </span>
+                        )}
                       </div>
-                    </div>
-                  )}
-                </div>
+                    );
+                  })()}
+                </td>
 
-                {selectedCase.description && (
-                  <p style={{ margin: 0, fontSize: 15, color: '#334155', lineHeight: 1.65 }}>
-                    {selectedCase.description}
-                  </p>
-                )}
-
-                {selectedCase.actionHref && (
-                  <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: 6 }}>
-                    <Link
-                      href={selectedCase.actionHref}
+                <td>
+                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5 }}>
+                    <span
                       style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 8,
-                        padding: '12px 20px',
-                        borderRadius: 8,
-                        background: 'var(--primary, #3b4a2e)',
-                        color: '#fff',
-                        textDecoration: 'none',
-                        fontSize: 15,
-                        fontWeight: 700,
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: 6,
+                        background: badge.bg,
+                        color: badge.color,
+                        border: `1px solid ${badge.border}`,
+                        whiteSpace: 'nowrap',
                       }}
                     >
-                      {selectedCase.actionLabel || 'Buka Detail Perkara'} <ArrowRight size={17} />
-                    </Link>
+                      {badge.label}
+                    </span>
+                    {rightSummary && (
+                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                        {rightSummary}
+                      </span>
+                    )}
                   </div>
-                )}
-              </div>
-            )}
-          </div>
-        </div>
-      </div>
-    );
-  }
+                </td>
 
-  // Step 1: Enlarged client & case picker list
-  const renderCaseRow = (item) => {
-    const badge = getStatusBadge(item.status);
-    const needsAction = isCasePending(item, pendingMode);
-
-    return (
-      <button
-        key={item.id}
-        type="button"
-        onClick={() => setSelectedCaseId(item.id)}
-        className="ui-card-interactive"
-        style={{
-          width: '100%',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: 12,
-          padding: '14px 16px',
-          border: '1.5px solid #cbd5e1',
-          borderRadius: 9,
-          background: '#fff',
-          cursor: 'pointer',
-          textAlign: 'left',
-          flexWrap: 'wrap',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: '1 1 260px' }}>
-          <ChevronRight size={18} color="#64748b" style={{ flexShrink: 0 }} />
-          <span
-            style={{
-              fontSize: 14,
-              fontWeight: 700,
-              color: '#0f172a',
-              background: '#f1f5f9',
-              padding: '3px 9px',
-              borderRadius: 6,
-              whiteSpace: 'nowrap',
-              flexShrink: 0,
-            }}
-          >
-            {item.code}
-          </span>
-          <span
-            style={{
-              fontSize: 15.5,
-              fontWeight: 700,
-              color: '#1e293b',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {item.title}
-          </span>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-          {needsAction && (
-            <span className="portal-action-pill">
-              <span className="portal-action-pill-dot" aria-hidden="true" />
-              Perlu Aksi
-            </span>
-          )}
-          {renderRightSummary && (
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
-              {renderRightSummary(item)}
-            </span>
-          )}
-          <span
-            style={{
-              fontSize: 12,
-              fontWeight: 600,
-              padding: '4px 10px',
-              borderRadius: 6,
-              background: badge.bg,
-              color: badge.color,
-              border: `1px solid ${badge.border}`,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {badge.label}
-          </span>
-        </div>
-      </button>
-    );
-  };
+                <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCaseId(item.id)}
+                    className="ui-table-detail-btn"
+                  >
+                    <Eye size={14} strokeWidth={1.85} /> Detail
+                  </button>
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
     <div>
+      {/* 1-Row Compact Operational Filter Toolbar */}
       {enableFilters && (
-        <div
-          style={{
-            display: 'flex',
-            gap: 10,
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            marginBottom: 16,
-            padding: '12px 14px',
-            borderRadius: 10,
-            background: '#f8fafc',
-            border: '1px solid #e2e8f0',
-          }}
-        >
-          <div style={{ position: 'relative', flex: '1 1 240px' }}>
-            <Search size={18} color="#64748b" style={{ position: 'absolute', left: 12, top: '50%', transform: 'translateY(-50%)' }} />
+        <div className="ui-filter-bar">
+          <div className="ui-filter-search">
+            <Search
+              size={16}
+              color="var(--muted)"
+              style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+            />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={groupByUser ? 'Cari nama pengguna, kode, judul...' : 'Cari kode atau judul perkara...'}
-              style={{
-                width: '100%',
-                padding: '10px 12px 10px 38px',
-                borderRadius: 8,
-                border: '1px solid #cbd5e1',
-                fontSize: 15,
-                background: '#fff',
-                boxSizing: 'border-box',
-              }}
+              placeholder={groupByUser ? 'Cari kode, judul, pemohon, atau petugas...' : 'Cari kode atau judul perkara...'}
+              aria-label="Cari perkara"
             />
           </div>
 
-          {groupByUser && userOptions.length > 1 && (
-            <select
-              value={userFilter}
-              onChange={(e) => setUserFilter(e.target.value)}
-              style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14.5, background: '#fff', maxWidth: 240 }}
-            >
-              <option value="ALL">Semua Pengguna ({userOptions.length})</option>
-              {userOptions.map((u) => (
-                <option key={u.key} value={u.key}>
-                  {u.name} ({u.count})
-                </option>
-              ))}
-            </select>
-          )}
-
           {statusOptions.length > 1 && (
             <select
+              aria-label="Filter status perkara"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              style={{ padding: '10px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 14.5, background: '#fff' }}
+              className="ui-filter-select"
             >
               <option value="ALL">Semua Status ({cases.length})</option>
               {statusOptions.map((st) => (
@@ -421,147 +392,348 @@ export default function GroupedCaseAccordion({
             </select>
           )}
 
-          {Object.values(openUsers).some(Boolean) && (
+          {groupByUser && userOptions.length > 1 && (
+            <select
+              aria-label="Filter pemohon"
+              value={userFilter}
+              onChange={(e) => setUserFilter(e.target.value)}
+              className="ui-filter-select"
+            >
+              <option value="ALL">Semua Pemohon ({userOptions.length})</option>
+              {userOptions.map((u) => (
+                <option key={u.key} value={u.key}>
+                  {u.name} ({u.count})
+                </option>
+              ))}
+            </select>
+          )}
+
+          {pendingTotal > 0 && pendingMode !== 'NONE' && (
             <button
               type="button"
-              onClick={() => setOpenUsers({})}
-              style={{
-                padding: '10px 14px',
-                borderRadius: 8,
-                border: '1px solid #cbd5e1',
-                background: '#fff',
-                color: '#475569',
-                fontSize: 13.5,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
+              onClick={() => setOnlyPending((prev) => !prev)}
+              aria-pressed={onlyPending}
+              className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
             >
-              Tutup Semua
+              <span className="portal-action-pill-dot" aria-hidden="true" />
+              Perlu Aksi Saja ({pendingTotal})
+            </button>
+          )}
+
+          {groupByUser && groupedUsers.length > 0 && (
+            <button
+              type="button"
+              onClick={toggleAllGroups}
+              className="ui-filter-toggle"
+            >
+              <ChevronDown
+                size={15}
+                style={{
+                  transition: 'transform 160ms ease',
+                  transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+                }}
+              />
+              {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
+            </button>
+          )}
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="ui-filter-toggle"
+              title="Reset semua filter"
+            >
+              <RotateCcw size={14} /> Reset
             </button>
           )}
         </div>
       )}
 
+      {/* Empty State */}
       {filteredCases.length === 0 ? (
-        <div style={{ padding: 36, textAlign: 'center', color: '#64748b', fontSize: 15, background: '#fff', borderRadius: 10, border: '1px solid #e2e8f0' }}>
-          <FolderOpen size={30} color="#94a3b8" style={{ margin: '0 auto 10px' }} />
-          <div>{emptyMessage}</div>
+        <div className="ui-table-card" style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+          <FolderOpen size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+          <div style={{ fontSize: 14, fontWeight: 500 }}>
+            {hasActiveFilters ? 'Tidak ada perkara yang cocok dengan filter.' : emptyMessage}
+          </div>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="ui-filter-toggle"
+              style={{ marginTop: 12 }}
+            >
+              <RotateCcw size={13} /> Tampilkan Semua Perkara
+            </button>
+          )}
         </div>
       ) : !groupByUser ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {filteredCases.map(renderCaseRow)}
-        </div>
+        <div className="ui-table-card">{renderCasesTable(filteredCases)}</div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          {groupedUsers.map((group) => {
-            const isOpen = isAutoExpandUsers || Boolean(openUsers[group.key]);
+        /* Per-Customer Separated Tables with Collapsible Dropdown Header (Collapsed by Default) */
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {groupedUsers.map((group, groupIdx) => {
+            const isOpen = isAutoExpand || Boolean(openUsers[group.key]);
+            const isCollapsed = !isOpen;
             const pendingCount = group.items.filter((item) => isCasePending(item, pendingMode)).length;
             const initials = group.name
               .split(' ')
+              .filter(Boolean)
               .map((w) => w[0])
               .join('')
               .slice(0, 2)
               .toUpperCase();
 
             return (
-              <div
-                key={group.key}
-                className="ui-card-interactive"
-                style={{
-                  border: `1.5px solid ${isOpen ? '#94a3b8' : '#e2e8f0'}`,
-                  borderRadius: 10,
-                  background: '#fff',
-                  overflow: 'hidden',
-                }}
-              >
-                {/* Level 1: User Row */}
+              <div key={group.key} className="ui-customer-group">
                 <button
                   type="button"
-                  onClick={() => toggleUser(group.key)}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    gap: 12,
-                    padding: '15px 18px',
-                    background: isOpen ? '#f8fafc' : '#fff',
-                    border: 'none',
-                    cursor: 'pointer',
-                    textAlign: 'left',
-                  }}
+                  onClick={() => toggleGroup(group.key)}
+                  aria-expanded={!isCollapsed}
+                  className={`ui-customer-group-head${isCollapsed ? ' is-collapsed' : ''}`}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    {isOpen ? (
-                      <ChevronDown size={18} strokeWidth={1.75} color="var(--ink-secondary)" />
-                    ) : (
-                      <ChevronRight size={18} strokeWidth={1.75} color="var(--muted)" />
-                    )}
-                    <div
-                      style={{
-                        width: 36,
-                        height: 36,
-                        borderRadius: '50%',
-                        background: '#eef3ec',
-                        color: 'var(--olive-deep)',
-                        display: 'grid',
-                        placeItems: 'center',
-                        fontSize: 13,
-                        fontWeight: 600,
-                        flexShrink: 0,
-                      }}
-                    >
-                      {initials || <User size={16} strokeWidth={1.75} />}
-                    </div>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    <span className="ui-customer-group-chevron" aria-hidden="true">
+                      <ChevronDown size={16} strokeWidth={2.2} />
+                    </span>
+                    <span className="ui-customer-group-avatar">
+                      {initials || <User size={16} />}
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
+                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--forest-surface)', fontVariantNumeric: 'tabular-nums' }}>
+                        #{groupIdx + 1}
+                      </span>
+                      <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>
                         {group.name}
-                      </div>
-                      {group.email && (
-                        <div style={{ fontSize: 13, color: 'var(--muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                          {group.email}
-                        </div>
-                      )}
+                      </span>
                     </div>
                   </div>
 
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                    {pendingCount > 0 && (
-                      <span
-                        title={`${pendingCount} perkara di bawah ${group.name} memerlukan tindakan`}
-                        className="portal-action-pill"
-                      >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flexShrink: 0 }}>
+                    {pendingCount > 0 && pendingMode !== 'NONE' && (
+                      <span className="portal-action-pill">
                         <span className="portal-action-pill-dot" aria-hidden="true" />
                         {pendingCount} Perlu Aksi
                       </span>
                     )}
-                    <span className={`portal-count-pill${isOpen ? ' is-open' : ''}`}>
+                    <span className={`portal-count-pill${!isCollapsed ? ' is-open' : ''}`}>
                       {group.items.length} Perkara
                     </span>
                   </div>
                 </button>
 
-                {/* Level 2: Dropped-down Cases for this User */}
-                {isOpen && (
-                  <div
-                    className="ui-dropdown-reveal"
-                    style={{
-                      padding: '12px 16px 14px 26px',
-                      borderTop: '1px solid #e2e8f0',
-                      background: '#fafafa',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 10,
-                    }}
-                  >
-                    {group.items.map(renderCaseRow)}
-                  </div>
-                )}
+                <AnimatePresence initial={false}>
+                  {!isCollapsed && (
+                    <motion.div
+                      key={`group-table-${group.key}`}
+                      initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      {renderCasesTable(group.items)}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             );
           })}
         </div>
       )}
+
+      {/* Slide-Over Detail Drawer rendered via Portal onto document.body */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedCase && (
+              <motion.div
+                key="case-drawer-backdrop"
+                className="ui-case-drawer-backdrop"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) setSelectedCaseId(null);
+                }}
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Detail perkara ${selectedCase.code}`}
+              >
+                <motion.aside
+                  key="case-drawer-panel"
+                  className="ui-case-drawer"
+                  initial={prefersReducedMotion ? false : { x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={prefersReducedMotion ? undefined : { x: '100%' }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* Forest Cream Drawer Header */}
+                  <div className="ui-case-drawer-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                        <span
+                          style={{
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            fontVariantNumeric: 'tabular-nums',
+                            padding: '3px 10px',
+                            borderRadius: 6,
+                            background: 'rgba(216,194,138,0.2)',
+                            border: '1px solid rgba(216,194,138,0.48)',
+                            color: 'var(--gold-cream)',
+                          }}
+                        >
+                          {selectedCase.code}
+                        </span>
+                        {(() => {
+                          const badge = getStatusBadge(selectedCase.status);
+                          return (
+                            <span
+                              style={{
+                                fontSize: 12,
+                                fontWeight: 600,
+                                padding: '3px 10px',
+                                borderRadius: 6,
+                                background: badge.bg,
+                                color: badge.color,
+                                border: `1px solid ${badge.border}`,
+                              }}
+                            >
+                              {badge.label}
+                            </span>
+                          );
+                        })()}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCaseId(null)}
+                        className="ui-case-drawer-close"
+                        aria-label="Tutup panel detail"
+                        title="Tutup (Esc)"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+
+                    <div>
+                      <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                        {selectedCase.title}
+                      </h3>
+                      <div style={{ fontSize: 12.5, color: 'var(--sage-muted)', marginTop: 4 }}>
+                        Pemohon: <strong style={{ color: 'var(--cream-text)', fontWeight: 500 }}>{getUserName(selectedCase)}</strong>
+                        {getUserEmail(selectedCase) ? ` · ${getUserEmail(selectedCase)}` : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Drawer Body */}
+                  <div className="ui-case-drawer-body">
+                    {renderDetail ? (
+                      renderDetail(selectedCase)
+                    ) : (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                        {/* Metadata Grid */}
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+                            gap: 12,
+                          }}
+                        >
+                          <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+                              <User size={13} /> Pemohon (Klien)
+                            </div>
+                            <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14 }}>
+                              {getUserName(selectedCase)}
+                            </div>
+                            {getUserEmail(selectedCase) && (
+                              <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                                {getUserEmail(selectedCase)}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+                              <Briefcase size={13} /> Petugas Penanggung Jawab
+                            </div>
+                            <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14 }}>
+                              {getConsultantName(selectedCase)}
+                            </div>
+                            {selectedCase.sprinNumber && (
+                              <div style={{ fontSize: 12, color: 'var(--forest-surface)', marginTop: 2, fontWeight: 500 }}>
+                                {selectedCase.sprinNumber}
+                              </div>
+                            )}
+                          </div>
+
+                          <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+                              <Calendar size={13} /> Tanggal Masuk
+                            </div>
+                            <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                              {formatDate(selectedCase.createdAt)}
+                            </div>
+                          </div>
+
+                          {(selectedCase.registrationNumber ||
+                            selectedCase.bagkNumber ||
+                            selectedCase.dossierNumber ||
+                            selectedCase.dossierCode ||
+                            selectedCase.documentsCount != null ||
+                            selectedCase.documents?.length != null) && (
+                            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+                                <FileText size={13} /> Administrasi &amp; Arsip
+                              </div>
+                              <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 4, lineHeight: 1.55 }}>
+                                {selectedCase.registrationNumber && <div>No. Reg: <strong>{selectedCase.registrationNumber}</strong></div>}
+                                {selectedCase.bagkNumber && <div>BAGK: <strong>{selectedCase.bagkNumber}</strong></div>}
+                                {selectedCase.isArchived && (
+                                  <div>Dossier: <strong>{selectedCase.dossierNumber || selectedCase.dossierCode || 'Terarsip'}</strong></div>
+                                )}
+                                {(selectedCase.documentsCount ?? selectedCase.documents?.length) != null && (
+                                  <div>Berkas: <strong>{selectedCase.documentsCount ?? selectedCase.documents?.length} file</strong></div>
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* Case Description */}
+                        {selectedCase.description && (
+                          <div style={{ padding: '16px 18px', borderRadius: 12, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
+                            <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>
+                              Uraian Pokok Perkara
+                            </div>
+                            <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                              {selectedCase.description}
+                            </p>
+                          </div>
+                        )}
+
+                        {/* Action Link if available */}
+                        {selectedCase.actionHref && (
+                          <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 6 }}>
+                            <Link href={selectedCase.actionHref} className="cust-primary-cta">
+                              {selectedCase.actionLabel || 'Buka Halaman Detail Perkara'} <ArrowRight size={16} />
+                            </Link>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                </motion.aside>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 }

@@ -94,7 +94,7 @@ export default async function PembinaDashboardPage() {
             Pengawasan Progres Perkara ({totalCases})
           </h2>
           <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
-            Dikelompokkan berdasarkan pemohon bantuan hukum
+            Klik tombol Detail pada baris perkara untuk melihat rincian lengkap
           </span>
         </div>
 
@@ -116,6 +116,7 @@ export default async function PembinaDashboardPage() {
             consultantName: c.consultant?.user?.name || 'Belum ditugaskan',
           }))}
           groupByUser={true}
+          pendingMode="NONE"
           emptyMessage="Belum ada data perkara."
         />
       </section>

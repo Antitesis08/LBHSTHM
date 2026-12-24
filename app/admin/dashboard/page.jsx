@@ -118,6 +118,7 @@ export default async function AdminDashboardPage() {
             actionLabel: 'Buka Perkara',
           }))}
           groupByUser={true}
+          pendingMode="ADMIN_ASSIGN"
           emptyMessage="Belum ada kasus terdaftar di sistem."
         />
       </div>

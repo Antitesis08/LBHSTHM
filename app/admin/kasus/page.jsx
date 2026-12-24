@@ -47,6 +47,7 @@ export default async function AdminCasesPage({ searchParams }) {
       <GroupedCaseAccordion
         cases={serializedCases}
         groupByUser={true}
+        pendingMode="ADMIN_ASSIGN"
         initialStatus={statusFilter || 'ALL'}
         emptyMessage="Belum ada perkara yang sesuai filter."
       />
