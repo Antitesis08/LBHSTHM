@@ -1,6 +1,7 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -15,6 +16,7 @@ import {
   CalendarRange,
   ShieldCheck,
   ReceiptText,
+  X,
 } from 'lucide-react';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import MonthlyFinanceChart, { formatMonthKeyLabel, getMonthKey } from '../../../src/components/MonthlyFinanceChart';
@@ -46,6 +48,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
   const [search, setSearch] = useState('');
 
   // Form states (Bendahara only)
+  const [isTxModalOpen, setIsTxModalOpen] = useState(false);
   const [type, setType] = useState('EXPENSE');
   const [txDate, setTxDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [category, setCategory] = useState(CATEGORIES_EXPENSE[0]);
@@ -53,6 +56,15 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
   const [description, setDescription] = useState('');
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState('');
+
+  useEffect(() => {
+    if (!isTxModalOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIsTxModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isTxModalOpen]);
 
   const notify = (msg) => {
     setNotice(msg);
@@ -145,6 +157,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
         setRecords((prev) => [data.record, ...prev]);
         setAmount('');
         setDescription('');
+        setIsTxModalOpen(false);
         notify('Transaksi keuangan berhasil dicatat ke Buku Kas LKBH STHM.');
         router.refresh();
       } else {
@@ -353,160 +366,41 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
         )}
       </section>
 
-      {/* Main Content: Optional Bendahara Form + Numbered Ledger Table */}
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: readOnly ? '1fr' : 'minmax(310px, 1fr) minmax(0, 1.75fr)',
-          gap: 20,
-          alignItems: 'start',
-        }}
-      >
-        {/* Form Input Transaksi — khusus BENDAHARA */}
-        {!readOnly && (
-          <form onSubmit={handleSubmit} noValidate className="ui-card ui-card-accent-forest">
-            <h3 style={{ margin: '0 0 16px', fontFamily: 'Poppins, sans-serif', fontSize: 16, fontWeight: 600, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Plus size={18} /> Catat Transaksi Keuangan
-            </h3>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div>
-                <span style={{ display: 'block', fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
-                  Tipe Transaksi
-                </span>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setType('INCOME');
-                      setCategory(CATEGORIES_INCOME[0]);
-                    }}
-                    style={{
-                      padding: '9px 12px',
-                      borderRadius: 8,
-                      fontSize: 13,
-                      fontWeight: 600,
-                      border: `1.5px solid ${type === 'INCOME' ? '#15803D' : 'var(--card-border)'}`,
-                      background: type === 'INCOME' ? '#ECFDF3' : 'var(--surface-subtle)',
-                      color: type === 'INCOME' ? '#166534' : 'var(--muted)',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Pemasukan
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setType('EXPENSE');
-                      setCategory(CATEGORIES_EXPENSE[0]);
-                    }}
-                    style={{
-                      padding: '9px 12px',
-                      borderRadius: 8,
-                      fontSize: 13,
-                      fontWeight: 600,
-                      border: `1.5px solid ${type === 'EXPENSE' ? '#DC2626' : 'var(--card-border)'}`,
-                      background: type === 'EXPENSE' ? '#FEF2F2' : 'var(--surface-subtle)',
-                      color: type === 'EXPENSE' ? '#991B1B' : 'var(--muted)',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Pengeluaran
-                  </button>
-                </div>
-              </div>
-
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
-                Tanggal Transaksi
-                <input
-                  type="date"
-                  required
-                  value={txDate}
-                  onChange={(e) => setTxDate(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--card-border)', marginTop: 6, fontSize: 13.5, boxSizing: 'border-box' }}
-                />
-              </label>
-
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
-                Kategori Alokasi
-                <select
-                  value={category}
-                  onChange={(e) => setCategory(e.target.value)}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--card-border)', marginTop: 6, fontSize: 13.5 }}
-                >
-                  {(type === 'INCOME' ? CATEGORIES_INCOME : CATEGORIES_EXPENSE).map((cat) => (
-                    <option key={cat} value={cat}>{cat}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
-                Jumlah Nominal (Rp)
-                <span style={{ display: 'block', fontSize: 12, fontWeight: 500, color: 'var(--muted)', marginTop: 2 }}>
-                  Contoh: <strong>2.500.000</strong>
-                </span>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  required
-                  placeholder="Jumlah Nominal (Rp)"
-                  value={String(amount || '').replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
-                  onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--card-border)', marginTop: 6, fontSize: 13.5, boxSizing: 'border-box' }}
-                />
-              </label>
-
-              <label style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>
-                Uraian / Keterangan Transaksi
-                <textarea
-                  rows={3}
-                  required
-                  placeholder="Misal: Biaya transportasi pendampingan sidang ke Pengadilan Negeri Jakarta Timur."
-                  value={description}
-                  onChange={(e) => setDescription(filterSafeTextInput(e.target.value, notify))}
-                  style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--card-border)', marginTop: 6, fontSize: 13.5, lineHeight: 1.55, boxSizing: 'border-box' }}
-                />
-                <span style={{ fontSize: 11.5, fontWeight: 500, color: description.trim().length < 10 ? '#991B1B' : '#173B32', display: 'block', marginTop: 4 }}>
-                  Minimal 10 karakter ({description.trim().length} karakter) · Huruf, angka, titik (.), dan koma (,).
-                </span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="cust-primary-cta"
-                style={{ width: '100%', justifyContent: 'center', cursor: loading ? 'wait' : 'pointer', marginTop: 4 }}
-              >
-                <CheckCircle2 size={16} /> {loading ? 'Menyimpan...' : 'Simpan ke Buku Kas'}
-              </button>
-
-              <InlineNotice
-                notice={
-                  notice
-                    ? {
-                        type: /gagal|wajib|kurang|karakter|dilarang|tidak/i.test(notice) ? 'error' : 'success',
-                        text: notice,
-                      }
-                    : null
-                }
-                style={{ marginTop: 2 }}
-              />
-            </div>
-          </form>
+      {/* Main Content: Full-Width Numbered Ledger Table */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        {notice && !isTxModalOpen && (
+          <InlineNotice
+            notice={{
+              type: /gagal|wajib|kurang|karakter|dilarang|tidak/i.test(notice) ? 'error' : 'success',
+              text: notice,
+            }}
+          />
         )}
 
-        {/* Tabel Catatan Transaksi */}
+        {/* Tabel Catatan Transaksi (Full Width) */}
         <section className="ui-card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-            <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 16.5, fontWeight: 600, color: 'var(--ink)' }}>
-              Rincian Pembukuan Kas ({visibleRecords.length})
-            </h2>
-            {selectedMonth !== 'ALL' && (
-              <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                Periode <strong>{formatMonthKeyLabel(selectedMonth)}</strong> · Masuk:{' '}
-                <strong style={{ color: '#173B32' }}>{formatRupiah(visibleIncome)}</strong> · Keluar:{' '}
-                <strong style={{ color: '#991B1B' }}>{formatRupiah(visibleExpense)}</strong>
-              </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+              <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 16.5, fontWeight: 600, color: 'var(--ink)' }}>
+                Rincian Pembukuan Kas ({visibleRecords.length})
+              </h2>
+              {selectedMonth !== 'ALL' && (
+                <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                  Periode <strong>{formatMonthKeyLabel(selectedMonth)}</strong> · Masuk:{' '}
+                  <strong style={{ color: '#173B32' }}>{formatRupiah(visibleIncome)}</strong> · Keluar:{' '}
+                  <strong style={{ color: '#991B1B' }}>{formatRupiah(visibleExpense)}</strong>
+                </span>
+              )}
+            </div>
+            {!readOnly && (
+              <button
+                type="button"
+                onClick={() => setIsTxModalOpen(true)}
+                className="btn-primary"
+                style={{ height: 38, padding: '0 14px', fontSize: 13 }}
+              >
+                <Plus size={15} /> Catat Transaksi
+              </button>
             )}
           </div>
 
@@ -642,6 +536,226 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
           </div>
         </section>
       </div>
+
+      {/* Modal Catat Transaksi Keuangan (khusus BENDAHARA) */}
+      {!readOnly &&
+        isTxModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setIsTxModalOpen(false);
+            }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 42, 36, 0.52)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20,
+              zIndex: 980,
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Catat Transaksi Keuangan"
+              style={{
+                background: '#FCF9F4',
+                borderRadius: 14,
+                maxWidth: 540,
+                width: '100%',
+                overflow: 'hidden',
+                border: '1.5px solid #C8BBAE',
+                boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
+              }}
+            >
+              <div
+                style={{
+                  background: '#173B32',
+                  color: '#F2EEE3',
+                  padding: '16px 20px',
+                  borderBottom: '2px solid #D8C28A',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#F2EEE3', display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Plus size={17} /> Catat Transaksi Keuangan
+                  </h3>
+                  <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.8)', marginTop: 2 }}>
+                    Transaksi langsung dicatat ke Buku Kas Umum LKBH STHM
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setIsTxModalOpen(false)}
+                  className="ui-case-drawer-close"
+                  aria-label="Tutup modal transaksi"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <form onSubmit={handleSubmit} noValidate style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div>
+                  <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#0F2A24', marginBottom: 6 }}>
+                    Tipe Transaksi
+                  </span>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setType('INCOME');
+                        setCategory(CATEGORIES_INCOME[0]);
+                      }}
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        border: `1.5px solid ${type === 'INCOME' ? '#15803D' : '#C8BBAE'}`,
+                        background: type === 'INCOME' ? '#ECFDF3' : '#FFFFFF',
+                        color: type === 'INCOME' ? '#166534' : '#364942',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Pemasukan
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setType('EXPENSE');
+                        setCategory(CATEGORIES_EXPENSE[0]);
+                      }}
+                      style={{
+                        padding: '9px 12px',
+                        borderRadius: 8,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        border: `1.5px solid ${type === 'EXPENSE' ? '#DC2626' : '#C8BBAE'}`,
+                        background: type === 'EXPENSE' ? '#FEF2F2' : '#FFFFFF',
+                        color: type === 'EXPENSE' ? '#991B1B' : '#364942',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Pengeluaran
+                    </button>
+                  </div>
+                </div>
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+                  <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                    Tanggal Transaksi
+                    <input
+                      type="date"
+                      required
+                      value={txDate}
+                      onChange={(e) => setTxDate(e.target.value)}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', boxSizing: 'border-box' }}
+                    />
+                  </label>
+
+                  <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                    Jumlah Nominal (Rp)
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      required
+                      placeholder="Contoh: 2.500.000"
+                      value={String(amount || '').replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
+                      onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', fontVariantNumeric: 'tabular-nums', boxSizing: 'border-box' }}
+                    />
+                  </label>
+                </div>
+
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  Kategori Alokasi
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24' }}
+                  >
+                    {(type === 'INCOME' ? CATEGORIES_INCOME : CATEGORIES_EXPENSE).map((cat) => (
+                      <option key={cat} value={cat}>{cat}</option>
+                    ))}
+                  </select>
+                </label>
+
+                <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  Uraian / Keterangan Transaksi
+                  <textarea
+                    rows={3}
+                    required
+                    placeholder="Misal: Biaya transportasi pendampingan sidang ke Pengadilan Negeri Jakarta Timur."
+                    value={description}
+                    onChange={(e) => setDescription(filterSafeTextInput(e.target.value, notify))}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', lineHeight: 1.55, boxSizing: 'border-box' }}
+                  />
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: description.trim().length < 10 ? '#991B1B' : '#166534' }}>
+                    Minimal 10 karakter ({description.trim().length} karakter) · Huruf, angka, titik (.), dan koma (,).
+                  </span>
+                </label>
+
+                <InlineNotice
+                  notice={
+                    notice
+                      ? {
+                          type: /gagal|wajib|kurang|karakter|dilarang|tidak/i.test(notice) ? 'error' : 'success',
+                          text: notice,
+                        }
+                      : null
+                  }
+                />
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 2 }}>
+                  <button
+                    type="button"
+                    onClick={() => setIsTxModalOpen(false)}
+                    style={{
+                      padding: '9px 15px',
+                      borderRadius: 8,
+                      border: '1px solid #C8BBAE',
+                      background: '#FFFFFF',
+                      color: '#1B2E28',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 7,
+                      padding: '9px 18px',
+                      borderRadius: 8,
+                      border: '1px solid #173B32',
+                      background: '#173B32',
+                      color: '#F2EEE3',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      opacity: loading ? 0.65 : 1,
+                      cursor: loading ? 'wait' : 'pointer',
+                    }}
+                  >
+                    <CheckCircle2 size={15} /> {loading ? 'Menyimpan...' : 'Simpan ke Buku Kas'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

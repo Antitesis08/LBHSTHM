@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowLeft,
@@ -696,20 +697,35 @@ export default function CaseDetailClient({ caseData, user, role }) {
   const showConsultantControls = role === 'CONSULTANT' && !isCompleted;
 
   return (
-    <div style={{ maxWidth: 1000, margin: '0 auto', paddingBottom: 60 }}>
-      {/* Back button */}
-      <button
-        onClick={() => router.back()}
-        style={{
-          display: 'flex', alignItems: 'center', gap: 6, background: 'none',
-          border: 'none', cursor: 'pointer', fontSize: 13, color: '#657068',
-          marginBottom: 16, padding: 0,
-        }}
-      >
-        <ArrowLeft size={16} /> Kembali
-      </button>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18, paddingBottom: 48 }}>
+      {/* Top Bar: Back Button + Submission Date */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+        <button
+          type="button"
+          onClick={() => router.back()}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            background: '#FFFFFF',
+            border: '1px solid var(--card-border)',
+            borderRadius: 8,
+            cursor: 'pointer',
+            fontSize: 13,
+            fontWeight: 600,
+            color: 'var(--ink-secondary)',
+            padding: '6px 12px',
+          }}
+        >
+          <ArrowLeft size={15} /> Kembali
+        </button>
 
-      {/* Case Header Card */}
+        <span style={{ fontSize: 12.5, color: 'var(--muted)', fontWeight: 500 }}>
+          Diajukan: <strong>{new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(currentCase.createdAt))}</strong>
+        </span>
+      </div>
+
+      {/* Unified Highlighted Case Header Card */}
       <div
         className={`ui-card ${
           currentCase.status === 'MENUNGGU_DOKUMEN'
@@ -718,185 +734,248 @@ export default function CaseDetailClient({ caseData, user, role }) {
               ? 'ui-card-accent-gold'
               : 'ui-card-accent-forest'
         }`}
-        style={{ marginBottom: 20 }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 16 }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-              <p className="cust-case-code" style={{ fontSize: 15, margin: 0 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ flex: '1 1 380px', minWidth: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+              <span className="cust-case-code" style={{ fontSize: 13.5, margin: 0 }}>
                 {currentCase.code}
-              </p>
-              <button 
+              </span>
+              <button
+                type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(currentCase.code);
                   notify('Kode disalin!');
                 }}
-                style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 32, height: 32, borderRadius: 8, border: '1.5px solid var(--card-border)', background: 'var(--surface-subtle)', color: 'var(--ink-secondary)', cursor: 'pointer' }}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: 30,
+                  height: 30,
+                  borderRadius: 7,
+                  border: '1px solid var(--card-border)',
+                  background: '#FBF8F3',
+                  color: 'var(--ink-secondary)',
+                  cursor: 'pointer',
+                }}
                 title="Salin Kode"
               >
-                <Copy size={15} strokeWidth={1.75} />
+                <Copy size={14} strokeWidth={1.8} />
               </button>
-            </div>
-            <h1 style={{ fontSize: 24, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)', marginBottom: 8, lineHeight: 1.3 }}>
-              {currentCase.title}
-            </h1>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-              <span style={{
-                display: 'inline-block', fontSize: 12, padding: '4px 10px',
-                borderRadius: 6,
-                background: resolvedCategory === 'LITIGASI' ? '#eff6ff' : '#ecfdf5',
-                color: resolvedCategory === 'LITIGASI' ? '#1d4ed8' : '#047857',
-                border: resolvedCategory === 'LITIGASI' ? '1px solid #bfdbfe' : '1px solid #a7f3d0',
-                fontWeight: 600,
-              }}>
-                Kategori: {categoryLabel}
+              <span
+                style={{
+                  fontSize: 12,
+                  padding: '3px 10px',
+                  borderRadius: 6,
+                  background: resolvedCategory === 'LITIGASI' ? '#EFF6FF' : '#ECFDF3',
+                  color: resolvedCategory === 'LITIGASI' ? '#1D4ED8' : '#166534',
+                  border: `1px solid ${resolvedCategory === 'LITIGASI' ? '#BFDBFE' : '#A7D7B8'}`,
+                  fontWeight: 600,
+                }}
+              >
+                {categoryLabel}{lawFieldLabel ? ` · ${lawFieldLabel}` : ''}
               </span>
-              {lawFieldLabel && (
-                <span style={{
-                  display: 'inline-block', fontSize: 12, padding: '4px 10px',
-                  borderRadius: 6, background: '#f8fafc', color: '#334155',
-                  border: '1px solid #cbd5e1', fontWeight: 600,
-                }}>
-                  Bidang: {lawFieldLabel}
-                </span>
-              )}
-              <span style={{
-                display: 'inline-block', fontSize: 12, padding: '4px 10px',
-                borderRadius: 6, background: '#f0fdf4', color: '#16a34a',
-                fontWeight: 600,
-              }}>
-                Layanan: Pro Bono
+              <span
+                style={{
+                  fontSize: 12,
+                  padding: '3px 10px',
+                  borderRadius: 6,
+                  background: '#ECFDF3',
+                  color: '#166534',
+                  border: '1px solid #A7D7B8',
+                  fontWeight: 600,
+                }}
+              >
+                Pro Bono
               </span>
               {currentCase.litigationStage && (
-                <span style={{
-                  display: 'inline-block', fontSize: 12, padding: '4px 10px',
-                  borderRadius: 6,
-                  background: isLitigationCase ? '#eff6ff' : '#ecfdf5',
-                  color: isLitigationCase ? '#1d4ed8' : '#047857',
-                  fontWeight: 600
-                }}>
-                  Tahapan: {currentCase.litigationStage}
+                <span
+                  style={{
+                    fontSize: 12,
+                    padding: '3px 10px',
+                    borderRadius: 6,
+                    background: '#FDF8EC',
+                    color: '#7A5312',
+                    border: '1px solid #E5D2A3',
+                    fontWeight: 600,
+                  }}
+                >
+                  Tahap: {currentCase.litigationStage}
                 </span>
               )}
             </div>
+
+            <h1 style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)', margin: 0, lineHeight: 1.35 }}>
+              {currentCase.title}
+            </h1>
           </div>
-          <div style={{ textAlign: 'right', fontSize: 12, color: '#657068' }}>
-            <div>Diajukan: {new Intl.DateTimeFormat('id-ID', { dateStyle: 'long' }).format(new Date(currentCase.createdAt))}</div>
+
+          {/* Right Highlighted Primary Actions */}
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 8, flexShrink: 0 }}>
+            {showConsultantControls && (
+              isWaitingSecretary ? (
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '8px 14px',
+                    background: '#FDF8EC',
+                    border: '1px solid #E5D2A3',
+                    color: '#7A5312',
+                    borderRadius: 8,
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                  }}
+                >
+                  <Clock size={15} /> Menunggu Verifikasi Sekretariat
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setShowSubmitCompletionModal(true)}
+                  className="btn-primary"
+                >
+                  <FileCheck size={16} /> Selesaikan Perkara
+                </button>
+              )
+            )}
+
+            {legalOpinionDoc && (
+              <FileActionButtons
+                docId={legalOpinionDoc.id}
+                fileUrl={legalOpinionDoc.fileUrl}
+                fileName={legalOpinionDoc.fileName}
+                previewLabel="Preview Legal Opinion"
+                downloadLabel="Unduh LO"
+                variant="green"
+              />
+            )}
           </div>
         </div>
 
-        {/* Assigned Consultant & Sprin Banner */}
-        {currentCase.consultant && (
-          <div style={{
-            display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap',
-            gap: 12, marginTop: 18, padding: '12px 16px', background: '#f8fafc',
-            borderRadius: 8, border: '1px solid #e2e8f0', fontSize: 13
-          }}>
-            {role !== 'CONSULTANT' ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 36, height: 36, borderRadius: '50%', background: '#3b4a2e', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 700, fontSize: 13 }}>
-                  <UserCheck size={18} />
-                </div>
-                <div>
-                  <span style={{ fontSize: 11, color: '#64748b', fontWeight: 600, textTransform: 'uppercase' }}>
-                    Kuasa Hukum / Petugas Ditunjuk
-                  </span>
-                  <div style={{ fontWeight: 700, color: '#0f172a' }}>
-                    {currentCase.consultant.name}
+        {/* Compact 1-Row Key Metadata Strip (Pemohon / Petugas / SPRIN) */}
+        {(currentCase.consultant || ((role === 'CONSULTANT' || role === 'ADMIN') && currentCase.client)) && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 14,
+              padding: '12px 14px',
+              background: '#FBF8F3',
+              borderRadius: 10,
+              border: '1px solid var(--card-border)',
+              fontSize: 13,
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 18, flexWrap: 'wrap' }}>
+              {(role === 'CONSULTANT' || role === 'ADMIN') && currentCase.client && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 8,
+                      background: 'var(--forest-deep)',
+                      color: 'var(--gold-cream)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      fontWeight: 700,
+                      fontSize: 12,
+                      flexShrink: 0,
+                    }}
+                  >
+                    {currentCase.client.name?.split(' ').map((n) => n[0]).join('').substring(0, 2).toUpperCase()}
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>Pemohon</div>
+                    <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>
+                      {currentCase.client.name}
+                      {currentCase.client.phone ? <span style={{ fontWeight: 400, color: 'var(--muted)' }}> · {currentCase.client.phone}</span> : null}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ) : (
-              <div style={{ fontSize: 12.5, fontWeight: 600, color: '#475569' }}>
-                Status Penugasan: Aktif Ditangani
-              </div>
-            )}
+              )}
+
+              {currentCase.consultant && role !== 'CONSULTANT' && (
+                <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                  <div
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 8,
+                      background: 'var(--forest-deep)',
+                      color: 'var(--gold-cream)',
+                      display: 'grid',
+                      placeItems: 'center',
+                      flexShrink: 0,
+                    }}
+                  >
+                    <UserCheck size={16} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 11, color: 'var(--muted)', fontWeight: 600 }}>Kuasa Hukum / Petugas</div>
+                    <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>
+                      {currentCase.consultant.name}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
 
             {currentCase.sprinNumber && (
-              <div style={{ background: '#fff', padding: '6px 12px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 12 }}>
-                <span style={{ color: '#64748b' }}>Dasar Penugasan: </span>
-                <strong style={{ color: '#1e293b' }}>{currentCase.sprinNumber}</strong>
+              <div
+                style={{
+                  background: '#FFFFFF',
+                  padding: '6px 12px',
+                  borderRadius: 7,
+                  border: '1px solid var(--card-border)',
+                  fontSize: 12,
+                }}
+              >
+                <span style={{ color: 'var(--muted)' }}>SPRIN: </span>
+                <strong style={{ color: 'var(--ink)' }}>{currentCase.sprinNumber}</strong>
               </div>
             )}
-          </div>
-        )}
-
-        {/* Client info when seen by Consultant / Admin */}
-        {(role === 'CONSULTANT' || role === 'ADMIN') && currentCase.client && (
-          <div style={{
-            display: 'flex', gap: 10, alignItems: 'center', marginTop: 12,
-            padding: '10px 14px', background: '#f9fafb', borderRadius: 8, fontSize: 13,
-          }}>
-            <div style={{ width: 32, height: 32, borderRadius: '50%', background: '#e2e6e3', display: 'grid', placeItems: 'center', fontWeight: 600, fontSize: 12 }}>
-              {currentCase.client.name?.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
-            </div>
-            <div>
-              <strong>Klien: {currentCase.client.name}</strong>
-              <span style={{ display: 'block', fontSize: 11, color: '#64748b' }}>{currentCase.client.email} {currentCase.client.phone ? `· ${currentCase.client.phone}` : ''}</span>
-            </div>
           </div>
         )}
       </div>
 
-      {/* SPOTLIGHT: Legal Opinion Document */}
-      {legalOpinionDoc ? (
-        <div style={{
-          background: '#f5f9f4',
-          borderRadius: 12, padding: '20px 24px', border: '1px solid #c6dfc4',
-          borderLeft: '3px solid var(--olive)',
-          marginBottom: 20, display: 'flex', justifyContent: 'space-between',
-          alignItems: 'center', flexWrap: 'wrap', gap: 16
-        }}>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-            <div style={{ width: 40, height: 40, borderRadius: 10, background: 'var(--olive-deep)', color: 'var(--gold-soft)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-              <FileCheck size={20} strokeWidth={1.75} />
-            </div>
-            <div>
-              <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--olive)' }}>
-                Permohonan disetujui oleh LKBH STHM
-              </span>
-              <h3 style={{ margin: '2px 0 4px', fontSize: 16, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
-                Dokumen Legal Opinion Resmi Tersedia
-              </h3>
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-secondary)' }}>
-                Perkara Anda telah dinyatakan layak menerima bantuan hukum berupa: <strong>{serviceLabel(currentCase.serviceType)}</strong>.
-              </p>
-            </div>
-          </div>
-          <FileActionButtons
-            docId={legalOpinionDoc.id}
-            fileUrl={legalOpinionDoc.fileUrl}
-            fileName={legalOpinionDoc.fileName}
-            previewLabel="Preview Legal Opinion"
-            downloadLabel="Unduh PDF"
-            variant="green"
-          />
-        </div>
-      ) : currentCase.status === 'MENUNGGU_DOKUMEN' ? (
-        <div style={{
-          background: '#fef2f2', borderRadius: 12, padding: '20px 24px',
-          border: '1.5px solid #fca5a5', marginBottom: 20, color: '#991b1b',
-        }}>
+      {/* Actionable Status Banners Only (Revision / Waiting / Completed) */}
+      {!legalOpinionDoc && currentCase.status === 'MENUNGGU_DOKUMEN' && (
+        <div
+          style={{
+            background: '#FEF2F2',
+            borderRadius: 12,
+            padding: '18px 20px',
+            border: '1.5px solid #FCA5A5',
+            color: '#991B1B',
+          }}
+        >
           <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start', marginBottom: 14 }}>
-            <ShieldAlert size={24} color="#dc2626" style={{ flexShrink: 0, marginTop: 2 }} />
+            <ShieldAlert size={22} color="#991B1B" style={{ flexShrink: 0, marginTop: 2 }} />
             <div style={{ flex: 1 }}>
-              <strong style={{ fontSize: 15, display: 'block', color: '#991b1b' }}>
+              <strong style={{ fontSize: 14.5, display: 'block', color: '#991B1B' }}>
                 Data / Berkas Pengajuan Tidak Sesuai — Menunggu Revisi Anda
               </strong>
-              <p style={{ margin: '4px 0 0', fontSize: 13, color: '#7f1d1d', lineHeight: 1.5 }}>
-                Sekretaris LKBH STHM telah memeriksa berkas pengajuan Anda dan menemukan berkas yang kurang atau tidak sesuai. Permohonan ditahan pada tahap validasi awal sampai Anda mengunggah berkas revisi.
+              <p style={{ margin: '4px 0 0', fontSize: 13, color: '#7F1D1D', lineHeight: 1.5 }}>
+                Sekretaris LKBH STHM menemukan berkas yang kurang atau tidak sesuai. Unggah berkas revisi lalu kirim ulang agar validasi dilanjutkan.
               </p>
             </div>
           </div>
 
           {revisionInfo.flaggedFiles.length > 0 && (
-            <div style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: 8, padding: '12px 14px', marginBottom: 12 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: '#991b1b', marginBottom: 6 }}>
-                Berkas yang Salah / Kurang / Perlu Direvisi:
+            <div style={{ background: '#FFFFFF', border: '1px solid #FCA5A5', borderRadius: 8, padding: '10px 14px', marginBottom: 12 }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#991B1B', marginBottom: 6 }}>
+                Berkas yang Perlu Direvisi:
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {revisionInfo.flaggedFiles.map((f) => (
-                  <span key={f} style={{ fontSize: 12, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5' }}>
+                  <span key={f} style={{ fontSize: 12, fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: '#FEF2F2', color: '#991B1B', border: '1px solid #FCA5A5' }}>
                     • {f}
                   </span>
                 ))}
@@ -905,61 +984,69 @@ export default function CaseDetailClient({ caseData, user, role }) {
           )}
 
           {revisionInfo.notes && (
-            <div style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: 8, padding: '10px 14px', marginBottom: 14, fontSize: 13, color: '#7f1d1d' }}>
+            <div style={{ background: '#FFFFFF', border: '1px solid #FCA5A5', borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontSize: 13, color: '#7F1D1D' }}>
               <strong>Catatan Sekretaris:</strong> {revisionInfo.notes}
             </div>
           )}
 
           {role === 'CUSTOMER' && (
-            <div style={{ background: '#fff', border: '1px solid #fecaca', borderRadius: 10, padding: '14px 16px' }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
+            <div style={{ background: '#FFFFFF', border: '1px solid #FCA5A5', borderRadius: 10, padding: '14px 16px' }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)', marginBottom: 8 }}>
                 Unggah Berkas Revisi / Kekurangan (Wajib PDF):
               </div>
-              <DocumentUploader
-                caseId={currentCase.id}
-                role={role}
-                onUploaded={handleUploaded}
-                onNotify={notify}
-              />
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 10, borderTop: '1px solid #fee2e2' }}>
-                <span style={{ fontSize: 12, color: '#64748b' }}>
-                  Total dokumen terlampir saat ini: <strong>{docs.length} berkas</strong>. Setelah mengunggah berkas revisi, klik tombol di samping agar Sekretaris memvalidasi ulang.
+              <DocumentUploader caseId={currentCase.id} role={role} onUploaded={handleUploaded} onNotify={notify} />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingTop: 10, borderTop: '1px solid #FEE2E2' }}>
+                <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                  Total dokumen terlampir: <strong>{docs.length} berkas</strong>.
                 </span>
                 <button
                   type="button"
                   disabled={resubmitting}
                   onClick={handleResubmitRevision}
                   style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 8,
-                    padding: '10px 18px', borderRadius: 8, border: 'none',
-                    background: '#dc2626', color: '#fff', fontSize: 13, fontWeight: 700,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 8,
+                    padding: '9px 16px',
+                    borderRadius: 8,
+                    border: 'none',
+                    background: '#991B1B',
+                    color: '#FFFFFF',
+                    fontSize: 13,
+                    fontWeight: 600,
                     cursor: resubmitting ? 'wait' : 'pointer',
                   }}
                 >
-                  <Send size={15} /> {resubmitting ? 'Mengirim Ulang...' : 'Kirim Ulang Berkas Revisi ke Sekretaris'}
+                  <Send size={14} /> {resubmitting ? 'Mengirim Ulang...' : 'Kirim Ulang Berkas Revisi'}
                 </button>
               </div>
             </div>
           )}
         </div>
-      ) : currentCase.status === 'DIAJUKAN' ? (
-        <div style={{
-          background: '#fffbeb', borderRadius: 12, padding: '16px 20px',
-          border: '1px solid #fde68a', marginBottom: 20, display: 'flex',
-          gap: 12, alignItems: 'center', color: '#92400e'
-        }}>
-          <Clock size={22} style={{ flexShrink: 0 }} />
+      )}
+
+      {!legalOpinionDoc && currentCase.status === 'DIAJUKAN' && (
+        <div
+          style={{
+            background: '#FDF8EC',
+            borderRadius: 10,
+            padding: '13px 16px',
+            border: '1px solid #E5D2A3',
+            display: 'flex',
+            gap: 12,
+            alignItems: 'center',
+            color: '#7A5312',
+          }}
+        >
+          <Clock size={19} style={{ flexShrink: 0 }} />
           <div style={{ fontSize: 13, lineHeight: 1.5 }}>
-            <strong>Status Pengajuan: DIAJUKAN (Menunggu Rapat Tim LBH STHM)</strong>
-            <span style={{ display: 'block', marginTop: 2, color: '#b45309' }}>
-              Uraian kronologi dan dokumen kelayakan Anda sedang dibahas oleh tim LKBH STHM. Dokumen <strong>Legal Opinion</strong> akan tersedia setelah rapat selesai disetujui.
-            </span>
+            <strong>Status DIAJUKAN (Menunggu Rapat Tim LKBH STHM):</strong> Uraian kronologi dan dokumen kelayakan sedang dibahas tim. Dokumen Legal Opinion akan tersedia setelah disetujui.
           </div>
         </div>
-      ) : null}
+      )}
 
       {/* Case Stepper */}
-      <div className="ui-card" style={{ marginBottom: 20 }}>
+      <div className="ui-card" style={{ padding: '16px 20px' }}>
         <CaseStepper
           status={currentCase.status}
           consultant={role === 'CUSTOMER' ? currentCase.consultant : null}
@@ -968,12 +1055,12 @@ export default function CaseDetailClient({ caseData, user, role }) {
         />
       </div>
 
-      {/* Tab Navigation (Sliding Pill with Framer Motion) */}
+      {/* 4 Focused Sliding Tabs */}
       <div className="cust-tabs-bar" role="tablist" aria-label="Navigasi Detail Perkara">
         {[
-          { key: 'layanan', label: 'Layanan & Pendampingan', icon: Scale },
+          { key: 'layanan', label: isLitigationCase ? 'Penanganan & Sidang' : 'Penanganan & Arahan', icon: Scale },
+          { key: 'dokumen', label: `Berkas & Template (${docs.length})`, icon: FileText },
           { key: 'detail', label: 'Kronologi Kasus', icon: ClipboardList },
-          { key: 'dokumen', label: `Dokumen (${docs.length})`, icon: FileText },
           ...((currentCase.consultantId || currentCase.consultant)
             ? [{ key: 'pesan', label: 'Pesan / Diskusi', icon: Send, badgeCount: unreadChatCount }]
             : []),
@@ -1010,14 +1097,14 @@ export default function CaseDetailClient({ caseData, user, role }) {
                 <span
                   aria-label={`${tab.badgeCount} pesan belum dibaca`}
                   style={{
-                    minWidth: 20,
-                    height: 20,
-                    padding: '0 6px',
+                    minWidth: 18,
+                    height: 18,
+                    padding: '0 5px',
                     borderRadius: 999,
-                    background: '#dc2626',
-                    color: '#fff',
-                    fontSize: 11.5,
-                    fontWeight: 800,
+                    background: '#B91C1C',
+                    color: '#FFFFFF',
+                    fontSize: 10.5,
+                    fontWeight: 700,
                     display: 'inline-flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1032,132 +1119,69 @@ export default function CaseDetailClient({ caseData, user, role }) {
         })}
       </div>
 
-      {/* TAB 1: LAYANAN & PENDAMPINGAN (The Core Legal Workflow) */}
+      {/* TAB 1: PENANGANAN & SIDANG (Fokus Kerja Inti Perkara — Tanpa Form Dokumen yang Menumpuk) */}
       {activeTab === 'layanan' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {/* Action header for Consultant (hidden once SELESAI) */}
-          {showConsultantControls && (
-            <div style={{
-              background: '#f8fafc', borderRadius: 12, padding: '18px 24px',
-              border: '1px solid #cbd5e1', display: 'flex', justifyContent: 'space-between',
-              alignItems: 'center', flexWrap: 'wrap', gap: 12
-            }}>
-              <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#475569', textTransform: 'uppercase' }}>
-                  Aksi Petugas LKBH
-                </span>
-                <h4 style={{ margin: '2px 0 0', fontSize: 15, color: '#0f172a' }}>
-                  Workspace Penanganan: {categoryLabel} · Layanan: Pro Bono
-                </h4>
-              </div>
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                {isWaitingSecretary ? (
-                  <div style={{
-                    display: 'inline-flex', alignItems: 'center', gap: 6,
-                    padding: '8px 16px', background: '#fff7ed', border: '1px solid #fed7aa',
-                    color: '#c2410c', borderRadius: 8, fontSize: 13, fontWeight: 700
-                  }}>
-                    <Clock size={16} /> Menunggu Verifikasi Sekretariat (Fitur Terkunci)
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => setShowSubmitCompletionModal(true)}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      padding: '8px 16px', background: 'var(--primary, #3b4a2e)', color: '#fff',
-                      border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer'
-                    }}
-                  >
-                    <FileCheck size={15} /> Ajukan Dokumen Hasil (Selesaikan Perkara)
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {/* Alert Status Verifikasi Sekretaris */}
           {currentCase.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' && (
-            <div style={{
-              background: '#fff7ed', borderRadius: 12, padding: '18px 24px',
-              border: '1px solid #fed7aa', display: 'flex', alignItems: 'flex-start',
-              gap: 14, boxShadow: '0 2px 8px rgba(194, 65, 12, 0.06)'
-            }}>
-              <div style={{ width: 36, height: 36, borderRadius: 8, background: '#ea580c', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                <Clock size={20} />
-              </div>
+            <div
+              style={{
+                background: '#FDF8EC',
+                borderRadius: 12,
+                padding: '16px 20px',
+                border: '1px solid #E5D2A3',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 12,
+              }}
+            >
+              <Clock size={20} color="#7A5312" style={{ flexShrink: 0, marginTop: 2 }} />
               <div style={{ flex: 1 }}>
-                <h4 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: '#9a3412' }}>
+                <h4 style={{ margin: '0 0 4px', fontSize: 14.5, fontWeight: 700, color: '#7A5312' }}>
                   Penyelesaian Perkara Diajukan — Tahap Anonimisasi &amp; Verifikasi Dossier
                 </h4>
-                <p style={{ margin: '0 0 8px', fontSize: 13, color: '#431407', lineHeight: 1.5 }}>
-                  Seluruh berkas penanganan perkara (<strong>{currentCase.closingDocName || `${docs.filter((d) => !d.isAnonymized).length} berkas`}</strong>) telah dikirimkan ke <strong>Divisi Klinik Hukum</strong> untuk proses anonimisasi, lalu diteruskan ke <strong>Sekretaris LKBH</strong> untuk ACC akhir dan penerbitan Dossier.
+                <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                  Seluruh berkas perkara (<strong>{currentCase.closingDocName || `${docs.filter((d) => !d.isAnonymized).length} berkas`}</strong>) sedang diproses anonimisasi oleh <strong>Divisi Klinik Hukum</strong> sebelum ACC akhir oleh <strong>Sekretaris LKBH</strong>.
                 </p>
                 {currentCase.closingNotes && (
-                  <div style={{ background: '#fff', padding: '10px 14px', borderRadius: 8, border: '1px solid #fed7aa', fontSize: 12, color: '#7c2d12', marginBottom: currentCase.closingDocUrl ? 10 : 0 }}>
-                    <strong>Ringkasan Penanganan yang Diajukan:</strong> {currentCase.closingNotes}
+                  <div style={{ background: '#FFFFFF', padding: '9px 12px', borderRadius: 8, border: '1px solid #E5D2A3', fontSize: 12.5, color: 'var(--ink)' }}>
+                    <strong>Ringkasan Penanganan:</strong> {currentCase.closingNotes}
                   </div>
                 )}
-                {(() => {
-                  const closingDocs = docs.filter(
-                    (d) =>
-                      d.fileUrl === currentCase.closingDocUrl ||
-                      /\[dokumen hasil\]|hasil akhir/i.test(d.fileName || '') ||
-                      (d.source === 'CONSULTANT_GENERATED' &&
-                        !/legal[\s_]*opinion|surat[\s_]*kuasa|skk|somasi|ringkasan/i.test(d.fileName || ''))
-                  );
-                  if (closingDocs.length > 0) {
-                    return (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        {closingDocs.map((cd) => (
-                          <div key={cd.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, background: '#fff', padding: '8px 12px', borderRadius: 8, border: '1px solid #fed7aa' }}>
-                            <span style={{ fontSize: 12.5, fontWeight: 600, color: '#0f172a' }}>{cd.fileName}</span>
-                            <FileActionButtons
-                              docId={cd.id}
-                              fileUrl={cd.fileUrl}
-                              fileName={cd.fileName}
-                              previewLabel="Preview"
-                              downloadLabel="Unduh PDF"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    );
-                  }
-                  return currentCase.closingDocUrl ? (
-                    <FileActionButtons
-                      fileUrl={currentCase.closingDocUrl}
-                      fileName={currentCase.closingDocName || 'Dokumen_Hasil.pdf'}
-                      previewLabel="Preview Dokumen Hasil"
-                      downloadLabel="Unduh PDF"
-                    />
-                  ) : null;
-                })()}
               </div>
             </div>
           )}
 
           {/* Banner Dokumen Hasil Akhir (Perkara Selesai / ACC Sekretaris) */}
           {currentCase.status === 'SELESAI' && currentCase.closingDocUrl && (
-            <div style={{
-              background: '#f0fdf4', borderRadius: 12, padding: '18px 24px',
-              border: '1px solid #86efac', display: 'flex', justifyContent: 'space-between',
-              alignItems: 'center', flexWrap: 'wrap', gap: 14,
-            }}>
+            <div
+              style={{
+                background: '#ECFDF3',
+                borderRadius: 12,
+                padding: '16px 20px',
+                border: '1px solid #A7D7B8',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 14,
+              }}
+            >
               <div>
-                <span style={{ fontSize: 11, fontWeight: 700, color: '#15803d', textTransform: 'uppercase' }}>
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#166534' }}>
                   PERKARA SELESAI (DI-ACC SEKRETARIAT LKBH)
-                </span>
-                <h4 style={{ margin: '2px 0 4px', fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+                </div>
+                <h4 style={{ margin: '2px 0 4px', fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
                   Dokumen Hasil Akhir: {currentCase.closingDocName || 'Dokumen_Hasil.pdf'}
                 </h4>
                 {currentCase.closingNotes && (
-                  <p style={{ margin: 0, fontSize: 12, color: '#334155' }}>{currentCase.closingNotes}</p>
+                  <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-secondary)' }}>{currentCase.closingNotes}</p>
                 )}
               </div>
               <FileActionButtons
                 fileUrl={currentCase.closingDocUrl}
                 fileName={currentCase.closingDocName || 'Dokumen_Hasil.pdf'}
-                previewLabel="Preview Dokumen Hasil"
+                previewLabel="Preview Hasil"
                 downloadLabel="Unduh PDF"
                 variant="green"
               />
@@ -1166,28 +1190,41 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
           {/* Alert Penolakan dari Sekretaris (Revisi Diperlukan) */}
           {currentCase.closingRejectionReason && currentCase.status === 'PROSES' && (
-            <div style={{
-              background: '#fef2f2', borderRadius: 12, padding: '18px 24px',
-              border: '1px solid #fecaca', display: 'flex', alignItems: 'flex-start',
-              gap: 14, boxShadow: '0 2px 8px rgba(220, 38, 38, 0.06)'
-            }}>
-              <div style={{ width: 36, height: 36, borderRadius: 8, background: '#dc2626', color: '#fff', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                <ShieldAlert size={20} />
-              </div>
+            <div
+              style={{
+                background: '#FEF2F2',
+                borderRadius: 12,
+                padding: '16px 20px',
+                border: '1px solid #FCA5A5',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 12,
+              }}
+            >
+              <ShieldAlert size={20} color="#991B1B" style={{ flexShrink: 0, marginTop: 2 }} />
               <div style={{ flex: 1 }}>
-                <h4 style={{ margin: '0 0 4px', fontSize: 15, fontWeight: 700, color: '#991b1b' }}>
+                <h4 style={{ margin: '0 0 4px', fontSize: 14.5, fontWeight: 700, color: '#991B1B' }}>
                   Permintaan Revisi Dokumen Hasil dari Sekretaris LKBH
                 </h4>
-                <p style={{ margin: '0 0 10px', fontSize: 13, color: '#7f1d1d', lineHeight: 1.5 }}>
-                  Catatan Evaluasi Sekretariat: <strong>"{currentCase.closingRejectionReason}"</strong>
+                <p style={{ margin: '0 0 10px', fontSize: 13, color: '#7F1D1D', lineHeight: 1.5 }}>
+                  Catatan Evaluasi Sekretariat: <strong>&ldquo;{currentCase.closingRejectionReason}&rdquo;</strong>
                 </p>
                 {role === 'CONSULTANT' && (
                   <button
+                    type="button"
                     onClick={() => setShowSubmitCompletionModal(true)}
                     style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      padding: '8px 16px', background: '#991b1b', color: '#fff',
-                      border: 'none', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer'
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '8px 14px',
+                      background: '#991B1B',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      borderRadius: 8,
+                      fontSize: 12.5,
+                      fontWeight: 600,
+                      cursor: 'pointer',
                     }}
                   >
                     <FileCheck size={14} /> Ajukan Ulang Berkas Revisi
@@ -1200,20 +1237,20 @@ export default function CaseDetailClient({ caseData, user, role }) {
           {/* TAHAPAN PROGRES NON-LITIGASI */}
           {!isLitigationCase && (
             <div className="ui-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: '#0f172a' }}>
+                  <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: 'var(--ink)' }}>
                     Tahapan Progres Non-Litigasi
                   </h3>
-                  <span style={{ fontSize: 12.5, color: '#64748b' }}>
+                  <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
                     {showConsultantControls && !isWaitingSecretary
                       ? 'Klik tahapan di bawah untuk memperbarui progres penanganan perkara di luar pengadilan.'
                       : 'Pemantauan tahapan penanganan perkara di luar pengadilan.'}
                   </span>
                 </div>
                 {currentCase.litigationStage && (
-                  <span style={{ fontSize: 12.5, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#ecfdf5', color: '#047857', border: '1px solid #a7f3d0' }}>
-                    Tahap Saat Ini: {currentCase.litigationStage}
+                  <span style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 6, background: '#ECFDF3', color: '#166534', border: '1px solid #A7D7B8' }}>
+                    Saat Ini: {currentCase.litigationStage}
                   </span>
                 )}
               </div>
@@ -1235,14 +1272,14 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: 8,
+                        gap: 9,
                         padding: '11px 12px',
-                        borderRadius: 8,
-                        border: `1.5px solid ${isCurrent ? '#16a34a' : isDone ? '#86efac' : '#e2e8f0'}`,
-                        background: isCurrent ? '#ecfdf5' : isDone ? '#f0fdf4' : '#f8fafc',
-                        color: isCurrent ? '#14532d' : isDone ? '#166534' : '#475569',
+                        borderRadius: 9,
+                        border: `1.5px solid ${isCurrent ? '#173B32' : isDone ? '#A7D7B8' : 'var(--card-border)'}`,
+                        background: isCurrent ? '#ECFDF3' : isDone ? '#F6FBF7' : '#FBF8F3',
+                        color: isCurrent ? '#0F2A24' : isDone ? '#166534' : 'var(--ink-secondary)',
                         fontSize: 13,
-                        fontWeight: isCurrent ? 800 : 600,
+                        fontWeight: isCurrent ? 700 : 600,
                         textAlign: 'left',
                         cursor: canClick ? 'pointer' : 'default',
                       }}
@@ -1252,10 +1289,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           width: 22,
                           height: 22,
                           borderRadius: '50%',
-                          background: isCurrent ? '#16a34a' : isDone ? '#22c55e' : '#cbd5e1',
-                          color: '#fff',
+                          background: isCurrent ? '#173B32' : isDone ? '#15803D' : '#C8BBAE',
+                          color: '#FFFFFF',
                           fontSize: 11.5,
-                          fontWeight: 800,
+                          fontWeight: 700,
                           display: 'grid',
                           placeItems: 'center',
                           flexShrink: 0,
@@ -1271,21 +1308,241 @@ export default function CaseDetailClient({ caseData, user, role }) {
             </div>
           )}
 
-          {/* SECTION A: KONSULTASI HUKUM / LEGAL ADVICE */}
-          <div className="ui-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <div style={{ width: 32, height: 32, borderRadius: 8, background: '#f0fdf4', color: '#16a34a', display: 'grid', placeItems: 'center' }}>
-                  <Scale size={18} />
-                </div>
+          {/* LINIMASA AGENDA SIDANG (Khusus Litigasi — Dipindah ke Atas agar Langsung Terlihat!) */}
+          {isLitigationCase && (
+            <div className="ui-card">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
-                    Catatan Rekomendasi & Arahan Petugas
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--ink)' }}>
+                    Linimasa Agenda Sidang &amp; Pendampingan ({litigationHearings.length})
                   </h3>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>
-                    Sesuai SOP-04 Pelayanan Non-Litigasi & Analisis Yuridis LKBH STHM
-                  </span>
+                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                    Jenjang peradilan (Tingkat Pertama → Banding → Kasasi → PK) dan jadwal persidangan.
+                  </p>
                 </div>
+
+                {showConsultantControls && (
+                  suratKuasaDoc ? (
+                    <button
+                      type="button"
+                      disabled={isWaitingSecretary}
+                      onClick={() => setShowAddHearing(true)}
+                      className="btn-primary"
+                      style={{
+                        height: 36,
+                        padding: '0 14px',
+                        fontSize: 12.5,
+                        opacity: isWaitingSecretary ? 0.55 : 1,
+                        cursor: isWaitingSecretary ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      <Plus size={14} /> {isWaitingSecretary ? 'Terkunci' : 'Tambah Agenda'}
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('dokumen')}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        height: 36,
+                        padding: '0 13px',
+                        borderRadius: 8,
+                        border: '1px solid #E5D2A3',
+                        background: '#FDF8EC',
+                        color: '#7A5312',
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <FileSignature size={14} /> Unggah SKK Dulu di Tab Berkas
+                    </button>
+                  )
+                )}
+              </div>
+
+              {/* Stepper 4 Jenjang Peradilan (Forest Cream) */}
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gap: 8,
+                  marginBottom: 16,
+                  padding: '12px',
+                  background: '#FBF8F3',
+                  borderRadius: 10,
+                  border: '1px solid var(--card-border)',
+                }}
+              >
+                {COURT_LEVELS.map((lvl, idx) => {
+                  const countAtLevel = litigationHearings.filter(
+                    (h) => (h.courtLevel || 'TINGKAT_PERTAMA') === lvl.key
+                  ).length;
+                  const isPassed = highestCourtIdx > idx;
+                  const isActive = highestCourtIdx === idx;
+                  return (
+                    <div
+                      key={lvl.key}
+                      style={{
+                        padding: '9px 11px',
+                        borderRadius: 8,
+                        background: isActive ? '#ECFDF3' : isPassed ? '#F6FBF7' : '#FFFFFF',
+                        border: isActive
+                          ? '1.5px solid #173B32'
+                          : isPassed
+                            ? '1px solid #A7D7B8'
+                            : '1px solid var(--card-border)',
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
+                        <span
+                          style={{
+                            fontSize: 12,
+                            fontWeight: 700,
+                            color: isActive ? '#173B32' : isPassed ? '#166534' : 'var(--muted)',
+                          }}
+                        >
+                          {idx + 1}. {lvl.short}
+                        </span>
+                        {countAtLevel > 0 && (
+                          <span
+                            style={{
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              padding: '1px 7px',
+                              borderRadius: 999,
+                              background: isActive ? '#173B32' : '#15803D',
+                              color: '#FFFFFF',
+                            }}
+                          >
+                            {countAtLevel}
+                          </span>
+                        )}
+                      </div>
+                      <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 2 }}>
+                        {isActive ? 'Jenjang Berjalan' : isPassed ? 'Terlewati' : 'Belum Memasuki'}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {litigationHearings.length === 0 ? (
+                <div style={{ textAlign: 'center', padding: '28px 18px', background: '#FBF8F3', borderRadius: 10, border: '1px dashed var(--card-border)' }}>
+                  <Calendar size={28} style={{ color: 'var(--muted)', opacity: 0.55, margin: '0 auto 8px' }} />
+                  <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink)', fontWeight: 600 }}>
+                    Belum ada agenda sidang atau pemeriksaan yang dijadwalkan.
+                  </p>
+                  {role === 'CONSULTANT' && (
+                    <p style={{ margin: '4px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                      {suratKuasaDoc
+                        ? 'Klik tombol Tambah Agenda di atas untuk mencatat jadwal sidang berjenjang atau pendampingan BAP.'
+                        : 'Unggah Surat Kuasa Khusus (SKK) terlebih dahulu pada tab Berkas & Template.'}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {litigationHearings.map((h, idx) => (
+                    <div
+                      key={h.id || idx}
+                      style={{
+                        display: 'flex',
+                        gap: 14,
+                        padding: '14px 16px',
+                        background: '#FBF8F3',
+                        borderRadius: 10,
+                        border: '1px solid var(--card-border)',
+                        alignItems: 'flex-start',
+                      }}
+                    >
+                      <div
+                        style={{
+                          minWidth: 74,
+                          textAlign: 'center',
+                          padding: '6px 8px',
+                          background: '#FFFFFF',
+                          borderRadius: 8,
+                          border: '1px solid var(--card-border)',
+                        }}
+                      >
+                        <div style={{ fontSize: 10.5, fontWeight: 700, color: '#173B32' }}>
+                          {new Date(h.date).toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()}
+                        </div>
+                        <div style={{ fontSize: 19, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.15 }}>
+                          {new Date(h.date).getDate()}
+                        </div>
+                        <div style={{ fontSize: 10.5, color: 'var(--muted)' }}>
+                          {new Date(h.date).getFullYear()}
+                        </div>
+                      </div>
+
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
+                          <h4 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--ink)' }}>
+                            {h.title}
+                          </h4>
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                            <span style={{ fontSize: 11, background: '#173B32', color: '#F2EEE3', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
+                              {getCourtLevelLabel(h.courtLevel || 'TINGKAT_PERTAMA')}
+                            </span>
+                            {h.caseTrack && (
+                              <span
+                                style={{
+                                  fontSize: 11,
+                                  background: h.caseTrack === 'PIDANA' ? '#FEF2F2' : '#ECFDF3',
+                                  color: h.caseTrack === 'PIDANA' ? '#991B1B' : '#166534',
+                                  padding: '2px 8px',
+                                  borderRadius: 5,
+                                  fontWeight: 600,
+                                  border: `1px solid ${h.caseTrack === 'PIDANA' ? '#FCA5A5' : '#A7D7B8'}`,
+                                }}
+                              >
+                                {h.caseTrack === 'PIDANA' ? 'Pidana' : 'Perdata'}
+                              </span>
+                            )}
+                            {h.stage && (
+                              <span style={{ fontSize: 11, background: '#FDF8EC', color: '#7A5312', border: '1px solid #E5D2A3', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
+                                {h.stage}
+                              </span>
+                            )}
+                          </div>
+                        </div>
+
+                        {h.location && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12.5, color: 'var(--muted)', marginBottom: 6 }}>
+                            <MapPin size={13} /> {h.location}
+                          </div>
+                        )}
+
+                        {h.notes && (
+                          <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-secondary)', lineHeight: 1.55, background: '#FFFFFF', padding: '8px 12px', borderRadius: 7, border: '1px solid var(--card-border)' }}>
+                            {h.notes}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* CATATAN REKOMENDASI & ARAHAN PETUGAS */}
+          <div className="ui-card">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 8, background: '#ECFDF3', color: '#166534', border: '1px solid #A7D7B8', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                <Scale size={17} />
+              </div>
+              <div>
+                <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: 'var(--ink)' }}>
+                  Catatan Rekomendasi &amp; Arahan Petugas
+                </h3>
+                <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+                  Analisis yuridis dan langkah konkret untuk klien (SOP-04 LKBH STHM)
+                </span>
               </div>
             </div>
 
@@ -1296,26 +1553,36 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   disabled={isWaitingSecretary}
                   onChange={(e) => setNotesInput(filterSafeTextInput(e.target.value, notify))}
                   placeholder="Tuliskan analisis pokok perkara, dasar regulasi, pertimbangan hukum, dan petunjuk langkah konkret yang harus dilakukan klien."
-                  rows={6}
+                  rows={5}
                   style={{
-                    width: '100%', padding: '12px 16px', borderRadius: 8,
-                    border: '1px solid #cbd5e1', fontSize: 13, lineHeight: 1.6,
-                    fontFamily: 'inherit', resize: 'vertical', boxSizing: 'border-box',
-                    background: isWaitingSecretary ? '#f1f5f9' : '#fff',
+                    width: '100%',
+                    padding: '11px 14px',
+                    borderRadius: 9,
+                    border: '1.5px solid var(--card-border)',
+                    fontSize: 13.5,
+                    lineHeight: 1.6,
+                    fontFamily: 'inherit',
+                    resize: 'vertical',
+                    boxSizing: 'border-box',
+                    background: isWaitingSecretary ? '#F4EFE6' : '#FFFFFF',
+                    color: 'var(--ink)',
                   }}
                 />
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8, flexWrap: 'wrap', gap: 8 }}>
-                  <span style={{ fontSize: 11, color: notesInput.trim().length < 20 ? '#dc2626' : '#16a34a' }}>
-                    Minimal 20 karakter ({notesInput.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, flexWrap: 'wrap', gap: 10 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: notesInput.trim().length < 20 ? '#991B1B' : '#166534' }}>
+                    Minimal 20 karakter ({notesInput.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
                   </span>
                   <button
+                    type="button"
                     onClick={handleSaveNotes}
                     disabled={savingNotes || isWaitingSecretary}
+                    className="btn-primary"
                     style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      padding: '8px 18px', background: isWaitingSecretary ? '#94a3b8' : '#16a34a', color: '#fff',
-                      border: 'none', borderRadius: 8, fontSize: 13, fontWeight: 600,
-                      cursor: isWaitingSecretary ? 'not-allowed' : 'pointer'
+                      height: 38,
+                      padding: '0 16px',
+                      fontSize: 13,
+                      opacity: savingNotes || isWaitingSecretary ? 0.55 : 1,
+                      cursor: savingNotes || isWaitingSecretary ? 'not-allowed' : 'pointer',
                     }}
                   >
                     <CheckCircle2 size={15} /> {savingNotes ? 'Menyimpan...' : 'Simpan & Publikasikan ke Klien'}
@@ -1323,40 +1590,42 @@ export default function CaseDetailClient({ caseData, user, role }) {
                 </div>
               </div>
             ) : (
-              <div style={{
-                background: currentCase.consultationNotes ? '#f8fafc' : '#f9fafb',
-                padding: '16px 20px', borderRadius: 8, border: '1px solid #e2e8f0'
-              }}>
+              <div style={{ background: '#FBF8F3', padding: '14px 16px', borderRadius: 9, border: '1px solid var(--card-border)' }}>
                 {currentCase.consultationNotes ? (
-                  <div style={{ fontSize: 14, color: '#1e293b', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
+                  <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
                     {currentCase.consultationNotes}
                   </div>
                 ) : (
-                  <div style={{ textAlign: 'center', padding: '20px 0', color: '#64748b' }}>
-                    <Clock size={28} style={{ margin: '0 auto 8px', color: '#94a3b8' }} />
+                  <div style={{ textAlign: 'center', padding: '18px 0', color: 'var(--muted)' }}>
+                    <Clock size={24} style={{ margin: '0 auto 6px', opacity: 0.5 }} />
                     <p style={{ margin: 0, fontSize: 13 }}>
-                      {isCompleted ? 'Tidak ada catatan rekomendasi tertulis.' : 'Petugas hukum sedang menyusun catatan telaah yuridis dan arahan resmi untuk perkara Anda.'}
+                      {isCompleted ? 'Tidak ada catatan rekomendasi tertulis.' : 'Petugas hukum sedang menyusun catatan telaah yuridis dan arahan resmi.'}
                     </p>
                   </div>
                 )}
               </div>
             )}
           </div>
+        </div>
+      )}
 
-          {/* SECTION B: UPLOAD SURAT KUASA KHUSUS (SKK) — KHUSUS LITIGASI */}
+      {/* TAB 2: BERKAS & TEMPLATE (Semua Urusan SKK + Berkas Resmi + Dokumen Ngumpul Rapi di 1 Tempat!) */}
+      {activeTab === 'dokumen' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+          {/* SKK Section (Khusus Litigasi) */}
           {isLitigationCase && (
             <div className="ui-card">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: 8, background: '#eff6ff', color: '#2563eb', display: 'grid', placeItems: 'center' }}>
-                    <FileSignature size={20} />
+                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#ECFDF3', color: '#166534', border: '1px solid #A7D7B8', display: 'grid', placeItems: 'center' }}>
+                    <FileSignature size={18} />
                   </div>
                   <div>
-                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+                    <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: 'var(--ink)' }}>
                       Surat Kuasa Khusus (SKK)
                     </h3>
-                    <p style={{ margin: 0, fontSize: 12, color: '#64748b' }}>
-                      Unduh template SKK, isi & tanda tangani, lalu unggah dokumen PDF ke berkas perkara.
+                    <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)' }}>
+                      Unduh template SKK, tanda tangani, lalu unggah PDF agar jadwal sidang bisa ditambahkan.
                     </p>
                   </div>
                 </div>
@@ -1366,14 +1635,14 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     <a
                       href="/templates/Template_Surat_Kuasa_Khusus_Perdata_LKBH_STHM.docx"
                       download
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 10px', borderRadius: 6, border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1d4ed8', fontSize: 11.5, fontWeight: 700, textDecoration: 'none' }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid #A7D7B8', background: '#ECFDF3', color: '#166534', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}
                     >
                       <Download size={13} /> Template SKK Perdata
                     </a>
                     <a
                       href="/templates/Template_Surat_Kuasa_Khusus_Pidana_LKBH_STHM.docx"
                       download
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 10px', borderRadius: 6, border: '1px solid #bfdbfe', background: '#eff6ff', color: '#1d4ed8', fontSize: 11.5, fontWeight: 700, textDecoration: 'none' }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid #A7D7B8', background: '#ECFDF3', color: '#166534', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}
                     >
                       <Download size={13} /> Template SKK Pidana
                     </a>
@@ -1382,27 +1651,18 @@ export default function CaseDetailClient({ caseData, user, role }) {
               </div>
 
               {suratKuasaDoc ? (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '10px 14px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: '#0f172a' }}>{suratKuasaDoc.fileName}</div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '11px 14px', borderRadius: 9, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)' }}>{suratKuasaDoc.fileName}</div>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <FileActionButtons
-                      docId={suratKuasaDoc.id}
-                      fileUrl={suratKuasaDoc.fileUrl}
-                      fileName={suratKuasaDoc.fileName}
-                      previewLabel="Preview SKK"
-                      downloadLabel="Unduh PDF"
-                      variant="blue"
-                    />
+                    <FileActionButtons docId={suratKuasaDoc.id} fileUrl={suratKuasaDoc.fileUrl} fileName={suratKuasaDoc.fileName} previewLabel="Preview SKK" downloadLabel="Unduh PDF" variant="green" />
                     <button
                       type="button"
                       disabled={archivingDocId === suratKuasaDoc.id}
                       onClick={() => handleToggleArchiveDoc(suratKuasaDoc)}
                       style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 4,
-                        padding: '6px 10px', borderRadius: 6, border: '1px solid #cbd5e1',
-                        background: suratKuasaDoc.isArchived ? '#eff6ff' : '#fff',
-                        color: suratKuasaDoc.isArchived ? '#1d4ed8' : '#334155',
-                        fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                        display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7,
+                        border: '1px solid var(--card-border)', background: '#FFFFFF', color: 'var(--ink-secondary)',
+                        fontSize: 12, fontWeight: 600, cursor: 'pointer',
                       }}
                     >
                       {suratKuasaDoc.isArchived ? <ArchiveRestore size={13} /> : <Archive size={13} />}
@@ -1414,8 +1674,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         disabled={deletingDocId === suratKuasaDoc.id}
                         onClick={() => handleDeleteDoc(suratKuasaDoc)}
                         style={{
-                          padding: '6px 10px', borderRadius: 6, border: '1px solid #fecaca',
-                          background: '#fef2f2', color: '#b91c1c', fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                          padding: '6px 10px', borderRadius: 7, border: '1px solid #FCA5A5',
+                          background: '#FEF2F2', color: '#991B1B', fontSize: 12, fontWeight: 600, cursor: 'pointer',
                         }}
                       >
                         {deletingDocId === suratKuasaDoc.id ? 'Membatalkan...' : 'Batalkan / Kirim Ulang'}
@@ -1424,7 +1684,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   </div>
                 </div>
               ) : showConsultantControls ? (
-                <form onSubmit={handleUploadSkk} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '12px 14px', borderRadius: 8, background: '#f8fafc', border: '1px dashed #cbd5e1' }}>
+                <form onSubmit={handleUploadSkk} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '12px 14px', borderRadius: 9, background: '#FBF8F3', border: '1.5px dashed var(--card-border)' }}>
                   <input
                     type="file"
                     accept="application/pdf,.pdf"
@@ -1444,477 +1704,186 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         setSkkPreviewUrl('');
                       }
                     }}
-                    style={{ fontSize: 12, flex: 1, minWidth: 200 }}
+                    style={{ fontSize: 12.5, flex: 1, minWidth: 200 }}
                   />
                   {skkFile && (
-                    <div style={{ flex: '1 1 240px', minWidth: 220 }}>
-                      <UploadFileNameInput
-                        baseName={skkBaseName}
-                        ext={skkExt}
-                        disabled={isWaitingSecretary || uploadingSkk}
-                        onChange={setSkkBaseName}
-                        compact={true}
-                      />
+                    <div style={{ flex: '1 1 220px', minWidth: 200 }}>
+                      <UploadFileNameInput baseName={skkBaseName} ext={skkExt} disabled={isWaitingSecretary || uploadingSkk} onChange={setSkkBaseName} compact={true} />
                     </div>
                   )}
                   {skkFile && skkPreviewUrl && (
                     <button
                       type="button"
                       onClick={() => setLocalPreview({ open: true, url: skkPreviewUrl, name: buildFinalFileName(skkBaseName, skkExt, skkFile.name) })}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', color: '#0f172a', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 7, border: '1px solid var(--forest-deep)', background: '#FFFFFF', color: 'var(--forest-deep)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
                     >
-                      <Eye size={14} /> Preview Sebelum Unggah
+                      <Eye size={14} /> Preview
                     </button>
                   )}
                   <button
                     type="submit"
                     disabled={isWaitingSecretary || uploadingSkk || !skkFile}
+                    className="btn-primary"
                     style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      background: isWaitingSecretary || !skkFile ? '#94a3b8' : '#2563eb', color: '#fff', border: 'none',
-                      padding: '8px 16px', borderRadius: 8, fontWeight: 600, fontSize: 13,
-                      cursor: isWaitingSecretary || !skkFile ? 'not-allowed' : 'pointer',
+                      height: 36,
+                      padding: '0 14px',
+                      fontSize: 12.5,
+                      opacity: isWaitingSecretary || uploadingSkk || !skkFile ? 0.55 : 1,
+                      cursor: isWaitingSecretary || uploadingSkk || !skkFile ? 'not-allowed' : 'pointer',
                     }}
                   >
-                    <Upload size={14} /> {uploadingSkk ? 'Mengunggah...' : 'Unggah Dokumen SKK'}
+                    <Upload size={14} /> {uploadingSkk ? 'Mengunggah...' : 'Unggah SKK'}
                   </button>
                 </form>
               ) : (
-                <span style={{ fontSize: 12, color: '#64748b', fontStyle: 'italic' }}>
-                  Belum diunggah oleh petugas.
-                </span>
+                <span style={{ fontSize: 12.5, color: 'var(--muted)', fontStyle: 'italic' }}>Belum diunggah oleh petugas.</span>
               )}
             </div>
           )}
 
-          {/* Bagian Terpisah: Dokumen Penanganan Perkara (Berita Acara Konsultasi, Somasi, Legal Opinion Perkara, Berita Acara Mediasi) */}
-          <div className="ui-card">
-            <div style={{ marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
-                {isLitigationCase
-                  ? 'Template & Upload Berkas Perkara (Berita Acara Konsultasi, Somasi, Legal Opinion Perkara)'
-                  : 'Template & Upload Berkas Non-Litigasi (Berita Acara Konsultasi, Somasi, Legal Opinion Perkara, Berita Acara Mediasi)'}
-              </h3>
-              <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748b', lineHeight: 1.5 }}>
-                Legal Opinion hasil Gelar Kasus berhenti pada tahap Gelar Kasus; dokumen yang diunggah di sini merupakan berkas penanganan perkara oleh Petugas dan dapat dipreview, diunduh, maupun diarsipkan oleh Klien &amp; Petugas.
-              </p>
-            </div>
+          {/* Berkas Penanganan Resmi (Berita Acara, Somasi, LO Perkara, Mediasi) */}
+          {showConsultantControls && (
+            <div className="ui-card">
+              <div style={{ marginBottom: 12 }}>
+                <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700, color: 'var(--ink)' }}>
+                  Template &amp; Unggah Berkas Penanganan Resmi
+                </h3>
+                <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+                  Unduh template resmi (Berita Acara Konsultasi, Somasi, Legal Opinion) lalu unggah PDF hasilnya ke berkas perkara.
+                </p>
+              </div>
 
-            {showConsultantControls && (
-              <>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-                  <a
-                    href="/templates/Template_Berita_Acara_Konsultasi_LKBH_STHM.docx"
-                    download
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 11px', borderRadius: 7, border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f172a', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}
-                  >
-                    <Download size={13} /> Template Berita Acara Konsultasi (.docx)
-                  </a>
-                  <a
-                    href="/templates/Template_Somasi_LKBH_STHM.docx"
-                    download
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 11px', borderRadius: 7, border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f172a', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}
-                  >
-                    <Download size={13} /> Template Somasi (.docx)
-                  </a>
-                  <a
-                    href="/templates/Template_Legal_Opinion_LKBH_STHM.docx"
-                    download
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 11px', borderRadius: 7, border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f172a', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}
-                  >
-                    <Download size={13} /> Template Legal Opinion (.docx)
-                  </a>
-                </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+                <a href="/templates/Template_Berita_Acara_Konsultasi_LKBH_STHM.docx" download style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid var(--card-border)', background: '#FBF8F3', color: 'var(--ink)', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
+                  <Download size={13} /> Berita Acara Konsultasi (.docx)
+                </a>
+                <a href="/templates/Template_Somasi_LKBH_STHM.docx" download style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid var(--card-border)', background: '#FBF8F3', color: 'var(--ink)', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
+                  <Download size={13} /> Somasi (.docx)
+                </a>
+                <a href="/templates/Template_Legal_Opinion_LKBH_STHM.docx" download style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid var(--card-border)', background: '#FBF8F3', color: 'var(--ink)', fontSize: 12, fontWeight: 600, textDecoration: 'none' }}>
+                  <Download size={13} /> Legal Opinion (.docx)
+                </a>
+              </div>
 
-                <form
-                  onSubmit={handleUploadOfficialCaseDoc}
-                  style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', padding: '12px 14px', borderRadius: 8, background: '#f8fafc', border: '1px dashed #cbd5e1', marginBottom: 14 }}
-                >
-                  <label style={{ minWidth: 210, fontSize: 11.5, fontWeight: 600, color: '#334155' }}>
-                    Jenis Berkas Perkara
-                    <select
-                      value={caseDocKind}
-                      disabled={isWaitingSecretary || uploadingCaseDoc}
-                      onChange={(e) => setCaseDocKind(e.target.value)}
-                      style={{ display: 'block', width: '100%', marginTop: 4, padding: '7px 10px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 12.5, background: '#fff' }}
-                    >
-                      <option value="BERITA_ACARA_KONSULTASI">Berita Acara Konsultasi</option>
-                      <option value="SOMASI">Somasi</option>
-                      <option value="LEGAL_OPINION_PERKARA">Legal Opinion Perkara</option>
-                      <option value="BERITA_ACARA_MEDIASI">Berita Acara Mediasi / Kesepakatan Damai</option>
-                    </select>
-                  </label>
-                  <label style={{ flex: 1, minWidth: 200, fontSize: 11.5, fontWeight: 600, color: '#334155' }}>
-                    Pilih File PDF
-                    <input
-                      type="file"
-                      accept="application/pdf,.pdf"
-                      disabled={isWaitingSecretary || uploadingCaseDoc}
-                      onChange={(e) => {
-                        const f = e.target.files?.[0] || null;
-                        if (caseDocPreviewUrl) URL.revokeObjectURL(caseDocPreviewUrl);
-                        setCaseDocFile(f);
-                        if (f) {
-                          const parts = splitFileName(f.name, '.pdf');
-                          setCaseDocBaseName(parts.baseName);
-                          setCaseDocExt(parts.ext || '.pdf');
-                          setCaseDocPreviewUrl(URL.createObjectURL(f));
-                        } else {
-                          setCaseDocBaseName('');
-                          setCaseDocExt('.pdf');
-                          setCaseDocPreviewUrl('');
-                        }
-                      }}
-                      style={{ display: 'block', marginTop: 6, fontSize: 12 }}
-                    />
-                  </label>
-                  {caseDocFile && (
-                    <div style={{ flex: '1 1 240px', minWidth: 220 }}>
-                      <UploadFileNameInput
-                        baseName={caseDocBaseName}
-                        ext={caseDocExt}
-                        disabled={isWaitingSecretary || uploadingCaseDoc}
-                        onChange={setCaseDocBaseName}
-                        label="Nama File sebelum diunggah"
-                      />
-                    </div>
-                  )}
-                  {caseDocFile && caseDocPreviewUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setLocalPreview({ open: true, url: caseDocPreviewUrl, name: buildFinalFileName(caseDocBaseName, caseDocExt, caseDocFile.name) })}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 6, border: '1px solid #cbd5e1', background: '#fff', color: '#0f172a', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
-                    >
-                      <Eye size={14} /> Preview Sebelum Unggah
-                    </button>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={isWaitingSecretary || uploadingCaseDoc || !caseDocFile}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      background: isWaitingSecretary || !caseDocFile ? '#94a3b8' : '#16a34a', color: '#fff', border: 'none',
-                      padding: '8px 14px', borderRadius: 7, fontWeight: 600, fontSize: 12.5,
-                      cursor: isWaitingSecretary || !caseDocFile ? 'not-allowed' : 'pointer',
+              <form onSubmit={handleUploadOfficialCaseDoc} style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', padding: '12px 14px', borderRadius: 9, background: '#FBF8F3', border: '1.5px dashed var(--card-border)' }}>
+                <label style={{ minWidth: 210, fontSize: 12, fontWeight: 600, color: 'var(--ink)' }}>
+                  Jenis Berkas Perkara
+                  <select
+                    value={caseDocKind}
+                    disabled={isWaitingSecretary || uploadingCaseDoc}
+                    onChange={(e) => setCaseDocKind(e.target.value)}
+                    style={{ display: 'block', width: '100%', marginTop: 4, padding: '8px 10px', borderRadius: 7, border: '1.5px solid var(--card-border)', fontSize: 12.5, background: '#FFFFFF', color: 'var(--ink)' }}
+                  >
+                    <option value="BERITA_ACARA_KONSULTASI">Berita Acara Konsultasi</option>
+                    <option value="SOMASI">Somasi</option>
+                    <option value="LEGAL_OPINION_PERKARA">Legal Opinion Perkara</option>
+                    <option value="BERITA_ACARA_MEDIASI">Berita Acara Mediasi / Kesepakatan Damai</option>
+                  </select>
+                </label>
+                <label style={{ flex: 1, minWidth: 200, fontSize: 12, fontWeight: 600, color: 'var(--ink)' }}>
+                  Pilih File PDF
+                  <input
+                    type="file"
+                    accept="application/pdf,.pdf"
+                    disabled={isWaitingSecretary || uploadingCaseDoc}
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      if (caseDocPreviewUrl) URL.revokeObjectURL(caseDocPreviewUrl);
+                      setCaseDocFile(f);
+                      if (f) {
+                        const parts = splitFileName(f.name, '.pdf');
+                        setCaseDocBaseName(parts.baseName);
+                        setCaseDocExt(parts.ext || '.pdf');
+                        setCaseDocPreviewUrl(URL.createObjectURL(f));
+                      } else {
+                        setCaseDocBaseName('');
+                        setCaseDocExt('.pdf');
+                        setCaseDocPreviewUrl('');
+                      }
                     }}
-                  >
-                    <Upload size={14} /> {uploadingCaseDoc ? 'Mengunggah...' : 'Unggah ke Berkas Perkara'}
-                  </button>
-                </form>
-              </>
-            )}
-
-            {(() => {
-              const otherDocs = docs.filter((d) =>
-                /somasi|ringkasan|berita[\s_]*acara|mediasi|kesepakatan|\[legal opinion perkara\]/i.test(d.fileName || '')
-              );
-              if (otherDocs.length === 0) {
-                return <div style={{ fontSize: 12.5, color: '#94a3b8' }}>Belum ada berkas perkara tambahan yang diunggah.</div>;
-              }
-              return (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {otherDocs.map((d) => (
-                    <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, padding: '8px 12px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                        <span style={{ fontSize: 12.5, fontWeight: 600, color: '#0f172a' }}>{d.fileName}</span>
-                        {d.isArchived && (
-                          <span style={{ fontSize: 10, fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#e2e8f0', color: '#334155' }}>
-                            Diarsipkan
-                          </span>
-                        )}
-                      </div>
-                      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                        <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
-                        <button
-                          type="button"
-                          disabled={archivingDocId === d.id}
-                          onClick={() => handleToggleArchiveDoc(d)}
-                          style={{
-                            display: 'inline-flex', alignItems: 'center', gap: 4,
-                            padding: '5px 10px', borderRadius: 6, border: '1px solid #cbd5e1',
-                            background: d.isArchived ? '#eff6ff' : '#fff',
-                            color: d.isArchived ? '#1d4ed8' : '#334155',
-                            fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                          }}
-                        >
-                          {d.isArchived ? <ArchiveRestore size={13} /> : <Archive size={13} />}
-                          {d.isArchived ? 'Batalkan Arsip' : 'Arsipkan'}
-                        </button>
-                        {showConsultantControls && !isWaitingSecretary && (
-                          <button
-                            type="button"
-                            disabled={deletingDocId === d.id}
-                            onClick={() => handleDeleteDoc(d)}
-                            style={{
-                              padding: '5px 10px', borderRadius: 6, border: '1px solid #fecaca',
-                              background: '#fef2f2', color: '#b91c1c', fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                            }}
-                          >
-                            {deletingDocId === d.id ? '...' : 'Batalkan'}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              );
-            })()}
-          </div>
-
-          {/* SECTION C: LINIMASA AGENDA SIDANG (Khusus Litigasi) */}
-          {isLitigationCase && (
-            <>
-              <div className="ui-card">
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, flexWrap: 'wrap', gap: 10 }}>
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
-                      Linimasa Agenda Sidang Berjenjang &amp; Pendampingan ({litigationHearings.length})
-                    </h3>
-                    <p style={{ margin: '2px 0 0', fontSize: 12, color: '#64748b' }}>
-                      Transparansi jenjang peradilan (Tingkat Pertama → Banding → Kasasi → PK) dan tahapan persidangan.
-                    </p>
-                  </div>
-
-                  {showConsultantControls && (
-                    <button
-                      disabled={!suratKuasaDoc || isWaitingSecretary}
-                      onClick={() => {
-                        if (!suratKuasaDoc) {
-                          notify('Unggah Surat Kuasa Khusus (SKK) terlebih dahulu sebelum menambah agenda sidang.');
-                          return;
-                        }
-                        setShowAddHearing(true);
-                      }}
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 6,
-                        background: suratKuasaDoc && !isWaitingSecretary ? '#3b82f6' : '#94a3b8', color: '#fff', border: 'none',
-                        padding: '6px 14px', borderRadius: 6, fontSize: 12, fontWeight: 600,
-                        cursor: suratKuasaDoc && !isWaitingSecretary ? 'pointer' : 'not-allowed',
-                      }}
-                    >
-                      <Plus size={14} /> {!suratKuasaDoc ? 'Unggah SKK Dulu' : isWaitingSecretary ? 'Terkunci' : 'Tambah Agenda'}
-                    </button>
-                  )}
-                </div>
-
-                {/* Stepper 4 Jenjang Peradilan */}
-                <div style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-                  gap: 8,
-                  marginBottom: 18,
-                  padding: '12px 14px',
-                  background: '#f8fafc',
-                  borderRadius: 10,
-                  border: '1px solid #e2e8f0',
-                }}>
-                  {COURT_LEVELS.map((lvl, idx) => {
-                    const countAtLevel = litigationHearings.filter(
-                      (h) => (h.courtLevel || 'TINGKAT_PERTAMA') === lvl.key
-                    ).length;
-                    const isPassed = highestCourtIdx > idx;
-                    const isActive = highestCourtIdx === idx;
-                    return (
-                      <div
-                        key={lvl.key}
-                        style={{
-                          padding: '8px 10px',
-                          borderRadius: 8,
-                          background: isActive ? '#eff6ff' : isPassed ? '#f0fdf4' : '#fff',
-                          border: isActive
-                            ? '1.5px solid #2563eb'
-                            : isPassed
-                              ? '1px solid #86efac'
-                              : '1px solid #e2e8f0',
-                        }}
-                      >
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 4 }}>
-                          <span style={{
-                            fontSize: 11,
-                            fontWeight: 700,
-                            color: isActive ? '#1d4ed8' : isPassed ? '#15803d' : '#64748b',
-                          }}>
-                            {idx + 1}. {lvl.short}
-                          </span>
-                          {countAtLevel > 0 && (
-                            <span style={{
-                              fontSize: 10,
-                              fontWeight: 700,
-                              padding: '1px 6px',
-                              borderRadius: 999,
-                              background: isActive ? '#2563eb' : '#16a34a',
-                              color: '#fff',
-                            }}>
-                              {countAtLevel}
-                            </span>
-                          )}
-                        </div>
-                        <div style={{ fontSize: 10, color: '#64748b', marginTop: 2 }}>
-                          {isActive ? 'Jenjang Berjalan' : isPassed ? 'Terlewati' : 'Belum Memasuki'}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {litigationHearings.length === 0 ? (
-                  <div style={{ textAlign: 'center', padding: '30px 20px', background: '#f8fafc', borderRadius: 8, border: '1px dashed #cbd5e1' }}>
-                    <Calendar size={32} style={{ color: '#94a3b8', margin: '0 auto 8px' }} />
-                    <p style={{ margin: 0, fontSize: 13, color: '#64748b', fontWeight: 500 }}>
-                      Belum ada agenda sidang atau pemeriksaan yang dijadwalkan.
-                    </p>
-                    {role === 'CONSULTANT' && (
-                      <p style={{ margin: '4px 0 0', fontSize: 12, color: '#94a3b8' }}>
-                        Gunakan tombol di atas untuk mencatat jadwal sidang berjenjang atau pendampingan BAP.
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                    {litigationHearings.map((h, idx) => (
-                      <div
-                        key={h.id || idx}
-                        style={{
-                          display: 'flex', gap: 16, padding: '16px 20px',
-                          background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0',
-                          alignItems: 'flex-start'
-                        }}
-                      >
-                        <div style={{
-                          minWidth: 90, textAlign: 'center', padding: '6px 10px',
-                          background: '#fff', borderRadius: 6, border: '1px solid #cbd5e1'
-                        }}>
-                          <div style={{ fontSize: 11, fontWeight: 700, color: '#3b82f6' }}>
-                            {new Date(h.date).toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()}
-                          </div>
-                          <div style={{ fontSize: 20, fontWeight: 800, color: '#0f172a', lineHeight: 1.1 }}>
-                            {new Date(h.date).getDate()}
-                          </div>
-                          <div style={{ fontSize: 10, color: '#64748b' }}>
-                            {new Date(h.date).getFullYear()}
-                          </div>
-                        </div>
-
-                        <div style={{ flex: 1 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 6, marginBottom: 4 }}>
-                            <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
-                              {h.title}
-                            </h4>
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                              <span style={{ fontSize: 11, background: '#1e293b', color: '#fff', padding: '2px 8px', borderRadius: 4, fontWeight: 700 }}>
-                                {getCourtLevelLabel(h.courtLevel || 'TINGKAT_PERTAMA')}
-                              </span>
-                              {h.caseTrack && (
-                                <span style={{
-                                  fontSize: 11,
-                                  background: h.caseTrack === 'PIDANA' ? '#fef2f2' : '#f0fdf4',
-                                  color: h.caseTrack === 'PIDANA' ? '#991b1b' : '#166534',
-                                  padding: '2px 8px',
-                                  borderRadius: 4,
-                                  fontWeight: 600,
-                                  border: `1px solid ${h.caseTrack === 'PIDANA' ? '#fecaca' : '#bbf7d0'}`,
-                                }}>
-                                  {h.caseTrack === 'PIDANA' ? 'Pidana' : 'Perdata'}
-                                </span>
-                              )}
-                              {h.stage && (
-                                <span style={{ fontSize: 11, background: '#eff6ff', color: '#1e40af', padding: '2px 8px', borderRadius: 4, fontWeight: 600 }}>
-                                  {h.stage}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-
-                          {h.location && (
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 12, color: '#64748b', marginBottom: 6 }}>
-                              <MapPin size={13} /> {h.location}
-                            </div>
-                          )}
-
-                          {h.notes && (
-                            <p style={{ margin: 0, fontSize: 13, color: '#334155', lineHeight: 1.5, background: '#fff', padding: '8px 12px', borderRadius: 6, border: '1px solid #e2e8f0' }}>
-                              {h.notes}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+                    style={{ display: 'block', marginTop: 6, fontSize: 12.5 }}
+                  />
+                </label>
+                {caseDocFile && (
+                  <div style={{ flex: '1 1 220px', minWidth: 200 }}>
+                    <UploadFileNameInput baseName={caseDocBaseName} ext={caseDocExt} disabled={isWaitingSecretary || uploadingCaseDoc} onChange={setCaseDocBaseName} label="Nama File sebelum diunggah" />
                   </div>
                 )}
-              </div>
-            </>
+                {caseDocFile && caseDocPreviewUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setLocalPreview({ open: true, url: caseDocPreviewUrl, name: buildFinalFileName(caseDocBaseName, caseDocExt, caseDocFile.name) })}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '8px 12px', borderRadius: 7, border: '1px solid var(--forest-deep)', background: '#FFFFFF', color: 'var(--forest-deep)', fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
+                  >
+                    <Eye size={14} /> Preview
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={isWaitingSecretary || uploadingCaseDoc || !caseDocFile}
+                  className="btn-primary"
+                  style={{
+                    height: 36,
+                    padding: '0 14px',
+                    fontSize: 12.5,
+                    opacity: isWaitingSecretary || uploadingCaseDoc || !caseDocFile ? 0.55 : 1,
+                    cursor: isWaitingSecretary || uploadingCaseDoc || !caseDocFile ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  <Upload size={14} /> {uploadingCaseDoc ? 'Mengunggah...' : 'Unggah Berkas'}
+                </button>
+              </form>
+            </div>
           )}
-        </div>
-      )}
 
-      {/* TAB 2: KRONOLOGI KASUS */}
-      {activeTab === 'detail' && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Info Kategori Permohonan */}
-          <div style={{
-            background: '#f0fdf4',
-            border: '1px solid #bbf7d0',
-            borderRadius: 12, padding: '16px 20px',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12
-          }}>
-            <div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: '#166534', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Kategori &amp; Layanan Permohonan
-              </span>
-              <h4 style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 700, color: '#14532d' }}>
-                Kategori: {categoryLabel}{lawFieldLabel ? ` (${lawFieldLabel})` : ''} · Layanan: Pro Bono
-              </h4>
-              <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748b' }}>
-                Berkas verifikasi mencakup KTP, Surat Keterangan Tidak Mampu (SKTM), dan Dokumen Pendukung Perkara.
-              </p>
-            </div>
-            <div style={{
-              padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 600,
-              background: '#dcfce7',
-              color: '#15803d'
-            }}>
-              Pro Bono
-            </div>
-          </div>
-
+          {/* Seluruh Dokumen Perkara */}
           <div className="ui-card">
-            <h2 style={{ fontSize: 16, fontWeight: 600, margin: '0 0 12px', color: 'var(--ink)' }}>Deskripsi Perkara &amp; Kronologi</h2>
-            <p style={{ fontSize: 14, color: '#3a4a3d', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
-              {currentCase.description || 'Tidak ada deskripsi.'}
-            </p>
-          </div>
-        </div>
-      )}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+              <h2 style={{ fontSize: 15.5, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+                Seluruh Dokumen Perkara ({docs.length})
+              </h2>
+            </div>
 
-      {/* TAB 3: DOKUMEN */}
-      {activeTab === 'dokumen' && (
-        <div className="ui-card">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 600, margin: 0, color: 'var(--ink)' }}>Dokumen Bukti Kelayakan &amp; Berkas Perkara</h2>
-          </div>
+            {!isCompleted && (
+              <DocumentUploader
+                caseId={currentCase.id}
+                role={role}
+                disabled={isConsultantLocked}
+                onUploaded={handleUploaded}
+                onNotify={notify}
+              />
+            )}
 
-          {/* Upload form (disabled when consultant is locked or completed) */}
-          {!isCompleted && (
-            <DocumentUploader
-              caseId={currentCase.id}
-              role={role}
-              disabled={isConsultantLocked}
-              onUploaded={handleUploaded}
+            <DocumentList
+              docs={docs}
+              flaggedFiles={currentCase.status === 'MENUNGGU_DOKUMEN' ? revisionInfo.flaggedFiles : []}
+              canArchive={role === 'CONSULTANT' || role === 'CUSTOMER'}
+              hideInternalCategories={role === 'CUSTOMER'}
+              onArchiveToggled={(updatedDoc) =>
+                setDocs((prev) => prev.map((d) => (d.id === updatedDoc.id ? updatedDoc : d)))
+              }
               onNotify={notify}
             />
-          )}
+          </div>
+        </div>
+      )}
 
-          {/* Document list */}
-          <DocumentList
-            docs={docs}
-            flaggedFiles={currentCase.status === 'MENUNGGU_DOKUMEN' ? revisionInfo.flaggedFiles : []}
-            canArchive={role === 'CONSULTANT' || role === 'CUSTOMER'}
-            hideInternalCategories={role === 'CUSTOMER'}
-            onArchiveToggled={(updatedDoc) =>
-              setDocs((prev) => prev.map((d) => (d.id === updatedDoc.id ? updatedDoc : d)))
-            }
-            onNotify={notify}
-          />
+      {/* TAB 3: KRONOLOGI KASUS */}
+      {activeTab === 'detail' && (
+        <div className="ui-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, paddingBottom: 12, borderBottom: '1px solid var(--card-border)' }}>
+            <div>
+              <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+                Deskripsi Perkara &amp; Kronologi
+              </h2>
+              <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+                Kategori: <strong>{categoryLabel}{lawFieldLabel ? ` (${lawFieldLabel})` : ''}</strong> · Layanan: <strong>Pro Bono</strong>
+              </span>
+            </div>
+          </div>
+          <p style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.75, whiteSpace: 'pre-wrap', margin: 0 }}>
+            {currentCase.description || 'Tidak ada deskripsi.'}
+          </p>
         </div>
       )}
 
@@ -1925,148 +1894,222 @@ export default function CaseDetailClient({ caseData, user, role }) {
         </div>
       )}
 
-      {/* Modal: Tambah Agenda Sidang */}
-      {showAddHearing && (
-        <div className="modal-backdrop" onMouseDown={() => setShowAddHearing(false)}>
-          <form
-            className="modal auth-card"
-            onSubmit={handleAddHearing}
-            noValidate
-            onMouseDown={(e) => e.stopPropagation()}
-            style={{ maxWidth: 520 }}
+      {/* Modal: Tambah Agenda Sidang (Forest Cream Portal) */}
+      {showAddHearing &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setShowAddHearing(false);
+            }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 42, 36, 0.52)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20,
+              zIndex: 980,
+            }}
           >
-            <div className="modal-head">
-              <div>
-                <p className="eyebrow">AGENDA PERSIDANGAN</p>
-                <h2>Tambah Agenda Sidang / Pemeriksaan</h2>
-              </div>
-              <button type="button" className="icon-button" onClick={() => setShowAddHearing(false)} aria-label="Tutup">
-                <X size={19} />
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 14 }}>
-              <label>
-                Judul Agenda Sidang
-                <input
-                  type="text"
-                  required
-                  placeholder="Misal: Sidang I Mediasi atau Pemeriksaan BAP Saksi"
-                  value={newHearing.title}
-                  onChange={(e) => setNewHearing({ ...newHearing, title: filterSafeTextInput(e.target.value, notify) })}
-                />
-              </label>
-
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <label>
-                  Tingkat Peradilan
-                  <select
-                    value={newHearing.courtLevel}
-                    onChange={(e) => {
-                      const nextLevel = e.target.value;
-                      const nextStages = getStagesForLevel(nextLevel, newHearing.caseTrack);
-                      setNewHearing({ ...newHearing, courtLevel: nextLevel, stage: nextStages[0] });
-                    }}
-                  >
-                    {COURT_LEVELS.map((lvl) => (
-                      <option key={lvl.key} value={lvl.key}>{lvl.label}</option>
-                    ))}
-                  </select>
-                </label>
-
-                <label>
-                  Bidang Hukum
-                  <select
-                    value={newHearing.caseTrack}
-                    onChange={(e) => {
-                      const nextTrack = e.target.value;
-                      const nextStages = getStagesForLevel(newHearing.courtLevel, nextTrack);
-                      setNewHearing({ ...newHearing, caseTrack: nextTrack, stage: nextStages[0] });
-                      if (nextTrack !== 'LAINNYA') setCustomCaseTrack('');
-                    }}
-                  >
-                    {CASE_TRACKS.map((tr) => (
-                      <option key={tr.key} value={tr.key}>{tr.label}</option>
-                    ))}
-                  </select>
-                </label>
+            <form
+              onSubmit={handleAddHearing}
+              noValidate
+              style={{
+                background: '#FCF9F4',
+                borderRadius: 14,
+                maxWidth: 560,
+                width: '100%',
+                maxHeight: '90vh',
+                overflowY: 'auto',
+                border: '1.5px solid #C8BBAE',
+                boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
+              }}
+            >
+              <div
+                style={{
+                  background: '#173B32',
+                  color: '#F2EEE3',
+                  padding: '16px 20px',
+                  borderBottom: '2px solid #D8C28A',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#F2EEE3' }}>
+                    Tambah Agenda Sidang / Pemeriksaan
+                  </h2>
+                  <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.8)', marginTop: 2 }}>
+                    Jadwal sidang berjenjang perkara {currentCase.code}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="ui-case-drawer-close"
+                  onClick={() => setShowAddHearing(false)}
+                  aria-label="Tutup"
+                >
+                  <X size={18} />
+                </button>
               </div>
 
-              {newHearing.caseTrack === 'LAINNYA' && (
-                <label>
-                  Tuliskan Bidang Hukum
+              <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 13 }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Judul Agenda Sidang
                   <input
                     type="text"
                     required
-                    placeholder="Contoh: Tata Usaha Negara, Militer, Adat, atau Lainnya"
-                    value={customCaseTrack}
-                    onChange={(e) => setCustomCaseTrack(filterSafeTextInput(e.target.value, notify))}
+                    placeholder="Misal: Sidang I Mediasi atau Pemeriksaan BAP Saksi"
+                    value={newHearing.title}
+                    onChange={(e) => setNewHearing({ ...newHearing, title: filterSafeTextInput(e.target.value, notify) })}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', boxSizing: 'border-box' }}
                   />
                 </label>
-              )}
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                <label>
-                  Tanggal Agenda
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                    Tingkat Peradilan
+                    <select
+                      value={newHearing.courtLevel}
+                      onChange={(e) => {
+                        const nextLevel = e.target.value;
+                        const nextStages = getStagesForLevel(nextLevel, newHearing.caseTrack);
+                        setNewHearing({ ...newHearing, courtLevel: nextLevel, stage: nextStages[0] });
+                      }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24' }}
+                    >
+                      {COURT_LEVELS.map((lvl) => (
+                        <option key={lvl.key} value={lvl.key}>{lvl.label}</option>
+                      ))}
+                    </select>
+                  </label>
+
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                    Bidang Hukum
+                    <select
+                      value={newHearing.caseTrack}
+                      onChange={(e) => {
+                        const nextTrack = e.target.value;
+                        const nextStages = getStagesForLevel(newHearing.courtLevel, nextTrack);
+                        setNewHearing({ ...newHearing, caseTrack: nextTrack, stage: nextStages[0] });
+                        if (nextTrack !== 'LAINNYA') setCustomCaseTrack('');
+                      }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24' }}
+                    >
+                      {CASE_TRACKS.map((tr) => (
+                        <option key={tr.key} value={tr.key}>{tr.label}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                {newHearing.caseTrack === 'LAINNYA' && (
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                    Tuliskan Bidang Hukum
+                    <input
+                      type="text"
+                      required
+                      placeholder="Contoh: Tata Usaha Negara, Militer, Adat, atau Lainnya"
+                      value={customCaseTrack}
+                      onChange={(e) => setCustomCaseTrack(filterSafeTextInput(e.target.value, notify))}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', boxSizing: 'border-box' }}
+                    />
+                  </label>
+                )}
+
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                    Tanggal Agenda
+                    <input
+                      type="date"
+                      required
+                      min={minNextHearingDate || undefined}
+                      value={newHearing.date}
+                      onChange={(e) => setNewHearing({ ...newHearing, date: e.target.value })}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', boxSizing: 'border-box' }}
+                    />
+                    {minNextHearingDate && (
+                      <span style={{ fontSize: 11, fontWeight: 500, color: '#364942' }}>
+                        Minimal tanggal: {minNextHearingDate}
+                      </span>
+                    )}
+                  </label>
+
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                    Tahapan Beracara
+                    <select
+                      value={newHearing.stage}
+                      onChange={(e) => setNewHearing({ ...newHearing, stage: e.target.value })}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24' }}
+                    >
+                      {availableStages.map((st) => (
+                        <option key={st} value={st}>{st}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Lokasi Sidang / Kantor
                   <input
-                    type="date"
-                    required
-                    min={minNextHearingDate || undefined}
-                    value={newHearing.date}
-                    onChange={(e) => setNewHearing({ ...newHearing, date: e.target.value })}
+                    type="text"
+                    placeholder="Masukkan lokasi sidang"
+                    value={newHearing.location}
+                    onChange={(e) => setNewHearing({ ...newHearing, location: filterSafeTextInput(e.target.value, notify) })}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', boxSizing: 'border-box' }}
                   />
-                  {minNextHearingDate && (
-                    <span style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
-                      Minimal tanggal: {minNextHearingDate} (harus setelah agenda terakhir)
-                    </span>
-                  )}
                 </label>
 
-                <label>
-                  Tahapan Beracara
-                  <select
-                    value={newHearing.stage}
-                    onChange={(e) => setNewHearing({ ...newHearing, stage: e.target.value })}
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Catatan Hasil / Instruksi Sidang
+                  <textarea
+                    rows={3}
+                    placeholder="Misal: Klien diwajibkan hadir membawa KTP asli, berkas jawaban telah diserahkan."
+                    value={newHearing.notes}
+                    onChange={(e) => setNewHearing({ ...newHearing, notes: filterSafeTextInput(e.target.value, notify) })}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', lineHeight: 1.5, boxSizing: 'border-box' }}
+                  />
+                </label>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowAddHearing(false)}
+                    style={{ padding: '9px 15px', borderRadius: 8, border: '1px solid #C8BBAE', background: '#FFFFFF', color: '#1B2E28', fontSize: 13, fontWeight: 600, cursor: 'pointer' }}
                   >
-                    {availableStages.map((st) => (
-                      <option key={st} value={st}>{st}</option>
-                    ))}
-                  </select>
-                </label>
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={savingHearing}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '9px 18px',
+                      borderRadius: 8,
+                      border: '1px solid #173B32',
+                      background: '#173B32',
+                      color: '#F2EEE3',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      opacity: savingHearing ? 0.65 : 1,
+                      cursor: savingHearing ? 'wait' : 'pointer',
+                    }}
+                  >
+                    <Calendar size={14} />
+                    {savingHearing ? 'Menyimpan...' : 'Simpan Agenda Sidang'}
+                  </button>
+                </div>
               </div>
-
-              <label>
-                Lokasi Sidang / Kantor
-                <input
-                  type="text"
-                  placeholder="Masukkan lokasi sidang"
-                  value={newHearing.location}
-                  onChange={(e) => setNewHearing({ ...newHearing, location: filterSafeTextInput(e.target.value, notify) })}
-                />
-              </label>
-
-              <label>
-                Catatan Hasil / Instruksi Sidang
-                <textarea
-                  rows={3}
-                  placeholder="Misal: Klien diwajibkan hadir membawa KTP asli, berkas jawaban telah diserahkan."
-                  value={newHearing.notes}
-                  onChange={(e) => setNewHearing({ ...newHearing, notes: filterSafeTextInput(e.target.value, notify) })}
-                />
-              </label>
-
-              <button
-                type="submit"
-                disabled={savingHearing}
-                className="button primary full"
-                style={{ background: '#3b82f6', color: '#fff', marginTop: 10 }}
-              >
-                {savingHearing ? 'Menyimpan...' : 'Simpan Agenda Sidang'}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
+            </form>
+          </div>,
+          document.body
+        )}
 
       {/* Local File Preview Modal (Sebelum Unggah) */}
       <FilePreviewModal
@@ -2076,237 +2119,252 @@ export default function CaseDetailClient({ caseData, user, role }) {
         fileName={localPreview.name || 'Preview.pdf'}
       />
 
-      {/* Modal Pengajuan Dokumen Hasil & Penyelesaian Perkara */}
-      {showSubmitCompletionModal && (
-        <div
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
-            display: 'grid', placeItems: 'center', padding: 20, zIndex: 1000,
-          }}
-          onClick={() => setShowSubmitCompletionModal(false)}
-        >
+      {/* Modal Pengajuan Dokumen Hasil & Penyelesaian Perkara (Forest Cream Portal) */}
+      {showSubmitCompletionModal &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            style={{
-              background: '#fff', borderRadius: 14, padding: '26px 28px',
-              width: '100%', maxWidth: 680, boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
-              maxHeight: '90vh', overflowY: 'auto'
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setShowSubmitCompletionModal(false);
             }}
-            onClick={(e) => e.stopPropagation()}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 42, 36, 0.52)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20,
+              zIndex: 980,
+            }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ width: 40, height: 40, borderRadius: 10, background: '#f0fdf4', color: '#16a34a', display: 'grid', placeItems: 'center' }}>
-                  <FileCheck size={22} />
-                </div>
-                <div>
-                  <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>
-                    Ajukan Dokumen Hasil & Penyelesaian Perkara
-                  </h3>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>
-                    SOP-06: Penutupan Berkas Perkara LKBH STHM
-                  </span>
-                </div>
-              </div>
-              <button
-                onClick={() => setShowSubmitCompletionModal(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#94a3b8' }}
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Ajukan Dokumen Hasil dan Penyelesaian Perkara"
+              style={{
+                background: '#FCF9F4',
+                borderRadius: 14,
+                width: '100%',
+                maxWidth: 680,
+                maxHeight: '90vh',
+                overflowY: 'auto',
+                border: '1.5px solid #C8BBAE',
+                boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
+              }}
+            >
+              <div
+                style={{
+                  background: '#173B32',
+                  color: '#F2EEE3',
+                  padding: '16px 20px',
+                  borderBottom: '2px solid #D8C28A',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
               >
-                <X size={20} />
-              </button>
-            </div>
-
-            <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.5, marginBottom: 16 }}>
-              Seluruh berkas perkara yang sudah ada saat ini akan <strong>otomatis dikirimkan semua</strong> ke <strong>Divisi Klinik Hukum</strong> untuk proses anonimisasi sebelum masuk ke Sekretaris LKBH untuk ACC akhir &amp; Dossier. Anda tetap dapat menambahkan file PDF lain bila diperlukan.
-            </p>
-
-            <form onSubmit={handleSubmitCompletion} noValidate>
-              {/* Ringkasan Otomatis Seluruh Berkas Perkara */}
-              <div style={{ marginBottom: 16, padding: '14px 16px', background: '#f0fdf4', borderRadius: 10, border: '1px solid #bbf7d0' }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#166534', marginBottom: 8 }}>
-                  Seluruh Berkas Perkara yang Otomatis Dikirim ({docs.filter((d) => !d.isAnonymized).length} berkas):
-                </div>
-                {docs.filter((d) => !d.isAnonymized).length === 0 ? (
-                  <p style={{ fontSize: 12, color: '#b45309', margin: 0 }}>
-                    Belum ada berkas tersimpan pada perkara ini. Tambahkan minimal 1 file PDF di bawah.
-                  </p>
-                ) : (
-                  <ul style={{ margin: 0, paddingLeft: 18, maxHeight: 150, overflowY: 'auto', fontSize: 12.5, color: '#1e293b', lineHeight: 1.6 }}>
-                    {docs.filter((d) => !d.isAnonymized).map((d) => (
-                      <li key={d.id}>{d.fileName}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              {/* Opsi Tambahan File PDF Baru (Opsional) */}
-              <div style={{
-                marginBottom: 18, padding: '16px 18px', background: '#f8fafc',
-                borderRadius: 10, border: '1px dashed #cbd5e1'
-              }}>
-                <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
-                  Tambahkan Berkas PDF Lain (Opsional — bisa lebih dari 1 file):
-                </label>
-                <input
-                  type="file"
-                  accept="application/pdf,.pdf"
-                  multiple
-                  onChange={handleAddClosingFiles}
-                  style={{ fontSize: 13, width: '100%' }}
-                />
-                <div style={{ fontSize: 11, color: '#64748b', marginTop: 4 }}>
-                  Opsional: unggah Berita Acara, Akta Perdamaian, Putusan, atau dokumen tambahan lain sebelum dikirim ke Divisi Klinik Hukum.
-                </div>
-
-                {uploadedClosingFiles.length > 0 && (
-                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#166534' }}>
-                      {uploadedClosingFiles.length} Berkas Tambahan Siap Ikut Dikirim (Klik Preview untuk memeriksa isi):
-                    </div>
-                    {uploadedClosingFiles.map((item, idx) => {
-                      const closingFinalName = buildFinalFileName(item.customBase, item.ext, item.file.name);
-                      return (
-                        <div
-                          key={`${item.file.name}-${idx}`}
-                          style={{
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 8,
-                            padding: '10px 12px',
-                            borderRadius: 8,
-                            background: previewClosingIdx === idx ? '#eff6ff' : '#fff',
-                            border: `1px solid ${previewClosingIdx === idx ? '#93c5fd' : '#e2e8f0'}`,
-                          }}
-                        >
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                            <button
-                              type="button"
-                              onClick={() => setPreviewClosingIdx(idx)}
-                              style={{
-                                background: 'none',
-                                border: 'none',
-                                padding: 0,
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                flex: 1,
-                                minWidth: 0,
-                              }}
-                            >
-                              <div style={{ fontSize: 12, fontWeight: 700, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                                {idx + 1}. {closingFinalName}
-                              </div>
-                              <div style={{ fontSize: 11, color: '#64748b' }}>
-                                {(item.file.size / 1024).toFixed(1)} KB · Klik untuk preview di bawah
-                              </div>
-                            </button>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                              <FileActionButtons
-                                fileUrl={item.previewUrl}
-                                fileName={closingFinalName}
-                                previewLabel="Layar Penuh"
-                                downloadLabel="Unduh"
-                              />
-                              <button
-                                type="button"
-                                onClick={() => handleRemoveClosingFile(idx)}
-                                title="Hapus file ini"
-                                style={{
-                                  display: 'inline-flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  width: 26,
-                                  height: 26,
-                                  borderRadius: 6,
-                                  border: '1px solid #fecaca',
-                                  background: '#fef2f2',
-                                  color: '#dc2626',
-                                  cursor: 'pointer',
-                                }}
-                              >
-                                <X size={13} />
-                              </button>
-                            </div>
-                          </div>
-                          <UploadFileNameInput
-                            baseName={item.customBase}
-                            ext={item.ext}
-                            disabled={submittingCompletion}
-                            onChange={(val) => handleRenameClosingFile(idx, val)}
-                            compact={true}
-                          />
-                        </div>
-                      );
-                    })}
-
-                    {uploadedClosingFiles[previewClosingIdx] && (
-                      <div style={{ marginTop: 6, border: '1px solid #bfdbfe', borderRadius: 8, overflow: 'hidden', background: '#fff' }}>
-                        <div style={{ padding: '6px 10px', background: '#eff6ff', borderBottom: '1px solid #bfdbfe', fontSize: 11.5, fontWeight: 700, color: '#1e40af' }}>
-                          Preview PDF: {buildFinalFileName(uploadedClosingFiles[previewClosingIdx].customBase, uploadedClosingFiles[previewClosingIdx].ext, uploadedClosingFiles[previewClosingIdx].file.name)}
-                        </div>
-                        <iframe
-                          src={uploadedClosingFiles[previewClosingIdx].previewUrl}
-                          title={`Preview ${uploadedClosingFiles[previewClosingIdx].file.name}`}
-                          style={{ width: '100%', height: 280, border: 'none', display: 'block' }}
-                        />
-                      </div>
-                    )}
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#F2EEE3', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <FileCheck size={18} /> Ajukan Dokumen Hasil &amp; Penyelesaian Perkara
+                  </h3>
+                  <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.8)', marginTop: 2 }}>
+                    SOP-06: Penutupan Berkas Perkara LKBH STHM
                   </div>
-                )}
-              </div>
-
-              {/* Ringkasan Laporan Akhir */}
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#334155', marginBottom: 6 }}>
-                  Ringkasan Laporan Hasil Penanganan Perkara:
-                </label>
-                <textarea
-                  rows={4}
-                  value={completionNotes}
-                  onChange={(e) => setCompletionNotes(filterSafeTextInput(e.target.value, notify))}
-                  placeholder="Jelaskan ringkasan hasil akhir konsultasi atau pendampingan, putusan majelis hakim, kesepakatan damai mediasi, atau solusi hukum yang telah dicapai."
-                  required
-                  style={{
-                    width: '100%', padding: '10px 14px', borderRadius: 8,
-                    border: '1px solid #cbd5e1', fontSize: 13, lineHeight: 1.5,
-                    fontFamily: 'inherit', boxSizing: 'border-box'
-                  }}
-                />
-                <span style={{ fontSize: 11, color: completionNotes.trim().length < 10 ? '#dc2626' : '#16a34a', display: 'block', marginTop: 4 }}>
-                  Minimal 10 karakter ({completionNotes.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
-                </span>
-              </div>
-
-              {/* Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                </div>
                 <button
                   type="button"
                   onClick={() => setShowSubmitCompletionModal(false)}
-                  disabled={submittingCompletion}
-                  style={{
-                    background: 'none', border: '1px solid #cbd5e1',
-                    padding: '8px 16px', borderRadius: 8, fontSize: 13,
-                    color: '#64748b', cursor: 'pointer', fontWeight: 600
-                  }}
+                  className="ui-case-drawer-close"
+                  aria-label="Tutup"
                 >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingCompletion}
-                  style={{
-                    background: 'var(--primary, #3b4a2e)', color: '#fff',
-                    border: 'none', padding: '9px 18px', borderRadius: 8,
-                    fontSize: 13, fontWeight: 600, cursor: 'pointer',
-                    display: 'inline-flex', alignItems: 'center', gap: 8
-                  }}
-                >
-                  <Send size={15} />
-                  {submittingCompletion ? 'Mengirimkan...' : 'Kirim Semua Berkas ke Klinik Hukum (Anonimisasi)'}
+                  <X size={18} />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <div style={{ padding: 20 }}>
+                <p style={{ fontSize: 13, color: '#364942', lineHeight: 1.55, margin: '0 0 16px' }}>
+                  Seluruh berkas perkara yang sudah ada saat ini akan <strong>otomatis dikirimkan semua</strong> ke <strong>Divisi Klinik Hukum</strong> untuk proses anonimisasi sebelum masuk ke Sekretaris LKBH untuk ACC akhir &amp; Dossier.
+                </p>
+
+                <form onSubmit={handleSubmitCompletion} noValidate>
+                  {/* Ringkasan Otomatis Seluruh Berkas Perkara */}
+                  <div style={{ marginBottom: 16, padding: '14px 16px', background: '#ECFDF3', borderRadius: 10, border: '1px solid #A7D7B8' }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#166534', marginBottom: 8 }}>
+                      Berkas Perkara yang Otomatis Dikirim ({docs.filter((d) => !d.isAnonymized).length} berkas):
+                    </div>
+                    {docs.filter((d) => !d.isAnonymized).length === 0 ? (
+                      <p style={{ fontSize: 12.5, color: '#7A5312', margin: 0 }}>
+                        Belum ada berkas tersimpan pada perkara ini. Tambahkan minimal 1 file PDF di bawah.
+                      </p>
+                    ) : (
+                      <ul style={{ margin: 0, paddingLeft: 18, maxHeight: 140, overflowY: 'auto', fontSize: 12.5, color: '#1B2E28', lineHeight: 1.6 }}>
+                        {docs.filter((d) => !d.isAnonymized).map((d) => (
+                          <li key={d.id}>{d.fileName}</li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {/* Opsi Tambahan File PDF Baru (Opsional) */}
+                  <div style={{ marginBottom: 16, padding: '14px 16px', background: '#FFFFFF', borderRadius: 10, border: '1.5px dashed #C8BBAE' }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#0F2A24', marginBottom: 6 }}>
+                      Tambahkan Berkas PDF Lain (Opsional — bisa lebih dari 1 file):
+                    </label>
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      multiple
+                      onChange={handleAddClosingFiles}
+                      style={{ fontSize: 12.5, width: '100%' }}
+                    />
+                    <div style={{ fontSize: 11.5, color: '#364942', marginTop: 4 }}>
+                      Opsional: unggah Berita Acara, Akta Perdamaian, Putusan, atau dokumen tambahan lain.
+                    </div>
+
+                    {uploadedClosingFiles.length > 0 && (
+                      <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#166534' }}>
+                          {uploadedClosingFiles.length} Berkas Tambahan Siap Ikut Dikirim:
+                        </div>
+                        {uploadedClosingFiles.map((item, idx) => {
+                          const closingFinalName = buildFinalFileName(item.customBase, item.ext, item.file.name);
+                          return (
+                            <div
+                              key={`${item.file.name}-${idx}`}
+                              style={{
+                                display: 'flex',
+                                flexDirection: 'column',
+                                gap: 8,
+                                padding: '10px 12px',
+                                borderRadius: 8,
+                                background: previewClosingIdx === idx ? '#ECFDF3' : '#FBF8F3',
+                                border: `1px solid ${previewClosingIdx === idx ? '#A7D7B8' : '#C8BBAE'}`,
+                              }}
+                            >
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewClosingIdx(idx)}
+                                  style={{ background: 'none', border: 'none', padding: 0, textAlign: 'left', cursor: 'pointer', flex: 1, minWidth: 0 }}
+                                >
+                                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#0F2A24', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    {idx + 1}. {closingFinalName}
+                                  </div>
+                                  <div style={{ fontSize: 11, color: '#364942' }}>
+                                    {(item.file.size / 1024).toFixed(1)} KB · Klik untuk preview
+                                  </div>
+                                </button>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                                  <FileActionButtons fileUrl={item.previewUrl} fileName={closingFinalName} previewLabel="Layar Penuh" downloadLabel="Unduh" />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveClosingFile(idx)}
+                                    title="Hapus file ini"
+                                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 6, border: '1px solid #FCA5A5', background: '#FEF2F2', color: '#991B1B', cursor: 'pointer' }}
+                                  >
+                                    <X size={13} />
+                                  </button>
+                                </div>
+                              </div>
+                              <UploadFileNameInput baseName={item.customBase} ext={item.ext} disabled={submittingCompletion} onChange={(val) => handleRenameClosingFile(idx, val)} compact={true} />
+                            </div>
+                          );
+                        })}
+
+                        {uploadedClosingFiles[previewClosingIdx] && (
+                          <div style={{ marginTop: 6, border: '1px solid #C8BBAE', borderRadius: 8, overflow: 'hidden', background: '#FFFFFF' }}>
+                            <div style={{ padding: '6px 10px', background: '#FBF8F3', borderBottom: '1px solid #C8BBAE', fontSize: 11.5, fontWeight: 700, color: '#173B32' }}>
+                              Preview PDF: {buildFinalFileName(uploadedClosingFiles[previewClosingIdx].customBase, uploadedClosingFiles[previewClosingIdx].ext, uploadedClosingFiles[previewClosingIdx].file.name)}
+                            </div>
+                            <iframe
+                              src={uploadedClosingFiles[previewClosingIdx].previewUrl}
+                              title={`Preview ${uploadedClosingFiles[previewClosingIdx].file.name}`}
+                              style={{ width: '100%', height: 260, border: 'none', display: 'block' }}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Ringkasan Laporan Akhir */}
+                  <div style={{ marginBottom: 18 }}>
+                    <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#0F2A24', marginBottom: 6 }}>
+                      Ringkasan Laporan Hasil Penanganan Perkara:
+                    </label>
+                    <textarea
+                      rows={4}
+                      value={completionNotes}
+                      onChange={(e) => setCompletionNotes(filterSafeTextInput(e.target.value, notify))}
+                      placeholder="Jelaskan ringkasan hasil akhir konsultasi atau pendampingan, putusan majelis hakim, kesepakatan damai mediasi, atau solusi hukum yang telah dicapai."
+                      required
+                      style={{
+                        width: '100%',
+                        padding: '10px 12px',
+                        borderRadius: 8,
+                        border: '1.5px solid #C8BBAE',
+                        fontSize: 13,
+                        lineHeight: 1.55,
+                        fontFamily: 'inherit',
+                        background: '#FFFFFF',
+                        color: '#0F2A24',
+                        boxSizing: 'border-box',
+                      }}
+                    />
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: completionNotes.trim().length < 10 ? '#991B1B' : '#166534', display: 'block', marginTop: 4 }}>
+                      Minimal 10 karakter ({completionNotes.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
+                    </span>
+                  </div>
+
+                  {/* Buttons */}
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                    <button
+                      type="button"
+                      onClick={() => setShowSubmitCompletionModal(false)}
+                      disabled={submittingCompletion}
+                      style={{
+                        background: '#FFFFFF',
+                        border: '1px solid #C8BBAE',
+                        padding: '9px 16px',
+                        borderRadius: 8,
+                        fontSize: 13,
+                        color: '#1B2E28',
+                        cursor: 'pointer',
+                        fontWeight: 600,
+                      }}
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submittingCompletion}
+                      style={{
+                        background: '#173B32',
+                        color: '#F2EEE3',
+                        border: '1px solid #173B32',
+                        padding: '9px 18px',
+                        borderRadius: 8,
+                        fontSize: 13,
+                        fontWeight: 600,
+                        cursor: submittingCompletion ? 'wait' : 'pointer',
+                        opacity: submittingCompletion ? 0.65 : 1,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 8,
+                      }}
+                    >
+                      <Send size={14} />
+                      {submittingCompletion ? 'Mengirimkan...' : 'Kirim Semua Berkas ke Klinik Hukum'}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {/* Toast Notification */}
       {notice && (() => {

@@ -228,10 +228,12 @@ export default function TopNavbar({ role, userName }) {
               </span>
               {badgeCount > 0 && (
                 <span
-                  aria-label="Ada aksi perlu dilakukan"
-                  title="Perlu tindakan aksi"
-                  className="portal-nav-dot"
-                />
+                  aria-label={`${badgeCount} tugas perlu tindakan`}
+                  title={`${badgeCount} perlu tindakan aksi`}
+                  className="portal-nav-badge"
+                >
+                  {badgeCount > 99 ? '99+' : badgeCount}
+                </span>
               )}
             </Link>
           );

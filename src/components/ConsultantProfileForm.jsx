@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { GraduationCap, Plus, Trash2, Upload, UserCheck } from 'lucide-react';
+import { GraduationCap, Plus, Trash2, Upload, UserCheck, Save } from 'lucide-react';
 import { parseEducationHistory } from '../../lib/landingContent';
 
 const specializationOptions = [
@@ -14,7 +14,7 @@ const specializationOptions = [
   'PRO_BONO',
 ];
 
-export default function ConsultantProfileForm({ profile }) {
+export default function ConsultantProfileForm({ profile, embedded = false }) {
   const router = useRouter();
   const defaultRoleLabel =
     profile?.division === 'LITIGASI' ? 'Petugas Litigasi' : 'Petugas Non-Litigasi';
@@ -97,329 +97,358 @@ export default function ConsultantProfileForm({ profile }) {
 
   const inputStyle = {
     width: '100%',
-    padding: '10px 12px',
-    borderRadius: 9,
-    border: '1.5px solid #cbd5e1',
-    fontSize: 14,
+    padding: '9px 11px',
+    borderRadius: 8,
+    border: '1.5px solid var(--card-border)',
+    fontSize: 13.5,
     boxSizing: 'border-box',
-    background: '#fff',
-    color: '#0f172a',
+    background: '#FFFFFF',
+    color: 'var(--ink)',
   };
 
-  return (
-    <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-      <h1 style={{ fontSize: 26, fontWeight: 800, marginBottom: 6, color: '#0f172a' }}>
-        Profil Petugas
-      </h1>
-      <p style={{ color: '#475569', marginBottom: 20, fontSize: 14.5, lineHeight: 1.6 }}>
-        Kelola foto, riwayat pendidikan (dari pendidikan sebelumnya hingga saat ini), dan keterangan pengalaman Anda untuk ditampilkan pada halaman utama LKBH STHM dan pilihan klien.
-      </p>
-
-      <form
-        onSubmit={handleSubmit}
-        noValidate
+  const formContent = (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="ui-card"
+      style={{
+        padding: 22,
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 18,
+      }}
+    >
+      {/* Foto Profil */}
+      <div
         style={{
-          background: '#fff',
-          borderRadius: 14,
-          padding: 24,
-          border: '1px solid #e2e8f0',
           display: 'flex',
-          flexDirection: 'column',
-          gap: 18,
+          alignItems: 'center',
+          gap: 16,
+          flexWrap: 'wrap',
+          padding: 14,
+          borderRadius: 10,
+          background: '#FBF8F3',
+          border: '1px solid var(--card-border)',
         }}
       >
-        {/* Foto Profil */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap', padding: 14, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-          {photoPreviewUrl && !removePhoto ? (
-            <img
-              src={photoPreviewUrl}
-              alt={profile?.user?.name || 'Foto Petugas'}
-              style={{ width: 84, height: 84, borderRadius: 14, objectFit: 'cover', border: '1.5px solid #cbd5e1' }}
-            />
-          ) : (
-            <div
-              style={{
-                width: 84,
-                height: 84,
-                borderRadius: 14,
-                background: '#22352b',
-                color: '#e6c45c',
-                display: 'grid',
-                placeItems: 'center',
-                fontWeight: 800,
-                fontSize: 22,
-              }}
-            >
-              {(profile?.user?.name || 'PT').slice(0, 2).toUpperCase()}
-            </div>
-          )}
-
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
-              {profile?.user?.name || 'Petugas LKBH STHM'}
-            </div>
-            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-              <label
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '8px 14px',
-                  borderRadius: 8,
-                  background: '#1d4ed8',
-                  color: '#fff',
-                  fontSize: 13.5,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                <Upload size={15} /> Unggah Foto Profil
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-                  onChange={(event) => {
-                    const f = event.target.files?.[0] || null;
-                    if (f) {
-                      setPhotoFile(f);
-                      setRemovePhoto(false);
-                    }
-                  }}
-                  style={{ display: 'none' }}
-                />
-              </label>
-              {(photoPreviewUrl && !removePhoto) && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPhotoFile(null);
-                    setPhotoPreviewUrl('');
-                    setRemovePhoto(true);
-                  }}
-                  style={{
-                    padding: '8px 12px',
-                    borderRadius: 8,
-                    border: '1px solid #fecaca',
-                    background: '#fef2f2',
-                    color: '#dc2626',
-                    fontSize: 13,
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Hapus Foto
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 14, color: '#0f172a' }}>
-            Jabatan / Peran
-          </div>
-          <input
-            type="text"
-            value={assignedRoleLabel}
-            readOnly
-            disabled
+        {photoPreviewUrl && !removePhoto ? (
+          <img
+            src={photoPreviewUrl}
+            alt={profile?.user?.name || 'Foto Petugas'}
             style={{
-              ...inputStyle,
-              background: '#f1f5f9',
-              color: '#334155',
-              fontWeight: 700,
-              cursor: 'not-allowed',
+              width: 78,
+              height: 78,
+              borderRadius: 12,
+              objectFit: 'cover',
+              border: '1.5px solid var(--card-border)',
             }}
           />
-          <div style={{ fontSize: 12.5, color: '#64748b', marginTop: 5 }}>
-            Jabatan / peran ditetapkan oleh TIM IT STHM dan tidak dapat diubah sendiri oleh petugas.
+        ) : (
+          <div
+            style={{
+              width: 78,
+              height: 78,
+              borderRadius: 12,
+              background: 'var(--forest-deep)',
+              color: 'var(--gold-cream)',
+              display: 'grid',
+              placeItems: 'center',
+              fontWeight: 700,
+              fontSize: 22,
+            }}
+          >
+            {(profile?.user?.name || 'PT').slice(0, 2).toUpperCase()}
           </div>
-        </div>
+        )}
 
-        {/* Riwayat Pendidikan */}
-        <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', borderRadius: 10, padding: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 800, fontSize: 14.5, color: '#0f172a' }}>
-              <GraduationCap size={17} color="#16a34a" /> Riwayat Pendidikan (Dari Sebelumnya hingga Saat Ini)
-            </span>
-            <button
-              type="button"
-              onClick={addEdu}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 5,
-                padding: '7px 12px',
-                borderRadius: 7,
-                border: '1px solid #86efac',
-                background: '#f0fdf4',
-                color: '#166534',
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <Plus size={14} /> Tambah Riwayat Pendidikan
-            </button>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
+              {profile?.user?.name || 'Petugas LKBH STHM'}
+            </div>
+            <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{assignedRoleLabel}</div>
           </div>
 
-          {education.map((ed, idx) => (
-            <div
-              key={`my-edu-${idx}`}
-              style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.5fr 0.9fr auto', gap: 8, alignItems: 'center' }}
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <label
+              className="btn-primary"
+              style={{ height: 34, padding: '0 12px', fontSize: 12.5, borderRadius: 8 }}
             >
+              <Upload size={14} /> Unggah Foto Profil
               <input
-                type="text"
-                value={ed.level}
-                onChange={(e) => updateEdu(idx, 'level', e.target.value)}
-                placeholder="Jenjang (misal: S1 Ilmu Hukum)"
-                style={inputStyle}
+                type="file"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                onChange={(event) => {
+                  const f = event.target.files?.[0] || null;
+                  if (f) {
+                    setPhotoFile(f);
+                    setRemovePhoto(false);
+                  }
+                }}
+                style={{ display: 'none' }}
               />
-              <input
-                type="text"
-                value={ed.institution}
-                onChange={(e) => updateEdu(idx, 'institution', e.target.value)}
-                placeholder="Institusi / Perguruan Tinggi"
-                style={inputStyle}
-              />
-              <input
-                type="text"
-                value={ed.period}
-                onChange={(e) => updateEdu(idx, 'period', e.target.value)}
-                placeholder="Tahun (misal: 2018-2022)"
-                style={inputStyle}
-              />
+            </label>
+            {photoPreviewUrl && !removePhoto && (
               <button
                 type="button"
-                onClick={() => removeEdu(idx)}
-                title="Hapus baris pendidikan"
+                onClick={() => {
+                  setPhotoFile(null);
+                  setPhotoPreviewUrl('');
+                  setRemovePhoto(true);
+                }}
                 style={{
-                  padding: '10px 11px',
+                  height: 34,
+                  padding: '0 12px',
                   borderRadius: 8,
-                  border: '1px solid #fecaca',
-                  background: '#fef2f2',
-                  color: '#dc2626',
+                  border: '1px solid #FCA5A5',
+                  background: '#FEF2F2',
+                  color: '#991B1B',
+                  fontSize: 12.5,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
-                <Trash2 size={15} />
+                Hapus Foto
               </button>
-            </div>
-          ))}
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13, color: 'var(--ink)' }}>
+          Jabatan / Peran
+        </div>
+        <input
+          type="text"
+          value={assignedRoleLabel}
+          readOnly
+          disabled
+          style={{
+            ...inputStyle,
+            background: '#F4EFE6',
+            color: 'var(--ink-secondary)',
+            fontWeight: 600,
+            cursor: 'not-allowed',
+          }}
+        />
+        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
+          Jabatan / peran ditetapkan oleh TIM IT STHM dan tidak dapat diubah sendiri oleh petugas.
+        </div>
+      </div>
+
+      {/* Riwayat Pendidikan */}
+      <div
+        style={{
+          background: '#FBF8F3',
+          border: '1px solid var(--card-border)',
+          borderRadius: 10,
+          padding: 14,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13.5, color: 'var(--ink)' }}>
+            <GraduationCap size={16} color="var(--forest-deep)" /> Riwayat Pendidikan
+          </span>
+          <button
+            type="button"
+            onClick={addEdu}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              padding: '6px 11px',
+              borderRadius: 7,
+              border: '1px solid #A7D7B8',
+              background: '#ECFDF3',
+              color: '#166534',
+              fontSize: 12,
+              fontWeight: 600,
+              cursor: 'pointer',
+            }}
+          >
+            <Plus size={13} /> Tambah Baris
+          </button>
         </div>
 
-        <label style={{ display: 'block' }}>
-          <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 14, color: '#0f172a' }}>
-            Keterangan Pengalaman &amp; Kompetensi
+        {education.map((ed, idx) => (
+          <div
+            key={`my-edu-${idx}`}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '1.1fr 1.5fr 0.9fr auto',
+              gap: 8,
+              alignItems: 'center',
+            }}
+          >
+            <input
+              type="text"
+              value={ed.level}
+              onChange={(e) => updateEdu(idx, 'level', e.target.value)}
+              placeholder="Jenjang (S1 Hukum)"
+              style={inputStyle}
+            />
+            <input
+              type="text"
+              value={ed.institution}
+              onChange={(e) => updateEdu(idx, 'institution', e.target.value)}
+              placeholder="Perguruan Tinggi"
+              style={inputStyle}
+            />
+            <input
+              type="text"
+              value={ed.period}
+              onChange={(e) => updateEdu(idx, 'period', e.target.value)}
+              placeholder="Tahun (2018-2022)"
+              style={inputStyle}
+            />
+            <button
+              type="button"
+              onClick={() => removeEdu(idx)}
+              title="Hapus baris pendidikan"
+              style={{
+                padding: '9px 10px',
+                borderRadius: 8,
+                border: '1px solid #FCA5A5',
+                background: '#FEF2F2',
+                color: '#991B1B',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Trash2 size={14} />
+            </button>
           </div>
-          <textarea
-            value={experienceText}
-            onChange={(event) => setExperienceText(event.target.value)}
-            rows={4}
-            placeholder="Tuliskan pengalaman penanganan perkara, sertifikasi profesi, atau bidang keahlian hukum Anda saat ini..."
-            style={inputStyle}
-          />
-        </label>
+        ))}
+      </div>
 
-        <label style={{ display: 'block' }}>
-          <div style={{ fontWeight: 700, marginBottom: 6, fontSize: 14, color: '#0f172a' }}>
-            Bio Singkat (Opsional)
-          </div>
-          <textarea
-            value={bio}
-            onChange={(event) => setBio(event.target.value)}
-            rows={3}
-            placeholder="Biodata singkat untuk profil petugas..."
-            style={inputStyle}
-          />
-        </label>
+      <label style={{ display: 'block' }}>
+        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13, color: 'var(--ink)' }}>
+          Keterangan Pengalaman &amp; Kompetensi
+        </div>
+        <textarea
+          value={experienceText}
+          onChange={(event) => setExperienceText(event.target.value)}
+          rows={3}
+          placeholder="Tuliskan pengalaman penanganan perkara, sertifikasi profesi, atau bidang keahlian hukum Anda saat ini..."
+          style={{ ...inputStyle, lineHeight: 1.55 }}
+        />
+      </label>
 
-        <div>
-          <div style={{ fontWeight: 700, marginBottom: 8, fontSize: 14, color: '#0f172a' }}>
-            Spesialisasi Layanan
-          </div>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-            {specializationOptions.map((item) => (
+      <label style={{ display: 'block' }}>
+        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13, color: 'var(--ink)' }}>
+          Bio Singkat (Opsional)
+        </div>
+        <textarea
+          value={bio}
+          onChange={(event) => setBio(event.target.value)}
+          rows={2}
+          placeholder="Biodata singkat untuk profil petugas..."
+          style={{ ...inputStyle, lineHeight: 1.55 }}
+        />
+      </label>
+
+      <div>
+        <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13, color: 'var(--ink)' }}>
+          Spesialisasi Layanan
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+          {specializationOptions.map((item) => {
+            const active = specialization.includes(item);
+            return (
               <button
                 key={item}
                 type="button"
                 onClick={() => toggleSpecialization(item)}
                 style={{
-                  border: specialization.includes(item) ? '1.5px solid #16a34a' : '1.5px solid #cbd5e1',
-                  background: specialization.includes(item) ? '#16a34a' : '#fff',
-                  color: specialization.includes(item) ? '#fff' : '#334155',
-                  borderRadius: 999,
-                  padding: '8px 14px',
-                  fontSize: 13,
-                  fontWeight: 700,
+                  border: active ? '1.5px solid var(--forest-deep)' : '1.5px solid var(--card-border)',
+                  background: active ? 'var(--forest-deep)' : '#FFFFFF',
+                  color: active ? 'var(--cream-text)' : 'var(--ink-secondary)',
+                  borderRadius: 8,
+                  padding: '6px 12px',
+                  fontSize: 12,
+                  fontWeight: 600,
                   cursor: 'pointer',
                 }}
               >
                 {item.replaceAll('_', ' ')}
               </button>
-            ))}
-          </div>
+            );
+          })}
         </div>
+      </div>
 
-        <label
+      <label
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 10,
+          padding: '11px 14px',
+          borderRadius: 9,
+          background: showOnLanding ? '#ECFDF3' : '#FBF8F3',
+          border: `1px solid ${showOnLanding ? '#A7D7B8' : 'var(--card-border)'}`,
+          fontSize: 13,
+          fontWeight: 600,
+          color: showOnLanding ? '#166534' : 'var(--ink)',
+          cursor: 'pointer',
+        }}
+      >
+        <input
+          type="checkbox"
+          checked={showOnLanding}
+          onChange={(e) => setShowOnLanding(e.target.checked)}
+          style={{ width: 16, height: 16, accentColor: '#15803D', cursor: 'pointer' }}
+        />
+        <UserCheck size={16} color={showOnLanding ? '#15803D' : 'var(--muted)'} />
+        Tampilkan profil saya di bagian Profil Petugas pada Halaman Depan
+      </label>
+
+      {message && (
+        <div
           style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            padding: '12px 14px',
-            borderRadius: 9,
-            background: showOnLanding ? '#f0fdf4' : '#f8fafc',
-            border: `1.5px solid ${showOnLanding ? '#86efac' : '#cbd5e1'}`,
-            fontSize: 14,
-            fontWeight: 700,
-            color: '#0f172a',
-            cursor: 'pointer',
+            padding: '11px 14px',
+            borderRadius: 8,
+            fontSize: 13,
+            fontWeight: 600,
+            background: /berhasil/i.test(message) ? '#ECFDF3' : '#FEF2F2',
+            border: `1px solid ${/berhasil/i.test(message) ? '#A7D7B8' : '#FCA5A5'}`,
+            color: /berhasil/i.test(message) ? '#166534' : '#991B1B',
           }}
         >
-          <input
-            type="checkbox"
-            checked={showOnLanding}
-            onChange={(e) => setShowOnLanding(e.target.checked)}
-            style={{ width: 18, height: 18 }}
-          />
-          <UserCheck size={17} color="#16a34a" />
-          Tampilkan profil saya di bagian Profil Petugas pada Halaman Depan (Landing Page)
-        </label>
-
-        {message && (
-          <div
-            style={{
-              padding: '12px 14px',
-              borderRadius: 8,
-              fontSize: 14,
-              fontWeight: 600,
-              background: /berhasil/i.test(message) ? '#dcfce7' : '#fee2e2',
-              border: `1px solid ${/berhasil/i.test(message) ? '#86efac' : '#f87171'}`,
-              color: /berhasil/i.test(message) ? '#166534' : '#991b1b',
-            }}
-          >
-            {message}
-          </div>
-        )}
-
-        <div>
-          <button
-            type="submit"
-            disabled={saving}
-            style={{
-              background: '#16a34a',
-              color: '#fff',
-              border: 'none',
-              borderRadius: 9,
-              padding: '12px 20px',
-              fontSize: 14.5,
-              fontWeight: 700,
-              cursor: saving ? 'wait' : 'pointer',
-            }}
-          >
-            {saving ? 'Menyimpan...' : 'Simpan Profil Petugas'}
-          </button>
+          {message}
         </div>
-      </form>
+      )}
+
+      <div>
+        <button
+          type="submit"
+          disabled={saving}
+          className="btn-primary"
+          style={{ opacity: saving ? 0.65 : 1, cursor: saving ? 'wait' : 'pointer' }}
+        >
+          <Save size={15} />
+          {saving ? 'Menyimpan...' : 'Simpan Profil Petugas'}
+        </button>
+      </div>
+    </form>
+  );
+
+  if (embedded) return formContent;
+
+  return (
+    <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
+      <h1 className="cust-page-title" style={{ marginBottom: 6 }}>
+        Profil Petugas
+      </h1>
+      <p className="cust-page-sub" style={{ marginBottom: 20 }}>
+        Kelola foto, riwayat pendidikan, dan keterangan pengalaman Anda untuk ditampilkan pada halaman utama LKBH STHM.
+      </p>
+      {formContent}
     </div>
   );
 }

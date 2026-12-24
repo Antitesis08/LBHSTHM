@@ -1,18 +1,15 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   DollarSign,
   Plus,
-  Search,
-  Filter,
-  Receipt,
   FileText,
-  AlertCircle,
-  CheckCircle2,
-  Calendar,
   X,
-  CreditCard
+  UserCheck,
+  Receipt,
+  Save,
 } from 'lucide-react';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
@@ -26,62 +23,89 @@ const formatNominalInput = (raw) => {
 };
 const parseNominalDigits = (val) => String(val || '').replace(/\D/g, '');
 
-export default function AnggaranClient({ initialCases }) {
+const EXPENSE_CATEGORIES = [
+  'Transport & Akomodasi Sidang',
+  'Panjar Biaya Perkara Pengadilan',
+  'Pengiriman Berkas / Pos Kilat / Somasi',
+  'Penggandaan Berkas & Meterai Dokumen',
+  'Biaya Saksi & Keterangan Ahli',
+  'Operasional Mediasi Luar Pengadilan',
+];
+
+const formatRupiah = (val) =>
+  new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(val || 0);
+
+export default function AnggaranClient({ initialCases = [] }) {
   const [cases, setCases] = useState(initialCases);
-  const [search, setSearch] = useState('');
-  const [selectedCase, setSelectedCase] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [inlineFormCaseId, setInlineFormCaseId] = useState(null);
   const [submitting, setSubmitting] = useState(false);
-  const [feedback, setFeedback] = useState({ type: '', text: '' });
 
   const [formData, setFormData] = useState({
     caseId: '',
     amount: '',
-    category: 'Transport & Akomodasi Sidang',
+    category: EXPENSE_CATEGORIES[0],
     description: '',
-    receiptUrl: ''
+    receiptUrl: '',
   });
-
-  const categories = [
-    'Transport & Akomodasi Sidang',
-    'Panjar Biaya Perkara Pengadilan',
-    'Pengiriman Berkas / Pos Kilat / Somasi',
-    'Penggandaan Berkas & Meterai Dokumen',
-    'Biaya Saksi & Keterangan Ahli',
-    'Operasional Mediasi Luar Pengadilan'
-  ];
 
   const notify = (text, type = 'info') => {
     showToast(text, type, 4500);
   };
 
-  const filteredCases = cases.filter(
-    (c) =>
-      c.code.toLowerCase().includes(search.toLowerCase()) ||
-      c.title.toLowerCase().includes(search.toLowerCase()) ||
-      c.client.name.toLowerCase().includes(search.toLowerCase())
-  );
+  useEffect(() => {
+    if (!isModalOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setIsModalOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isModalOpen]);
 
   const totalOperationalCost = cases.reduce((acc, c) => {
     const caseTotal = (c.expenses || []).reduce((sub, e) => sub + e.amount, 0);
     return acc + caseTotal;
   }, 0);
 
-  const openExpenseModal = (c) => {
-    setSelectedCase(c);
+  const unbudgetedCount = cases.filter(
+    (c) => ['DITUGASKAN', 'PROSES'].includes(c.status) && (!c.expenses || c.expenses.length === 0)
+  ).length;
+
+  const openGlobalExpenseModal = () => {
+    setInlineFormCaseId(null);
     setFormData({
-      caseId: c ? c.id : '',
+      caseId: '',
       amount: '',
-      category: 'Transport & Akomodasi Sidang',
+      category: EXPENSE_CATEGORIES[0],
       description: '',
-      receiptUrl: ''
+      receiptUrl: '',
     });
     setIsModalOpen(true);
   };
 
-  const handleAddExpense = async (e) => {
+  const openInlineExpenseForm = (c) => {
+    if (inlineFormCaseId === c.id) {
+      setInlineFormCaseId(null);
+      return;
+    }
+    setFormData({
+      caseId: c.id,
+      amount: '',
+      category: EXPENSE_CATEGORIES[0],
+      description: '',
+      receiptUrl: '',
+    });
+    setInlineFormCaseId(c.id);
+  };
+
+  const handleAddExpense = async (e, overrideCaseId = null) => {
     e.preventDefault();
-    if (!formData.caseId) {
+    const targetCaseId = overrideCaseId || formData.caseId;
+    if (!targetCaseId) {
       const msg = 'Silakan pilih perkara terkait terlebih dahulu.';
       showValidationAlert(msg);
       notify(msg, 'error');
@@ -109,7 +133,7 @@ export default function AnggaranClient({ initialCases }) {
       const res = await fetch('/api/finances/cases', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...formData, amount: numericAmount })
+        body: JSON.stringify({ ...formData, caseId: targetCaseId, amount: numericAmount }),
       });
       const data = await res.json();
 
@@ -117,13 +141,12 @@ export default function AnggaranClient({ initialCases }) {
         throw new Error(data.error || 'Gagal menambahkan biaya operasional.');
       }
 
-      // Update local state
       setCases((prev) =>
         prev.map((c) => {
-          if (c.id === formData.caseId) {
+          if (c.id === targetCaseId) {
             return {
               ...c,
-              expenses: [data.expense, ...(c.expenses || [])]
+              expenses: [data.expense, ...(c.expenses || [])],
             };
           }
           return c;
@@ -131,6 +154,14 @@ export default function AnggaranClient({ initialCases }) {
       );
 
       setIsModalOpen(false);
+      setInlineFormCaseId(null);
+      setFormData({
+        caseId: '',
+        amount: '',
+        category: EXPENSE_CATEGORIES[0],
+        description: '',
+        receiptUrl: '',
+      });
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       notify('Biaya operasional perkara berhasil dicatat dan disinkronkan ke Buku Kas!', 'success');
     } catch (err) {
@@ -140,15 +171,8 @@ export default function AnggaranClient({ initialCases }) {
     }
   };
 
-  const formatRupiah = (val) =>
-    new Intl.NumberFormat('id-ID', {
-      style: 'currency',
-      currency: 'IDR',
-      maximumFractionDigits: 0
-    }).format(val || 0);
-
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '24px 20px 80px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <PageBreadcrumbs
         items={[
           { label: 'Ikhtisar Keuangan', href: '/bendahara/dashboard' },
@@ -156,115 +180,78 @@ export default function AnggaranClient({ initialCases }) {
         ]}
         backHref="/bendahara/dashboard"
       />
-      {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 16 }}>
+
+      {/* Clean Header */}
+      <div className="cust-header-row">
         <div>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-            Lampiran F · AD/ART LKBH STHM
-          </span>
-          <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
-            Anggaran Biaya Operasional Perkara
-          </h1>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
+          <h1 className="cust-page-title">Anggaran Biaya Operasional Perkara</h1>
+          <p className="cust-page-sub">
             Monitoring dan alokasi dana bantuan hukum cuma-cuma (pro bono) bersumber dari DIPA &amp; Hibah STHM.
           </p>
         </div>
 
         <button
-          onClick={() => openExpenseModal(null)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 8,
-            backgroundColor: 'var(--olive, #3b4a2e)',
-            color: '#fff',
-            border: 'none',
-            padding: '10px 18px',
-            borderRadius: 8,
-            fontSize: 14,
-            fontWeight: 600,
-            cursor: 'pointer'
-          }}
+          type="button"
+          onClick={openGlobalExpenseModal}
+          className="btn-primary"
         >
           <Plus size={16} /> Catat Biaya Perkara
         </button>
       </div>
 
-      {feedback.text && (
-        <div
-          style={{
-            padding: '12px 16px',
-            borderRadius: 8,
-            marginBottom: 20,
-            display: 'flex',
-            alignItems: 'center',
-            gap: 10,
-            backgroundColor: feedback.type === 'error' ? '#fef2f2' : '#f0fdf4',
-            color: feedback.type === 'error' ? '#991b1b' : '#166534',
-            border: `1px solid ${feedback.type === 'error' ? '#fecaca' : '#bbf7d0'}`
-          }}
-        >
-          {feedback.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
-          <span style={{ fontSize: 13 }}>{feedback.text}</span>
-        </div>
-      )}
-
-      {/* Metric Card */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>Total Realisasi Biaya Kasus</span>
-            <DollarSign size={18} strokeWidth={1.75} color="var(--gold)" />
+      {/* Compact Mini Stats Strip (Label on Top, Number Below) */}
+      <div
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
+          gap: 12,
+        }}
+      >
+        <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+            <span>Total Realisasi Biaya Kasus</span>
+            <DollarSign size={15} color="#B6914B" />
           </div>
-          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, marginTop: 8, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 21, fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
             {formatRupiah(totalOperationalCost)}
           </div>
-          <div style={{ fontSize: 12, color: 'var(--olive)', marginTop: 4 }}>
-            Disalurkan untuk advokasi non-profit &amp; peradilan pro bono
-          </div>
         </div>
 
-        <div style={{ background: '#fff', border: '1px solid var(--line)', borderRadius: 12, padding: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>Jumlah Perkara Berjalan</span>
-            <FileText size={18} strokeWidth={1.75} color="var(--olive)" />
+        <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+            <span>Jumlah Perkara Terdaftar</span>
+            <FileText size={15} color="var(--forest-deep)" />
           </div>
-          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, marginTop: 8, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 21, fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
             {cases.length} Perkara
           </div>
-          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
-            Terdaftar resmi di Sekretariat LKBH
+        </div>
+
+        <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+            <span>Belum Ada Alokasi Biaya</span>
+            <Receipt size={15} color={unbudgetedCount > 0 ? '#991B1B' : '#15803D'} />
+          </div>
+          <div
+            style={{
+              fontSize: 21,
+              fontWeight: 700,
+              color: unbudgetedCount > 0 ? '#991B1B' : '#166534',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            {unbudgetedCount} Perkara
           </div>
         </div>
       </div>
 
-      {/* Search Bar */}
-      <div style={{ marginBottom: 20 }}>
-        <div style={{ position: 'relative', maxWidth: 400 }}>
-          <Search size={16} color="#9ca3af" style={{ position: 'absolute', left: 12, top: 12 }} />
-          <input
-            type="text"
-            placeholder="Cari nomor kode, judul, atau nama klien..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '10px 12px 10px 36px',
-              borderRadius: 8,
-              border: '1px solid #d1d5db',
-              fontSize: 14
-            }}
-          />
-        </div>
-      </div>
-
-      {/* Case List with Operational Expenses — 2-level Grouped by Client */}
+      {/* Case List with Operational Expenses — Standard Filter Bar + Per-Client Tables */}
       <GroupedCaseAccordion
-        cases={filteredCases}
+        cases={cases}
         groupByUser={true}
-        enableFilters={false}
+        enableFilters={true}
         pendingMode="BENDAHARA"
-        emptyMessage="Tidak ada perkara yang sesuai pencarian."
+        emptyMessage="Tidak ada perkara yang sesuai filter."
         renderRightSummary={(c) => {
           const total = (c.expenses || []).reduce((sum, e) => sum + e.amount, 0);
           return formatRupiah(total);
@@ -272,189 +259,474 @@ export default function AnggaranClient({ initialCases }) {
         renderDetail={(c) => {
           const caseExpenses = c.expenses || [];
           const caseTotal = caseExpenses.reduce((sum, e) => sum + e.amount, 0);
+          const isInlineOpen = inlineFormCaseId === c.id;
+
           return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div style={{ fontSize: 12, color: '#475569' }}>
-                  Petugas: <strong>{c.consultant?.user?.name || 'Belum ditugaskan'}</strong> · Total Alokasi: <strong style={{ color: '#0f172a' }}>{formatRupiah(caseTotal)}</strong>
-                </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {/* Top Action Bar inside Drawer */}
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                  Rincian Realisasi Biaya Operasional Perkara
+                </span>
                 <button
                   type="button"
-                  onClick={() => openExpenseModal(c)}
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6, background: '#fff', border: '1px solid #cbd5e1', padding: '6px 12px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
+                  onClick={() => openInlineExpenseForm(c)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '8px 14px',
+                    borderRadius: 8,
+                    fontSize: 12.5,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                    background: isInlineOpen ? '#FFFFFF' : 'var(--forest-deep)',
+                    color: isInlineOpen ? 'var(--ink)' : 'var(--cream-text)',
+                    border: `1px solid ${isInlineOpen ? 'var(--card-border)' : 'var(--forest-deep)'}`,
+                  }}
                 >
-                  <Plus size={13} /> Catat Biaya
+                  {isInlineOpen ? <X size={14} /> : <Plus size={14} />}
+                  {isInlineOpen ? 'Tutup Form' : 'Catat Biaya'}
                 </button>
               </div>
-              {caseExpenses.length === 0 ? (
-                <div style={{ padding: 12, background: '#fff', borderRadius: 6, fontSize: 12, color: '#64748b', textAlign: 'center', border: '1px solid #e2e8f0' }}>
-                  Belum ada catatan pengeluaran operasional untuk perkara ini.
+
+              {/* 2-Column Highlight Card */}
+              <div
+                className="ui-card"
+                style={{
+                  padding: '14px 16px',
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                  gap: 14,
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <UserCheck size={13} /> Petugas Pembimbing
+                  </div>
+                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    {c.consultant?.user?.name || 'Belum ditugaskan'}
+                  </div>
                 </div>
-              ) : (
-                <div style={{ overflowX: 'auto', background: '#fff', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
-                    <thead>
-                      <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569', textAlign: 'left' }}>
-                        <th style={{ padding: '8px 10px' }}>Kategori</th>
-                        <th style={{ padding: '8px 10px' }}>Uraian</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Nominal</th>
-                        <th style={{ padding: '8px 10px', textAlign: 'right' }}>Tanggal</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {caseExpenses.map((exp) => (
-                        <tr key={exp.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                          <td style={{ padding: '8px 10px', fontWeight: 600 }}>{exp.category}</td>
-                          <td style={{ padding: '8px 10px', color: '#475569' }}>{exp.description}</td>
-                          <td style={{ padding: '8px 10px', fontWeight: 700, color: '#991b1b', textAlign: 'right' }}>{formatRupiah(exp.amount)}</td>
-                          <td style={{ padding: '8px 10px', color: '#94a3b8', textAlign: 'right' }}>{new Date(exp.createdAt).toLocaleDateString('id-ID')}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
+
+                <div>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <DollarSign size={13} /> Total Alokasi Biaya
+                  </div>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: caseTotal > 0 ? '#991B1B' : 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                    {formatRupiah(caseTotal)}
+                  </div>
                 </div>
+              </div>
+
+              {/* Inline Add Expense Form (No Nested Modal!) */}
+              {isInlineOpen && (
+                <form
+                  onSubmit={(e) => handleAddExpense(e, c.id)}
+                  noValidate
+                  className="ui-card"
+                  style={{
+                    padding: '16px 18px',
+                    background: '#FBF8F3',
+                    borderColor: 'var(--forest-deep)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 12,
+                  }}
+                >
+                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--forest-deep)', display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <Plus size={16} /> Catat Biaya Operasional — {c.code}
+                  </div>
+
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                      Kategori Pengeluaran
+                      <select
+                        value={formData.category}
+                        onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        required
+                        style={{
+                          padding: '9px 11px',
+                          borderRadius: 8,
+                          border: '1.5px solid var(--card-border)',
+                          fontSize: 13,
+                          background: '#FFFFFF',
+                          color: 'var(--ink)',
+                        }}
+                      >
+                        {EXPENSE_CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                      Nominal Biaya (Rp) — cth: 150.000
+                      <input
+                        type="text"
+                        inputMode="numeric"
+                        placeholder="150.000"
+                        value={formatNominalInput(formData.amount)}
+                        onChange={(e) => setFormData({ ...formData, amount: parseNominalDigits(e.target.value) })}
+                        required
+                        style={{
+                          padding: '9px 11px',
+                          borderRadius: 8,
+                          border: '1.5px solid var(--card-border)',
+                          fontSize: 13,
+                          background: '#FFFFFF',
+                          color: 'var(--ink)',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      />
+                    </label>
+                  </div>
+
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    Uraian Keperluan Operasional
+                    <textarea
+                      rows={3}
+                      placeholder="Contoh: Tiket KRL dan transport petugas menghadiri sidang pembacaan gugatan di PN Jaktim."
+                      value={formData.description}
+                      onChange={(e) =>
+                        setFormData({
+                          ...formData,
+                          description: filterSafeTextInput(e.target.value, (m) => notify(m, 'error')),
+                        })
+                      }
+                      required
+                      style={{
+                        padding: '9px 11px',
+                        borderRadius: 8,
+                        border: '1.5px solid var(--card-border)',
+                        fontSize: 13,
+                        background: '#FFFFFF',
+                        color: 'var(--ink)',
+                        lineHeight: 1.5,
+                        resize: 'vertical',
+                      }}
+                    />
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 600,
+                        color: formData.description.trim().length < 10 ? '#991B1B' : '#166534',
+                      }}
+                    >
+                      Minimal 10 karakter ({formData.description.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
+                    </span>
+                  </label>
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
+                    <button
+                      type="button"
+                      onClick={() => setInlineFormCaseId(null)}
+                      style={{
+                        padding: '8px 14px',
+                        borderRadius: 7,
+                        border: '1px solid var(--card-border)',
+                        background: '#FFFFFF',
+                        color: 'var(--ink-secondary)',
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '8px 16px',
+                        borderRadius: 7,
+                        border: '1px solid var(--forest-deep)',
+                        background: 'var(--forest-deep)',
+                        color: 'var(--cream-text)',
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                        opacity: submitting ? 0.65 : 1,
+                        cursor: submitting ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      <Save size={14} />
+                      {submitting ? 'Menyimpan...' : 'Simpan Biaya'}
+                    </button>
+                  </div>
+                </form>
               )}
+
+              {/* Numbered Expense History Table */}
+              <div className="ui-card" style={{ overflow: 'hidden' }}>
+                <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--card-border)', background: '#FBF8F3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <h4 style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--ink)' }}>
+                    Riwayat Pengeluaran Operasional ({caseExpenses.length})
+                  </h4>
+                </div>
+
+                {caseExpenses.length === 0 ? (
+                  <div style={{ padding: '24px 16px', textAlign: 'center', fontSize: 13, color: 'var(--muted)' }}>
+                    Belum ada catatan pengeluaran operasional untuk perkara ini.
+                  </div>
+                ) : (
+                  <div className="ui-table-wrap">
+                    <table className="ui-table">
+                      <thead>
+                        <tr>
+                          <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                          <th>Kategori</th>
+                          <th>Uraian</th>
+                          <th style={{ textAlign: 'right' }}>Nominal</th>
+                          <th style={{ textAlign: 'right' }}>Tanggal</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {caseExpenses.map((exp, idx) => (
+                          <tr key={exp.id}>
+                            <td className="ui-table-num">{idx + 1}</td>
+                            <td style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 12.5 }}>{exp.category}</td>
+                            <td style={{ color: 'var(--ink-secondary)', fontSize: 12.5 }}>{exp.description}</td>
+                            <td style={{ fontWeight: 700, color: '#991B1B', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                              {formatRupiah(exp.amount)}
+                            </td>
+                            <td style={{ color: 'var(--muted)', textAlign: 'right', whiteSpace: 'nowrap', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                              {new Date(exp.createdAt).toLocaleDateString('id-ID')}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
             </div>
           );
         }}
       />
 
-      {/* Modal Add Expense */}
-      {isModalOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 20,
-            zIndex: 1000
-          }}
-        >
+      {/* Forest Cream Global Modal (+ Catat Biaya Perkara from Header) */}
+      {isModalOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setIsModalOpen(false);
+            }}
             style={{
-              background: '#fff',
-              borderRadius: 12,
-              padding: 24,
-              maxWidth: 500,
-              width: '100%',
-              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)'
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 42, 36, 0.52)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20,
+              zIndex: 980,
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Catat Biaya Operasional Perkara</h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#657068' }}
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Catat Biaya Operasional Perkara"
+              style={{
+                background: '#FCF9F4',
+                borderRadius: 14,
+                maxWidth: 540,
+                width: '100%',
+                overflow: 'hidden',
+                border: '1.5px solid #C8BBAE',
+                boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
+              }}
+            >
+              <div
+                style={{
+                  background: '#173B32',
+                  color: '#F2EEE3',
+                  padding: '16px 20px',
+                  borderBottom: '2px solid #D8C28A',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
               >
-                <X size={20} />
-              </button>
-            </div>
-
-            <form onSubmit={handleAddExpense} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
-                  Perkara Terkait
-                </label>
-                <select
-                  value={formData.caseId}
-                  onChange={(e) => setFormData({ ...formData, caseId: e.target.value })}
-                  required
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13 }}
-                >
-                  <option value="">-- Pilih Perkara --</option>
-                  {cases.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      [{c.code}] {c.title} - {c.client.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
-                  Kategori Pengeluaran
-                </label>
-                <select
-                  value={formData.category}
-                  onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                  required
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13 }}
-                >
-                  {categories.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
-                  Nominal Biaya (Rp)
-                </label>
-                <div style={{ fontSize: 11.5, color: '#64748b', marginBottom: 4 }}>
-                  Contoh: <strong>150.000</strong>
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#F2EEE3' }}>
+                    Catat Biaya Operasional Perkara
+                  </h3>
+                  <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.8)', marginTop: 2 }}>
+                    Biaya langsung disinkronkan ke Buku Kas Umum LKBH
+                  </div>
                 </div>
-                <input
-                  type="text"
-                  inputMode="numeric"
-                  placeholder="Nominal Biaya (Rp)"
-                  value={formatNominalInput(formData.amount)}
-                  onChange={(e) => setFormData({ ...formData, amount: parseNominalDigits(e.target.value) })}
-                  required
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13 }}
-                />
-              </div>
-
-              <div>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4, color: '#374151' }}>
-                  Uraian Keperluan Operasional
-                </label>
-                <textarea
-                  rows={3}
-                  placeholder="Contoh: Tiket KRL dan transport petugas menghadiri sidang pembacaan gugatan di PN Jaktim."
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: filterSafeTextInput(e.target.value, (m) => notify(m, 'error')) })}
-                  required
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid #d1d5db', fontSize: 13 }}
-                />
-                <span style={{ fontSize: 11, color: formData.description.trim().length < 10 ? '#dc2626' : '#16a34a', display: 'block', marginTop: 3 }}>
-                  Minimal 10 karakter ({formData.description.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 10 }}>
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  style={{ padding: '8px 14px', borderRadius: 6, border: '1px solid #d1d5db', background: '#fff', fontSize: 13, cursor: 'pointer' }}
+                  className="ui-case-drawer-close"
+                  aria-label="Tutup modal"
                 >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  style={{
-                    padding: '8px 16px',
-                    borderRadius: 6,
-                    border: 'none',
-                    background: 'var(--olive, #3b4a2e)',
-                    color: '#fff',
-                    fontSize: 13,
-                    fontWeight: 600,
-                    cursor: submitting ? 'not-allowed' : 'pointer'
-                  }}
-                >
-                  {submitting ? 'Menyimpan...' : 'Simpan Biaya'}
+                  <X size={18} />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <form onSubmit={(e) => handleAddExpense(e)} noValidate style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Perkara Terkait
+                  <select
+                    value={formData.caseId}
+                    onChange={(e) => setFormData({ ...formData, caseId: e.target.value })}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: 8,
+                      border: '1.5px solid #C8BBAE',
+                      fontSize: 13,
+                      background: '#FFFFFF',
+                      color: '#0F2A24',
+                    }}
+                  >
+                    <option value="">-- Pilih Perkara --</option>
+                    {cases.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        [{c.code}] {c.title} - {c.client.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Kategori Pengeluaran
+                  <select
+                    value={formData.category}
+                    onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: 8,
+                      border: '1.5px solid #C8BBAE',
+                      fontSize: 13,
+                      background: '#FFFFFF',
+                      color: '#0F2A24',
+                    }}
+                  >
+                    {EXPENSE_CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Nominal Biaya (Rp)
+                  <span style={{ fontSize: 11.5, fontWeight: 400, color: '#364942' }}>
+                    Contoh: <strong>150.000</strong>
+                  </span>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="Nominal Biaya (Rp)"
+                    value={formatNominalInput(formData.amount)}
+                    onChange={(e) => setFormData({ ...formData, amount: parseNominalDigits(e.target.value) })}
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: 8,
+                      border: '1.5px solid #C8BBAE',
+                      fontSize: 13.5,
+                      background: '#FFFFFF',
+                      color: '#0F2A24',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  />
+                </label>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Uraian Keperluan Operasional
+                  <textarea
+                    rows={3}
+                    placeholder="Contoh: Tiket KRL dan transport petugas menghadiri sidang pembacaan gugatan di PN Jaktim."
+                    value={formData.description}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        description: filterSafeTextInput(e.target.value, (m) => notify(m, 'error')),
+                      })
+                    }
+                    required
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: 8,
+                      border: '1.5px solid #C8BBAE',
+                      fontSize: 13,
+                      background: '#FFFFFF',
+                      color: '#0F2A24',
+                      lineHeight: 1.5,
+                      resize: 'vertical',
+                    }}
+                  />
+                  <span
+                    style={{
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      color: formData.description.trim().length < 10 ? '#991B1B' : '#166534',
+                    }}
+                  >
+                    Minimal 10 karakter ({formData.description.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
+                  </span>
+                </label>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+                  <button
+                    type="button"
+                    onClick={() => setIsModalOpen(false)}
+                    style={{
+                      padding: '9px 15px',
+                      borderRadius: 8,
+                      border: '1px solid #C8BBAE',
+                      background: '#FFFFFF',
+                      color: '#1B2E28',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submitting}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      padding: '9px 18px',
+                      borderRadius: 8,
+                      border: '1px solid #173B32',
+                      background: '#173B32',
+                      color: '#F2EEE3',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      opacity: submitting ? 0.65 : 1,
+                      cursor: submitting ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    <Save size={15} />
+                    {submitting ? 'Menyimpan...' : 'Simpan Biaya'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

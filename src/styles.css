@@ -247,6 +247,23 @@
 .portal-nav-link:hover .portal-nav-link-icon,.portal-nav-link.is-active .portal-nav-link-icon{color:var(--gold-cream)}
 .portal-nav-link-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .portal-nav-dot{width:8px;height:8px;border-radius:999px;background:#ef4444;flex-shrink:0}
+.portal-nav-badge{
+  min-width:18px;
+  height:18px;
+  padding:0 5px;
+  border-radius:999px;
+  background:#B91C1C;
+  color:#FFFFFF;
+  font-size:10.5px;
+  font-weight:700;
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+  font-variant-numeric:tabular-nums;
+  box-shadow:0 0 0 1.5px rgba(15,42,36,0.35);
+}
 
 /* TopNavbar / Sidebar Structure (Forest Cream 4px grid) */
 .sidebar-inner{display:flex;flex-direction:column;height:100%;background:var(--forest-deep);color:var(--cream-text)}
@@ -454,15 +471,18 @@
   color:var(--ink);margin:0;letter-spacing:-0.02em;line-height:1.25;
 }
 .cust-subtitle{font-size:14px;font-weight:500;color:var(--muted);margin:6px 0 0;line-height:1.55}
-.cust-primary-cta{
-  display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 20px;
+.cust-primary-cta,
+.btn-primary{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;
   border-radius:10px;background:var(--forest-deep);color:var(--cream-text);
-  font-size:14px;font-weight:600;text-decoration:none;border:1.5px solid var(--forest-deep);
-  box-shadow:0 2px 6px rgba(15,42,36,0.16);
+  font-size:13.5px;font-weight:600;text-decoration:none;border:1.5px solid var(--forest-deep);
+  box-shadow:0 2px 6px rgba(15,42,36,0.16);cursor:pointer;white-space:nowrap;
   transition:background-color 150ms var(--ease-out),transform 120ms var(--ease-out);
 }
-.cust-primary-cta:hover{background:var(--forest-surface)}
-.cust-primary-cta:active{transform:scale(0.98)}
+.cust-primary-cta:hover,
+.btn-primary:hover{background:var(--forest-surface);color:var(--cream-text)}
+.cust-primary-cta:active,
+.btn-primary:active{transform:scale(0.98)}
 .cust-secondary-cta{
   display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;
   border-radius:10px;background:var(--paper);color:var(--ink);
@@ -935,4 +955,25 @@
 .ui-skel-pill{border-radius:999px}
 @media(prefers-reduced-motion:reduce){
   .ui-skel,.ui-skel-dark{animation:none;background-position:0 0}
+}
+
+/* Stacked Action Cell (Perlu Aksi pill cleanly above Detail/Action CTA) */
+.ui-table-aksi-stack{
+  display:inline-flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+}
+.ui-table-aksi-stack .portal-action-pill{
+  padding:2px 8px;
+  font-size:10.5px;
+  line-height:1.35;
+}
+
+/* Print-safe tab panels (visible when printing full Neraca report) */
+.neraca-tab-panel.is-hidden{display:none}
+@media print{
+  .no-print{display:none !important}
+  .neraca-tab-panel.is-hidden{display:flex !important}
 }

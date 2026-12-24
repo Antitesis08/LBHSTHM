@@ -1,7 +1,9 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import {
   Calendar,
   FileEdit,
@@ -9,23 +11,63 @@ import {
   AlertCircle,
   Save,
   X,
-  ArrowLeft,
   UploadCloud,
   Eye,
   FileText,
+  Search,
+  ChevronDown,
+  ChevronRight,
+  FolderOpen,
+  UserCheck,
+  MapPin,
+  Layers,
+  RotateCcw,
 } from 'lucide-react';
 import DocumentList from '../../../src/components/DocumentList';
-import ClientCaseSelector from '../../../src/components/ClientCaseSelector';
 import UploadFileNameInput from '../../../src/components/UploadFileNameInput';
 import FilePreviewModal from '../../../src/components/FilePreviewModal';
 import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../../lib/fileLimits';
 import { splitFileName, renameFileObject } from '../../../lib/fileNameHelper';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 
+function getInitials(name) {
+  if (!name) return 'K';
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+}
+
+function getStatusBadge(status) {
+  switch (status) {
+    case 'DIPROSES':
+      return { label: 'Sedang Diproses', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+    case 'SELESAI':
+      return { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+    case 'DITUGASKAN':
+      return { label: 'Ditugaskan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+    case 'DIVERIFIKASI':
+      return { label: 'Diverifikasi', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+    case 'PERLU_REVISI':
+      return { label: 'Perlu Revisi', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' };
+    default:
+      return { label: status || '-', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
+  }
+}
+
 export default function ObservasiClient({ initialCases = [], user }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+
   const [cases, setCases] = useState(initialCases);
   const [selectedCaseId, setSelectedCaseId] = useState(null);
+  const [drawerTab, setDrawerTab] = useState('observasi'); // 'observasi' | 'dokumen'
+
+  // Filter & accordion state (collapsed by default)
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [expandedClients, setExpandedClients] = useState({});
 
   // Upload document state
   const [docSource, setDocSource] = useState('CONSULTANT_GENERATED');
@@ -37,17 +79,21 @@ export default function ObservasiClient({ initialCases = [], user }) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  // Observation note modal state
-  const [activeHearing, setActiveHearing] = useState(null);
+  // Inline observation editor state (inside drawer)
+  const [activeHearingId, setActiveHearingId] = useState(null);
   const [notesInput, setNotesInput] = useState('');
   const [savingNotes, setSavingNotes] = useState(false);
 
   const [feedback, setFeedback] = useState({ text: '', type: '' });
 
+  const canUpload = user?.role === 'PARALEGAL' || user?.role === 'KEPALA_LKBH';
+
   const selectedCase = useMemo(
     () => cases.find((c) => c.id === selectedCaseId) || null,
     [cases, selectedCaseId]
   );
+
+  const isCasePending = (c) => (c.hearings || []).some((h) => !h.notes);
 
   useEffect(() => {
     if (!uploadFile) {
@@ -59,9 +105,118 @@ export default function ObservasiClient({ initialCases = [], user }) {
     return () => URL.revokeObjectURL(url);
   }, [uploadFile]);
 
+  // Esc key & body scroll lock while drawer is open
+  useEffect(() => {
+    if (!selectedCaseId) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !previewOpen) {
+        setSelectedCaseId(null);
+        setActiveHearingId(null);
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedCaseId, previewOpen]);
+
   const notify = (text, type = 'info') => {
     setFeedback({ text, type });
     setTimeout(() => setFeedback({ text: '', type: '' }), 5000);
+  };
+
+  const openCaseDrawer = (c) => {
+    setSelectedCaseId(c.id);
+    setDrawerTab(isCasePending(c) ? 'observasi' : 'dokumen');
+    setActiveHearingId(null);
+    setNotesInput('');
+    setUploadFile(null);
+    setUploadBaseName('');
+    setUploadExt('.pdf');
+  };
+
+  const toggleClient = (key) => {
+    setExpandedClients((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const totalPendingCases = useMemo(
+    () => cases.filter((c) => isCasePending(c)).length,
+    [cases]
+  );
+
+  const statusOptions = useMemo(() => {
+    const set = new Set();
+    for (const c of cases) {
+      if (c.status) set.add(c.status);
+    }
+    return Array.from(set);
+  }, [cases]);
+
+  const userOptions = useMemo(() => {
+    const map = new Map();
+    for (const c of cases) {
+      const name = c.clientName || c.client?.name || 'Pemohon';
+      const key = c.clientId || name;
+      if (!map.has(key)) map.set(key, { key, name, count: 0 });
+      map.get(key).count += 1;
+    }
+    return Array.from(map.values());
+  }, [cases]);
+
+  const filteredCases = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return cases.filter((c) => {
+      if (onlyPending && !isCasePending(c)) return false;
+      if (statusFilter !== 'ALL' && c.status !== statusFilter) return false;
+      if (userFilter !== 'ALL') {
+        const key = c.clientId || c.clientName || c.client?.name || 'Pemohon';
+        if (key !== userFilter) return false;
+      }
+      if (!q) return true;
+      const hay = `${c.code || ''} ${c.title || ''} ${c.clientName || ''} ${c.advocateNames || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [cases, search, statusFilter, userFilter, onlyPending]);
+
+  const groupedClients = useMemo(() => {
+    const map = new Map();
+    for (const c of filteredCases) {
+      const name = c.clientName || c.client?.name || 'Pemohon';
+      const key = c.clientId || name;
+      if (!map.has(key)) {
+        map.set(key, { key, name, items: [], pendingCount: 0 });
+      }
+      const g = map.get(key);
+      g.items.push(c);
+      if (isCasePending(c)) g.pendingCount += 1;
+    }
+    return Array.from(map.values());
+  }, [filteredCases]);
+
+  const allExpanded =
+    groupedClients.length > 0 && groupedClients.every((g) => Boolean(expandedClients[g.key]));
+
+  const toggleAllGroups = () => {
+    if (allExpanded) {
+      setExpandedClients({});
+    } else {
+      const next = {};
+      for (const g of groupedClients) next[g.key] = true;
+      setExpandedClients(next);
+    }
+  };
+
+  const hasActiveFilters =
+    Boolean(search.trim()) || statusFilter !== 'ALL' || userFilter !== 'ALL' || onlyPending;
+
+  const resetFilters = () => {
+    setSearch('');
+    setStatusFilter('ALL');
+    setUserFilter('ALL');
+    setOnlyPending(false);
   };
 
   const handleFileChange = (e) => {
@@ -134,13 +289,13 @@ export default function ObservasiClient({ initialCases = [], user }) {
     }
   };
 
-  const openNoteModal = (h) => {
-    setActiveHearing(h);
+  const openInlineEditor = (h) => {
+    setActiveHearingId(h.id);
     setNotesInput(h.notes || '');
   };
 
-  const handleSaveNotes = async () => {
-    if (!activeHearing || !selectedCase) return;
+  const handleSaveNotes = async (hearing) => {
+    if (!hearing || !selectedCase) return;
     const notesErr = validateSafeText(notesInput, {
       label: 'Catatan observasi kasus',
       minLength: 15,
@@ -152,7 +307,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
     }
     setSavingNotes(true);
     try {
-      const res = await fetch(`/api/hearings/${activeHearing.id}`, {
+      const res = await fetch(`/api/hearings/${hearing.id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ notes: notesInput }),
@@ -166,13 +321,14 @@ export default function ObservasiClient({ initialCases = [], user }) {
             ? {
                 ...c,
                 hearings: (c.hearings || []).map((h) =>
-                  h.id === activeHearing.id ? { ...h, notes: notesInput } : h
+                  h.id === hearing.id ? { ...h, notes: notesInput } : h
                 ),
               }
             : c
         )
       );
-      setActiveHearing(null);
+      setActiveHearingId(null);
+      setNotesInput('');
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       notify('Catatan observasi kasus berhasil disimpan!', 'success');
     } catch (err) {
@@ -182,391 +338,953 @@ export default function ObservasiClient({ initialCases = [], user }) {
     }
   };
 
-  const canUpload = user?.role === 'PARALEGAL' || user?.role === 'KEPALA_LKBH';
-
   return (
-    <div style={{ maxWidth: 1050, margin: '0 auto', padding: '16px 12px 80px' }}>
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          Asistensi paralegal tersertifikasi · Lampiran C &amp; D
-        </span>
-        <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
-          Observasi Kasus &amp; Dokumen Perkara
-        </h1>
-        <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14, lineHeight: 1.6 }}>
-          {!selectedCase
-            ? 'Langkah 1: Pilih pemohon dan perkara yang ditugaskan untuk melihat seluruh dokumen perkara, mengirimkan dokumen asistensi, serta mencatat observasi kasus.'
-            : 'Langkah 2: Tinjau seluruh berkas perkara, unggah dokumen hasil asistensi/telaah Paralegal, dan catat observasi agenda kasus.'}
-        </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Clean Page Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Observasi Kasus &amp; Dokumen Perkara</h1>
+          <p className="cust-page-sub">
+            Klik tombol Kelola pada perkara untuk mencatat observasi agenda persidangan dan mengunggah dokumen asistensi.
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 12px',
+              borderRadius: 8,
+              background: '#FFFFFF',
+              border: '1.5px solid var(--card-border)',
+              color: 'var(--ink)',
+              fontSize: 12.5,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            <FolderOpen size={14} color="var(--forest-deep)" />
+            {cases.length} Perkara
+          </span>
+
+          {totalPendingCases > 0 ? (
+            <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 12.5 }}>
+              <span className="portal-action-pill-dot" aria-hidden="true" />
+              {totalPendingCases} Perlu Observasi
+            </span>
+          ) : (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '6px 12px',
+                borderRadius: 8,
+                background: 'var(--success-bg, #ECFDF3)',
+                color: 'var(--success-text, #166534)',
+                border: '1px solid var(--success-border, #A7D7B8)',
+                fontSize: 12.5,
+                fontWeight: 600,
+              }}
+            >
+              <CheckCircle2 size={14} /> Semua Terobservasi
+            </span>
+          )}
+        </div>
       </div>
 
+      {/* Feedback Banner */}
       {feedback.text && (
         <div
           style={{
             padding: '12px 16px',
-            borderRadius: 8,
-            marginBottom: 18,
+            borderRadius: 10,
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            backgroundColor: feedback.type === 'error' ? '#fef2f2' : '#f0fdf4',
-            color: feedback.type === 'error' ? '#991b1b' : '#166534',
-            border: `1.5px solid ${feedback.type === 'error' ? '#fecaca' : '#bbf7d0'}`,
-            fontSize: 14.5,
+            backgroundColor: feedback.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+            color: feedback.type === 'error' ? '#991B1B' : '#166534',
+            border: `1.5px solid ${feedback.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+            fontSize: 13.5,
             fontWeight: 600,
           }}
         >
-          {feedback.type === 'error' ? <AlertCircle size={18} /> : <CheckCircle2 size={18} />}
+          {feedback.type === 'error' ? <AlertCircle size={17} /> : <CheckCircle2 size={17} />}
           <span>{feedback.text}</span>
         </div>
       )}
 
-      {!selectedCase ? (
-        <ClientCaseSelector
-          cases={cases}
-          selectedCaseId={null}
-          onSelectCase={(c) => {
-            setSelectedCaseId(c.id);
-            setUploadFile(null);
-            setUploadBaseName('');
-          }}
-          isPendingFn={(c) => (c.hearings || []).some((h) => !h.notes)}
-          title="Klien — Observasi Kasus"
-          emptyText="Belum ada perkara aktif yang ditugaskan untuk observasi kasus."
-          accentColor="#1e40af"
-          accentBg="#eff6ff"
-          large={true}
-          renderCaseBadge={(c) => (
-            <span style={{ fontSize: 13, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: '#f1f5f9', color: '#0f172a' }}>
-              {(c.documents || []).length} Dokumen · {(c.hearings || []).length} Agenda
-            </span>
-          )}
-          renderCaseMeta={(c) =>
-            `${c.caseCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'} · Advokat: ${c.advocateNames}`
-          }
-        />
+      {/* 1-Row Compact Operational Filter Toolbar (Konsisten dengan GroupedCaseAccordion) */}
+      <div className="ui-filter-bar">
+        <div className="ui-filter-search">
+          <Search
+            size={16}
+            color="var(--muted)"
+            style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari kode, judul, pemohon, atau advokat..."
+            aria-label="Cari perkara"
+          />
+        </div>
+
+        <select
+          aria-label="Filter status perkara"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="ui-filter-select"
+        >
+          <option value="ALL">Semua Status ({cases.length})</option>
+          {statusOptions.map((st) => (
+            <option key={st} value={st}>
+              {getStatusBadge(st).label}
+            </option>
+          ))}
+        </select>
+
+        <select
+          aria-label="Filter pemohon"
+          value={userFilter}
+          onChange={(e) => setUserFilter(e.target.value)}
+          className="ui-filter-select"
+        >
+          <option value="ALL">Semua Pemohon ({userOptions.length})</option>
+          {userOptions.map((u) => (
+            <option key={u.key} value={u.key}>
+              {u.name} ({u.count})
+            </option>
+          ))}
+        </select>
+
+        {totalPendingCases > 0 && (
+          <button
+            type="button"
+            onClick={() => setOnlyPending((prev) => !prev)}
+            aria-pressed={onlyPending}
+            className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+          >
+            <span className="portal-action-pill-dot" aria-hidden="true" />
+            Perlu Aksi Saja ({totalPendingCases})
+          </button>
+        )}
+
+        {groupedClients.length > 0 && (
+          <button
+            type="button"
+            onClick={toggleAllGroups}
+            className="ui-filter-toggle"
+          >
+            <ChevronDown
+              size={15}
+              style={{
+                transition: 'transform 160ms ease',
+                transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+              }}
+            />
+            {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
+          </button>
+        )}
+
+        {hasActiveFilters && (
+          <button
+            type="button"
+            onClick={resetFilters}
+            className="ui-filter-toggle"
+            title="Reset semua filter"
+          >
+            <RotateCcw size={14} /> Reset
+          </button>
+        )}
+      </div>
+
+      {/* Per-Client Collapsible Numbered Tables */}
+      {groupedClients.length === 0 ? (
+        <div className="ui-card" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--muted)' }}>
+          <Calendar size={30} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
+          <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>
+            Belum ada perkara yang sesuai
+          </div>
+          <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+            {onlyPending
+              ? 'Seluruh agenda sidang pada perkara yang ditugaskan sudah memiliki catatan observasi.'
+              : 'Belum ada perkara aktif yang ditugaskan untuk observasi kasus.'}
+          </p>
+        </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          <div>
-            <button
-              type="button"
-              onClick={() => setSelectedCaseId(null)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 16px',
-                borderRadius: 8,
-                border: '1.5px solid #cbd5e1',
-                background: '#fff',
-                color: '#0f172a',
-                fontSize: 15,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <ArrowLeft size={18} /> Kembali ke Daftar Klien
-            </button>
-          </div>
-
-          {/* Info Perkara */}
-          <div style={{ background: '#fff', border: '1.5px solid #cbd5e1', borderRadius: 12, padding: 22 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#475569' }}>
-                  {selectedCase.code} · Pemohon: {selectedCase.clientName}
-                </div>
-                <h2 style={{ margin: '4px 0 6px', fontSize: 22, fontWeight: 800, color: '#0f172a' }}>
-                  {selectedCase.title}
-                </h2>
-                <div style={{ fontSize: 14.5, color: '#334155' }}>
-                  Tim Advokat / Petugas: <strong>{selectedCase.advocateNames}</strong> · Kategori:{' '}
-                  <strong>{selectedCase.caseCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}</strong>
-                </div>
-              </div>
-              <span style={{ fontSize: 13.5, fontWeight: 800, padding: '5px 12px', borderRadius: 999, background: '#eff6ff', color: '#1e40af' }}>
-                {selectedCase.status}
-              </span>
-            </div>
-            {selectedCase.description && (
-              <div style={{ marginTop: 12, padding: 12, borderRadius: 8, background: '#f8fafc', fontSize: 14, color: '#334155', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
-                {selectedCase.description}
-              </div>
-            )}
-          </div>
-
-          {/* Kirim / Unggah Dokumen oleh Paralegal */}
-          {canUpload && (
-            <form
-              onSubmit={handleUploadDocument}
-              style={{
-                background: '#f0f9ff',
-                border: '1.5px solid #bae6fd',
-                borderRadius: 12,
-                padding: 20,
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 12,
-              }}
-            >
-              <div style={{ fontSize: 16.5, fontWeight: 800, color: '#0369a1', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <UploadCloud size={19} /> Kirim / Unggah Dokumen Kasus (Paralegal)
-              </div>
-              <p style={{ margin: 0, fontSize: 14, color: '#0c4a6e', lineHeight: 1.5 }}>
-                Unggah berkas hasil telaah, catatan lapangan, atau dokumen pendukung perkara (format PDF, maks. {MAX_DOCUMENT_SIZE_MB} MB). Dokumen akan langsung masuk ke berkas perkara dan ternotifikasi ke tim Advokat.
-              </p>
-
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, color: '#0f172a', minWidth: 240 }}>
-                  Sumber Dokumen
-                  <select
-                    value={docSource}
-                    onChange={(e) => setDocSource(e.target.value)}
-                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #7dd3fc', fontSize: 14.5, background: '#fff' }}
-                  >
-                    <option value="CONSULTANT_GENERATED">Dokumen Penanganan &amp; Asistensi</option>
-                    <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>
-                  </select>
-                </label>
-
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 700, color: '#0f172a', flex: '1 1 260px' }}>
-                  Pilih File PDF
-                  <input
-                    key={uploadInputKey}
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    onChange={handleFileChange}
-                    style={{ fontSize: 14, padding: '6px 0' }}
-                  />
-                </label>
-              </div>
-
-              {uploadFile && (
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
-                  <div style={{ flex: '1 1 280px' }}>
-                    <UploadFileNameInput
-                      baseName={uploadBaseName}
-                      ext={uploadExt}
-                      disabled={uploading}
-                      onChange={setUploadBaseName}
-                      label="Nama File sebelum dikirim"
-                    />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setPreviewOpen(true)}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '10px 14px',
-                      borderRadius: 8,
-                      border: '1.5px solid #93c5fd',
-                      background: '#fff',
-                      color: '#1d4ed8',
-                      fontSize: 14,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Eye size={16} /> Preview PDF
-                  </button>
-                </div>
-              )}
-
-              <div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {groupedClients.map((group, gIdx) => {
+            const isOpen = Boolean(expandedClients[group.key]);
+            return (
+              <div key={group.key} className="ui-card" style={{ overflow: 'hidden' }}>
                 <button
-                  type="submit"
-                  disabled={uploading || !uploadFile}
+                  type="button"
+                  onClick={() => toggleClient(group.key)}
                   style={{
-                    display: 'inline-flex',
+                    width: '100%',
+                    display: 'flex',
                     alignItems: 'center',
-                    gap: 8,
-                    padding: '11px 18px',
-                    borderRadius: 8,
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '13px 16px',
+                    background: isOpen ? '#FBF8F3' : '#FFFFFF',
                     border: 'none',
-                    background: !uploadFile ? '#94a3b8' : '#0369a1',
-                    color: '#fff',
-                    fontSize: 15,
-                    fontWeight: 700,
-                    cursor: uploading || !uploadFile ? 'not-allowed' : 'pointer',
+                    borderBottom: isOpen ? '1px solid var(--card-border)' : 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left',
                   }}
                 >
-                  <UploadCloud size={17} /> {uploading ? 'Mengirim...' : 'Kirim Dokumen ke Perkara'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Seluruh Dokumen Kasus */}
-          <div style={{ background: '#fff', border: '1.5px solid #e2e8f0', borderRadius: 12, padding: 22 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-              <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 8 }}>
-                <FileText size={19} color="#1e40af" /> Seluruh Dokumen Kasus ({(selectedCase.documents || []).length})
-              </h3>
-              <span style={{ fontSize: 13.5, color: '#64748b' }}>
-                Seluruh dokumen klien, Legal Opinion, SPRIN, dan dokumen penanganan tampil di sini.
-              </span>
-            </div>
-            <DocumentList
-              docs={selectedCase.documents || []}
-              canArchive={false}
-              hideInternalCategories={false}
-            />
-          </div>
-
-          {/* Catatan Observasi Agenda / Sidang */}
-          <div style={{ background: '#fff', border: '1.5px solid #e2e8f0', borderRadius: 12, padding: 22 }}>
-            <h3 style={{ margin: '0 0 12px', fontSize: 18, fontWeight: 800, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 8 }}>
-              <Calendar size={19} color="#15803d" /> Catatan Observasi &amp; Agenda Kasus ({(selectedCase.hearings || []).length})
-            </h3>
-            {(selectedCase.hearings || []).length === 0 ? (
-              <div style={{ padding: 20, borderRadius: 8, background: '#f8fafc', color: '#64748b', fontSize: 14.5 }}>
-                Belum ada agenda pendampingan/sidang yang dijadwalkan oleh Advokat pada perkara ini.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {selectedCase.hearings.map((h) => (
-                  <div key={h.id} style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: 14, background: '#f8fafc' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10 }}>
-                      <div>
-                        <div style={{ fontSize: 15.5, fontWeight: 800, color: '#0f172a' }}>{h.title}</div>
-                        <div style={{ fontSize: 13.5, color: '#475569', marginTop: 2 }}>
-                          {new Date(h.date).toLocaleDateString('id-ID', { dateStyle: 'long' })}
-                          {h.location ? ` · Lokasi: ${h.location}` : ''}
-                          {h.stage ? ` · Tahap: ${h.stage}` : ''}
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => openNoteModal(h)}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                    <span
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 7,
+                        border: '1px solid var(--card-border)',
+                        background: '#FFFFFF',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--ink-secondary)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    </span>
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 9,
+                        background: 'var(--forest-deep)',
+                        color: 'var(--gold-cream)',
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {getInitials(group.name)}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div
                         style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 6,
-                          background: h.notes ? '#f0fdf4' : 'var(--olive, #3b4a2e)',
-                          color: h.notes ? '#166534' : '#fff',
-                          border: h.notes ? '1px solid #86efac' : 'none',
-                          padding: '8px 14px',
-                          borderRadius: 7,
-                          fontSize: 13.5,
+                          fontSize: 14.5,
                           fontWeight: 700,
-                          cursor: 'pointer',
+                          color: 'var(--ink)',
+                          whiteSpace: 'nowrap',
+                          overflow: 'hidden',
+                          textOverflow: 'ellipsis',
                         }}
                       >
-                        <FileEdit size={15} /> {h.notes ? 'Perbarui Observasi' : 'Tulis Observasi'}
+                        <span style={{ color: 'var(--muted)', fontWeight: 600, marginRight: 6 }}>
+                          #{gIdx + 1}
+                        </span>
+                        {group.name}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    {group.pendingCount > 0 && (
+                      <span className="portal-action-pill">
+                        <span className="portal-action-pill-dot" aria-hidden="true" />
+                        {group.pendingCount} Perlu Aksi
+                      </span>
+                    )}
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: 7,
+                        background: 'var(--forest-deep)',
+                        color: 'var(--cream-text)',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {group.items.length} Perkara
+                    </span>
+                  </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      key={`obs-group-${group.key}`}
+                      initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <div className="ui-table-wrap">
+                        <table className="ui-table">
+                          <thead>
+                            <tr>
+                              <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                              <th style={{ minWidth: 280 }}>Kode &amp; Perkara</th>
+                              <th style={{ minWidth: 200 }}>Tim Advokat &amp; Kategori</th>
+                              <th style={{ minWidth: 170 }}>Dokumen &amp; Agenda</th>
+                              <th style={{ textAlign: 'center', width: 132 }}>Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {group.items.map((c, idx) => {
+                              const needsAction = isCasePending(c);
+                              const badge = getStatusBadge(c.status);
+                              const unnotedCount = (c.hearings || []).filter((h) => !h.notes).length;
+
+                              return (
+                                <tr key={c.id}>
+                                  <td className="ui-table-num">{idx + 1}</td>
+
+                                  <td style={{ maxWidth: 420 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
+                                      <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                                        {c.code}
+                                      </span>
+                                      <span
+                                        style={{
+                                          fontSize: 11.5,
+                                          fontWeight: 600,
+                                          padding: '2px 8px',
+                                          borderRadius: 6,
+                                          background: badge.bg,
+                                          color: badge.color,
+                                          border: `1px solid ${badge.border}`,
+                                        }}
+                                      >
+                                        {badge.label}
+                                      </span>
+                                    </div>
+                                    <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                                      {c.title}
+                                    </div>
+                                  </td>
+
+                                  <td>
+                                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
+                                      <span
+                                        style={{
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          gap: 6,
+                                          fontSize: 12,
+                                          fontWeight: 600,
+                                          padding: '4px 10px',
+                                          borderRadius: 6,
+                                          background: '#ECFDF3',
+                                          color: '#166534',
+                                          border: '1px solid #A7D7B8',
+                                          lineHeight: 1.35,
+                                        }}
+                                      >
+                                        <span
+                                          style={{
+                                            width: 6,
+                                            height: 6,
+                                            borderRadius: '50%',
+                                            background: '#15803D',
+                                            flexShrink: 0,
+                                          }}
+                                        />
+                                        {c.advocateNames || 'Tim Advokat'}
+                                      </span>
+                                      <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                                        {c.caseCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                                      </span>
+                                    </div>
+                                  </td>
+
+                                  <td>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5 }}>
+                                      <span style={{ fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                                        {(c.documents || []).length} Dokumen · {(c.hearings || []).length} Agenda
+                                      </span>
+                                      {unnotedCount > 0 ? (
+                                        <span style={{ fontSize: 11.5, fontWeight: 600, color: '#991B1B' }}>
+                                          {unnotedCount} agenda belum dicatat
+                                        </span>
+                                      ) : (
+                                        <span style={{ fontSize: 11.5, fontWeight: 600, color: '#166534' }}>
+                                          Observasi lengkap
+                                        </span>
+                                      )}
+                                    </div>
+                                  </td>
+
+                                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                    <div className="ui-table-aksi-stack">
+                                      {needsAction && (
+                                        <span className="portal-action-pill">
+                                          <span className="portal-action-pill-dot" aria-hidden="true" />
+                                          Perlu Aksi
+                                        </span>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => openCaseDrawer(c)}
+                                        className="ui-table-detail-btn"
+                                      >
+                                        <FileEdit size={14} strokeWidth={1.85} /> Kelola
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Slide-Over Detail Drawer (createPortal onto document.body) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedCase && (
+              <motion.div
+                key="obs-drawer-backdrop"
+                className="ui-case-drawer-backdrop"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) {
+                    setSelectedCaseId(null);
+                    setActiveHearingId(null);
+                  }
+                }}
+              >
+                <motion.aside
+                  key={`obs-drawer-${selectedCase.id}`}
+                  className="ui-case-drawer"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`Observasi Perkara ${selectedCase.code}`}
+                  initial={prefersReducedMotion ? false : { x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={prefersReducedMotion ? undefined : { x: '100%' }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* Drawer Header */}
+                  <div className="ui-case-drawer-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14 }}>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
+                          <span
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                              padding: '3px 9px',
+                              borderRadius: 6,
+                              background: 'rgba(216,194,138,0.18)',
+                              color: 'var(--gold-cream)',
+                              border: '1px solid rgba(216,194,138,0.4)',
+                            }}
+                          >
+                            {selectedCase.code}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: 600,
+                              padding: '3px 9px',
+                              borderRadius: 6,
+                              background: 'rgba(255,255,255,0.14)',
+                              color: 'var(--cream-text)',
+                            }}
+                          >
+                            {getStatusBadge(selectedCase.status).label}
+                          </span>
+                        </div>
+                        <h2
+                          style={{
+                            margin: 0,
+                            fontSize: 17.5,
+                            fontWeight: 700,
+                            color: 'var(--cream-text)',
+                            lineHeight: 1.35,
+                          }}
+                        >
+                          {selectedCase.title}
+                        </h2>
+                        <div
+                          style={{
+                            marginTop: 6,
+                            fontSize: 12.5,
+                            color: 'rgba(242,238,227,0.84)',
+                            display: 'flex',
+                            flexWrap: 'wrap',
+                            gap: 8,
+                          }}
+                        >
+                          <span>Pemohon: <strong>{selectedCase.clientName}</strong></span>
+                          <span>·</span>
+                          <span>Advokat: <strong>{selectedCase.advocateNames}</strong></span>
+                          <span>·</span>
+                          <span>{selectedCase.caseCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}</span>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedCaseId(null);
+                          setActiveHearingId(null);
+                        }}
+                        className="ui-case-drawer-close"
+                        aria-label="Tutup detail observasi"
+                      >
+                        <X size={18} />
                       </button>
                     </div>
-                    {h.notes && (
-                      <div style={{ marginTop: 10, background: '#fff', borderLeft: '3px solid #1e40af', padding: '10px 12px', borderRadius: 4, fontSize: 14, color: '#1e293b', whiteSpace: 'pre-line' }}>
-                        {h.notes}
+                  </div>
+
+                  {/* Drawer Body */}
+                  <div className="ui-case-drawer-body">
+                    {/* Feedback inside drawer */}
+                    {feedback.text && (
+                      <div
+                        style={{
+                          padding: '10px 14px',
+                          borderRadius: 8,
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          backgroundColor: feedback.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+                          color: feedback.type === 'error' ? '#991B1B' : '#166534',
+                          border: `1px solid ${feedback.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+                          fontSize: 13,
+                          fontWeight: 600,
+                        }}
+                      >
+                        {feedback.type === 'error' ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
+                        <span>{feedback.text}</span>
+                      </div>
+                    )}
+
+                    {/* 2 Sliding Tabs */}
+                    <div className="cust-tabs-bar" role="tablist">
+                      {[
+                        {
+                          id: 'observasi',
+                          label: `Agenda & Observasi (${(selectedCase.hearings || []).length})`,
+                          icon: Calendar,
+                        },
+                        {
+                          id: 'dokumen',
+                          label: `Dokumen & Unggah (${(selectedCase.documents || []).length})`,
+                          icon: FileText,
+                        },
+                      ].map((tab) => {
+                        const Icon = tab.icon;
+                        const active = drawerTab === tab.id;
+                        return (
+                          <button
+                            key={tab.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={active}
+                            onClick={() => setDrawerTab(tab.id)}
+                            className={`cust-tab-btn${active ? ' is-active' : ''}`}
+                          >
+                            {active && (
+                              <motion.span
+                                layoutId="paralegalObsTab"
+                                className="cust-tab-pill-bg"
+                                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                              />
+                            )}
+                            <Icon size={15} />
+                            <span>{tab.label}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* TAB 1: AGENDA & CATATAN OBSERVASI */}
+                    {drawerTab === 'observasi' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        {selectedCase.description && (
+                          <div className="ui-card" style={{ padding: '12px 15px' }}>
+                            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--muted)', marginBottom: 4 }}>
+                              Ringkasan Kronologi Perkara
+                            </div>
+                            <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-secondary)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                              {selectedCase.description}
+                            </p>
+                          </div>
+                        )}
+
+                        {(selectedCase.hearings || []).length === 0 ? (
+                          <div className="ui-card" style={{ padding: '28px 18px', textAlign: 'center', color: 'var(--muted)' }}>
+                            <Calendar size={26} style={{ margin: '0 auto 8px', opacity: 0.45 }} />
+                            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                              Belum ada agenda pendampingan/sidang
+                            </div>
+                            <p style={{ margin: '4px 0 0', fontSize: 12.5 }}>
+                              Advokat belum menjadwalkan agenda persidangan atau pendampingan pada perkara ini.
+                            </p>
+                          </div>
+                        ) : (
+                          selectedCase.hearings.map((h) => {
+                            const isEditing = activeHearingId === h.id;
+                            const hasNotes = Boolean(h.notes);
+
+                            return (
+                              <div
+                                key={h.id}
+                                className="ui-card"
+                                style={{
+                                  padding: '14px 16px',
+                                  borderColor: isEditing ? 'var(--forest-deep)' : undefined,
+                                }}
+                              >
+                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
+                                  <div style={{ minWidth: 0, flex: 1 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', marginBottom: 4 }}>
+                                      <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)' }}>
+                                        {h.title}
+                                      </span>
+                                      {hasNotes ? (
+                                        <span
+                                          style={{
+                                            fontSize: 11,
+                                            fontWeight: 600,
+                                            padding: '2px 8px',
+                                            borderRadius: 6,
+                                            background: '#ECFDF3',
+                                            color: '#166534',
+                                            border: '1px solid #A7D7B8',
+                                          }}
+                                        >
+                                          Sudah Dicatat
+                                        </span>
+                                      ) : (
+                                        <span className="portal-action-pill" style={{ padding: '2px 8px', fontSize: 11 }}>
+                                          <span className="portal-action-pill-dot" aria-hidden="true" />
+                                          Belum Dicatat
+                                        </span>
+                                      )}
+                                    </div>
+
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12.5, color: 'var(--muted)' }}>
+                                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                        <Calendar size={13} />
+                                        {new Date(h.date).toLocaleDateString('id-ID', { dateStyle: 'long' })}
+                                      </span>
+                                      {h.location && (
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                          <MapPin size={13} /> {h.location}
+                                        </span>
+                                      )}
+                                      {h.stage && (
+                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                                          <Layers size={13} /> {h.stage}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </div>
+
+                                  {!isEditing && (
+                                    <button
+                                      type="button"
+                                      onClick={() => openInlineEditor(h)}
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 6,
+                                        padding: '7px 12px',
+                                        borderRadius: 7,
+                                        fontSize: 12.5,
+                                        fontWeight: 600,
+                                        cursor: 'pointer',
+                                        background: hasNotes ? '#ECFDF3' : 'var(--forest-deep)',
+                                        color: hasNotes ? '#166534' : 'var(--cream-text)',
+                                        border: hasNotes ? '1px solid #A7D7B8' : '1px solid var(--forest-deep)',
+                                        whiteSpace: 'nowrap',
+                                      }}
+                                    >
+                                      <FileEdit size={14} /> {hasNotes ? 'Perbarui Observasi' : 'Tulis Observasi'}
+                                    </button>
+                                  )}
+                                </div>
+
+                                {!isEditing && h.notes && (
+                                  <div
+                                    style={{
+                                      marginTop: 12,
+                                      background: '#FBF8F3',
+                                      borderLeft: '3px solid var(--forest-deep)',
+                                      padding: '10px 13px',
+                                      borderRadius: '0 8px 8px 0',
+                                      fontSize: 13.5,
+                                      color: 'var(--ink-secondary)',
+                                      lineHeight: 1.6,
+                                      whiteSpace: 'pre-line',
+                                    }}
+                                  >
+                                    {h.notes}
+                                  </div>
+                                )}
+
+                                {isEditing && (
+                                  <div
+                                    style={{
+                                      marginTop: 14,
+                                      paddingTop: 14,
+                                      borderTop: '1px dashed var(--card-border)',
+                                      display: 'flex',
+                                      flexDirection: 'column',
+                                      gap: 10,
+                                    }}
+                                  >
+                                    <label style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)' }}>
+                                      Catatan Observasi, Fakta Penanganan, dan Pembelajaran Yuridis
+                                    </label>
+                                    <textarea
+                                      rows={5}
+                                      value={notesInput}
+                                      onChange={(e) =>
+                                        setNotesInput(
+                                          filterSafeTextInput(e.target.value, (m) => notify(m, 'error'))
+                                        )
+                                      }
+                                      placeholder="Tuliskan hasil pengamatan proses perkara, pokok keterangan, atau catatan pendampingan."
+                                      style={{
+                                        width: '100%',
+                                        padding: '10px 12px',
+                                        borderRadius: 8,
+                                        border: '1.5px solid var(--card-border)',
+                                        fontSize: 13.5,
+                                        lineHeight: 1.55,
+                                        background: '#FFFFFF',
+                                        color: 'var(--ink)',
+                                        resize: 'vertical',
+                                      }}
+                                    />
+                                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                                      <span
+                                        style={{
+                                          fontSize: 11.5,
+                                          fontWeight: 600,
+                                          color: notesInput.trim().length < 15 ? '#991B1B' : '#166534',
+                                        }}
+                                      >
+                                        Minimal 15 karakter ({notesInput.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
+                                      </span>
+                                      <div style={{ display: 'flex', gap: 8 }}>
+                                        <button
+                                          type="button"
+                                          onClick={() => {
+                                            setActiveHearingId(null);
+                                            setNotesInput('');
+                                          }}
+                                          style={{
+                                            padding: '7px 13px',
+                                            borderRadius: 7,
+                                            border: '1px solid var(--card-border)',
+                                            background: '#FFFFFF',
+                                            color: 'var(--ink-secondary)',
+                                            fontSize: 12.5,
+                                            fontWeight: 600,
+                                            cursor: 'pointer',
+                                          }}
+                                        >
+                                          Batal
+                                        </button>
+                                        <button
+                                          type="button"
+                                          onClick={() => handleSaveNotes(h)}
+                                          disabled={savingNotes}
+                                          style={{
+                                            display: 'inline-flex',
+                                            alignItems: 'center',
+                                            gap: 6,
+                                            padding: '7px 14px',
+                                            borderRadius: 7,
+                                            border: '1px solid var(--forest-deep)',
+                                            background: 'var(--forest-deep)',
+                                            color: 'var(--cream-text)',
+                                            fontSize: 12.5,
+                                            fontWeight: 600,
+                                            opacity: savingNotes ? 0.65 : 1,
+                                            cursor: savingNotes ? 'not-allowed' : 'pointer',
+                                          }}
+                                        >
+                                          <Save size={14} />
+                                          {savingNotes ? 'Menyimpan...' : 'Simpan Catatan'}
+                                        </button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })
+                        )}
+                      </div>
+                    )}
+
+                    {/* TAB 2: DOKUMEN & UNGGAH ASISTENSI */}
+                    {drawerTab === 'dokumen' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                        {canUpload && (
+                          <form
+                            onSubmit={handleUploadDocument}
+                            className="ui-card"
+                            style={{
+                              padding: '16px 18px',
+                              background: '#FBF8F3',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 12,
+                            }}
+                          >
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, fontWeight: 700, color: 'var(--forest-deep)' }}>
+                              <UploadCloud size={18} /> Kirim / Unggah Dokumen Kasus (Paralegal)
+                            </div>
+                            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.55 }}>
+                              Unggah berkas hasil telaah, catatan lapangan, atau dokumen pendukung perkara (PDF, maks. {MAX_DOCUMENT_SIZE_MB} MB). Dokumen langsung masuk ke berkas perkara dan ternotifikasi ke tim Advokat.
+                            </p>
+
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
+                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                                Sumber Dokumen
+                                <select
+                                  value={docSource}
+                                  onChange={(e) => setDocSource(e.target.value)}
+                                  style={{
+                                    padding: '9px 11px',
+                                    borderRadius: 8,
+                                    border: '1.5px solid var(--card-border)',
+                                    fontSize: 13,
+                                    background: '#FFFFFF',
+                                    color: 'var(--ink)',
+                                  }}
+                                >
+                                  <option value="CONSULTANT_GENERATED">Dokumen Penanganan &amp; Asistensi</option>
+                                  <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>
+                                </select>
+                              </label>
+
+                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                                Pilih File PDF
+                                <input
+                                  key={uploadInputKey}
+                                  type="file"
+                                  accept="application/pdf,.pdf"
+                                  onChange={handleFileChange}
+                                  style={{
+                                    fontSize: 12.5,
+                                    padding: '7px 10px',
+                                    borderRadius: 8,
+                                    border: '1.5px dashed var(--card-border)',
+                                    background: '#FFFFFF',
+                                  }}
+                                />
+                              </label>
+                            </div>
+
+                            {uploadFile && (
+                              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                                <div style={{ flex: '1 1 240px' }}>
+                                  <UploadFileNameInput
+                                    baseName={uploadBaseName}
+                                    ext={uploadExt}
+                                    disabled={uploading}
+                                    onChange={setUploadBaseName}
+                                    label="Nama File sebelum dikirim"
+                                  />
+                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => setPreviewOpen(true)}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    padding: '9px 13px',
+                                    borderRadius: 8,
+                                    border: '1.5px solid var(--forest-deep)',
+                                    background: '#FFFFFF',
+                                    color: 'var(--forest-deep)',
+                                    fontSize: 12.5,
+                                    fontWeight: 600,
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  <Eye size={15} /> Preview PDF
+                                </button>
+                              </div>
+                            )}
+
+                            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                              <button
+                                type="submit"
+                                disabled={uploading || !uploadFile}
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 7,
+                                  padding: '9px 16px',
+                                  borderRadius: 8,
+                                  fontSize: 13,
+                                  fontWeight: 600,
+                                  background: uploading || !uploadFile ? '#E8E2D7' : 'var(--forest-deep)',
+                                  color: uploading || !uploadFile ? '#64746E' : 'var(--cream-text)',
+                                  border: `1px solid ${uploading || !uploadFile ? '#C8BBAE' : 'var(--forest-deep)'}`,
+                                  cursor: uploading || !uploadFile ? 'not-allowed' : 'pointer',
+                                }}
+                              >
+                                <UploadCloud size={15} />
+                                {uploading ? 'Mengirim...' : 'Kirim Dokumen ke Perkara'}
+                              </button>
+                            </div>
+                          </form>
+                        )}
+
+                        <div className="ui-card" style={{ padding: '16px 18px' }}>
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
+                            <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                              <FileText size={16} color="var(--forest-deep)" />
+                              Seluruh Dokumen Kasus ({(selectedCase.documents || []).length})
+                            </h3>
+                            <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                              Dokumen klien, LO, SPRIN &amp; penanganan
+                            </span>
+                          </div>
+                          <DocumentList
+                            docs={selectedCase.documents || []}
+                            canArchive={false}
+                            hideInternalCategories={false}
+                          />
+                        </div>
                       </div>
                     )}
                   </div>
-                ))}
-              </div>
+                </motion.aside>
+              </motion.div>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Modal Tulis Observasi */}
-      {activeHearing && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: 20,
-            zIndex: 1000,
-          }}
-        >
-          <div
-            style={{
-              background: '#fff',
-              borderRadius: 12,
-              padding: 24,
-              maxWidth: 620,
-              width: '100%',
-              boxShadow: '0 20px 25px -5px rgba(0,0,0,0.2)',
-            }}
-          >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <div>
-                <span style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--olive, #3b4a2e)' }}>
-                  {selectedCase?.code} · {activeHearing.title}
-                </span>
-                <h3 style={{ margin: '2px 0 0', fontSize: 19, fontWeight: 800 }}>
-                  Lembar Observasi Kasus Paralegal
-                </h3>
-              </div>
-              <button
-                onClick={() => setActiveHearing(null)}
-                style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#657068' }}
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: 'block', fontSize: 14, fontWeight: 700, marginBottom: 6, color: '#374151' }}>
-                Catatan Observasi, Fakta Penanganan, dan Pembelajaran Yuridis
-              </label>
-              <textarea
-                rows={7}
-                value={notesInput}
-                onChange={(e) => setNotesInput(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
-                placeholder="Tuliskan hasil pengamatan proses perkara, pokok keterangan, atau catatan pendampingan."
-                style={{
-                  width: '100%',
-                  padding: 12,
-                  borderRadius: 8,
-                  border: '1.5px solid #cbd5e1',
-                  fontSize: 14.5,
-                  lineHeight: 1.5,
-                }}
-              />
-              <span style={{ fontSize: 12, color: notesInput.trim().length < 15 ? '#dc2626' : '#16a34a', display: 'block', marginTop: 4 }}>
-                Minimal 15 karakter ({notesInput.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
-              </span>
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button
-                type="button"
-                onClick={() => setActiveHearing(null)}
-                style={{ padding: '9px 15px', borderRadius: 6, border: '1px solid #d1d5db', background: '#fff', fontSize: 14, cursor: 'pointer' }}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveNotes}
-                disabled={savingNotes}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  padding: '9px 16px',
-                  borderRadius: 6,
-                  border: 'none',
-                  background: 'var(--olive, #3b4a2e)',
-                  color: '#fff',
-                  fontSize: 14,
-                  fontWeight: 700,
-                  cursor: savingNotes ? 'not-allowed' : 'pointer',
-                }}
-              >
-                <Save size={15} />
-                {savingNotes ? 'Menyimpan...' : 'Simpan Catatan'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </AnimatePresence>,
+          document.body
+        )}
 
       <FilePreviewModal
         open={previewOpen && Boolean(draftPreviewUrl)}

@@ -344,7 +344,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                 <th style={{ minWidth: 280 }}>Kode &amp; Perkara</th>
                                 <th style={{ minWidth: 210 }}>Jadwal &amp; Lokasi</th>
                                 <th style={{ minWidth: 180 }}>Status</th>
-                                <th style={{ textAlign: 'center', width: 120 }}>Aksi</th>
+                                <th style={{ textAlign: 'center', width: 132 }}>Aksi</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -363,12 +363,6 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                         <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
                                           {s.caseCode}
                                         </span>
-                                        {rowNeedsAction && (
-                                          <span className="portal-action-pill" style={{ padding: '2px 8px', fontSize: 11 }}>
-                                            <span className="portal-action-pill-dot" aria-hidden="true" />
-                                            Perlu Aksi
-                                          </span>
-                                        )}
                                       </div>
                                       <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
                                         {s.caseTitle}
@@ -409,13 +403,21 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                     </td>
 
                                     <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                                      <button
-                                        type="button"
-                                        onClick={() => setSelectedScheduleId(s.id)}
-                                        className="ui-table-detail-btn"
-                                      >
-                                        <Eye size={14} strokeWidth={1.85} /> Detail
-                                      </button>
+                                      <div className="ui-table-aksi-stack">
+                                        {rowNeedsAction && (
+                                          <span className="portal-action-pill">
+                                            <span className="portal-action-pill-dot" aria-hidden="true" />
+                                            Perlu Aksi
+                                          </span>
+                                        )}
+                                        <button
+                                          type="button"
+                                          onClick={() => setSelectedScheduleId(s.id)}
+                                          className="ui-table-detail-btn"
+                                        >
+                                          <Eye size={14} strokeWidth={1.85} /> Detail
+                                        </button>
+                                      </div>
                                     </td>
                                   </tr>
                                 );

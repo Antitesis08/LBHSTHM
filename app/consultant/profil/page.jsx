@@ -11,7 +11,9 @@ export default async function ConsultantProfilePage() {
 
   const profile = await prisma.consultantProfile.findUnique({
     where: { userId: user.id },
-    include: { user: { select: { id: true, name: true, email: true, provider: true, hasManualPassword: true } } },
+    include: {
+      user: { select: { id: true, name: true, email: true, provider: true, hasManualPassword: true } },
+    },
   });
 
   if (!profile) {
@@ -19,9 +21,21 @@ export default async function ConsultantProfilePage() {
   }
 
   return (
-    <div>
-      <ConsultantProfileForm profile={profile} />
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '0 24px 24px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Profil &amp; Keamanan Akun Petugas</h1>
+          <p className="cust-page-sub">
+            Kelola foto, riwayat pendidikan, spesialisasi layanan, serta pengaturan keamanan akun Anda.
+          </p>
+        </div>
+      </div>
+
+      <div
+        className="cust-profile-grid"
+        style={{ gridTemplateColumns: 'minmax(0, 1.45fr) minmax(290px, 1fr)' }}
+      >
+        <ConsultantProfileForm profile={profile} embedded />
         <AccountSecurityForm user={profile.user} />
       </div>
     </div>

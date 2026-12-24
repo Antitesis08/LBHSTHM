@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Calendar, Play, Eye, AlertCircle } from 'lucide-react';
+import { Calendar, Play, Eye, AlertCircle, Clock } from 'lucide-react';
 
 const SERVICE_LABELS = {
   KONSULTASI_HUKUM: 'Konsultasi Hukum',
@@ -16,18 +16,18 @@ const SERVICE_LABELS = {
 
 function statusBadge(status) {
   const map = {
-    DIAJUKAN: { label: 'Diajukan', bg: '#fef3c7', color: '#92400e' },
-    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#dbeafe', color: '#1e40af' },
-    DITUGASKAN: { label: 'Ditugaskan', bg: '#dcfce7', color: '#166534' },
-    PROSES: { label: 'Proses', bg: '#dbeafe', color: '#1e40af' },
-    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: '#fef3c7', color: '#92400e' },
-    SELESAI: { label: 'Selesai', bg: '#dcfce7', color: '#166534' },
-    DITOLAK: { label: 'Ditolak', bg: '#fee2e2', color: '#991b1b' },
+    DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
+    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
+    DITUGASKAN: { label: 'Ditugaskan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
+    PROSES: { label: 'Sedang Diproses', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
+    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
+    SELESAI: { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
+    DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
   };
-  return map[status] || { label: status, bg: '#f3f4f6', color: '#374151' };
+  return map[status] || { label: status, bg: '#F3F4F6', color: '#374151', border: '#D1D5DB' };
 }
 
-export default function JadwalClient({ initialSchedules, initialIsAvailable }) {
+export default function JadwalClient({ initialSchedules = [], initialIsAvailable }) {
   const router = useRouter();
   const [schedules, setSchedules] = useState(initialSchedules);
   const [isAvailable, setIsAvailable] = useState(initialIsAvailable);
@@ -37,8 +37,7 @@ export default function JadwalClient({ initialSchedules, initialIsAvailable }) {
 
   const handleToggleAvailability = async () => {
     if (loadingToggle) return;
-    
-    // Optimistic UI update
+
     const previousState = isAvailable;
     const newState = !previousState;
     setIsAvailable(newState);
@@ -55,8 +54,7 @@ export default function JadwalClient({ initialSchedules, initialIsAvailable }) {
       if (!res.ok) {
         throw new Error('Gagal memperbarui status');
       }
-    } catch (err) {
-      // Rollback
+    } catch {
       setIsAvailable(previousState);
       setError('Gagal memperbarui status ketersediaan.');
     } finally {
@@ -77,13 +75,14 @@ export default function JadwalClient({ initialSchedules, initialIsAvailable }) {
         throw new Error('Gagal memulai proses');
       }
 
-      // Update schedule status locally
-      setSchedules(prev => prev.map(s => {
-        if (s.id === scheduleId) {
-          return { ...s, case: { ...s.case, status: 'PROSES' } };
-        }
-        return s;
-      }));
+      setSchedules((prev) =>
+        prev.map((s) => {
+          if (s.id === scheduleId) {
+            return { ...s, case: { ...s.case, status: 'PROSES' } };
+          }
+          return s;
+        })
+      );
 
       router.refresh();
     } catch (err) {
@@ -94,145 +93,243 @@ export default function JadwalClient({ initialSchedules, initialIsAvailable }) {
   };
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28, flexWrap: 'wrap', gap: 16 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Clean Page Header + Compact Availability Switch */}
+      <div className="cust-header-row">
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Jadwal & Ketersediaan</h1>
-          <p style={{ color: '#657068', fontSize: 14 }}>Kelola status ketersediaan dan jadwal konsultasi Anda.</p>
+          <h1 className="cust-page-title">Jadwal &amp; Ketersediaan</h1>
+          <p className="cust-page-sub">
+            Kelola status ketersediaan penerimaan perkara dan pantau jadwal konsultasi Anda.
+          </p>
         </div>
 
-        {/* Availability Toggle UI */}
-        <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '16px 20px', display: 'flex', alignItems: 'center', gap: 16, boxShadow: '0 1px 2px rgba(0,0,0,0.05)' }}>
+        <div
+          className="ui-card"
+          style={{
+            padding: '10px 16px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 14,
+          }}
+        >
           <div>
-            <div style={{ fontSize: 13, fontWeight: 600, color: '#4b5563', marginBottom: 4 }}>Status Ketersediaan</div>
-            <div style={{ fontSize: 14, fontWeight: 700, color: isAvailable ? '#16a34a' : '#dc2626' }}>
-              {isAvailable ? 'Tersedia (Menerima Kasus Baru)' : 'Tidak Tersedia'}
+            <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+              Status Ketersediaan
+            </div>
+            <div
+              style={{
+                fontSize: 13.5,
+                fontWeight: 700,
+                color: isAvailable ? '#166534' : '#991B1B',
+                marginTop: 1,
+              }}
+            >
+              {isAvailable ? 'Tersedia (Menerima Kasus)' : 'Tidak Tersedia'}
             </div>
           </div>
-          
-          <button 
+
+          <button
             type="button"
+            role="switch"
+            aria-checked={isAvailable}
+            aria-label="Ubah status ketersediaan"
             onClick={handleToggleAvailability}
             disabled={loadingToggle}
             style={{
               position: 'relative',
-              width: 52,
-              height: 28,
+              width: 48,
+              height: 26,
               borderRadius: 999,
-              background: isAvailable ? '#16a34a' : '#dc2626',
+              background: isAvailable ? '#15803D' : '#991B1B',
               border: 'none',
               cursor: loadingToggle ? 'wait' : 'pointer',
-              transition: 'background 0.3s',
-              opacity: loadingToggle ? 0.7 : 1
+              transition: 'background 0.25s ease',
+              opacity: loadingToggle ? 0.7 : 1,
+              flexShrink: 0,
             }}
           >
-            <div style={{
-              position: 'absolute',
-              top: 2,
-              left: isAvailable ? 26 : 2,
-              width: 24,
-              height: 24,
-              background: '#fff',
-              borderRadius: '50%',
-              transition: 'left 0.3s',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.2)'
-            }} />
+            <span
+              style={{
+                position: 'absolute',
+                top: 3,
+                left: isAvailable ? 25 : 3,
+                width: 20,
+                height: 20,
+                background: '#FFFFFF',
+                borderRadius: '50%',
+                transition: 'left 0.25s ease',
+                boxShadow: '0 1px 3px rgba(0,0,0,0.22)',
+              }}
+            />
           </button>
         </div>
       </div>
 
       {error && (
-        <div style={{ background: '#fee2e2', color: '#991b1b', padding: '12px 16px', borderRadius: 8, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 8, fontSize: 14 }}>
-          <AlertCircle size={16} />
+        <div
+          style={{
+            background: '#FEF2F2',
+            color: '#991B1B',
+            border: '1px solid #FCA5A5',
+            padding: '12px 16px',
+            borderRadius: 10,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 8,
+            fontSize: 13.5,
+            fontWeight: 600,
+          }}
+        >
+          <AlertCircle size={17} />
           {error}
         </div>
       )}
 
-      {/* Schedules Table */}
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px', borderBottom: '1px solid #f0f0f0', display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Calendar size={18} color="#4b5563" />
-          <h2 style={{ fontSize: 16, fontWeight: 600 }}>Daftar Jadwal Konsultasi</h2>
+      {/* Numbered Schedules Table */}
+      <section className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            padding: '14px 20px',
+            background: '#FBF8F3',
+            borderBottom: '1px solid var(--card-border)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: 10,
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Calendar size={17} color="var(--forest-deep)" />
+            <h2 style={{ fontSize: 15.5, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+              Daftar Jadwal Konsultasi ({schedules.length})
+            </h2>
+          </div>
         </div>
-        
+
         {schedules.length === 0 ? (
-          <div style={{ padding: 40, textAlign: 'center', color: '#6b7280' }}>
-            <p>Belum ada jadwal konsultasi saat ini.</p>
+          <div style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+            <Calendar size={28} style={{ margin: '0 auto 8px', opacity: 0.45 }} />
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>
+              Belum ada jadwal konsultasi saat ini.
+            </div>
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', minWidth: 800 }}>
-              <thead style={{ background: '#f9fafb' }}>
+          <div className="ui-table-wrap">
+            <table className="ui-table">
+              <thead>
                 <tr>
-                  <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Tanggal & Waktu</th>
-                  <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Nama Klien</th>
-                  <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Kode Kasus</th>
-                  <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Jenis Layanan</th>
-                  <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Mode</th>
-                  <th style={{ textAlign: 'left', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Status</th>
-                  <th style={{ textAlign: 'right', padding: '12px 16px', fontSize: 13, fontWeight: 600, color: '#657068' }}>Aksi</th>
+                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th style={{ minWidth: 165 }}>Tanggal &amp; Waktu</th>
+                  <th style={{ minWidth: 180 }}>Pemohon &amp; Kode</th>
+                  <th style={{ minWidth: 170 }}>Layanan &amp; Mode</th>
+                  <th style={{ minWidth: 145 }}>Status</th>
+                  <th style={{ textAlign: 'center', width: 150 }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                {schedules.map((schedule) => {
+                {schedules.map((schedule, idx) => {
                   const item = schedule.case;
                   const badge = statusBadge(item.status);
                   const dt = new Date(schedule.scheduledAt);
-                  
+                  const needsStart = item.status === 'DITUGASKAN';
+
                   return (
-                    <tr key={schedule.id} style={{ borderTop: '1px solid #f0f0f0' }}>
-                      <td style={{ padding: '14px 16px', fontSize: 14 }}>
-                        <div style={{ fontWeight: 600, color: '#1f2937' }}>
+                    <tr key={schedule.id}>
+                      <td className="ui-table-num">{idx + 1}</td>
+
+                      <td>
+                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>
                           {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(dt)}
                         </div>
-                        <div style={{ color: '#6b7280', fontSize: 13, marginTop: 2 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--muted)', fontSize: 12, marginTop: 3 }}>
+                          <Clock size={12} />
                           {dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
                         </div>
                       </td>
-                      <td style={{ padding: '14px 16px', fontSize: 14, fontWeight: 500 }}>{item.client?.name || '-'}</td>
-                      <td style={{ padding: '14px 16px', fontSize: 14 }}>
-                        <Link href={`/consultant/kasus/${item.id}`} style={{ color: 'var(--primary, #3b4a2e)', fontWeight: 600, textDecoration: 'none' }}>
-                          {item.code}
-                        </Link>
+
+                      <td>
+                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>
+                          {item.client?.name || '-'}
+                        </div>
+                        <div style={{ marginTop: 4 }}>
+                          <Link
+                            href={`/consultant/kasus/${item.id}`}
+                            className="cust-case-code"
+                            style={{ fontSize: 11.5, padding: '2px 8px', textDecoration: 'none' }}
+                          >
+                            {item.code}
+                          </Link>
+                        </div>
                       </td>
-                      <td style={{ padding: '14px 16px', fontSize: 13 }}>{SERVICE_LABELS[item.serviceType] || item.serviceType}</td>
-                      <td style={{ padding: '14px 16px', fontSize: 13 }}>
-                        <span style={{ display: 'inline-flex', padding: '4px 8px', borderRadius: 4, background: schedule.mode === 'online' ? '#e0f2fe' : '#f3f4f6', color: schedule.mode === 'online' ? '#0369a1' : '#4b5563', fontWeight: 500 }}>
+
+                      <td>
+                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+                          {SERVICE_LABELS[item.serviceType] || item.serviceType}
+                        </div>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            marginTop: 4,
+                            padding: '2px 8px',
+                            borderRadius: 6,
+                            fontSize: 11.5,
+                            fontWeight: 600,
+                            background: schedule.mode === 'online' ? '#EFF6FF' : '#FBF8F3',
+                            color: schedule.mode === 'online' ? '#1D4ED8' : 'var(--ink-secondary)',
+                            border: `1px solid ${schedule.mode === 'online' ? '#BFDBFE' : 'var(--card-border)'}`,
+                          }}
+                        >
                           {schedule.mode === 'online' ? 'Online' : 'Tatap Muka'}
                         </span>
                       </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <span style={{ padding: '4px 10px', borderRadius: 999, background: badge.bg, color: badge.color, fontSize: 12, fontWeight: 500 }}>
+
+                      <td>
+                        <span
+                          style={{
+                            display: 'inline-block',
+                            padding: '4px 10px',
+                            borderRadius: 6,
+                            background: badge.bg,
+                            color: badge.color,
+                            border: `1px solid ${badge.border}`,
+                            fontSize: 12,
+                            fontWeight: 600,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
                           {badge.label}
                         </span>
                       </td>
-                      <td style={{ padding: '14px 16px', textAlign: 'right' }}>
-                        {item.status === 'DITUGASKAN' ? (
-                          <button
-                            onClick={() => handleMulaiProses(schedule.id, item.id)}
-                            disabled={processingId === schedule.id}
-                            style={{
-                              display: 'inline-flex', alignItems: 'center', gap: 6,
-                              padding: '6px 12px', borderRadius: 6, border: 'none',
-                              background: 'var(--primary, #3b4a2e)', color: '#fff', fontSize: 13, fontWeight: 600,
-                              cursor: processingId === schedule.id ? 'wait' : 'pointer', opacity: processingId === schedule.id ? 0.7 : 1
-                            }}
-                          >
-                            <Play size={14} /> {processingId === schedule.id ? 'Memproses...' : 'Mulai Proses'}
-                          </button>
-                        ) : (
-                          <Link 
-                            href={`/consultant/kasus/${item.id}`}
-                            style={{
-                              display: 'inline-flex', alignItems: 'center', gap: 6,
-                              padding: '6px 12px', borderRadius: 6, border: '1px solid #d1d5db',
-                              background: '#fff', color: '#374151', fontSize: 13, fontWeight: 500,
-                              textDecoration: 'none', transition: 'background-color 150ms ease, border-color 150ms ease', cursor: 'pointer'
-                            }}
-                          >
-                            <Eye size={14} /> Lihat Detail
-                          </Link>
-                        )}
+
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div className="ui-table-aksi-stack">
+                          {needsStart && (
+                            <span className="portal-action-pill">
+                              <span className="portal-action-pill-dot" aria-hidden="true" />
+                              Perlu Aksi
+                            </span>
+                          )}
+                          {needsStart ? (
+                            <button
+                              type="button"
+                              onClick={() => handleMulaiProses(schedule.id, item.id)}
+                              disabled={processingId === schedule.id}
+                              className="ui-table-detail-btn"
+                              style={{ opacity: processingId === schedule.id ? 0.65 : 1 }}
+                            >
+                              <Play size={13} />
+                              {processingId === schedule.id ? 'Memproses...' : 'Mulai Proses'}
+                            </button>
+                          ) : (
+                            <Link
+                              href={`/consultant/kasus/${item.id}`}
+                              className="ui-table-detail-btn"
+                              style={{ textDecoration: 'none' }}
+                            >
+                              <Eye size={14} /> Detail
+                            </Link>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -241,7 +338,7 @@ export default function JadwalClient({ initialSchedules, initialIsAvailable }) {
             </table>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 }
