@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, ExternalLink, X, FileText, Loader2, AlertCircle } from 'lucide-react';
+import SafePdfIframe from './SafePdfIframe';
 
 function normalizeDirectUrl(url) {
   if (!url) return '';
@@ -18,6 +19,11 @@ function normalizeDirectUrl(url) {
 function isImageFile(name, url) {
   const target = `${name || ''} ${url || ''}`.toLowerCase();
   return /\.(png|jpe?g|webp|gif)(\?|$|\s)/.test(target);
+}
+
+function isNonPreviewableFile(name, url) {
+  const target = `${name || ''} ${url || ''}`.toLowerCase();
+  return /\.(docx?|xlsx?|pptx?|zip|rar|7z)(\?|$|\s)/.test(target);
 }
 
 export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileName = 'Dokumen.pdf' }) {
@@ -88,6 +94,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
 
   const isBlob = resolvedUrl.startsWith('blob:');
   const showAsImage = resolvedUrl && !isBlob && isImageFile(resolvedName, resolvedUrl);
+  const nonPreviewable = resolvedUrl && !isBlob && isNonPreviewableFile(resolvedName, resolvedUrl);
 
   return createPortal(
     <div
@@ -99,8 +106,9 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 9999,
-        background: 'rgba(15, 23, 42, 0.72)',
+        zIndex: 10100,
+        background: 'rgba(15, 42, 36, 0.72)',
+        backdropFilter: 'blur(3px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -114,12 +122,13 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
           width: '95vw',
           maxWidth: 980,
           height: '88vh',
-          background: '#fff',
-          borderRadius: 12,
+          background: '#FFFFFF',
+          borderRadius: 14,
           overflow: 'hidden',
           display: 'flex',
           flexDirection: 'column',
-          boxShadow: '0 24px 60px rgba(0, 0, 0, 0.35)',
+          border: '1.5px solid #B5CEC4',
+          boxShadow: '0 24px 60px rgba(15, 42, 36, 0.35)',
         }}
       >
         {/* Header */}
@@ -129,9 +138,10 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 12,
-            padding: '12px 16px',
-            background: '#0f172a',
-            color: '#fff',
+            padding: '13px 18px',
+            background: '#1F4E42',
+            color: '#F2EEE3',
+            borderBottom: '2px solid #D8C28A',
             flexWrap: 'wrap',
           }}
         >
@@ -141,10 +151,11 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                 width: 34,
                 height: 34,
                 borderRadius: 8,
-                background: 'rgba(255,255,255,0.12)',
+                background: 'rgba(242, 238, 227, 0.14)',
                 display: 'grid',
                 placeItems: 'center',
                 flexShrink: 0,
+                color: '#F2EEE3',
               }}
             >
               <FileText size={18} />
@@ -154,6 +165,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                 style={{
                   fontSize: 14,
                   fontWeight: 700,
+                  color: '#F2EEE3',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -161,7 +173,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
               >
                 {resolvedName}
               </div>
-              <div style={{ fontSize: 11, color: '#5A6B64' }}>
+              <div style={{ fontSize: 11.5, color: '#F2EEE3', opacity: 0.82 }}>
                 Pratinjau Dokumen — Periksa isi berkas sebelum memutuskan untuk mengunduh
               </div>
             </div>
@@ -178,15 +190,15 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                     alignItems: 'center',
                     gap: 6,
                     padding: '7px 12px',
-                    borderRadius: 7,
-                    background: '#15803D',
-                    color: '#fff',
+                    borderRadius: 8,
+                    background: '#F2EEE3',
+                    color: '#1F4E42',
                     fontSize: 12,
                     fontWeight: 700,
                     textDecoration: 'none',
                   }}
                 >
-                  <Download size={14} /> Unduh PDF
+                  <Download size={14} /> Unduh
                 </a>
                 <a
                   href={resolvedUrl}
@@ -197,9 +209,9 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                     alignItems: 'center',
                     gap: 5,
                     padding: '7px 10px',
-                    borderRadius: 7,
-                    background: 'rgba(255,255,255,0.12)',
-                    color: '#fff',
+                    borderRadius: 8,
+                    background: 'rgba(242, 238, 227, 0.14)',
+                    color: '#F2EEE3',
                     fontSize: 12,
                     fontWeight: 600,
                     textDecoration: 'none',
@@ -219,10 +231,10 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                 justifyContent: 'center',
                 width: 32,
                 height: 32,
-                borderRadius: 7,
-                border: 'none',
-                background: 'rgba(255,255,255,0.12)',
-                color: '#fff',
+                borderRadius: 8,
+                border: '1px solid rgba(242, 238, 227, 0.24)',
+                background: 'rgba(242, 238, 227, 0.12)',
+                color: '#F2EEE3',
                 cursor: 'pointer',
               }}
             >
@@ -236,7 +248,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
           style={{
             flex: 1,
             minHeight: 0,
-            background: '#e2e8f0',
+            background: '#EFECE3',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -244,13 +256,54 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
           }}
         >
           {loading ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#334155', fontSize: 13, fontWeight: 600 }}>
-              <Loader2 size={18} /> Memuat pratinjau dokumen...
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#364942', fontSize: 13.5, fontWeight: 600 }}>
+              <Loader2 size={18} className="animate-spin" /> Memuat pratinjau dokumen...
             </div>
           ) : error ? (
-            <div style={{ padding: 24, textAlign: 'center', color: '#991b1b', fontSize: 13 }}>
+            <div style={{ padding: 24, textAlign: 'center', color: '#991B1B', fontSize: 13.5 }}>
               <AlertCircle size={28} style={{ margin: '0 auto 8px', display: 'block' }} />
               {error}
+            </div>
+          ) : nonPreviewable ? (
+            <div
+              style={{
+                padding: 28,
+                maxWidth: 440,
+                textAlign: 'center',
+                background: '#FFFFFF',
+                borderRadius: 14,
+                border: '1.5px solid #DFDAD0',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: 12,
+              }}
+            >
+              <FileText size={34} color="#1F4E42" />
+              <div style={{ fontSize: 15, fontWeight: 700, color: '#0F2A24' }}>
+                Pratinjau Tidak Tersedia untuk Format Ini
+              </div>
+              <div style={{ fontSize: 13, color: '#4B5B53', lineHeight: 1.55 }}>
+                Browser tidak dapat menampilkan pratinjau langsung untuk file <strong>{resolvedName}</strong>. Klik tombol di bawah jika ingin mengunduh dan membukanya di perangkat Anda.
+              </div>
+              <a
+                href={resolvedUrl}
+                download={resolvedName || true}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 7,
+                  padding: '9px 16px',
+                  borderRadius: 9,
+                  background: '#1F4E42',
+                  color: '#F2EEE3',
+                  fontSize: 13,
+                  fontWeight: 700,
+                  textDecoration: 'none',
+                }}
+              >
+                <Download size={15} /> Unduh Berkas
+              </a>
             </div>
           ) : showAsImage ? (
             <img
@@ -259,10 +312,9 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
               style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', padding: 12 }}
             />
           ) : resolvedUrl ? (
-            <iframe
+            <SafePdfIframe
               src={resolvedUrl}
               title={`Pratinjau ${resolvedName}`}
-              style={{ width: '100%', height: '100%', border: 'none', background: '#fff' }}
             />
           ) : null}
         </div>

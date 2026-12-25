@@ -94,6 +94,15 @@ export default function SuratUndanganPreviewModal({
     if (open) setMode(defaultMode);
   }, [open, defaultMode]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
   if (!open || !data) return null;
 
   const activeMode = canPrintPhysical ? mode : 'daring';
@@ -116,18 +125,18 @@ export default function SuratUndanganPreviewModal({
 
   const modalContent = (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Pratinjau Surat Undangan Rapat Gelar Kasus"
       style={{
         position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        background: 'rgba(15, 23, 42, 0.58)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px 16px',
-        zIndex: 9999,
+        inset: 0,
+        background: 'rgba(15, 42, 36, 0.68)',
+        backdropFilter: 'blur(3px)',
+        display: 'grid',
+        placeItems: 'center',
+        padding: '20px 16px',
+        zIndex: 10100,
         overflowY: 'auto',
       }}
       onClick={(e) => {
@@ -136,43 +145,60 @@ export default function SuratUndanganPreviewModal({
     >
       <div
         style={{
-          background: '#fff',
-          borderRadius: 12,
-          maxWidth: 780,
+          background: '#EFECE3',
+          borderRadius: 14,
+          maxWidth: 860,
           width: '100%',
-          maxHeight: 'calc(100vh - 48px)',
-          margin: 'auto',
+          maxHeight: 'calc(100vh - 40px)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.28)',
+          border: '1.5px solid #B5CEC4',
+          boxShadow: '0 24px 60px rgba(15, 42, 36, 0.35)',
         }}
       >
         <div
           style={{
-            padding: '12px 18px',
-            background: '#1e293b',
-            color: '#fff',
+            padding: '13px 18px',
+            background: '#1F4E42',
+            color: '#F2EEE3',
+            borderBottom: '2px solid #D8C28A',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            gap: 10,
+            gap: 12,
+            flexWrap: 'wrap',
           }}
         >
-          <strong style={{ fontSize: 14 }}>Pratinjau Surat Undangan Rapat Gelar Kasus</strong>
+          <div style={{ minWidth: 0 }}>
+            <strong style={{ fontSize: 14.5, color: '#F2EEE3', display: 'block' }}>
+              Pratinjau Surat Undangan Rapat Gelar Kasus
+            </strong>
+            <span style={{ fontSize: 11.5, color: '#F2EEE3', opacity: 0.8 }}>
+              {data.invitationNumber || 'Nomor surat belum ditetapkan'} · {data.bagkNumber || 'BAGK'}
+            </span>
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
             {canPrintPhysical && (
               <>
-                <div style={{ display: 'inline-flex', background: 'rgba(255,255,255,0.1)', borderRadius: 6, padding: 2, gap: 2 }}>
+                <div
+                  style={{
+                    display: 'inline-flex',
+                    background: 'rgba(242, 238, 227, 0.14)',
+                    borderRadius: 999,
+                    padding: 3,
+                    gap: 2,
+                  }}
+                >
                   <button
                     type="button"
                     onClick={() => setMode('daring')}
                     style={{
-                      padding: '5px 10px',
-                      borderRadius: 5,
+                      padding: '5px 12px',
+                      borderRadius: 999,
                       border: 'none',
-                      background: activeMode === 'daring' ? '#1F4E42' : 'transparent',
-                      color: '#fff',
+                      background: activeMode === 'daring' ? '#F2EEE3' : 'transparent',
+                      color: activeMode === 'daring' ? '#1F4E42' : '#F2EEE3',
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -184,11 +210,11 @@ export default function SuratUndanganPreviewModal({
                     type="button"
                     onClick={() => setMode('cetak')}
                     style={{
-                      padding: '5px 10px',
-                      borderRadius: 5,
+                      padding: '5px 12px',
+                      borderRadius: 999,
                       border: 'none',
-                      background: activeMode === 'cetak' ? '#b45309' : 'transparent',
-                      color: '#fff',
+                      background: activeMode === 'cetak' ? '#F2EEE3' : 'transparent',
+                      color: activeMode === 'cetak' ? '#1F4E42' : '#F2EEE3',
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -205,17 +231,17 @@ export default function SuratUndanganPreviewModal({
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 6,
-                      padding: '6px 12px',
-                      borderRadius: 6,
+                      padding: '7px 13px',
+                      borderRadius: 8,
                       border: 'none',
-                      background: '#15803D',
-                      color: '#fff',
+                      background: '#F2EEE3',
+                      color: '#1F4E42',
                       fontSize: 12,
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
                   >
-                    <Printer size={14} /> Cetak (Print) Surat Undangan
+                    <Printer size={14} /> Cetak Surat
                   </button>
                 )}
               </>
@@ -223,22 +249,28 @@ export default function SuratUndanganPreviewModal({
             <button
               type="button"
               onClick={onClose}
-              style={{
-                background: 'rgba(255,255,255,0.12)',
-                border: 'none',
-                color: '#fff',
-                borderRadius: 6,
-                padding: 6,
-                cursor: 'pointer',
-                display: 'inline-flex',
-              }}
+              aria-label="Tutup pratinjau"
+              className="ui-case-drawer-close"
             >
               <X size={16} />
             </button>
           </div>
         </div>
 
-        <div style={{ padding: 24, overflowY: 'auto', fontFamily: "'Times New Roman', serif", color: '#0f172a', fontSize: 14, lineHeight: 1.6 }}>
+        <div style={{ padding: '20px 24px', overflowY: 'auto' }}>
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 8,
+              border: '1px solid #DFDAD0',
+              boxShadow: '0 4px 16px rgba(15, 42, 36, 0.08)',
+              padding: '28px 34px',
+              fontFamily: "'Times New Roman', serif",
+              color: '#0f172a',
+              fontSize: 14,
+              lineHeight: 1.6,
+            }}
+          >
           <div style={{ textAlign: 'center', borderBottom: '3px double #0f172a', paddingBottom: 10, marginBottom: 16 }}>
             <div style={{ fontSize: 14, fontWeight: 700 }}>SEKOLAH TINGGI HUKUM MILITER (STHM) DITKUMAD</div>
             <div style={{ fontSize: 16, fontWeight: 800 }}>LEMBAGA KONSULTASI DAN BANTUAN HUKUM (LKBH STHM)</div>
@@ -313,6 +345,7 @@ export default function SuratUndanganPreviewModal({
               <div style={{ fontWeight: 700 }}>Kepala LKBH STHM</div>
             </div>
           )}
+          </div>
         </div>
       </div>
     </div>

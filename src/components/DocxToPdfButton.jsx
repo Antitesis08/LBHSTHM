@@ -77,15 +77,16 @@ export default function DocxToPdfButton({
         type="button"
         disabled={converting}
         onClick={() => inputRef.current?.click()}
+        className="btn-primary"
         style={{
           display: 'inline-flex',
           alignItems: 'center',
           gap: 6,
           padding: '8px 14px',
-          borderRadius: 6,
-          border: '1px solid #0f766e',
-          background: '#f0fdfa',
-          color: '#0f766e',
+          borderRadius: 8,
+          border: 'none',
+          background: '#1F4E42',
+          color: '#F2EEE3',
           fontSize: 12.5,
           fontWeight: 700,
           cursor: converting ? 'wait' : 'pointer',

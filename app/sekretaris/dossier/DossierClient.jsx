@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Archive, CheckCircle2, XCircle, ShieldCheck, RotateCcw } from 'lucide-react';
+import { Archive, CheckCircle2, XCircle, ShieldCheck, RotateCcw, FileText, FolderArchive } from 'lucide-react';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 import FileActionButtons from '../../../src/components/FileActionButtons';
 import ZipDownloadButton from '../../../src/components/ZipDownloadButton';
@@ -88,8 +88,13 @@ export default function DossierClient({ cases }) {
     }
   };
 
+  const pendingCount = cases.filter(
+    (c) => !c.isArchived && c.lppmReport && c.lppmReport.syncStatus !== 'PERLU_PERBAIKAN'
+  ).length;
+  const archivedCount = cases.filter((c) => c.isArchived).length;
+
   return (
-    <div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <PageBreadcrumbs
         items={[
           { label: 'Dashboard Sekretaris', href: '/sekretaris/dashboard' },
@@ -98,189 +103,397 @@ export default function DossierClient({ cases }) {
         backHref="/sekretaris/dashboard"
       />
 
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          SOP-06 · Verifikasi akhir, anonimisasi dossier &amp; LPPM STHM
-        </span>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
-          Verifikasi Akhir &amp; Buku Induk Dossier
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-          Periksa ringkasan akhir Petugas serta hasil anonimisasi dokumen dari Divisi Klinik Hukum. Jika sudah sesuai, berikan ACC dan Nomor Dossier untuk menyelesaikan perkara, pengarsipan Dossier, dan pencatatan LPPM STHM.
-        </p>
+      {/* Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Verifikasi Akhir &amp; Buku Induk Dossier</h1>
+          <p className="cust-page-sub">
+            Periksa laporan akhir Petugas dan hasil anonimisasi Divisi Klinik Hukum, lalu terbitkan Nomor Dossier untuk pengarsipan resmi dan pencatatan LPPM STHM.
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 14px',
+              borderRadius: 999,
+              background: '#FEF2F2',
+              border: '1px solid #FCA5A5',
+              color: '#991B1B',
+              fontSize: 12.5,
+              fontWeight: 700,
+            }}
+          >
+            Siap ACC: {pendingCount}
+          </span>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '7px 14px',
+              borderRadius: 999,
+              background: '#ECFDF3',
+              border: '1px solid #A7D7B8',
+              color: '#166534',
+              fontSize: 12.5,
+              fontWeight: 700,
+            }}
+          >
+            Terarsip: {archivedCount}
+          </span>
+        </div>
       </div>
 
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 20 }}>
-        <h3 style={{ margin: '0 0 14px', fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
-          Daftar Perkara Penyelesaian &amp; Dossier ({cases.length})
-        </h3>
-        <GroupedCaseAccordion
-          cases={cases}
-          groupByUser={true}
-          pendingMode="DOSSIER"
-          emptyMessage="Belum ada berkas hasil anonimisasi dari Divisi Klinik Hukum yang siap diverifikasi & dimasukkan ke Dossier."
-          renderRightSummary={(c) => {
-            if (c.isArchived) return c.dossierNumber || 'Terarsip';
-            if (c.lppmReport) return 'Siap ACC & Dossier';
-            return 'Terarsip';
+      <div className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            padding: '16px 22px',
+            borderBottom: '1px solid var(--line)',
+            background: '#FAF8F2',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 10,
           }}
-          renderDetail={(c) => {
-            const awaitingVerification =
-              !c.isArchived &&
-              c.lppmReport &&
-              c.lppmReport.syncStatus !== 'PERLU_PERBAIKAN';
+        >
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0F2A24' }}>
+            Daftar Perkara Penyelesaian &amp; Dossier ({cases.length})
+          </h2>
+          <span style={{ fontSize: 12.5, color: '#4B5B53' }}>
+            Klik nama pemohon lalu buka Detail untuk menerbitkan Nomor Dossier
+          </span>
+        </div>
 
-            return (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                  <div style={{ fontSize: 13.5, color: '#475569', display: 'flex', flexDirection: 'column', gap: 4 }}>
+        <div style={{ padding: 18 }}>
+          <GroupedCaseAccordion
+            cases={cases}
+            groupByUser={true}
+            pendingMode="DOSSIER"
+            emptyMessage="Belum ada berkas hasil anonimisasi dari Divisi Klinik Hukum yang siap diverifikasi & dimasukkan ke Dossier."
+            renderRightSummary={(c) => {
+              if (c.isArchived) return c.dossierNumber || 'Terarsip';
+              if (c.lppmReport) return 'Siap ACC & Dossier';
+              return 'Terarsip';
+            }}
+            renderDetail={(c) => {
+              const awaitingVerification =
+                !c.isArchived &&
+                c.lppmReport &&
+                c.lppmReport.syncStatus !== 'PERLU_PERBAIKAN';
+
+              return (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                  {/* Info Ringkas Perkara */}
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
+                      gap: 10,
+                      padding: 14,
+                      borderRadius: 12,
+                      background: '#FAF8F2',
+                      border: '1px solid #E2DDD1',
+                    }}
+                  >
                     <div>
-                      Klien: <strong>{c.client?.name || '-'}</strong> · Petugas: <strong>{c.consultant?.user?.name || '-'}</strong> · Kategori: <strong>{c.categoryLabel}</strong>
+                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Pemohon</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginTop: 2 }}>{c.client?.name || '-'}</div>
                     </div>
                     <div>
-                      Dokumen Anonim: <strong>{c.anonymizedDocuments?.length || 0} berkas</strong> · Dokumen Asli: <strong>{c.documents?.length || 0} berkas</strong>
+                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Petugas</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginTop: 2 }}>{c.consultant?.user?.name || '-'}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Kategori</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginTop: 2 }}>{c.categoryLabel}</div>
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Kelengkapan Berkas</div>
+                      <div style={{ fontSize: 13, fontWeight: 600, color: '#364942', marginTop: 2 }}>
+                        {c.anonymizedDocuments?.length || 0} Anonim · {c.documents?.length || 0} Asli
+                      </div>
                     </div>
                   </div>
 
-                  {c.isArchived ? (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 14, color: '#15803d', fontWeight: 700 }}>
-                        <CheckCircle2 size={16} /> Terarsip ({c.dossierNumber})
-                      </span>
+                  {/* Status Terarsip */}
+                  {c.isArchived && (
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        flexWrap: 'wrap',
+                        gap: 12,
+                        padding: '14px 16px',
+                        borderRadius: 12,
+                        background: '#ECFDF3',
+                        border: '1.5px solid #A7D7B8',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <CheckCircle2 size={20} color="#15803D" />
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: '#166534' }}>
+                            Dossier Resmi Terarsip
+                          </div>
+                          <div style={{ fontSize: 12.5, color: '#166534', opacity: 0.9 }}>
+                            Nomor Dossier: <strong>{c.dossierNumber}</strong>
+                          </div>
+                        </div>
+                      </div>
                       <ZipDownloadButton
                         href={`/api/cases/${c.id}/dossier/download`}
                         defaultFileName={`Dossier_${(c.code || c.id).replace(/[^a-zA-Z0-9._-]/g, '_')}.zip`}
                         label="Unduh Dossier (ZIP)"
-                        style={{ padding: '8px 14px', borderRadius: 7, fontSize: 13 }}
+                        style={{
+                          padding: '9px 15px',
+                          borderRadius: 9,
+                          fontSize: 13,
+                          background: '#1F4E42',
+                          color: '#F2EEE3',
+                        }}
                       />
                     </div>
-                  ) : null}
+                  )}
+
+                  {/* Tugas Utama: Penerbitan Nomor Dossier (Highlighted Task Tray) */}
+                  {awaitingVerification && (
+                    <div className="ui-task-tray">
+                      <div className="ui-task-tray-label">
+                        <span className="ui-task-tray-dot" />
+                        TUGAS SEKRETARIS · PENERBITAN NOMOR DOSSIER
+                      </div>
+                      <div className="ui-task-card">
+                        <div className="ui-task-card-head">
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <div className="ui-task-icon-box">
+                              <FolderArchive size={16} />
+                            </div>
+                            <div>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                                ACC Akhir &amp; Penomoran Dossier
+                              </div>
+                              <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                                Contoh format: <strong>{`DOSSIER/001/X/${new Date().getFullYear()}/LKBH-STHM`}</strong>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                            <input
+                              type="text"
+                              placeholder="Masukkan Nomor Dossier resmi..."
+                              value={dossierNumbers[c.id] || ''}
+                              onChange={(e) => setDossierNumbers((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                              style={{
+                                padding: '10px 14px',
+                                borderRadius: 9,
+                                border: '1.5px solid #B5CEC4',
+                                fontSize: 13.5,
+                                minWidth: 240,
+                                flex: 1,
+                                background: '#FFFFFF',
+                                color: '#0F2A24',
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleArchive(c.id)}
+                              disabled={archivingId === c.id}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 7,
+                                background: '#1F4E42',
+                                color: '#F2EEE3',
+                                padding: '10px 16px',
+                                borderRadius: 9,
+                                fontSize: 13.5,
+                                fontWeight: 700,
+                                border: 'none',
+                                cursor: archivingId === c.id ? 'wait' : 'pointer',
+                              }}
+                            >
+                              <Archive size={15} /> {archivingId === c.id ? 'Memproses...' : 'ACC Selesai & Terbitkan Dossier'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setRevisionOpenId(revisionOpenId === c.id ? null : c.id)}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 6,
+                                background: '#FEF2F2',
+                                color: '#991B1B',
+                                padding: '10px 14px',
+                                borderRadius: 9,
+                                fontSize: 13.5,
+                                fontWeight: 700,
+                                border: '1.5px solid #FCA5A5',
+                                cursor: 'pointer',
+                              }}
+                            >
+                              <XCircle size={15} /> Kembalikan / Revisi
+                            </button>
+                          </div>
+
+                          {revisionOpenId === c.id && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px dashed #C8BBAE' }}>
+                              <textarea
+                                rows={3}
+                                placeholder="Tuliskan catatan perbaikan untuk Divisi Klinik Hukum (anonimisasi) atau untuk Petugas (berkas penanganan perkara)..."
+                                value={revisionNotes[c.id] || ''}
+                                onChange={(e) => setRevisionNotes((prev) => ({ ...prev, [c.id]: e.target.value }))}
+                                style={{
+                                  width: '100%',
+                                  padding: 11,
+                                  borderRadius: 9,
+                                  border: '1.5px solid #FCA5A5',
+                                  fontSize: 13.5,
+                                  boxSizing: 'border-box',
+                                  background: '#FFFFFF',
+                                }}
+                              />
+                              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+                                <button
+                                  type="button"
+                                  disabled={archivingId === c.id}
+                                  onClick={() => handleReturn(c.id, 'REQUEST_REVISION')}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    padding: '8px 14px',
+                                    borderRadius: 8,
+                                    border: 'none',
+                                    background: '#991B1B',
+                                    color: '#F2EEE3',
+                                    fontSize: 13,
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  <RotateCcw size={14} /> Kembalikan ke Klinik Hukum
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={archivingId === c.id}
+                                  onClick={() => handleReturn(c.id, 'RETURN_TO_CONSULTANT')}
+                                  style={{
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    gap: 6,
+                                    padding: '8px 14px',
+                                    borderRadius: 8,
+                                    border: 'none',
+                                    background: '#7A5312',
+                                    color: '#F2EEE3',
+                                    fontSize: 13,
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                  }}
+                                >
+                                  <RotateCcw size={14} /> Kembalikan ke Petugas
+                                </button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <InlineNotice
+                    notice={caseNotices[c.id]}
+                    onClear={() => setCaseNotices((prev) => ({ ...prev, [c.id]: null }))}
+                    duration={5000}
+                    style={{ marginBottom: 0 }}
+                  />
+
+                  {/* Ringkasan Laporan Akhir */}
+                  {c.closingNotes && (
+                    <div
+                      style={{
+                        padding: 14,
+                        borderRadius: 11,
+                        background: '#FAF8F2',
+                        border: '1px solid #E2DDD1',
+                        fontSize: 13.5,
+                        color: '#25332C',
+                        lineHeight: 1.6,
+                      }}
+                    >
+                      <div style={{ fontSize: 12, fontWeight: 700, color: '#4B5B53', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                        Ringkasan Laporan Akhir dari Petugas
+                      </div>
+                      {c.closingNotes}
+                    </div>
+                  )}
+
+                  {/* Paket Anonimisasi dari Klinik Hukum */}
+                  {c.lppmReport && (
+                    <div
+                      style={{
+                        padding: 15,
+                        borderRadius: 12,
+                        background: '#F2F7F5',
+                        border: '1.5px solid #B5CEC4',
+                      }}
+                    >
+                      <div style={{ fontSize: 14, fontWeight: 700, color: '#1F4E42', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 7 }}>
+                        <ShieldCheck size={17} /> Paket Anonimisasi &amp; Data LPPM ({c.lppmReport.anonymizedCode})
+                      </div>
+                      <div style={{ fontSize: 13.5, color: '#0F2A24', marginBottom: 4 }}>
+                        <strong>Judul Kajian:</strong> {c.lppmReport.policyBriefTitle}
+                      </div>
+                      <div style={{ fontSize: 13, color: '#364942', marginBottom: 12, lineHeight: 1.55 }}>
+                        <strong>Ringkasan Anonim:</strong> {c.lppmReport.researchSummary}
+                      </div>
+                      <DossierFilesFilterPanel caseId={c.id} documents={c.anonymizedDocuments || []} />
+                    </div>
+                  )}
+
+                  {/* Berkas Perkara Asli */}
+                  {c.documents?.length > 0 && (
+                    <div style={{ background: '#FFFFFF', border: '1px solid #DFDAD0', borderRadius: 11, padding: 14 }}>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
+                        <FileText size={15} color="#1F4E42" /> Berkas Perkara Asli ({c.documents.length})
+                      </div>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {c.documents.map((d) => (
+                          <div
+                            key={d.id}
+                            style={{
+                              display: 'flex',
+                              justifyContent: 'space-between',
+                              alignItems: 'center',
+                              gap: 10,
+                              flexWrap: 'wrap',
+                              padding: '8px 10px',
+                              borderRadius: 8,
+                              background: '#FAF8F2',
+                              border: '1px solid #ECE7DC',
+                              fontSize: 13,
+                            }}
+                          >
+                            <span style={{ color: '#0F2A24', fontWeight: 600 }}>{d.fileName}</span>
+                            <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </div>
-
-                {c.closingNotes && (
-                  <div style={{ padding: 12, borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0', fontSize: 13.5, color: '#1e293b', lineHeight: 1.55 }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#475569', marginBottom: 4 }}>
-                      Ringkasan Laporan Akhir dari Petugas:
-                    </div>
-                    {c.closingNotes}
-                  </div>
-                )}
-
-                {/* Review Anonymized Submission from Klinik Hukum */}
-                {c.lppmReport && (
-                  <div style={{ padding: 14, borderRadius: 8, background: '#f0fdfa', border: '1px solid #99f6e4' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f766e', marginBottom: 6, display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <ShieldCheck size={16} /> Paket Anonimisasi &amp; Data LPPM ({c.lppmReport.anonymizedCode})
-                    </div>
-                    <div style={{ fontSize: 13, color: '#0f172a', marginBottom: 4 }}>
-                      <strong>Judul Kajian:</strong> {c.lppmReport.policyBriefTitle}
-                    </div>
-                    <div style={{ fontSize: 13, color: '#334155', marginBottom: 10 }}>
-                      <strong>Ringkasan Anonim:</strong> {c.lppmReport.researchSummary}
-                    </div>
-                    <DossierFilesFilterPanel caseId={c.id} documents={c.anonymizedDocuments || []} />
-                  </div>
-                )}
-
-                {awaitingVerification && (
-                  <div style={{ padding: 14, borderRadius: 8, background: '#f8fafc', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>No. Dossier</div>
-                      <div style={{ fontSize: 12.5, color: '#475569' }}>
-                        Contoh: <strong>{`DOSSIER/001/X/${new Date().getFullYear()}/LKBH-STHM`}</strong>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                      <input
-                        type="text"
-                        placeholder="No. Dossier"
-                        value={dossierNumbers[c.id] || ''}
-                        onChange={(e) => setDossierNumbers((prev) => ({ ...prev, [c.id]: e.target.value }))}
-                        style={{ padding: '10px 12px', borderRadius: 6, border: '1.5px solid #cbd5e1', fontSize: 13.5, minWidth: 260, flex: 1, background: '#fff' }}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => handleArchive(c.id)}
-                        disabled={archivingId === c.id}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 6,
-                          background: '#16a34a', color: '#fff', padding: '10px 16px',
-                          borderRadius: 6, fontSize: 13.5, fontWeight: 700, border: 'none', cursor: 'pointer',
-                        }}
-                      >
-                        <Archive size={15} /> {archivingId === c.id ? 'Memproses...' : 'ACC Selesai & Terbitkan Dossier'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setRevisionOpenId(revisionOpenId === c.id ? null : c.id)}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 6,
-                          background: '#fef2f2', color: '#dc2626', padding: '10px 14px',
-                          borderRadius: 6, fontSize: 13.5, fontWeight: 700, border: '1px solid #dc2626', cursor: 'pointer',
-                        }}
-                      >
-                        <XCircle size={15} /> Kembalikan / Revisi
-                      </button>
-                    </div>
-
-                    {revisionOpenId === c.id && (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 10, borderTop: '1px dashed #cbd5e1' }}>
-                        <textarea
-                          rows={3}
-                          placeholder="Tuliskan catatan perbaikan untuk Divisi Klinik Hukum (anonimisasi) atau untuk Petugas (berkas penanganan perkara)..."
-                          value={revisionNotes[c.id] || ''}
-                          onChange={(e) => setRevisionNotes((prev) => ({ ...prev, [c.id]: e.target.value }))}
-                          style={{ width: '100%', padding: 10, borderRadius: 6, border: '1px solid #fca5a5', fontSize: 13.5, boxSizing: 'border-box' }}
-                        />
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-                          <button
-                            type="button"
-                            disabled={archivingId === c.id}
-                            onClick={() => handleReturn(c.id, 'REQUEST_REVISION')}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 6, border: 'none', background: '#dc2626', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
-                          >
-                            <RotateCcw size={14} /> Kembalikan ke Klinik Hukum
-                          </button>
-                          <button
-                            type="button"
-                            disabled={archivingId === c.id}
-                            onClick={() => handleReturn(c.id, 'RETURN_TO_CONSULTANT')}
-                            style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 6, border: 'none', background: '#b45309', color: '#fff', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
-                          >
-                            <RotateCcw size={14} /> Kembalikan ke Petugas
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <InlineNotice
-                  notice={caseNotices[c.id]}
-                  onClear={() => setCaseNotices((prev) => ({ ...prev, [c.id]: null }))}
-                  duration={5000}
-                  style={{ marginBottom: 0 }}
-                />
-
-                {c.documents?.length > 0 && (
-                  <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 8, padding: 12 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#334155', marginBottom: 8 }}>
-                      Berkas Perkara Asli ({c.documents.length})
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                      {c.documents.map((d) => (
-                        <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 13 }}>
-                          <span style={{ color: '#0f172a', fontWeight: 500 }}>{d.fileName}</span>
-                          <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            );
-          }}
-        />
+              );
+            }}
+          />
+        </div>
       </div>
     </div>
   );

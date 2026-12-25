@@ -1,42 +1,70 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, UploadCloud, FileText, CheckCircle2, Clock, Download } from 'lucide-react';
+import {
+  UploadCloud,
+  FileText,
+  CheckCircle2,
+  Download,
+  Search,
+  ChevronDown,
+  ChevronRight,
+  X,
+  Lock,
+  AlertCircle,
+  RotateCcw,
+} from 'lucide-react';
 import FileActionButtons from '../../../src/components/FileActionButtons';
-import ClientCaseSelector from '../../../src/components/ClientCaseSelector';
 import { showValidationAlert } from '../../../lib/inputSanitizer';
 import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../../lib/fileLimits';
 import { splitFileName, buildFinalFileName, renameFileObject } from '../../../lib/fileNameHelper';
 import InlineNotice from '../../../src/components/InlineNotice';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import UploadFileNameInput from '../../../src/components/UploadFileNameInput';
+import PdfDropzoneInput from '../../../src/components/PdfDropzoneInput';
 
-export default function SuratTugasClient({ cases }) {
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'P';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+export default function SuratTugasClient({ cases = [] }) {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [expandedClients, setExpandedClients] = useState({});
+
   const [selectedCase, setSelectedCase] = useState(null);
   const [pdfFile, setPdfFile] = useState(null);
   const [pdfBaseName, setPdfBaseName] = useState('');
   const [pdfExt, setPdfExt] = useState('.pdf');
   const [draftPreviewUrl, setDraftPreviewUrl] = useState('');
   const [loading, setLoading] = useState(false);
-
-  // Legal Opinion (bertanda tangan Ketua STHM)
-  const [loFile, setLoFile] = useState(null);
-  const [loDraftPreviewUrl, setLoDraftPreviewUrl] = useState('');
-  const [loadingLo, setLoadingLo] = useState(false);
-
   const [sprinMsg, setSprinMsg] = useState({ type: '', text: '' });
-  const [loMsg, setLoMsg] = useState({ type: '', text: '' });
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedCase) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !loading) setSelectedCase(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCase, loading]);
 
   const showSprinMsg = (type, text) => {
     setSprinMsg({ type, text });
     if (text) setTimeout(() => setSprinMsg({ type: '', text: '' }), 5000);
-  };
-
-  const showLoMsg = (type, text) => {
-    setLoMsg({ type, text });
-    if (text) setTimeout(() => setLoMsg({ type: '', text: '' }), 5000);
   };
 
   useEffect(() => {
@@ -49,15 +77,77 @@ export default function SuratTugasClient({ cases }) {
     return () => URL.revokeObjectURL(url);
   }, [pdfFile]);
 
-  useEffect(() => {
-    if (!loFile) {
-      setLoDraftPreviewUrl('');
-      return;
+  const userOptions = useMemo(() => {
+    const map = new Map();
+    for (const c of cases) {
+      const key = c.client?.id || c.client?.name || 'unknown';
+      const name = c.client?.name || 'Pemohon Umum';
+      if (!map.has(key)) map.set(key, { key, name, count: 0 });
+      map.get(key).count += 1;
     }
-    const url = URL.createObjectURL(loFile);
-    setLoDraftPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [loFile]);
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [cases]);
+
+  const filteredCases = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return cases.filter((c) => {
+      const hasSprin = Boolean(c.powerOfAttorneyUrl);
+      if (statusFilter === 'PENDING' && hasSprin) return false;
+      if (statusFilter === 'SENT' && !hasSprin) return false;
+      const clientKey = c.client?.id || c.client?.name || 'unknown';
+      if (userFilter !== 'ALL' && clientKey !== userFilter) return false;
+      if (onlyPending && (hasSprin || !c.hasCompletedGelarKasus)) return false;
+      if (!q) return true;
+      const hay = `${c.code || ''} ${c.title || ''} ${c.client?.name || ''} ${c.sprinNumber || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [cases, search, statusFilter, userFilter, onlyPending]);
+
+  const groupedClients = useMemo(() => {
+    const map = new Map();
+    for (const c of filteredCases) {
+      const key = c.client?.id || c.client?.name || 'unknown';
+      if (!map.has(key)) {
+        map.set(key, {
+          key,
+          name: c.client?.name || 'Pemohon Umum',
+          cases: [],
+          pendingCount: 0,
+        });
+      }
+      const g = map.get(key);
+      g.cases.push(c);
+      if (!c.powerOfAttorneyUrl && c.hasCompletedGelarKasus) g.pendingCount += 1;
+    }
+    return Array.from(map.values()).sort((a, b) => b.pendingCount - a.pendingCount || a.name.localeCompare(b.name));
+  }, [filteredCases]);
+
+  const toggleClient = (key) => {
+    setExpandedClients((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const allExpanded =
+    groupedClients.length > 0 && groupedClients.every((g) => Boolean(expandedClients[g.key]));
+
+  const toggleAllGroups = () => {
+    if (allExpanded) {
+      setExpandedClients({});
+    } else {
+      const next = {};
+      for (const g of groupedClients) next[g.key] = true;
+      setExpandedClients(next);
+    }
+  };
+
+  const hasActiveFilters =
+    Boolean(search.trim()) || statusFilter !== 'ALL' || userFilter !== 'ALL' || onlyPending;
+
+  const resetFilters = () => {
+    setSearch('');
+    setStatusFilter('ALL');
+    setUserFilter('ALL');
+    setOnlyPending(false);
+  };
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0] || null;
@@ -95,74 +185,12 @@ export default function SuratTugasClient({ cases }) {
     setPdfExt(parts.ext || '.pdf');
   };
 
-  const handleLoFileChange = (e) => {
-    const file = e.target.files?.[0] || null;
-    if (!file) {
-      setLoFile(null);
-      return;
-    }
-    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-    if (!isPdf) {
-      const errMsg = 'File Legal Opinion wajib berformat PDF (.pdf).';
-      showValidationAlert(errMsg);
-      showLoMsg('error', errMsg);
-      e.target.value = '';
-      setLoFile(null);
-      return;
-    }
-    const sizeErr = validateClientFileSize(file, { kind: 'document' });
-    if (sizeErr) {
-      showValidationAlert(sizeErr);
-      showLoMsg('error', sizeErr);
-      e.target.value = '';
-      setLoFile(null);
-      return;
-    }
-    setLoMsg({ type: '', text: '' });
-    setLoFile(file);
-  };
-
   const handleSelect = (c) => {
     setSelectedCase(c);
     setPdfFile(null);
     setPdfBaseName('');
     setPdfExt('.pdf');
-    setLoFile(null);
     setSprinMsg({ type: '', text: '' });
-    setLoMsg({ type: '', text: '' });
-  };
-
-  const handleUploadLo = async (e) => {
-    e.preventDefault();
-    if (!selectedCase || !loFile) {
-      showLoMsg('error', 'Pilih file PDF Legal Opinion bertanda tangan Ketua STHM terlebih dahulu.');
-      return;
-    }
-
-    setLoadingLo(true);
-    setLoMsg({ type: '', text: '' });
-    try {
-      const fd = new FormData();
-      fd.set('file', loFile);
-      fd.set('docKind', 'LEGAL_OPINION');
-
-      const res = await fetch(`/api/cases/${selectedCase.id}/surat-tugas`, {
-        method: 'POST',
-        body: fd,
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal mengirim PDF Legal Opinion.');
-
-      showLoMsg('success', data.message);
-      setSelectedCase((prev) => (prev ? { ...prev, legalOpinionDoc: data.document } : prev));
-      setLoFile(null);
-      window.dispatchEvent(new Event('lbh:refresh-badges'));
-      router.refresh();
-    } catch (err) {
-      showLoMsg('error', err.message);
-    } finally {
-      setLoadingLo(false);
-    }
   };
 
   const handleUpload = async (e) => {
@@ -207,14 +235,10 @@ export default function SuratTugasClient({ cases }) {
       : `/${selectedCase.powerOfAttorneyUrl}`
     : '';
 
-  const loSentUrl = selectedCase?.legalOpinionDoc?.fileUrl
-    ? selectedCase.legalOpinionDoc.fileUrl.startsWith('/') || selectedCase.legalOpinionDoc.fileUrl.startsWith('http')
-      ? selectedCase.legalOpinionDoc.fileUrl
-      : `/${selectedCase.legalOpinionDoc.fileUrl}`
-    : '';
+  const pendingUploadCount = cases.filter((c) => !c.powerOfAttorneyUrl && c.hasCompletedGelarKasus).length;
 
   return (
-    <div style={{ maxWidth: 960, margin: '0 auto', paddingBottom: 48 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <PageBreadcrumbs
         items={[
           { label: 'Dashboard Sekretaris', href: '/sekretaris/dashboard' },
@@ -222,185 +246,581 @@ export default function SuratTugasClient({ cases }) {
         ]}
         backHref="/sekretaris/dashboard"
       />
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          SOP-03 · Surat Perintah (SPRIN) / Surat Kuasa
-        </span>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
-          Pengiriman Surat Perintah (SPRIN) ke Kepala LKBH
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
-          {!selectedCase
-            ? 'Langkah 1: Pilih nama klien dan kasus untuk mengunggah PDF Surat Perintah (SPRIN).'
-            : `Langkah 2: Unggah dan pratinjau PDF Surat Perintah (SPRIN) bertanda tangan Ketua STHM (maks. ${MAX_DOCUMENT_SIZE_MB} MB).`}
-        </p>
-        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 14 }}>
+
+      {/* Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Pengiriman Surat Perintah (SPRIN)</h1>
+          <p className="cust-page-sub">
+            Unggah dan kirim PDF Surat Perintah (SPRIN) bertanda tangan Ketua STHM ke Kepala LKBH (maks. {MAX_DOCUMENT_SIZE_MB} MB).
+          </p>
+        </div>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
+          {pendingUploadCount > 0 && (
+            <span
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+                padding: '7px 14px',
+                borderRadius: 999,
+                background: '#FEF2F2',
+                border: '1px solid #FCA5A5',
+                color: '#991B1B',
+                fontSize: 12.5,
+                fontWeight: 700,
+              }}
+            >
+              <AlertCircle size={14} /> {pendingUploadCount} Siap Upload SPRIN
+            </span>
+          )}
           <a
             href="/templates/Template_Surat_Tugas_SPRIN_LKBH_STHM.docx"
             download
-            style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '10px 16px', borderRadius: 8, background: '#f0fdf4', border: '1.5px solid #86efac', color: '#15803d', fontSize: 14.5, fontWeight: 700, textDecoration: 'none' }}
+            className="btn-primary"
+            style={{ textDecoration: 'none' }}
           >
-            <Download size={16} /> Unduh Template Surat Perintah / SPRIN (.docx)
+            <Download size={15} /> Template SPRIN (.docx)
           </a>
         </div>
       </div>
 
-      {!selectedCase ? (
-        <ClientCaseSelector
-          cases={cases}
-          selectedCaseId={null}
-          onSelectCase={handleSelect}
-          isPendingFn={(c) => !c.powerOfAttorneyUrl}
-          title="Klien — Surat Perintah (SPRIN)"
-          emptyText="Belum ada perkara terverifikasi yang membutuhkan Surat Perintah (SPRIN)."
-          accentColor="#0369a1"
-          accentBg="#f0f9ff"
-          large={true}
-          renderCaseBadge={(c) => {
-            const hasSprin = Boolean(c.powerOfAttorneyUrl);
-            return (
-              <span style={{ fontSize: 13, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: hasSprin ? '#dcfce7' : '#fef3c7', color: hasSprin ? '#15803d' : '#b45309' }}>
-                {hasSprin ? 'PDF Terkirim' : 'Belum Upload PDF'}
-              </span>
-            );
-          }}
-          renderCaseMeta={(c) => `Status: ${c.status}`}
-        />
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div>
-            <button
-              type="button"
-              onClick={() => setSelectedCase(null)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '10px 16px',
-                borderRadius: 8,
-                border: '1.5px solid #cbd5e1',
-                background: '#fff',
-                color: '#0f172a',
-                fontSize: 15,
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
-            >
-              <ArrowLeft size={18} /> Kembali ke Daftar Klien
-            </button>
-          </div>
+      {/* Standard 1-Row Filter Bar */}
+      <div className="ui-filter-bar">
+        <div className="ui-filter-search">
+          <Search
+            size={16}
+            color="#64746C"
+            style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari kode perkara, judul, pemohon, atau nomor SPRIN..."
+          />
+        </div>
+        <select
+          className="ui-filter-select"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="ALL">Semua Status ({cases.length})</option>
+          <option value="PENDING">Belum Upload PDF</option>
+          <option value="SENT">PDF Terkirim</option>
+        </select>
 
-          <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 26, display: 'flex', flexDirection: 'column', gap: 20 }}>
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
-                <span style={{ fontSize: 14.5, fontWeight: 700, color: '#475569' }}>{selectedCase.code}</span>
-                <span style={{ fontSize: 14, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: '#f0f9ff', color: '#0369a1', border: '1px solid #bae6fd' }}>
-                  Klien: {selectedCase.client?.name || '-'}
-                </span>
+        <select
+          aria-label="Filter pemohon"
+          className="ui-filter-select"
+          value={userFilter}
+          onChange={(e) => setUserFilter(e.target.value)}
+        >
+          <option value="ALL">Semua Pemohon ({userOptions.length})</option>
+          {userOptions.map((u) => (
+            <option key={u.key} value={u.key}>
+              {u.name} ({u.count})
+            </option>
+          ))}
+        </select>
+
+        {pendingUploadCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setOnlyPending((prev) => !prev)}
+            aria-pressed={onlyPending}
+            className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+          >
+            <span className="portal-action-pill-dot" aria-hidden="true" />
+            Perlu Aksi Saja ({pendingUploadCount})
+          </button>
+        )}
+
+        {groupedClients.length > 0 && (
+          <button type="button" onClick={toggleAllGroups} className="ui-filter-toggle">
+            <ChevronDown
+              size={15}
+              style={{
+                transition: 'transform 160ms ease',
+                transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+              }}
+            />
+            {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
+          </button>
+        )}
+
+        {hasActiveFilters && (
+          <button type="button" onClick={resetFilters} className="ui-filter-toggle">
+            <RotateCcw size={14} /> Reset
+          </button>
+        )}
+      </div>
+
+      {/* Per-Client Collapsible Numbered Tables */}
+      {groupedClients.length === 0 ? (
+        <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: '#4B5B53' }}>
+          Belum ada perkara terverifikasi yang membutuhkan Surat Perintah (SPRIN).
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {groupedClients.map((group, gIdx) => {
+            const isOpen = Boolean(expandedClients[group.key]);
+            return (
+              <div key={group.key} className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
+                <button
+                  type="button"
+                  onClick={() => toggleClient(group.key)}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '14px 18px',
+                    background: isOpen ? '#F4F1E8' : '#FAF8F2',
+                    border: 'none',
+                    borderBottom: isOpen ? '1px solid #DFDAD0' : 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                    <span
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 8,
+                        background: '#FFFFFF',
+                        border: '1px solid #D4CEC2',
+                        display: 'grid',
+                        placeItems: 'center',
+                        color: '#1F4E42',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    </span>
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 9,
+                        background: '#1F4E42',
+                        color: '#F2EEE3',
+                        fontSize: 12.5,
+                        fontWeight: 800,
+                        display: 'grid',
+                        placeItems: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {getInitials(group.name)}
+                    </span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: '#1F4E42' }}>#{gIdx + 1}</span>
+                      <span style={{ fontSize: 15, fontWeight: 700, color: '#0F2A24', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        {group.name}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    {group.pendingCount > 0 && (
+                      <span className="portal-action-pill">
+                        <span className="portal-action-pill-dot" aria-hidden="true" />
+                        {group.pendingCount} Perlu Aksi
+                      </span>
+                    )}
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: 7,
+                        background: 'var(--forest-deep)',
+                        color: 'var(--cream-text)',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {group.cases.length} Perkara
+                    </span>
+                  </div>
+                </button>
+
+                {isOpen && (
+                  <div style={{ overflowX: 'auto' }}>
+                    <table className="ui-table" style={{ margin: 0 }}>
+                      <thead>
+                        <tr>
+                          <th style={{ width: 52, textAlign: 'center' }}>No</th>
+                          <th>Kode &amp; Perkara</th>
+                          <th style={{ width: 185 }}>Petugas</th>
+                          <th style={{ width: 170 }}>Status SPRIN</th>
+                          <th style={{ width: 155, textAlign: 'center' }}>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {group.cases.map((c, cIdx) => {
+                          const hasSprin = Boolean(c.powerOfAttorneyUrl);
+                          const readyToUpload = !hasSprin && c.hasCompletedGelarKasus;
+                          return (
+                            <tr key={c.id}>
+                              <td style={{ textAlign: 'center', fontWeight: 700, color: '#4B5B53' }}>{cIdx + 1}</td>
+                              <td>
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    fontSize: 11.5,
+                                    fontWeight: 700,
+                                    padding: '2px 8px',
+                                    borderRadius: 6,
+                                    background: '#F4EFE4',
+                                    color: '#5A4A2E',
+                                    marginBottom: 4,
+                                  }}
+                                >
+                                  {c.code}
+                                </span>
+                                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', lineHeight: 1.4 }}>
+                                  {c.title}
+                                </div>
+                              </td>
+                              <td>
+                                {c.consultant?.user?.name ? (
+                                  <span
+                                    style={{
+                                      display: 'inline-block',
+                                      padding: '4px 10px',
+                                      borderRadius: 8,
+                                      background: '#ECFDF3',
+                                      color: '#166534',
+                                      border: '1px solid #A7D7B8',
+                                      fontSize: 12,
+                                      fontWeight: 600,
+                                    }}
+                                  >
+                                    {c.consultant.user.name}
+                                  </span>
+                                ) : (
+                                  <span
+                                    style={{
+                                      display: 'inline-block',
+                                      padding: '4px 10px',
+                                      borderRadius: 8,
+                                      background: '#FDF8EC',
+                                      color: '#7A5312',
+                                      border: '1px solid #E5D2A3',
+                                      fontSize: 12,
+                                      fontWeight: 600,
+                                    }}
+                                  >
+                                    Belum ditugaskan
+                                  </span>
+                                )}
+                              </td>
+                              <td>
+                                {hasSprin ? (
+                                  <span
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: 5,
+                                      padding: '4px 10px',
+                                      borderRadius: 999,
+                                      fontSize: 12,
+                                      fontWeight: 700,
+                                      background: '#ECFDF3',
+                                      color: '#166534',
+                                      border: '1px solid #A7D7B8',
+                                    }}
+                                  >
+                                    PDF Terkirim
+                                  </span>
+                                ) : !c.hasCompletedGelarKasus ? (
+                                  <span
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: 5,
+                                      padding: '4px 10px',
+                                      borderRadius: 999,
+                                      fontSize: 12,
+                                      fontWeight: 700,
+                                      background: '#F4F1E8',
+                                      color: '#4B5B53',
+                                      border: '1px solid #D4CEC2',
+                                    }}
+                                  >
+                                    <Lock size={12} /> Tunggu Gelar Kasus
+                                  </span>
+                                ) : (
+                                  <span
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: 5,
+                                      padding: '4px 10px',
+                                      borderRadius: 999,
+                                      fontSize: 12,
+                                      fontWeight: 700,
+                                      background: '#FDF8EC',
+                                      color: '#7A5312',
+                                      border: '1px solid #E5D2A3',
+                                    }}
+                                  >
+                                    Belum Upload PDF
+                                  </span>
+                                )}
+                              </td>
+                              <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                <div className="ui-table-aksi-stack">
+                                  {readyToUpload && (
+                                    <span className="portal-action-pill">
+                                      <span className="portal-action-pill-dot" aria-hidden="true" />
+                                      Perlu Aksi
+                                    </span>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSelect(c)}
+                                    className="ui-table-detail-btn"
+                                  >
+                                    {readyToUpload ? 'Upload SPRIN' : 'Detail'}
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
               </div>
-              <h2 style={{ margin: '4px 0 6px', fontSize: 22, fontWeight: 800, color: '#0f172a' }}>{selectedCase.title}</h2>
-              <div style={{ fontSize: 15, color: '#475569' }}>
-                Petugas Ditugaskan: <strong>{selectedCase.consultant?.user?.name || 'Belum ditugaskan'}</strong>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Portaled Slide-Over Drawer */}
+      {mounted && selectedCase && createPortal(
+        <div
+          className="ui-case-drawer-backdrop"
+          onClick={() => !loading && setSelectedCase(null)}
+        >
+          <div
+            className="ui-case-drawer"
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Drawer Header */}
+            <div className="ui-case-drawer-head">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        padding: '2px 9px',
+                        borderRadius: 6,
+                        background: 'rgba(242,238,227,0.16)',
+                        color: '#F2EEE3',
+                      }}
+                    >
+                      {selectedCase.code}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 11.5,
+                        fontWeight: 700,
+                        padding: '2px 9px',
+                        borderRadius: 999,
+                        background: 'rgba(242,238,227,0.16)',
+                        color: '#F2EEE3',
+                      }}
+                    >
+                      {selectedCase.powerOfAttorneyUrl ? 'SPRIN Terkirim' : 'Menunggu Upload SPRIN'}
+                    </span>
+                  </div>
+                  <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700, color: '#F2EEE3', lineHeight: 1.35 }}>
+                    {selectedCase.title}
+                  </h2>
+                  <div style={{ fontSize: 12.5, color: '#F2EEE3', opacity: 0.88, marginTop: 4 }}>
+                    Pemohon: <strong>{selectedCase.client?.name || '-'}</strong> · Petugas: <strong>{selectedCase.consultant?.user?.name || 'Belum ditugaskan'}</strong>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => !loading && setSelectedCase(null)}
+                  aria-label="Tutup panel"
+                  className="ui-case-drawer-close"
+                >
+                  <X size={17} />
+                </button>
               </div>
             </div>
 
-            {!selectedCase.hasCompletedGelarKasus ? (
-              <div style={{ padding: 18, borderRadius: 10, background: '#fffbeb', border: '1.5px solid #f59e0b', color: '#92400e', fontSize: 15, lineHeight: 1.6 }}>
-                <strong>Tahapan Surat Perintah (SPRIN) Terkunci untuk Perkara {selectedCase.code}:</strong>
-                <div style={{ marginTop: 6 }}>
-                  Perkara ini belum menyelesaikan fase <strong>Rapat Gelar Kasus</strong>. Pastikan jadwal Gelar Kasus telah dilaksanakan, PDF Legal Opinion bertanda tangan Ketua STHM diunggah, dan Kepala LKBH telah menyelesaikan &amp; menyebarkan Legal Opinion terlebih dahulu.
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleUpload} style={{ display: 'flex', flexDirection: 'column', gap: 14, padding: 18, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 8, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
-                  File PDF Surat Perintah / Surat Kuasa (Bertanda Tangan Ketua STHM)
-                  <input
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    required
-                    onChange={handleFileChange}
-                    style={{ fontSize: 14.5 }}
-                  />
-                </label>
-
-                {pdfFile && (
-                  <UploadFileNameInput
-                    baseName={pdfBaseName}
-                    ext={pdfExt}
-                    disabled={loading}
-                    onChange={setPdfBaseName}
-                    label="Nama File sebelum diunggah"
-                  />
-                )}
-
-                {pdfFile && draftPreviewUrl && (
-                  <div style={{ border: '1.5px solid #93c5fd', borderRadius: 10, padding: 16, background: '#eff6ff' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, fontWeight: 700, color: '#1e40af' }}>
-                        <FileText size={17} /> Preview Draft Sebelum Dikirim: {buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)} ({Math.max(1, Math.round(pdfFile.size / 1024))} KB)
-                      </div>
-                      <FileActionButtons
-                        fileUrl={draftPreviewUrl}
-                        fileName={buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)}
-                        previewLabel="Preview Layar Penuh"
-                        downloadLabel="Unduh Draft PDF"
-                      />
-                    </div>
-                    <iframe
-                      src={draftPreviewUrl}
-                      title="Preview Draft PDF Surat Perintah / Surat Kuasa"
-                      style={{ width: '100%', height: 400, border: '1px solid #bfdbfe', borderRadius: 8, background: '#fff' }}
-                    />
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading || !pdfFile}
+            {/* Drawer Body */}
+            <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {previewUrl && (
+                <div
                   style={{
-                    alignSelf: 'flex-start',
-                    display: 'inline-flex',
+                    padding: '14px 16px',
+                    borderRadius: 12,
+                    background: '#ECFDF3',
+                    border: '1.5px solid #A7D7B8',
+                    display: 'flex',
+                    justifyContent: 'space-between',
                     alignItems: 'center',
-                    gap: 10,
-                    padding: '13px 20px',
-                    borderRadius: 10,
-                    border: 'none',
-                    background: loading || !pdfFile ? '#94a3b8' : '#0369a1',
-                    color: '#fff',
-                    fontSize: 15.5,
-                    fontWeight: 700,
-                    cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
+                    flexWrap: 'wrap',
+                    gap: 12,
                   }}
                 >
-                  <UploadCloud size={18} /> {loading ? 'Mengirim...' : previewUrl ? 'Perbarui & Kirim Ulang PDF ke Kepala LKBH' : 'Kirim PDF Surat Perintah (SPRIN) ke Kepala LKBH'}
-                </button>
-                <InlineNotice notice={sprinMsg} style={{ marginTop: 0 }} />
-              </form>
-            )}
-
-            {previewUrl && (
-              <div style={{ border: '1px solid #cbd5e1', borderRadius: 10, padding: 16, background: '#f8fafc' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, color: '#166534' }}>
-                    <CheckCircle2 size={18} /> Preview PDF Surat Perintah (SPRIN) Terkirim ({selectedCase.sprinNumber || 'SPRIN'})
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <CheckCircle2 size={20} color="#15803D" />
+                    <div>
+                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#166534' }}>
+                        PDF Surat Perintah (SPRIN) Terkirim
+                      </div>
+                      <div style={{ fontSize: 12, color: '#166534', opacity: 0.88 }}>
+                        {selectedCase.sprinNumber || 'Dokumen SPRIN Resmi'}
+                      </div>
+                    </div>
                   </div>
                   <FileActionButtons
                     fileUrl={previewUrl}
                     fileName={`Surat_Perintah_${selectedCase.code}.pdf`}
-                    previewLabel="Preview Layar Penuh"
+                    previewLabel="Preview"
                     downloadLabel="Unduh PDF"
                   />
                 </div>
-                <iframe
-                  src={previewUrl}
-                  title="Preview PDF Surat Perintah / Surat Kuasa"
-                  style={{ width: '100%', height: 400, border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff' }}
-                />
-              </div>
-            )}
+              )}
+
+              {!selectedCase.hasCompletedGelarKasus ? (
+                <div
+                  style={{
+                    padding: 16,
+                    borderRadius: 12,
+                    background: '#FDF8EC',
+                    border: '1.5px solid #E5D2A3',
+                    color: '#7A5312',
+                    fontSize: 13.5,
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, marginBottom: 6 }}>
+                    <Lock size={16} /> Tahapan Surat Perintah (SPRIN) Terkunci
+                  </div>
+                  Perkara ini belum menyelesaikan fase <strong>Rapat Gelar Kasus</strong>. Pastikan jadwal Gelar Kasus telah dilaksanakan, PDF Legal Opinion bertanda tangan Ketua STHM diunggah, dan Kepala LKBH telah menyebarkan Legal Opinion terlebih dahulu.
+                </div>
+              ) : (
+                <div className="ui-task-tray">
+                  <div className="ui-task-tray-label">
+                    <span className="ui-task-tray-dot" />
+                    TUGAS SEKRETARIS · UNGGAH PDF SURAT PERINTAH (SPRIN)
+                  </div>
+                  <div className="ui-task-card">
+                    <div className="ui-task-card-head">
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className="ui-task-icon-box">
+                          <UploadCloud size={15} />
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                            {previewUrl ? 'Perbarui PDF Surat Perintah (SPRIN)' : 'Unggah PDF Surat Perintah (SPRIN)'}
+                          </div>
+                          <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                            Format PDF bertanda tangan Ketua STHM (maks. {MAX_DOCUMENT_SIZE_MB} MB)
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <form onSubmit={handleUpload} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                      <PdfDropzoneInput
+                        file={pdfFile}
+                        onChange={handleFileChange}
+                        disabled={loading}
+                        required={true}
+                        title="Klik untuk memilih PDF Surat Perintah (SPRIN)"
+                        subtitle={`Format PDF bertanda tangan Ketua STHM · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
+                      />
+
+                      {pdfFile && (
+                        <UploadFileNameInput
+                          baseName={pdfBaseName}
+                          ext={pdfExt}
+                          disabled={loading}
+                          onChange={setPdfBaseName}
+                          label="Nama File sebelum diunggah"
+                        />
+                      )}
+
+                      {pdfFile && draftPreviewUrl && (
+                        <div
+                          style={{
+                            border: '1.5px solid #B5CEC4',
+                            borderRadius: 10,
+                            padding: '12px 14px',
+                            background: '#F2F7F5',
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            flexWrap: 'wrap',
+                            gap: 10,
+                          }}
+                        >
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: '#1F4E42', minWidth: 0 }}>
+                            <FileText size={16} />
+                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                              {buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)} ({Math.max(1, Math.round(pdfFile.size / 1024))} KB)
+                            </span>
+                          </div>
+                          <FileActionButtons
+                            fileUrl={draftPreviewUrl}
+                            fileName={buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)}
+                            previewLabel="Preview Draft"
+                            downloadLabel="Unduh"
+                          />
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        disabled={loading || !pdfFile}
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 8,
+                          padding: '11px 18px',
+                          borderRadius: 10,
+                          border: 'none',
+                          background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
+                          color: '#F2EEE3',
+                          fontSize: 13.5,
+                          fontWeight: 700,
+                          cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        <UploadCloud size={16} />
+                        {loading
+                          ? 'Mengirim...'
+                          : previewUrl
+                          ? 'Perbarui & Kirim Ulang PDF ke Kepala LKBH'
+                          : 'Kirim PDF Surat Perintah (SPRIN) ke Kepala LKBH'}
+                      </button>
+
+                      <InlineNotice notice={sprinMsg} style={{ margin: 0 }} />
+                    </form>
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

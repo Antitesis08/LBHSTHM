@@ -1,25 +1,18 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import FileActionButtons from '../../../src/components/FileActionButtons';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import {
-  FileCheck,
   CheckCircle2,
   XCircle,
   Clock,
-  Download,
-  AlertCircle,
   FileText,
-  User,
-  Scale,
-  Calendar,
-  Eye,
   X,
-  Send,
   ShieldCheck,
-  Building2
+  Building2,
 } from 'lucide-react';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
@@ -37,9 +30,7 @@ const SERVICE_LABELS = {
 export default function VerifikasiBerkasClient({ pendingCases = [], historyCases = [] }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState('PENDING'); // 'PENDING' | 'HISTORY'
-  const [loadingId, setLoadingId] = useState(null);
-  const [notice, setNotice] = useState({ text: '', type: 'info' });
-  const [downloadingId, setDownloadingId] = useState(null);
+  const [mounted, setMounted] = useState(false);
 
   // Modal ACC State
   const [accCase, setAccCase] = useState(null);
@@ -50,25 +41,24 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
   const [rejectionReason, setRejectionReason] = useState('');
   const [submittingReject, setSubmittingReject] = useState(false);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!accCase && !rejectCase) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (!submittingAcc) setAccCase(null);
+        if (!submittingReject) setRejectCase(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [accCase, rejectCase, submittingAcc, submittingReject]);
+
   const notify = (text, type = 'info') => {
     showToast(text, type, 4500);
-  };
-
-  const handleDownloadDoc = async (docId, fileName) => {
-    setDownloadingId(docId);
-    try {
-      const res = await fetch(`/api/documents/${docId}/download`);
-      const data = await res.json();
-      if (res.ok) {
-        window.open(data.url, '_blank');
-      } else {
-        notify(`Gagal mengunduh: ${data.error}`, 'error');
-      }
-    } catch {
-      notify('Gagal mengunduh berkas dokumen.', 'error');
-    } finally {
-      setDownloadingId(null);
-    }
   };
 
   // Submit ACC
@@ -141,7 +131,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
   const casesToDisplay = activeTab === 'PENDING' ? pendingCases : historyCases;
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', paddingBottom: 60 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <PageBreadcrumbs
         items={[
           { label: 'Dashboard Sekretaris', href: '/sekretaris/dashboard' },
@@ -149,318 +139,500 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
         ]}
         backHref="/sekretaris/dashboard"
       />
-      {/* Page Header */}
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          SOP-06 · Verifikasi hasil penanganan perkara &amp; administrasi dossier
-        </span>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
-          Verifikasi Berkas Hasil Penanganan Perkara
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-          Penelaahan berkas bukti penyelesaian kasus (Berita Acara, Salinan Putusan, atau Laporan Akhir) yang diajukan oleh Petugas LKBH STHM. Berkas yang disetujui akan berstatus SELESAI dan diteruskan ke pengarsipan Dossier.
-        </p>
+
+      {/* Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Verifikasi Berkas Hasil Penanganan</h1>
+          <p className="cust-page-sub">
+            Penelaahan berkas bukti penyelesaian kasus (Berita Acara, Salinan Putusan, atau Laporan Akhir) dari Petugas LKBH STHM sebelum diteruskan ke Buku Induk Dossier.
+          </p>
+        </div>
       </div>
 
-      {/* KPI Cards */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 16, marginBottom: 24 }}>
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 12, border: '1px solid var(--line)' }}>
-          <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
-            Menunggu verifikasi sekretaris
-          </span>
-          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 28, fontWeight: 600, color: '#991b1b', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+      {/* KPI Strip */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+        <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid #991B1B' }}>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: '#4B5B53' }}>
+            Menunggu Verifikasi Sekretaris
+          </div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: '#991B1B', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {pendingCases.length}
           </div>
-          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Berkas perlu ditelaah &amp; diputuskan</span>
+          <div style={{ fontSize: 12, color: '#64746C', marginTop: 2 }}>
+            Berkas perlu ditelaah &amp; diputuskan
+          </div>
         </div>
 
-        <div style={{ background: '#fff', padding: '16px 20px', borderRadius: 12, border: '1px solid var(--line)' }}>
-          <span style={{ fontSize: 13, color: 'var(--muted)', fontWeight: 500 }}>
-            Perkara telah disetujui (Selesai)
-          </span>
-          <div style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 28, fontWeight: 600, color: 'var(--olive-deep)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+        <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid #15803D' }}>
+          <div style={{ fontSize: 12.5, fontWeight: 600, color: '#4B5B53' }}>
+            Perkara Telah Disetujui (Selesai)
+          </div>
+          <div style={{ fontSize: 28, fontWeight: 800, color: '#15803D', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {historyCases.length}
           </div>
-          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Telah diarsipkan ke Buku Induk Dossier</span>
+          <div style={{ fontSize: 12, color: '#64746C', marginTop: 2 }}>
+            Telah diteruskan ke Buku Induk Dossier
+          </div>
         </div>
       </div>
 
-      {/* Tabs Control */}
-      <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
+      {/* Centered Floating Pill Tabs */}
+      <div className="cust-tabs-bar">
         <button
+          type="button"
+          className={`cust-tab-btn${activeTab === 'PENDING' ? ' active' : ''}`}
           onClick={() => setActiveTab('PENDING')}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            padding: '10px 18px', borderRadius: 8, fontSize: 13, fontWeight: 600,
-            cursor: 'pointer', border: '1px solid',
-            borderColor: activeTab === 'PENDING' ? '#c2410c' : '#cbd5e1',
-            background: activeTab === 'PENDING' ? '#fff7ed' : '#fff',
-            color: activeTab === 'PENDING' ? '#c2410c' : '#475569',
-          }}
         >
-          <Clock size={16} /> Berkas Menunggu Verifikasi ({pendingCases.length})
+          <Clock size={15} /> Menunggu Verifikasi ({pendingCases.length})
         </button>
-
         <button
+          type="button"
+          className={`cust-tab-btn${activeTab === 'HISTORY' ? ' active' : ''}`}
           onClick={() => setActiveTab('HISTORY')}
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: 8,
-            padding: '10px 18px', borderRadius: 8, fontSize: 13, fontWeight: 600,
-            cursor: 'pointer', border: '1px solid',
-            borderColor: activeTab === 'HISTORY' ? '#16a34a' : '#cbd5e1',
-            background: activeTab === 'HISTORY' ? '#f0fdf4' : '#fff',
-            color: activeTab === 'HISTORY' ? '#16a34a' : '#475569',
-          }}
         >
-          <CheckCircle2 size={16} /> Riwayat Telah di-ACC ({historyCases.length})
+          <CheckCircle2 size={15} /> Riwayat Telah di-ACC ({historyCases.length})
         </button>
       </div>
 
-      {/* Cases List — 2-level Grouped by Client */}
-      <GroupedCaseAccordion
-        cases={casesToDisplay}
-        groupByUser={true}
-        pendingMode="VERIFIKASI"
-        emptyMessage={
-          activeTab === 'PENDING'
-            ? 'Tidak ada pengajuan berkas yang menunggu verifikasi.'
-            : 'Belum ada riwayat berkas yang disetujui.'
-        }
-        renderDetail={(item) => {
-          const closingDoc = item.documents?.find(
-            (d) => d.fileName === item.closingDocName || d.fileUrl === item.closingDocUrl
-          );
-          return (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, fontSize: 12 }}>
-                <div>
-                  <span style={{ color: '#64748b', display: 'block', fontWeight: 600 }}>Petugas Bertugas</span>
-                  <strong>{item.consultant?.user?.name || '-'}</strong>
-                </div>
-                <div>
-                  <span style={{ color: '#64748b', display: 'block', fontWeight: 600 }}>Layanan & SPRIN</span>
-                  <strong>{SERVICE_LABELS[item.serviceType] || item.serviceType || '-'}</strong>
-                  {item.sprinNumber && <span style={{ display: 'block', color: '#475569' }}>{item.sprinNumber}</span>}
-                </div>
-                {item.closingSubmittedAt && (
+      {/* Cases List */}
+      <div className="ui-card" style={{ padding: 18 }}>
+        <GroupedCaseAccordion
+          cases={casesToDisplay}
+          groupByUser={true}
+          pendingMode="VERIFIKASI"
+          emptyMessage={
+            activeTab === 'PENDING'
+              ? 'Tidak ada pengajuan berkas yang menunggu verifikasi.'
+              : 'Belum ada riwayat berkas yang disetujui.'
+          }
+          renderDetail={(item) => {
+            return (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                {/* Metadata */}
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+                    gap: 10,
+                    padding: 14,
+                    borderRadius: 12,
+                    background: '#FAF8F2',
+                    border: '1px solid #E2DDD1',
+                  }}
+                >
                   <div>
-                    <span style={{ color: '#64748b', display: 'block', fontWeight: 600 }}>Diajukan Petugas</span>
-                    <strong>{new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.closingSubmittedAt))}</strong>
+                    <span style={{ color: '#64746C', display: 'block', fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase' }}>Petugas Bertugas</span>
+                    <strong style={{ fontSize: 13.5, color: '#0F2A24' }}>{item.consultant?.user?.name || '-'}</strong>
+                  </div>
+                  <div>
+                    <span style={{ color: '#64746C', display: 'block', fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase' }}>Layanan &amp; SPRIN</span>
+                    <strong style={{ fontSize: 13.5, color: '#0F2A24' }}>{SERVICE_LABELS[item.serviceType] || item.serviceType || '-'}</strong>
+                    {item.sprinNumber && <span style={{ display: 'block', fontSize: 12, color: '#4B5B53' }}>{item.sprinNumber}</span>}
+                  </div>
+                  {item.closingSubmittedAt && (
+                    <div>
+                      <span style={{ color: '#64746C', display: 'block', fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase' }}>Diajukan Petugas</span>
+                      <strong style={{ fontSize: 13, color: '#0F2A24' }}>
+                        {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.closingSubmittedAt))}
+                      </strong>
+                    </div>
+                  )}
+                </div>
+
+                {/* Task Tray: Keputusan Verifikasi */}
+                {item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ? (
+                  <div className="ui-task-tray">
+                    <div className="ui-task-tray-label">
+                      <span className="ui-task-tray-dot" />
+                      TUGAS SEKRETARIS · KEPUTUSAN VERIFIKASI BERKAS AKHIR
+                    </div>
+                    <div className="ui-task-card">
+                      <div className="ui-task-card-head">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <div className="ui-task-icon-box">
+                            <ShieldCheck size={16} />
+                          </div>
+                          <div>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                              Telaah &amp; Putuskan Penyelesaian Perkara
+                            </div>
+                            <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                              Pastikan berkas laporan akhir &amp; bukti penyelesaian di bawah telah sesuai SOP.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="ui-task-card-body" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRejectCase(item);
+                            setRejectionReason('');
+                          }}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '9px 15px',
+                            background: '#FEF2F2',
+                            color: '#991B1B',
+                            border: '1.5px solid #FCA5A5',
+                            borderRadius: 9,
+                            fontSize: 13,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <XCircle size={15} /> Minta Perbaikan
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAccCase(item)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '9px 18px',
+                            background: '#1F4E42',
+                            color: '#F2EEE3',
+                            border: 'none',
+                            borderRadius: 9,
+                            fontSize: 13,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <CheckCircle2 size={15} /> Setujui (ACC) Selesai
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 10,
+                      padding: '12px 15px',
+                      borderRadius: 11,
+                      background: '#ECFDF3',
+                      border: '1.5px solid #A7D7B8',
+                    }}
+                  >
+                    <span style={{ fontSize: 13, color: '#166534', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                      <CheckCircle2 size={16} /> Telah di-ACC:{' '}
+                      {item.closingApprovedAt
+                        ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.closingApprovedAt))
+                        : '-'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => router.push('/sekretaris/dossier')}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '7px 13px',
+                        background: '#1F4E42',
+                        color: '#F2EEE3',
+                        border: 'none',
+                        borderRadius: 8,
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Building2 size={14} /> Buka Buku Induk Dossier
+                    </button>
+                  </div>
+                )}
+
+                {item.closingNotes && (
+                  <div style={{ background: '#FDF8EC', borderRadius: 10, padding: 14, border: '1px solid #E5D2A3' }}>
+                    <div style={{ fontSize: 12, fontWeight: 700, color: '#7A5312', marginBottom: 4, textTransform: 'uppercase' }}>
+                      Ringkasan Petugas
+                    </div>
+                    <p style={{ margin: 0, fontSize: 13, color: '#5A3E0C', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                      {item.closingNotes}
+                    </p>
+                  </div>
+                )}
+
+                {item.documents?.length > 0 && (
+                  <div style={{ background: '#FFFFFF', borderRadius: 11, padding: 14, border: '1px solid #DFDAD0' }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <FileText size={15} color="#1F4E42" /> Berkas Perkara Terlampir ({item.documents.length})
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                      {item.documents.map((d) => (
+                        <div
+                          key={d.id}
+                          style={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            gap: 10,
+                            flexWrap: 'wrap',
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            background: '#FAF8F2',
+                            border: '1px solid #ECE7DC',
+                            fontSize: 13,
+                          }}
+                        >
+                          <span style={{ color: '#0F2A24', fontWeight: 600 }}>{d.fileName}</span>
+                          <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
               </div>
+            );
+          }}
+        />
+      </div>
 
-              {item.closingNotes && (
-                <div style={{ background: '#fefce8', borderRadius: 8, padding: 12, border: '1px solid #fef08a' }}>
-                  <p style={{ margin: 0, fontSize: 12, color: '#713f12', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
-                    <strong>Ringkasan Petugas:</strong> {item.closingNotes}
-                  </p>
-                </div>
-              )}
-
-              {item.documents?.length > 0 && (
-                <div style={{ background: '#fff', borderRadius: 8, padding: 10, border: '1px solid #e2e8f0' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 8 }}>
-                    Berkas Perkara Terlampir ({item.documents.length})
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                    {item.documents.map((d) => (
-                      <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', fontSize: 12 }}>
-                        <span style={{ color: '#0f172a', fontWeight: 500 }}>{d.fileName}</span>
-                        <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ? (
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRejectCase(item);
-                      setRejectionReason('');
-                    }}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 14px', background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
-                  >
-                    <XCircle size={14} /> Minta Perbaikan
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setAccCase(item)}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 16px', background: '#16a34a', color: '#fff', border: 'none', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
-                  >
-                    <CheckCircle2 size={14} /> Setujui (ACC) Selesai
-                  </button>
-                </div>
-              ) : (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                  <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 600 }}>
-                    Telah di-ACC: {item.closingApprovedAt ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.closingApprovedAt)) : '-'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => router.push('/sekretaris/dossier')}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 12px', background: '#fff', color: '#334155', border: '1px solid #cbd5e1', borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: 'pointer' }}
-                  >
-                    <Building2 size={13} /> Buka Buku Induk Dossier
-                  </button>
-                </div>
-              )}
-            </div>
-          );
-        }}
-      />
-
-      {/* Modal Konfirmasi ACC */}
-      {accCase && (
+      {/* Modal Konfirmasi ACC (Portaled) */}
+      {mounted && accCase && createPortal(
         <div
           style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
-            display: 'grid', placeItems: 'center', padding: 20, zIndex: 1000,
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 42, 36, 0.55)',
+            backdropFilter: 'blur(3px)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+            zIndex: 10050,
           }}
-          onClick={() => setAccCase(null)}
+          onClick={() => !submittingAcc && setAccCase(null)}
         >
           <div
             style={{
-              background: '#fff', borderRadius: 14, padding: '26px 28px',
-              width: '100%', maxWidth: 500, boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
+              background: '#FFFFFF',
+              borderRadius: 16,
+              width: '100%',
+              maxWidth: 500,
+              overflow: 'hidden',
+              border: '1.5px solid #B5CEC4',
+              boxShadow: '0 24px 48px rgba(15, 42, 36, 0.25)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-              <div style={{ width: 42, height: 42, borderRadius: 10, background: '#dcfce7', color: '#16a34a', display: 'grid', placeItems: 'center' }}>
-                <CheckCircle2 size={24} />
+            <div
+              style={{
+                background: '#1F4E42',
+                color: '#F2EEE3',
+                padding: '16px 20px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <CheckCircle2 size={20} color="#F2EEE3" />
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#F2EEE3' }}>
+                    Konfirmasi ACC Penyelesaian Perkara
+                  </h3>
+                  <span style={{ fontSize: 12, color: '#F2EEE3', opacity: 0.85 }}>Kode Perkara: {accCase.code}</span>
+                </div>
               </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>
-                  Konfirmasi ACC Penyelesaian Perkara
-                </h3>
-                <span style={{ fontSize: 12, color: '#64748b' }}>Kode Perkara: {accCase.code}</span>
-              </div>
-            </div>
-
-            <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.6, marginBottom: 18 }}>
-              Apakah Anda yakin telah menelaah dan menyetujui dokumen hasil <strong>"{accCase.closingDocName || 'Dokumen Hasil'}"</strong> untuk perkara ini? Status perkara akan resmi berubah menjadi <strong>SELESAI</strong> dan berkas akan siap untuk diarsipkan ke Buku Induk Dossier.
-            </p>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
               <button
                 type="button"
-                onClick={() => setAccCase(null)}
-                disabled={submittingAcc}
-                style={{
-                  background: 'none', border: '1px solid #cbd5e1',
-                  padding: '8px 16px', borderRadius: 8, fontSize: 13,
-                  color: '#64748b', cursor: 'pointer', fontWeight: 600
-                }}
+                onClick={() => !submittingAcc && setAccCase(null)}
+                style={{ background: 'rgba(242,238,227,0.14)', border: 'none', color: '#F2EEE3', borderRadius: 8, width: 32, height: 32, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
               >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleConfirmAcc}
-                disabled={submittingAcc}
-                style={{
-                  background: '#16a34a', color: '#fff',
-                  border: 'none', padding: '9px 18px', borderRadius: 8,
-                  fontSize: 13, fontWeight: 700, cursor: 'pointer',
-                  display: 'inline-flex', alignItems: 'center', gap: 6
-                }}
-              >
-                <CheckCircle2 size={16} />
-                {submittingAcc ? 'Memproses ACC...' : 'Ya, Setujui (ACC) Perkara'}
+                <X size={16} />
               </button>
             </div>
-          </div>
-        </div>
-      )}
 
-      {/* Modal Penolakan / Permintaan Revisi */}
-      {rejectCase && (
-        <div
-          style={{
-            position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)',
-            display: 'grid', placeItems: 'center', padding: 20, zIndex: 1000,
-          }}
-          onClick={() => setRejectCase(null)}
-        >
-          <div
-            style={{
-              background: '#fff', borderRadius: 14, padding: '26px 28px',
-              width: '100%', maxWidth: 520, boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 14 }}>
-              <div style={{ width: 42, height: 42, borderRadius: 10, background: '#fee2e2', color: '#dc2626', display: 'grid', placeItems: 'center' }}>
-                <XCircle size={24} />
-              </div>
-              <div>
-                <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#991b1b' }}>
-                  Minta Perbaikan Berkas Akhir
-                </h3>
-                <span style={{ fontSize: 12, color: '#64748b' }}>Kode Perkara: {rejectCase.code}</span>
-              </div>
-            </div>
-
-            <p style={{ fontSize: 13, color: '#475569', lineHeight: 1.5, marginBottom: 16 }}>
-              Status perkara akan dikembalikan ke <strong>PROSES</strong> pada workspace petugas ({rejectCase.consultant?.user?.name || 'Petugas'}). Petugas akan menerima notifikasi beserta catatan alasan perbaikan yang Anda masukkan di bawah ini.
-            </p>
-
-            <form onSubmit={handleConfirmReject} noValidate>
-              <div style={{ marginBottom: 20 }}>
-                <label style={{ display: 'block', fontSize: 12, fontWeight: 700, color: '#334155', marginBottom: 6 }}>
-                  Catatan Alasan Penolakan / Poin Revisi:
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  value={rejectionReason}
-                  onChange={(e) => setRejectionReason(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
-                  placeholder="Misal: Berkas dokumen Berita Acara Mediasi belum memuat tanda tangan pihak termohon, atau format laporan akhir belum sesuai pedoman SOP."
-                  style={{
-                    width: '100%', padding: '10px 14px', borderRadius: 8,
-                    border: '1px solid #cbd5e1', fontSize: 13, lineHeight: 1.5,
-                    fontFamily: 'inherit', boxSizing: 'border-box'
-                  }}
-                />
-                <span style={{ fontSize: 11, color: rejectionReason.trim().length < 10 ? '#dc2626' : '#16a34a', display: 'block', marginTop: 4 }}>
-                  Minimal 10 karakter ({rejectionReason.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
-                </span>
-              </div>
+            <div style={{ padding: '20px 22px' }}>
+              <p style={{ fontSize: 13.5, color: '#364942', lineHeight: 1.6, margin: '0 0 20px' }}>
+                Apakah Anda yakin telah menelaah dan menyetujui dokumen hasil <strong>&ldquo;{accCase.closingDocName || 'Dokumen Hasil'}&rdquo;</strong> untuk perkara ini? Status perkara akan resmi berubah menjadi <strong>SELESAI</strong> dan berkas akan siap untuk diarsipkan ke Buku Induk Dossier.
+              </p>
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
                 <button
                   type="button"
-                  onClick={() => setRejectCase(null)}
-                  disabled={submittingReject}
+                  onClick={() => setAccCase(null)}
+                  disabled={submittingAcc}
                   style={{
-                    background: 'none', border: '1px solid #cbd5e1',
-                    padding: '8px 16px', borderRadius: 8, fontSize: 13,
-                    color: '#64748b', cursor: 'pointer', fontWeight: 600
+                    background: '#FFFFFF',
+                    border: '1.5px solid #C8BBAE',
+                    padding: '9px 16px',
+                    borderRadius: 9,
+                    fontSize: 13,
+                    color: '#364942',
+                    cursor: 'pointer',
+                    fontWeight: 600,
                   }}
                 >
                   Batal
                 </button>
                 <button
-                  type="submit"
-                  disabled={submittingReject}
+                  type="button"
+                  onClick={handleConfirmAcc}
+                  disabled={submittingAcc}
                   style={{
-                    background: '#dc2626', color: '#fff',
-                    border: 'none', padding: '9px 18px', borderRadius: 8,
-                    fontSize: 13, fontWeight: 700, cursor: 'pointer',
-                    display: 'inline-flex', alignItems: 'center', gap: 6
+                    background: '#1F4E42',
+                    color: '#F2EEE3',
+                    border: 'none',
+                    padding: '9px 18px',
+                    borderRadius: 9,
+                    fontSize: 13,
+                    fontWeight: 700,
+                    cursor: submittingAcc ? 'wait' : 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
                   }}
                 >
-                  <XCircle size={16} />
-                  {submittingReject ? 'Mengirimkan...' : 'Kirim Permintaan Perbaikan'}
+                  <CheckCircle2 size={15} />
+                  {submittingAcc ? 'Memproses ACC...' : 'Ya, Setujui (ACC) Perkara'}
                 </button>
               </div>
-            </form>
+            </div>
           </div>
-        </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Modal Penolakan / Permintaan Revisi (Portaled) */}
+      {mounted && rejectCase && createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 42, 36, 0.55)',
+            backdropFilter: 'blur(3px)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+            zIndex: 10050,
+          }}
+          onClick={() => !submittingReject && setRejectCase(null)}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 16,
+              width: '100%',
+              maxWidth: 520,
+              overflow: 'hidden',
+              border: '1.5px solid #FCA5A5',
+              boxShadow: '0 24px 48px rgba(15, 42, 36, 0.25)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              style={{
+                background: '#991B1B',
+                color: '#F2EEE3',
+                padding: '16px 20px',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <XCircle size={20} color="#F2EEE3" />
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#F2EEE3' }}>
+                    Minta Perbaikan Berkas Akhir
+                  </h3>
+                  <span style={{ fontSize: 12, color: '#F2EEE3', opacity: 0.85 }}>Kode Perkara: {rejectCase.code}</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => !submittingReject && setRejectCase(null)}
+                style={{ background: 'rgba(242,238,227,0.14)', border: 'none', color: '#F2EEE3', borderRadius: 8, width: 32, height: 32, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div style={{ padding: '20px 22px' }}>
+              <p style={{ fontSize: 13.5, color: '#364942', lineHeight: 1.55, margin: '0 0 16px' }}>
+                Status perkara akan dikembalikan ke <strong>PROSES</strong> pada workspace petugas ({rejectCase.consultant?.user?.name || 'Petugas'}). Petugas akan menerima notifikasi beserta catatan alasan perbaikan di bawah ini.
+              </p>
+
+              <form onSubmit={handleConfirmReject} noValidate>
+                <div style={{ marginBottom: 20 }}>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#0F2A24', marginBottom: 6 }}>
+                    Catatan Alasan Penolakan / Poin Revisi:
+                  </label>
+                  <textarea
+                    rows={4}
+                    required
+                    value={rejectionReason}
+                    onChange={(e) => setRejectionReason(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
+                    placeholder="Misal: Berkas dokumen Berita Acara Mediasi belum memuat tanda tangan pihak termohon, atau format laporan akhir belum sesuai pedoman SOP."
+                    style={{
+                      width: '100%',
+                      padding: '10px 13px',
+                      borderRadius: 9,
+                      border: '1.5px solid #C8BBAE',
+                      fontSize: 13.5,
+                      lineHeight: 1.5,
+                      fontFamily: 'inherit',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                  <span style={{ fontSize: 11.5, color: rejectionReason.trim().length < 10 ? '#991B1B' : '#15803D', display: 'block', marginTop: 4 }}>
+                    Minimal 10 karakter ({rejectionReason.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
+                  </span>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                  <button
+                    type="button"
+                    onClick={() => setRejectCase(null)}
+                    disabled={submittingReject}
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1.5px solid #C8BBAE',
+                      padding: '9px 16px',
+                      borderRadius: 9,
+                      fontSize: 13,
+                      color: '#364942',
+                      cursor: 'pointer',
+                      fontWeight: 600,
+                    }}
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={submittingReject}
+                    style={{
+                      background: '#991B1B',
+                      color: '#F2EEE3',
+                      border: 'none',
+                      padding: '9px 18px',
+                      borderRadius: 9,
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: submittingReject ? 'wait' : 'pointer',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    <XCircle size={15} />
+                    {submittingReject ? 'Mengirimkan...' : 'Kirim Permintaan Perbaikan'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

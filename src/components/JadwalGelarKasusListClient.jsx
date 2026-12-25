@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import JadwalGelarKasusActions from './JadwalGelarKasusActions';
 import FileActionButtons from './FileActionButtons';
+import SafePdfIframe from './SafePdfIframe';
 import SuratUndanganPreviewModal, { ATTENDANCE_NOTE } from './SuratUndanganPreviewModal';
 
 function getStatusBadge(stage) {
@@ -689,34 +690,37 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                     ) : (
                       <>
                         {selectedSchedule.canViewDistributedLo && selectedSchedule.normalizedLoUrl && (
-                          <div
-                            style={{
-                              padding: 16,
-                              borderRadius: 12,
-                              background: '#EDF5F0',
-                              border: '1.5px solid #9CC5AE',
-                              display: 'flex',
-                              flexDirection: 'column',
-                              gap: 12,
-                            }}
-                          >
-                            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                              <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--forest-deep)' }}>
-                                Legal Opinion: {selectedSchedule.loFileName}
+                          <div className="ui-task-card">
+                            <div className="ui-task-card-head">
+                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, width: '100%' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                                  <div className="ui-task-icon-box">
+                                    <FileText size={15} />
+                                  </div>
+                                  <div style={{ minWidth: 0 }}>
+                                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                                      Legal Opinion Resmi
+                                    </div>
+                                    <div style={{ fontSize: 12, color: '#4B5B53', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                      {selectedSchedule.loFileName}
+                                    </div>
+                                  </div>
+                                </div>
+                                <FileActionButtons
+                                  fileUrl={selectedSchedule.normalizedLoUrl}
+                                  fileName={selectedSchedule.loFileName || 'Legal_Opinion.pdf'}
+                                  previewLabel="Preview Layar Penuh"
+                                  downloadLabel="Unduh PDF"
+                                />
                               </div>
-                              <FileActionButtons
-                                fileUrl={selectedSchedule.normalizedLoUrl}
-                                fileName={selectedSchedule.loFileName || 'Legal_Opinion.pdf'}
-                                previewLabel="Preview Layar Penuh"
-                                downloadLabel="Unduh PDF"
-                                variant="green"
+                            </div>
+                            <div className="ui-task-card-body">
+                              <SafePdfIframe
+                                src={selectedSchedule.normalizedLoUrl}
+                                title={`Preview ${selectedSchedule.loFileName}`}
+                                style={{ width: '100%', height: 420, border: '1px solid #DFDAD0', borderRadius: 9 }}
                               />
                             </div>
-                            <iframe
-                              src={selectedSchedule.normalizedLoUrl}
-                              title={`Preview ${selectedSchedule.loFileName}`}
-                              style={{ width: '100%', height: 420, border: '1px solid #B8D4C4', borderRadius: 8, background: '#fff' }}
-                            />
                           </div>
                         )}
 

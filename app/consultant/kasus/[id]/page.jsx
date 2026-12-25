@@ -4,6 +4,7 @@ import { prisma } from '../../../../lib/prisma';
 import { ADVOCATE_ROLES } from '../../../../lib/roles';
 import { getCaseAdvocateList, getCasePractitionerList, isAdvocateAssignedToCase } from '../../../../lib/caseAssignments';
 import FileActionButtons from '../../../../src/components/FileActionButtons';
+import SafePdfIframe from '../../../../src/components/SafePdfIframe';
 import PageBreadcrumbs from '../../../../src/components/PageBreadcrumbs';
 import CaseDetailClient from './CaseDetailClient';
 
@@ -159,10 +160,10 @@ export default async function ConsultantCaseDetailPage({ params }) {
               variant="green"
             />
           </div>
-          <iframe
+          <SafePdfIframe
             src={suratTugasUrl}
             title="Preview PDF Surat Perintah"
-            style={{ width: '100%', height: 340, border: '1px solid #bbf7d0', borderRadius: 8, background: '#fff' }}
+            style={{ width: '100%', height: 340, border: '1px solid #bbf7d0', borderRadius: 8 }}
           />
         </div>
       )}

@@ -80,10 +80,10 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
         }}
       >
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-          <Filter size={16} color="#0f766e" />
+          <Filter size={16} color="#1F4E42" />
           <label
             htmlFor={`dossier-filter-${caseId}`}
-            style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}
+            style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24' }}
           >
             Tampilkan Berkas:
           </label>
@@ -92,12 +92,12 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
             value={filterMode}
             onChange={(e) => setFilterMode(e.target.value)}
             style={{
-              padding: '8px 12px',
+              padding: '7px 12px',
               borderRadius: 8,
-              border: '1.5px solid #99f6e4',
-              background: '#fff',
-              color: '#0f172a',
-              fontSize: 14,
+              border: '1.5px solid #B5CEC4',
+              background: '#FFFFFF',
+              color: '#0F2A24',
+              fontSize: 13.5,
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -126,15 +126,15 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
                   flexWrap: 'wrap',
                   padding: '12px 14px',
                   borderRadius: 8,
-                  background: '#fff',
-                  border: '1px solid #99f6e4',
+                  background: '#FFFFFF',
+                  border: '1px solid #B5CEC4',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
-                  <FolderArchive size={18} color="#0f766e" />
+                  <FolderArchive size={18} color="#1F4E42" />
                   <div>
-                    <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0f172a' }}>{doc.fileName}</div>
-                    <div style={{ fontSize: 12.5, color: '#64748b' }}>Arsip ZIP hasil anonimisasi</div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>{doc.fileName}</div>
+                    <div style={{ fontSize: 12, color: '#4B5B53' }}>Arsip ZIP hasil anonimisasi</div>
                   </div>
                 </div>
                 <FileActionButtons
@@ -184,12 +184,12 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
-                  <FileText size={18} color="#1d4ed8" />
+                  <FileText size={18} color="#1F4E42" />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0f172a', wordBreak: 'break-word' }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24', wordBreak: 'break-word' }}>
                       {entry.fileName}
                     </div>
-                    <div style={{ fontSize: 12.5, color: '#64748b' }}>
+                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
                       Dari: {entry.zipFileName}
                       {entry.size !== null ? ` · ${formatSize(entry.size)}` : ''}
                     </div>
@@ -220,8 +220,8 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
-                <FileText size={18} color="#0f766e" />
-                <div style={{ fontSize: 14.5, fontWeight: 700, color: '#0f172a' }}>{doc.fileName}</div>
+                <FileText size={18} color="#1F4E42" />
+                <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>{doc.fileName}</div>
               </div>
               <FileActionButtons
                 docId={doc.id}

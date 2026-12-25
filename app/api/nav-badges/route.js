@@ -52,7 +52,13 @@ export async function GET() {
         prisma.case.count({ where: { status: 'DIAJUKAN' } }),
         prisma.case.count({ where: { status: 'DIVERIFIKASI', bagkNumber: null } }),
         countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
-        prisma.case.count({ where: { status: 'DIVERIFIKASI', powerOfAttorneyUrl: null } }),
+        prisma.case.count({
+          where: {
+            status: { in: ['DIVERIFIKASI', 'DITUGASKAN', 'PROSES'] },
+            powerOfAttorneyUrl: null,
+            hearings: { some: { stage: 'GELAR_KASUS_SELESAI' } },
+          },
+        }),
         prisma.case.count({
           where: {
             status: { in: ['MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'] },

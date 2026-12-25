@@ -11,6 +11,7 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import FileActionButtons from '../../../src/components/FileActionButtons';
+import SafePdfIframe from '../../../src/components/SafePdfIframe';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 import DocumentList from '../../../src/components/DocumentList';
@@ -231,7 +232,7 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
                         />
                       </summary>
                       <div style={{ marginTop: 12 }}>
-                        <iframe
+                        <SafePdfIframe
                           src={pdfUrl}
                           title={`Surat Perintah ${c.code}`}
                           style={{
@@ -239,7 +240,6 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
                             height: 280,
                             border: '1px solid var(--success-border, #A7D7B8)',
                             borderRadius: 8,
-                            background: '#fff',
                           }}
                         />
                       </div>
