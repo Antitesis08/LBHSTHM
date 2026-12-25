@@ -1,8 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { FileCheck, UserPlus, XCircle, Clock, CheckCircle2, AlertTriangle, FileText, Upload, GraduationCap } from 'lucide-react';
+import {
+  FileCheck,
+  UserPlus,
+  XCircle,
+  Clock,
+  CheckCircle2,
+  FileText,
+  GraduationCap,
+  Lock,
+  X,
+  Users,
+} from 'lucide-react';
 import FileActionButtons from '../../../../src/components/FileActionButtons';
 import { showToast } from '../../../../src/components/GlobalToast';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../../lib/inputSanitizer';
@@ -39,7 +51,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
       ...(caseData.consultant?.id ? [caseData.consultant.id] : []),
     ])
   );
-  const [petugasFilter, setPetugasFilter] = useState(caseData.caseCategory || 'ALL'); // 'ALL' | 'LITIGASI' | 'NON_LITIGASI'
+  const [petugasFilter, setPetugasFilter] = useState(caseData.caseCategory || 'ALL');
   const [selectedConsultantIds, setSelectedConsultantIds] = useState(initialAdvocateIds);
   const [attachSuratTugas, setAttachSuratTugas] = useState(Boolean(caseData.powerOfAttorneyUrl));
   const [showReassign, setShowReassign] = useState(false);
@@ -85,7 +97,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
   const [selectedParalegalId, setSelectedParalegalId] = useState(caseData.paralegal?.id || '');
   const [assignedParalegal, setAssignedParalegal] = useState(caseData.paralegal || null);
 
-  // Sebar Legal Opinion State
+  // Sebar Legal Opinion State (preserved)
   const [loTargets, setLoTargets] = useState(() => {
     const init = ['PEMBINA', 'PENGAWAS'];
     if (caseData.consultant?.id) init.push('CONSULTANT');
@@ -122,7 +134,11 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
       notify(msg, 'error');
       return;
     }
-    const notesErr = validateSafeText(loDistNotes, { label: 'Catatan sebaran Legal Opinion', minLength: 5, required: false });
+    const notesErr = validateSafeText(loDistNotes, {
+      label: 'Catatan sebaran Legal Opinion',
+      minLength: 5,
+      required: false,
+    });
     if (notesErr) {
       showValidationAlert(notesErr);
       notify(notesErr, 'error');
@@ -158,6 +174,15 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
   const [loNotes, setLoNotes] = useState('');
   const [customLoFile, setCustomLoFile] = useState(null);
 
+  useEffect(() => {
+    if (!showAccModal) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setShowAccModal(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showAccModal]);
+
   const notify = (text, type = 'info') => {
     showToast(text, type, 4500);
   };
@@ -178,7 +203,6 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     notify('Memproses persetujuan rapat & penerbitan Legal Opinion...', 'info');
 
     try {
-      // Step A: Upload custom LO file if provided, otherwise auto-generate from PDF template
       if (customLoFile) {
         const formData = new FormData();
         formData.append('file', customLoFile);
@@ -192,7 +216,6 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
           throw new Error('Gagal mengunggah file Legal Opinion.');
         }
       } else {
-        // Auto-generate official Legal Opinion PDF
         const genRes = await fetch(`/api/cases/${caseData.id}/generate-doc`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -207,7 +230,6 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
         }
       }
 
-      // Step B: Update Case Status to DIVERIFIKASI (Approved/ACC) with decided serviceType
       const statusRes = await fetch(`/api/cases/${caseData.id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -223,6 +245,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
 
       notify('Permohonan berhasil di-ACC dan Dokumen Legal Opinion telah diterbitkan!', 'success');
       setShowAccModal(false);
+      window.dispatchEvent(new Event('lbh:refresh-badges'));
       router.refresh();
     } catch (err) {
       notify(err.message || 'Terjadi kesalahan.', 'error');
@@ -257,6 +280,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
 
       notify('Kasus telah ditolak sesuai hasil rapat evaluasi.', 'info');
       setShowRejectForm(false);
+      window.dispatchEvent(new Event('lbh:refresh-badges'));
       router.refresh();
     } catch (err) {
       notify(err.message || 'Terjadi kesalahan.', 'error');
@@ -265,7 +289,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     }
   };
 
-  // 3. Action: Penugasan Tim Advokat (>1 Petugas) (syarat wajib: Surat Perintah (SPRIN) PDF dari Sekretaris dicantumkan)
+  // 3. Action: Penugasan Tim Advokat (>1 Petugas)
   const handleAssignConsultant = async (e) => {
     e?.preventDefault();
     if (!suratTugasUrl) {
@@ -377,7 +401,10 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
       setDraftCategory(val);
       setPetugasFilter(val || 'ALL');
       setSelectedConsultantIds([]);
-      notify(val ? `Kategori kasus ditetapkan: ${val === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}.` : 'Penetapan kategori kasus dibatalkan.', val ? 'success' : 'info');
+      notify(
+        val ? `Kategori kasus ditetapkan: ${val === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}.` : 'Penetapan kategori kasus dibatalkan.',
+        val ? 'success' : 'info'
+      );
       router.refresh();
     } catch (err) {
       notify(err.message || 'Terjadi kesalahan.', 'error');
@@ -394,8 +421,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
   };
 
   const handleSaveLawField = async (nextField) => {
-    const payloadField =
-      nextField === 'LAINNYA' ? customLawField.trim() : nextField;
+    const payloadField = nextField === 'LAINNYA' ? customLawField.trim() : nextField;
 
     if (nextField === 'LAINNYA' && payloadField.length < 2) {
       notify('Tuliskan bidang hukum perkara minimal 2 karakter.', 'error');
@@ -423,7 +449,10 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
         setDraftLawField('LAINNYA');
         setCustomLawField(val);
       }
-      notify(val ? `Bidang hukum ditetapkan: ${formatLawFieldLabel(val)}.` : 'Penetapan bidang hukum dibatalkan.', val ? 'success' : 'info');
+      notify(
+        val ? `Bidang hukum ditetapkan: ${formatLawFieldLabel(val)}.` : 'Penetapan bidang hukum dibatalkan.',
+        val ? 'success' : 'info'
+      );
       router.refresh();
     } catch (err) {
       notify(err.message || 'Terjadi kesalahan.', 'error');
@@ -432,774 +461,1173 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     }
   };
 
+  const stepBadgeStyle = (done) => ({
+    width: 24,
+    height: 24,
+    borderRadius: 7,
+    background: done ? '#15803D' : '#1F4E42',
+    color: '#F2EEE3',
+    fontSize: 12,
+    fontWeight: 700,
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    flexShrink: 0,
+  });
+
+  const isStep1Done = Boolean(savedCategory && savedLawField);
+  const isStep2Done = assignedAdvocateLabels.length > 0;
+  const isStep3Done = Boolean(assignedParalegal);
+  const completedStepsCount = [isStep1Done, isStep2Done, isStep3Done].filter(Boolean).length;
+
+  const statusPill = (label, tone) => {
+    const map = {
+      done: { bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
+      todo: { bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
+      locked: { bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
+      ready: { bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
+    };
+    const s = map[tone] || map.todo;
+    return (
+      <span
+        style={{
+          fontSize: 11,
+          fontWeight: 700,
+          padding: '3px 9px',
+          borderRadius: 999,
+          background: s.bg,
+          color: s.color,
+          border: `1px solid ${s.border}`,
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {label}
+      </span>
+    );
+  };
+
   return (
-    <>
-      {/* TAHAP 1: Kasus DIAJUKAN (Menunggu Rapat LBH STHM) */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      {/* TAHAP 1: Kasus DIAJUKAN (Full-Width Spotlight) */}
       {caseData.status === 'DIAJUKAN' && (
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 24, marginBottom: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 8, background: '#fef3c7', color: '#92400e', display: 'grid', placeItems: 'center' }}>
-              <Clock size={20} />
-            </div>
-            <div>
-              <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>Evaluasi Rapat Internal & Uji Kelayakan Perkara</h2>
-              <span style={{ fontSize: 12, color: '#657068' }}>Status Kasus: DIAJUKAN (Menunggu Keputusan LBH)</span>
-            </div>
-          </div>
-
-          <p style={{ fontSize: 13, color: '#4b5563', lineHeight: 1.5, marginBottom: 20 }}>
-            Periksa berkas bukti yang dilampirkan klien di bawah. Berdasarkan hasil rapat tim LBH STHM, tentukan apakah permohonan ini <strong>layak</strong> mendapatkan bantuan hukum (di-ACC dengan menerbitkan dokumen Legal Opinion) atau <strong>ditolak</strong>.
-          </p>
-
-          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              onClick={() => setShowAccModal(true)}
-              disabled={loading}
-              style={{
-                background: '#16a34a',
-                color: '#fff',
-                border: 'none',
-                padding: '10px 20px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: 13,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
-              <FileCheck size={16} /> ACC Permohonan & Terbitkan Legal Opinion
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setShowRejectForm(!showRejectForm)}
-              disabled={loading}
-              style={{
-                background: '#dc2626',
-                color: '#fff',
-                border: 'none',
-                padding: '10px 20px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: 13,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 8,
-              }}
-            >
-              <XCircle size={16} /> {showRejectForm ? 'Batal Tolak' : 'Tolak Permohonan'}
-            </button>
-          </div>
-
-          {/* Form Penolakan */}
-          {showRejectForm && (
-            <div style={{ marginTop: 20, paddingTop: 16, borderTop: '1px solid #f3f4f6' }}>
-              <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6, color: '#374151' }}>
-                Alasan Penolakan Hasil Rapat
-              </label>
-              <textarea
-                value={rejectionReason}
-                onChange={(e) => setRejectionReason(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
-                placeholder="Tuliskan alasan penolakan hasil rapat evaluasi."
-                rows={4}
-                style={{
-                  width: '100%',
-                  padding: 12,
-                  borderRadius: 8,
-                  border: '1px solid #d1d5db',
-                  fontSize: 13,
-                  marginBottom: 6,
-                }}
-              />
-              <span style={{ display: 'block', fontSize: 11, color: rejectionReason.trim().length < 10 ? '#dc2626' : '#16a34a', marginBottom: 10 }}>
-                Minimal 10 karakter ({rejectionReason.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
-              </span>
-              <button
-                type="button"
-                onClick={handleReject}
-                disabled={loading}
-                style={{
-                  background: '#991b1b',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '9px 16px',
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: 13,
-                }}
-              >
-                {loading ? 'Menyimpan...' : 'Konfirmasi Penolakan'}
-              </button>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAHAP 2: Kasus DIVERIFIKASI (Sudah di-ACC & Legal Opinion Terbit, Siap Penugasan Petugas) */}
-      {caseData.status === 'DIVERIFIKASI' && (
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #bfdbfe', padding: 24, marginBottom: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-            <div style={{ width: 36, height: 36, borderRadius: 8, background: '#dbeafe', color: '#1e40af', display: 'grid', placeItems: 'center' }}>
-              <UserPlus size={20} />
-            </div>
-            <div>
-              <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>Penugasan Petugas Pendamping</h2>
-              <span style={{ fontSize: 12, color: '#16a34a', fontWeight: 600 }}>
-                Status: Kasus Telah di-ACC & Dokumen Legal Opinion Tersedia
-              </span>
-            </div>
-          </div>
-
-          <p style={{ fontSize: 13, color: '#4b5563', lineHeight: 1.5, marginBottom: 16 }}>
-            Akses penugasan hanya terbuka setelah <strong>Sekretaris</strong> mengunggah PDF <strong>Surat Perintah (SPRIN)</strong> yang telah ditandatangani Ketua STHM secara offline, lalu Anda mencantumkannya di bawah ini. Penugasan dapat memilih <strong>lebih dari satu Advokat</strong> dan hanya tampil pada pihak yang ditugaskan.
-          </p>
-
-          {legalOpinionUrl && (
-            <div style={{ marginBottom: 16, padding: 14, borderRadius: 10, background: '#f0f9ff', border: '1px solid #bae6fd' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-                <div style={{ fontSize: 13, fontWeight: 700, color: '#0369a1', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <FileText size={16} /> Preview Legal Opinion (Sekretaris / Gelar Kasus)
-                </div>
-                <FileActionButtons
-                  fileUrl={legalOpinionUrl}
-                  fileName={legalOpinionDoc?.fileName || 'Legal_Opinion.pdf'}
-                  previewLabel="Preview Layar Penuh"
-                  downloadLabel="Unduh PDF"
-                />
-              </div>
-              <iframe
-                src={legalOpinionUrl}
-                title="Preview Legal Opinion"
-                style={{ width: '100%', height: 320, border: '1px solid #bae6fd', borderRadius: 8, background: '#fff' }}
-              />
-            </div>
-          )}
-
-          {/* Penetapan Kategori Kasus: Litigasi / Non-Litigasi */}
-          <div style={{ marginBottom: 14, padding: 14, borderRadius: 10, background: '#f8fafc', border: '1px solid #cbd5e1' }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
-              1. Penetapan Kategori Penanganan Kasus (Pilih 1)
-            </div>
-            {savedCategory ? (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 12px', borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac' }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#166534' }}>
-                  Sudah Ditetapkan: {savedCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
-                </span>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSaveCategory(null)}
-                  style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #dc2626', background: '#fff', color: '#dc2626', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
-                >
-                  Batalkan
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                {[
-                  { value: 'LITIGASI', label: 'Litigasi' },
-                  { value: 'NON_LITIGASI', label: 'Non-Litigasi' },
-                ].map((opt) => (
-                  <label
-                    key={opt.value}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      padding: '8px 14px', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600,
-                      background: draftCategory === opt.value ? '#eff6ff' : '#fff',
-                      border: `1.5px solid ${draftCategory === opt.value ? '#1d4ed8' : '#cbd5e1'}`,
-                      color: draftCategory === opt.value ? '#1e40af' : '#334155',
-                    }}
-                  >
-                    <input
-                      type="radio"
-                      name={`cat-${caseData.id}`}
-                      checked={draftCategory === opt.value}
-                      onChange={() => setDraftCategory(opt.value)}
-                    />
-                    {opt.label}
-                  </label>
-                ))}
-                <button
-                  type="button"
-                  disabled={loading || !draftCategory}
-                  onClick={() => handleSaveCategory(draftCategory)}
-                  style={{
-                    padding: '8px 16px', borderRadius: 8, border: 'none',
-                    background: draftCategory ? '#16a34a' : '#94a3b8', color: '#fff',
-                    fontSize: 12.5, fontWeight: 700, cursor: draftCategory ? 'pointer' : 'not-allowed',
-                  }}
-                >
-                  Tetapkan
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Penetapan Bidang Hukum: Pidana / Perdata */}
-          <div style={{ marginBottom: 16, padding: 14, borderRadius: 10, background: '#f8fafc', border: '1px solid #cbd5e1' }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}>
-              2. Penetapan Bidang Hukum Perkara (Pilih 1)
-            </div>
-            {savedLawField ? (
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 12px', borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac' }}>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#166534' }}>
-                  Sudah Ditetapkan: {formatLawFieldLabel(savedLawField)}
-                </span>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleSaveLawField(null)}
-                  style={{ padding: '6px 12px', borderRadius: 6, border: '1px solid #dc2626', background: '#fff', color: '#dc2626', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
-                >
-                  Batalkan
-                </button>
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
-                  {[
-                    { value: 'PIDANA', label: 'Pidana' },
-                    { value: 'PERDATA', label: 'Perdata' },
-                    { value: 'LAINNYA', label: 'Lainnya' },
-                  ].map((opt) => (
-                    <label
-                      key={opt.value}
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 6,
-                        padding: '8px 14px', borderRadius: 8, cursor: 'pointer', fontSize: 13, fontWeight: 600,
-                        background: draftLawField === opt.value ? '#eff6ff' : '#fff',
-                        border: `1.5px solid ${draftLawField === opt.value ? '#1d4ed8' : '#cbd5e1'}`,
-                        color: draftLawField === opt.value ? '#1e40af' : '#334155',
-                      }}
-                    >
-                      <input
-                        type="radio"
-                        name={`field-${caseData.id}`}
-                        checked={draftLawField === opt.value}
-                        onChange={() => setDraftLawField(opt.value)}
-                      />
-                      {opt.label}
-                    </label>
-                  ))}
-                  <button
-                    type="button"
-                    disabled={loading || !draftLawField || (draftLawField === 'LAINNYA' && customLawField.trim().length < 2)}
-                    onClick={() => handleSaveLawField(draftLawField)}
-                    style={{
-                      padding: '8px 16px', borderRadius: 8, border: 'none',
-                      background: draftLawField && (draftLawField !== 'LAINNYA' || customLawField.trim().length >= 2) ? '#16a34a' : '#94a3b8',
-                      color: '#fff',
-                      fontSize: 12.5, fontWeight: 700,
-                      cursor: draftLawField && (draftLawField !== 'LAINNYA' || customLawField.trim().length >= 2) ? 'pointer' : 'not-allowed',
-                    }}
-                  >
-                    Tetapkan
-                  </button>
-                </div>
-                {draftLawField === 'LAINNYA' && (
-                  <input
-                    type="text"
-                    value={customLawField}
-                    onChange={(e) => setCustomLawField(e.target.value)}
-                    placeholder="Tuliskan bidang hukum perkara, misal: Hukum Militer, TUN, Keluarga"
-                    style={{ width: '100%', maxWidth: 460, padding: '9px 12px', borderRadius: 8, border: '1.5px solid #93c5fd', fontSize: 13.5, background: '#fff' }}
-                  />
-                )}
-              </div>
-            )}
-          </div>
-
-          {!suratTugasUrl ? (
-            <div style={{ padding: 16, borderRadius: 10, background: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: 13, fontWeight: 600 }}>
-              Akses Penugasan Terkunci — Belum ada file PDF Surat Perintah (SPRIN) dari Sekretaris untuk perkara ini. Silakan tunggu Sekretaris mengunggah dokumen bertanda tangan Ketua STHM melalui menu <strong>Surat Perintah (SPRIN)</strong>.
-            </div>
-          ) : (
-            <>
-              <div style={{ marginBottom: 16, padding: 14, borderRadius: 10, background: '#f8fafc', border: '1px solid #cbd5e1' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a', display: 'flex', alignItems: 'center', gap: 6 }}>
-                    <FileText size={16} color="#1d4ed8" /> Preview PDF Surat Perintah (SPRIN)
-                  </div>
-                  <FileActionButtons
-                    fileUrl={suratTugasUrl}
-                    fileName={`Surat_Perintah_${caseData.sprinNumber || caseData.code}.pdf`}
-                    previewLabel="Preview Layar Penuh"
-                    downloadLabel="Unduh PDF"
-                  />
-                </div>
-                <iframe
-                  src={suratTugasUrl}
-                  title="Preview PDF Surat Perintah (SPRIN)"
-                  style={{ width: '100%', height: 340, border: '1px solid #cbd5e1', borderRadius: 8, background: '#fff' }}
-                />
-              </div>
-
-              <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, fontSize: 13, fontWeight: 700, color: '#166534', cursor: 'pointer' }}>
-                <input
-                  type="checkbox"
-                  checked={attachSuratTugas}
-                  onChange={(e) => setAttachSuratTugas(e.target.checked)}
-                />
-                Cantumkan file PDF Surat Perintah (SPRIN) ini sebagai acuan resmi penugasan (hanya tampil pada pihak yang ditugaskan)
-              </label>
-
-              {/* Menu Filter Petugas: Semua / Litigasi / Non-Litigasi */}
-              {!savedCategory && (
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
-                  {[
-                    { key: 'ALL', label: `Semua Petugas (${(consultants || []).length})` },
-                    { key: 'LITIGASI', label: 'Petugas Litigasi' },
-                    { key: 'NON_LITIGASI', label: 'Petugas Non-Litigasi' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => {
-                        setPetugasFilter(tab.key);
-                      }}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: 7,
-                        fontSize: 12,
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        border: `1px solid ${petugasFilter === tab.key ? '#1d4ed8' : '#cbd5e1'}`,
-                        background: petugasFilter === tab.key ? '#eff6ff' : '#fff',
-                        color: petugasFilter === tab.key ? '#1d4ed8' : '#475569',
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              )}
-              {savedCategory && (
-                <div style={{ marginBottom: 10, fontSize: 12, fontWeight: 600, color: '#1e40af' }}>
-                  Menampilkan Advokat kategori: {savedCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
-                </div>
-              )}
-
-              <form onSubmit={handleAssignConsultant} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
-                  Pilih Satu atau Lebih Advokat / Petugas Pendamping ({selectedConsultantIds.length} dipilih):
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 8 }}>
-                  {filteredConsultants.map((c) => {
-                    const checked = selectedConsultantIds.includes(c.id);
-                    return (
-                      <label
-                        key={c.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 10,
-                          padding: '10px 12px',
-                          borderRadius: 8,
-                          border: `1.5px solid ${checked ? '#16a34a' : '#cbd5e1'}`,
-                          background: checked ? '#f0fdf4' : '#fff',
-                          cursor: attachSuratTugas ? 'pointer' : 'not-allowed',
-                          opacity: attachSuratTugas ? 1 : 0.65,
-                          fontSize: 14,
-                          fontWeight: 600,
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          disabled={!attachSuratTugas}
-                          onChange={() => toggleConsultantSelection(c.id)}
-                          style={{ width: 17, height: 17 }}
-                        />
-                        <span>
-                          {c.user.name}
-                          <span style={{ display: 'block', fontSize: 11.5, color: '#64748b', fontWeight: 500 }}>
-                            {c.division === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'} · {(c.type || '').replaceAll('_', ' ')}
-                          </span>
-                        </span>
-                      </label>
-                    );
-                  })}
-                </div>
-
-                <div>
-                  <button
-                    type="submit"
-                    disabled={loading || selectedConsultantIds.length === 0 || !attachSuratTugas}
-                    style={{
-                      background: attachSuratTugas && selectedConsultantIds.length > 0 ? 'var(--olive, #3b4a2e)' : '#94a3b8',
-                      color: '#fff',
-                      border: 'none',
-                      padding: '11px 20px',
-                      borderRadius: 8,
-                      cursor: attachSuratTugas && selectedConsultantIds.length > 0 ? 'pointer' : 'not-allowed',
-                      fontWeight: 700,
-                      fontSize: 14,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 8,
-                    }}
-                  >
-                    <UserPlus size={16} /> {loading ? 'Menugaskan...' : `Tugaskan Tim Advokat (${selectedConsultantIds.length}) & Lampirkan Surat Perintah`}
-                  </button>
-                </div>
-              </form>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* TAHAP 3: Kasus Telah DITUGASKAN / PROSES — Info Petugas & Reassign */}
-      {['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS'].includes(caseData.status) && (
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 20, marginBottom: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-            <div>
-              <strong style={{ fontSize: 14, color: '#111827' }}>Tim Advokat / Petugas Bertugas ({assignedAdvocateLabels.length}): </strong>
-              <span style={{ fontSize: 14, color: '#16a34a', fontWeight: 700 }}>
-                {assignedAdvocateLabels.length > 0 ? assignedAdvocateLabels.join(', ') : '-'}
-              </span>
-              {assignedPractitionerList.length > 0 && (
-                <div style={{ fontSize: 13, color: '#0f766e', marginTop: 4, fontWeight: 600 }}>
-                  Praktikan Klinik Hukum ({assignedPractitionerList.length}): {assignedPractitionerList.map((p) => p.name).join(', ')}
-                </div>
-              )}
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              {suratTugasUrl && (
-                <FileActionButtons
-                  fileUrl={suratTugasUrl}
-                  fileName={`Surat_Perintah_${caseData.sprinNumber || caseData.code}.pdf`}
-                  previewLabel="Preview Surat Perintah"
-                  downloadLabel="Unduh PDF"
-                />
-              )}
-              <button
-                type="button"
-                onClick={() => setShowReassign(!showReassign)}
-                style={{
-                  background: 'none',
-                  border: '1px solid #d1d5db',
-                  padding: '6px 12px',
-                  borderRadius: 6,
-                  cursor: 'pointer',
-                  fontSize: 12.5,
-                  fontWeight: 600,
-                  color: '#4b5563',
-                }}
-              >
-                {showReassign ? 'Batal' : 'Atur / Tambah Advokat'}
-              </button>
-            </div>
-          </div>
-
-          {showReassign && (
-            <div style={{ marginTop: 14, paddingTop: 14, borderTop: '1px solid #e5e7eb' }}>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 10 }}>
-                {[
-                  { key: 'ALL', label: 'Semua' },
-                  { key: 'LITIGASI', label: 'Litigasi' },
-                  { key: 'NON_LITIGASI', label: 'Non-Litigasi' },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setPetugasFilter(tab.key)}
-                    style={{
-                      padding: '4px 10px',
-                      borderRadius: 6,
-                      fontSize: 12,
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                      border: `1px solid ${petugasFilter === tab.key ? '#1d4ed8' : '#cbd5e1'}`,
-                      background: petugasFilter === tab.key ? '#eff6ff' : '#fff',
-                      color: petugasFilter === tab.key ? '#1d4ed8' : '#475569',
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
-              <form onSubmit={handleAssignConsultant} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 8 }}>
-                  {filteredConsultants.map((c) => {
-                    const checked = selectedConsultantIds.includes(c.id);
-                    return (
-                      <label
-                        key={c.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 8,
-                          padding: '8px 10px',
-                          borderRadius: 8,
-                          border: `1px solid ${checked ? '#16a34a' : '#cbd5e1'}`,
-                          background: checked ? '#f0fdf4' : '#fff',
-                          cursor: 'pointer',
-                          fontSize: 13.5,
-                          fontWeight: 600,
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleConsultantSelection(c.id)}
-                          style={{ width: 16, height: 16 }}
-                        />
-                        <span>{c.user.name}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-                <div>
-                  <button
-                    type="submit"
-                    disabled={loading || selectedConsultantIds.length === 0}
-                    style={{
-                      background: selectedConsultantIds.length === 0 ? '#94a3b8' : '#374151',
-                      color: '#fff',
-                      border: 'none',
-                      padding: '9px 16px',
-                      borderRadius: 6,
-                      cursor: selectedConsultantIds.length === 0 ? 'not-allowed' : 'pointer',
-                      fontSize: 13,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {loading ? 'Menyimpan...' : `Simpan Tim Advokat (${selectedConsultantIds.length})`}
-                  </button>
-                </div>
-              </form>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* TAHAP PENUGASAN PARALEGAL (Klinik Hukum Edukasi STHM Lampiran C & D) */}
-      {!['DIAJUKAN', 'DITOLAK'].includes(caseData.status) && (
-        <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e0e7ff', padding: 20, marginBottom: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-            <div style={{ width: 32, height: 32, borderRadius: 8, background: '#eff6ff', color: '#1d4ed8', display: 'grid', placeItems: 'center' }}>
-              <GraduationCap size={18} />
-            </div>
-            <div>
-              <h3 style={{ fontSize: 15, fontWeight: 700, margin: 0 }}>Penugasan Paralegal Tersertifikasi</h3>
-              <span style={{ fontSize: 11, color: '#64748b' }}>Asistensi telaah berkas & observasi persidangan oleh paralegal non-sarjana bersertifikasi hukum sah</span>
-            </div>
-          </div>
-
-          {assignedParalegal ? (
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12, padding: '10px 14px', borderRadius: 8, background: '#f0fdf4', border: '1px solid #86efac' }}>
-              <div>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#166534' }}>
-                  Sudah Ditetapkan: {assignedParalegal.name}
-                </span>
-                {assignedParalegal.email && (
-                  <span style={{ fontSize: 12, color: '#475569', marginLeft: 8 }}>({assignedParalegal.email})</span>
-                )}
-              </div>
-              {!['SELESAI', 'DITOLAK'].includes(caseData.status) && (
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={handleCancelParalegal}
-                  style={{
-                    background: '#fff',
-                    color: '#dc2626',
-                    border: '1px solid #dc2626',
-                    padding: '6px 12px',
-                    borderRadius: 6,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: loading ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  Batalkan
-                </button>
-              )}
-            </div>
-          ) : (
-            <form onSubmit={handleAssignParalegal} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-              <select
-                value={selectedParalegalId}
-                onChange={(e) => setSelectedParalegalId(e.target.value)}
-                style={{ padding: '6px 10px', borderRadius: 6, border: '1px solid #cbd5e1', fontSize: 13, background: '#fff' }}
-              >
-                <option value="">-- Pilih Paralegal Tersertifikasi --</option>
-                {paralegals.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
-
-              <button
-                type="submit"
-                disabled={loading || !selectedParalegalId}
-                style={{
-                  background: '#1e40af',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '6px 12px',
-                  borderRadius: 6,
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: loading ? 'not-allowed' : 'pointer'
-                }}
-              >
-                Tugaskan Asisten
-              </button>
-            </form>
-          )}
-
-          {assignedPractitionerList.length > 0 && (
-            <div style={{ marginTop: 12, padding: '8px 12px', borderRadius: 8, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 12.5, color: '#0f766e', fontWeight: 600 }}>
-              Asisten Mahasiswa Praktikan ({assignedPractitionerList.length} — ditugaskan Divisi Klinik Hukum): {assignedPractitionerList.map((p) => p.name).join(', ')}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Modal ACC & Penerbitan Legal Opinion */}
-      {showAccModal && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0,0,0,0.5)',
-            display: 'grid',
-            placeItems: 'center',
-            padding: 20,
-            zIndex: 1000,
-          }}
-          onClick={() => setShowAccModal(false)}
-        >
+        <section className="ui-card" style={{ padding: 0, overflow: 'hidden', borderColor: '#1F4E42' }}>
           <div
             style={{
-              background: '#fff',
-              borderRadius: 14,
-              padding: 28,
-              width: '100%',
-              maxWidth: 540,
-              boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
+              background: '#1F4E42',
+              color: '#F2EEE3',
+              padding: '15px 20px',
+              borderBottom: '2px solid #D8C28A',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 10,
             }}
-            onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-              <div style={{ width: 40, height: 40, borderRadius: 10, background: '#dcfce7', color: '#16a34a', display: 'grid', placeItems: 'center' }}>
-                <FileCheck size={22} />
-              </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Clock size={18} color="#D8C28A" />
               <div>
-                <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>ACC Kasus & Penerbitan Legal Opinion</h3>
-                <span style={{ fontSize: 12, color: '#657068' }}>Hasil Rapat Evaluasi Kelayakan LBH STHM</span>
+                <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: '#F2EEE3' }}>
+                  Tugas Pokok Kepala LKBH — Evaluasi Rapat &amp; Uji Kelayakan
+                </h2>
+                <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.82)' }}>
+                  Status DIAJUKAN · Tentukan apakah permohonan layak di-ACC atau ditolak
+                </div>
+              </div>
+            </div>
+            <span className="portal-action-pill">
+              <span className="portal-action-pill-dot" aria-hidden="true" />
+              Perlu Keputusan
+            </span>
+          </div>
+
+          <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
+              <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.6, margin: 0, flex: '1 1 360px' }}>
+                Periksa berkas bukti dan kronologi pemohon pada tab di bawah. Berdasarkan hasil rapat tim LKBH STHM, putuskan apakah permohonan <strong>layak</strong> mendapatkan bantuan hukum (menerbitkan Legal Opinion) atau <strong>ditolak</strong>.
+              </p>
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', flexShrink: 0 }}>
+                <button
+                  type="button"
+                  onClick={() => setShowAccModal(true)}
+                  disabled={loading}
+                  className="btn-primary"
+                >
+                  <FileCheck size={16} /> ACC &amp; Terbitkan Legal Opinion
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => setShowRejectForm(!showRejectForm)}
+                  disabled={loading}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    gap: 7,
+                    height: 42,
+                    padding: '0 16px',
+                    borderRadius: 10,
+                    border: '1.5px solid #FCA5A5',
+                    background: showRejectForm ? '#FFFFFF' : '#FEF2F2',
+                    color: '#991B1B',
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <XCircle size={15} /> {showRejectForm ? 'Batal Tolak' : 'Tolak Permohonan'}
+                </button>
               </div>
             </div>
 
-            <p style={{ fontSize: 13, color: '#4b5563', lineHeight: 1.5, marginBottom: 16 }}>
-              Dengan menyetujui (ACC) perkara ini, dokumen resmi <strong>Legal Opinion</strong> akan diterbitkan sebagai dasar penanganan bantuan hukum LKBH STHM.
-            </p>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                Bentuk Layanan yang Diputuskan Hasil Rapat LBH:
-              </label>
-              <select
-                value={selectedServiceType}
-                onChange={(e) => setSelectedServiceType(e.target.value)}
+            {showRejectForm && (
+              <div
                 style={{
-                  width: '100%',
-                  padding: '10px 12px',
-                  borderRadius: 8,
-                  border: '1px solid #d1d5db',
-                  fontSize: 13,
-                  background: '#fff',
-                  fontWeight: 600,
-                  color: '#111827',
-                }}
-              >
-                <option value="PENDAMPINGAN_HUKUM">Pendampingan Hukum (Litigasi / Non-Litigasi)</option>
-                <option value="KONSULTASI_HUKUM">Konsultasi Hukum Terarah</option>
-                <option value="LEGAL_OPINION">Legal Opinion Khusus</option>
-                <option value="MEDIASI">Mediasi Perkara</option>
-                <option value="PENDAFTARAN_HKI">Pendaftaran HKI</option>
-                <option value="PRO_BONO">Bantuan Hukum Pro Bono</option>
-              </select>
-            </div>
-
-            <div style={{ marginBottom: 16 }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                Catatan Rapat / Dasar Analisis Kelayakan (Opsional):
-              </label>
-              <textarea
-                value={loNotes}
-                onChange={(e) => setLoNotes(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
-                placeholder="Misal: Berdasarkan hasil rapat pleno LBH STHM, pemohon memenuhi syarat kriteria bantuan hukum dan kronologi perkara memiliki dasar hukum kuat."
-                rows={3}
-                style={{ width: '100%', padding: 10, borderRadius: 8, border: '1px solid #d1d5db', fontSize: 13 }}
-              />
-            </div>
-
-            <div style={{ marginBottom: 24, padding: '12px 14px', background: '#f8fafc', borderRadius: 8, border: '1px solid #e2e8f0' }}>
-              <label style={{ display: 'block', fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 6 }}>
-                Atau Unggah Berkas PDF Legal Opinion Mandiri (Opsional):
-              </label>
-              <input
-                type="file"
-                accept=".pdf"
-                onChange={(e) => setCustomLoFile(e.target.files?.[0] || null)}
-                style={{ fontSize: 12 }}
-              />
-              {customLoFile && (
-                <span style={{ display: 'block', fontSize: 11, color: '#16a34a', marginTop: 4 }}>
-                  File dipilih: {customLoFile.name}
-                </span>
-              )}
-            </div>
-
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
-              <button
-                type="button"
-                onClick={() => setShowAccModal(false)}
-                disabled={loading}
-                style={{
-                  background: 'none',
-                  border: '1px solid #d1d5db',
-                  padding: '9px 16px',
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  fontSize: 13,
-                  color: '#4b5563',
-                }}
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                onClick={handleAccAndGenerateLO}
-                disabled={loading}
-                style={{
-                  background: '#16a34a',
-                  color: '#fff',
-                  border: 'none',
-                  padding: '9px 18px',
-                  borderRadius: 8,
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: 13,
-                  display: 'inline-flex',
-                  alignItems: 'center',
+                  padding: 16,
+                  borderRadius: 10,
+                  background: '#FEF2F2',
+                  border: '1px solid #FCA5A5',
+                  display: 'flex',
+                  flexDirection: 'column',
                   gap: 8,
                 }}
               >
-                {loading ? 'Menerbitkan...' : 'Konfirmasi ACC & Terbitkan'}
-              </button>
+                <label style={{ fontSize: 12.5, fontWeight: 700, color: '#991B1B' }}>
+                  Alasan Penolakan Hasil Rapat
+                </label>
+                <textarea
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
+                  placeholder="Tuliskan alasan penolakan hasil rapat evaluasi..."
+                  rows={3}
+                  style={{
+                    width: '100%',
+                    padding: '9px 11px',
+                    borderRadius: 8,
+                    border: '1.5px solid #FCA5A5',
+                    fontSize: 13,
+                    background: '#FFFFFF',
+                    color: 'var(--ink)',
+                    boxSizing: 'border-box',
+                  }}
+                />
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                  <span style={{ fontSize: 11.5, fontWeight: 600, color: rejectionReason.trim().length < 10 ? '#991B1B' : '#166534' }}>
+                    Minimal 10 karakter ({rejectionReason.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleReject}
+                    disabled={loading}
+                    style={{
+                      background: '#991B1B',
+                      color: '#FFFFFF',
+                      border: 'none',
+                      padding: '8px 16px',
+                      borderRadius: 8,
+                      cursor: loading ? 'wait' : 'pointer',
+                      fontWeight: 600,
+                      fontSize: 12.5,
+                    }}
+                  >
+                    {loading ? 'Menyimpan...' : 'Konfirmasi Penolakan'}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+        </section>
+      )}
+
+      {/* TAHAP 2: Kasus DIVERIFIKASI — Workspace Tray + 3 Task Cards with Warm Header Strip */}
+      {caseData.status === 'DIVERIFIKASI' && (
+        <section className="ui-task-tray">
+          <div className="ui-task-tray-head">
+            <span className="ui-task-tray-label">
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#1F4E42' }} />
+              Tugas Pokok Kepala LKBH · Panel Penugasan Tim Perkara
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span
+                style={{
+                  fontSize: 12,
+                  fontWeight: 700,
+                  padding: '4px 11px',
+                  borderRadius: 999,
+                  background: '#1F4E42',
+                  color: '#F2EEE3',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
+                Progres: {completedStepsCount}/3 Langkah
+              </span>
+              {legalOpinionUrl && (
+                <FileActionButtons
+                  fileUrl={legalOpinionUrl}
+                  fileName={legalOpinionDoc?.fileName || 'Legal_Opinion.pdf'}
+                  previewLabel="Preview LO"
+                  downloadLabel="Unduh LO"
+                  variant="green"
+                />
+              )}
             </div>
           </div>
-        </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+              gap: 14,
+              alignItems: 'stretch',
+            }}
+          >
+            {/* KARTU LANGKAH 1: Kategori & Bidang Hukum */}
+            <div className="ui-task-card">
+              <div className="ui-task-card-head">
+                <div className="ui-task-card-title">
+                  <span className={`ui-task-icon-box${isStep1Done ? ' is-done' : ''}`}>1</span>
+                  <span>Kategori &amp; Bidang</span>
+                </div>
+                {statusPill(isStep1Done ? 'Selesai' : 'Perlu Diisi', isStep1Done ? 'done' : 'todo')}
+              </div>
+
+              <div className="ui-task-card-body">
+
+              {/* 1A. Kategori Penanganan */}
+              <div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>
+                  Kategori Penanganan (Litigasi / Non-Litigasi)
+                </div>
+                {savedCategory ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 11px', borderRadius: 8, background: '#ECFDF3', border: '1px solid #A7D7B8' }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 700, color: '#166534', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <CheckCircle2 size={14} /> {savedCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleSaveCategory(null)}
+                      style={{ padding: '4px 9px', borderRadius: 6, border: '1px solid #FCA5A5', background: '#FFFFFF', color: '#991B1B', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      Ubah
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+                      {[
+                        { value: 'LITIGASI', label: 'Litigasi' },
+                        { value: 'NON_LITIGASI', label: 'Non-Litigasi' },
+                      ].map((opt) => (
+                        <label
+                          key={opt.value}
+                          style={{
+                            flex: '1 1 110px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '7px 10px',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            fontSize: 12.5,
+                            fontWeight: 600,
+                            background: draftCategory === opt.value ? '#ECFDF3' : '#FBF8F3',
+                            border: `1.5px solid ${draftCategory === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
+                            color: draftCategory === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                          }}
+                        >
+                          <input
+                            type="radio"
+                            name={`cat-${caseData.id}`}
+                            checked={draftCategory === opt.value}
+                            onChange={() => setDraftCategory(opt.value)}
+                            style={{ accentColor: '#1F4E42' }}
+                          />
+                          {opt.label}
+                        </label>
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={loading || !draftCategory}
+                      onClick={() => handleSaveCategory(draftCategory)}
+                      className="btn-primary"
+                      style={{
+                        height: 34,
+                        fontSize: 12,
+                        width: '100%',
+                        opacity: loading || !draftCategory ? 0.5 : 1,
+                        cursor: loading || !draftCategory ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      Tetapkan Kategori
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* 1B. Bidang Hukum */}
+              <div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>
+                  Bidang Hukum Perkara
+                </div>
+                {savedLawField ? (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 11px', borderRadius: 8, background: '#ECFDF3', border: '1px solid #A7D7B8' }}>
+                    <span style={{ fontSize: 12.5, fontWeight: 700, color: '#166534', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <CheckCircle2 size={14} /> {formatLawFieldLabel(savedLawField)}
+                    </span>
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => handleSaveLawField(null)}
+                      style={{ padding: '4px 9px', borderRadius: 6, border: '1px solid #FCA5A5', background: '#FFFFFF', color: '#991B1B', fontSize: 11.5, fontWeight: 600, cursor: 'pointer' }}
+                    >
+                      Ubah
+                    </button>
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {[
+                        { value: 'PIDANA', label: 'Pidana' },
+                        { value: 'PERDATA', label: 'Perdata' },
+                        { value: 'LAINNYA', label: 'Lainnya' },
+                      ].map((opt) => (
+                        <label
+                          key={opt.value}
+                          style={{
+                            flex: '1 1 78px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            padding: '7px 9px',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            background: draftLawField === opt.value ? '#ECFDF3' : '#FBF8F3',
+                            border: `1.5px solid ${draftLawField === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
+                            color: draftLawField === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                          }}
+                        >
+                          <input
+                            type="radio"
+                            name={`field-${caseData.id}`}
+                            checked={draftLawField === opt.value}
+                            onChange={() => setDraftLawField(opt.value)}
+                            style={{ accentColor: '#1F4E42' }}
+                          />
+                          {opt.label}
+                        </label>
+                      ))}
+                    </div>
+                    {draftLawField === 'LAINNYA' && (
+                      <input
+                        type="text"
+                        value={customLawField}
+                        onChange={(e) => setCustomLawField(e.target.value)}
+                        placeholder="Misal: Hukum Militer, TUN, Keluarga"
+                        style={{
+                          width: '100%',
+                          padding: '8px 10px',
+                          borderRadius: 8,
+                          border: '1.5px solid var(--card-border)',
+                          fontSize: 12.5,
+                          background: '#FFFFFF',
+                          color: 'var(--ink)',
+                          boxSizing: 'border-box',
+                        }}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      disabled={loading || !draftLawField || (draftLawField === 'LAINNYA' && customLawField.trim().length < 2)}
+                      onClick={() => handleSaveLawField(draftLawField)}
+                      className="btn-primary"
+                      style={{
+                        height: 34,
+                        fontSize: 12,
+                        width: '100%',
+                        opacity: loading || !draftLawField || (draftLawField === 'LAINNYA' && customLawField.trim().length < 2) ? 0.5 : 1,
+                        cursor: loading || !draftLawField || (draftLawField === 'LAINNYA' && customLawField.trim().length < 2) ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      Tetapkan Bidang
+                    </button>
+                  </div>
+                )}
+              </div>
+              </div>
+            </div>
+
+            {/* KARTU LANGKAH 2: SPRIN & Tim Advokat */}
+            <div className="ui-task-card">
+              <div className="ui-task-card-head">
+                <div className="ui-task-card-title">
+                  <span className={`ui-task-icon-box${!suratTugasUrl ? ' is-locked' : isStep2Done ? ' is-done' : ''}`}>2</span>
+                  <span>SPRIN &amp; Tim Advokat</span>
+                </div>
+                {statusPill(
+                  !suratTugasUrl ? 'Terkunci' : isStep2Done ? 'Ditugaskan' : 'Siap Ditugaskan',
+                  !suratTugasUrl ? 'locked' : isStep2Done ? 'done' : 'ready'
+                )}
+              </div>
+
+              <div className="ui-task-card-body">
+
+              {!suratTugasUrl ? (
+                <div
+                  style={{
+                    padding: '12px 13px',
+                    borderRadius: 9,
+                    background: '#FEF2F2',
+                    border: '1px solid #FCA5A5',
+                    color: '#991B1B',
+                    fontSize: 12.5,
+                    lineHeight: 1.55,
+                    display: 'flex',
+                    alignItems: 'flex-start',
+                    gap: 8,
+                    flex: 1,
+                  }}
+                >
+                  <Lock size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                  <div>
+                    <strong>Menunggu PDF SPRIN.</strong> Sekretaris perlu mengunggah <strong>Surat Perintah (SPRIN)</strong> bertanda tangan Ketua STHM terlebih dahulu agar penugasan Advokat terbuka.
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <div
+                    style={{
+                      padding: '9px 11px',
+                      borderRadius: 8,
+                      background: '#FBF8F3',
+                      border: '1px solid var(--card-border)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      flexWrap: 'wrap',
+                      gap: 8,
+                    }}
+                  >
+                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <FileText size={14} color="#1F4E42" /> PDF SPRIN
+                    </span>
+                    <FileActionButtons
+                      fileUrl={suratTugasUrl}
+                      fileName={`Surat_Perintah_${caseData.sprinNumber || caseData.code}.pdf`}
+                      previewLabel="Preview"
+                      downloadLabel="Unduh"
+                      variant="green"
+                    />
+                  </div>
+
+                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 12, fontWeight: 600, color: attachSuratTugas ? '#166534' : 'var(--ink-secondary)', cursor: 'pointer' }}>
+                    <input
+                      type="checkbox"
+                      checked={attachSuratTugas}
+                      onChange={(e) => setAttachSuratTugas(e.target.checked)}
+                      style={{ marginTop: 2, accentColor: '#15803D', width: 15, height: 15 }}
+                    />
+                    <span>Cantumkan PDF SPRIN sebagai acuan resmi penugasan</span>
+                  </label>
+
+                  {!savedCategory ? (
+                    <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                      {[
+                        { key: 'ALL', label: `Semua (${(consultants || []).length})` },
+                        { key: 'LITIGASI', label: 'Litigasi' },
+                        { key: 'NON_LITIGASI', label: 'Non-Litigasi' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.key}
+                          type="button"
+                          onClick={() => setPetugasFilter(tab.key)}
+                          style={{
+                            padding: '4px 9px',
+                            borderRadius: 6,
+                            fontSize: 11.5,
+                            fontWeight: 600,
+                            cursor: 'pointer',
+                            border: `1px solid ${petugasFilter === tab.key ? '#1F4E42' : 'var(--card-border)'}`,
+                            background: petugasFilter === tab.key ? '#1F4E42' : '#FFFFFF',
+                            color: petugasFilter === tab.key ? '#F2EEE3' : 'var(--ink-secondary)',
+                          }}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <div style={{ fontSize: 11.5, fontWeight: 600, color: '#166534' }}>
+                      Filter otomatis: Advokat {savedCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                    </div>
+                  )}
+
+                  <form onSubmit={handleAssignConsultant} style={{ display: 'flex', flexDirection: 'column', gap: 9, flex: 1 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 165, overflowY: 'auto' }}>
+                      {filteredConsultants.map((c) => {
+                        const checked = selectedConsultantIds.includes(c.id);
+                        return (
+                          <label
+                            key={c.id}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              padding: '8px 10px',
+                              borderRadius: 8,
+                              border: `1.5px solid ${checked ? '#1F4E42' : 'var(--card-border)'}`,
+                              background: checked ? '#ECFDF3' : '#FFFFFF',
+                              cursor: attachSuratTugas ? 'pointer' : 'not-allowed',
+                              opacity: attachSuratTugas ? 1 : 0.6,
+                              fontSize: 12.5,
+                              fontWeight: 600,
+                              color: 'var(--ink)',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              disabled={!attachSuratTugas}
+                              onChange={() => toggleConsultantSelection(c.id)}
+                              style={{ width: 15, height: 15, accentColor: '#1F4E42' }}
+                            />
+                            <span style={{ minWidth: 0 }}>
+                              {c.user.name}
+                              <span style={{ display: 'block', fontSize: 11, color: 'var(--muted)', fontWeight: 500 }}>
+                                {c.division === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                              </span>
+                            </span>
+                          </label>
+                        );
+                      })}
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={loading || selectedConsultantIds.length === 0 || !attachSuratTugas}
+                      className="btn-primary"
+                      style={{
+                        width: '100%',
+                        height: 36,
+                        fontSize: 12.5,
+                        marginTop: 'auto',
+                        opacity: loading || selectedConsultantIds.length === 0 || !attachSuratTugas ? 0.55 : 1,
+                        cursor: loading || selectedConsultantIds.length === 0 || !attachSuratTugas ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      <UserPlus size={14} />
+                      {loading ? 'Menugaskan...' : `Tugaskan Advokat (${selectedConsultantIds.length})`}
+                    </button>
+                  </form>
+                </>
+              )}
+              </div>
+            </div>
+
+            {/* KARTU LANGKAH 3: Paralegal Tersertifikasi */}
+            <div className="ui-task-card">
+              <div className="ui-task-card-head">
+                <div className="ui-task-card-title">
+                  <span className={`ui-task-icon-box${isStep3Done ? ' is-done' : ''}`}>3</span>
+                  <span>Paralegal Tersertifikasi</span>
+                </div>
+                {statusPill(isStep3Done ? 'Ditugaskan' : 'Belum Diisi', isStep3Done ? 'done' : 'todo')}
+              </div>
+
+              <div className="ui-task-card-body">
+
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--muted)', lineHeight: 1.5 }}>
+                Tugaskan paralegal tersertifikasi untuk asistensi telaah berkas &amp; observasi persidangan (Lampiran C &amp; D).
+              </p>
+
+              {assignedParalegal ? (
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                    padding: '10px 12px',
+                    borderRadius: 9,
+                    background: '#ECFDF3',
+                    border: '1px solid #A7D7B8',
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: '#166534' }}>
+                      {assignedParalegal.name}
+                    </div>
+                    {assignedParalegal.email && (
+                      <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{assignedParalegal.email}</div>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleCancelParalegal}
+                    style={{
+                      background: '#FFFFFF',
+                      color: '#991B1B',
+                      border: '1px solid #FCA5A5',
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      cursor: loading ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    Batalkan
+                  </button>
+                </div>
+              ) : (
+                <form onSubmit={handleAssignParalegal} style={{ display: 'flex', flexDirection: 'column', gap: 9, marginTop: 'auto' }}>
+                  <select
+                    value={selectedParalegalId}
+                    onChange={(e) => setSelectedParalegalId(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '8px 11px',
+                      borderRadius: 8,
+                      border: '1.5px solid var(--card-border)',
+                      fontSize: 12.5,
+                      background: '#FFFFFF',
+                      color: 'var(--ink)',
+                    }}
+                  >
+                    <option value="">-- Pilih Paralegal Tersertifikasi --</option>
+                    {paralegals.map((p) => (
+                      <option key={p.id} value={p.id}>
+                        {p.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="submit"
+                    disabled={loading || !selectedParalegalId}
+                    className="btn-primary"
+                    style={{
+                      width: '100%',
+                      height: 36,
+                      fontSize: 12.5,
+                      opacity: loading || !selectedParalegalId ? 0.55 : 1,
+                      cursor: loading || !selectedParalegalId ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    <GraduationCap size={15} /> Tugaskan Paralegal
+                  </button>
+                </form>
+              )}
+
+              {assignedPractitionerList.length > 0 && (
+                <div
+                  style={{
+                    padding: '8px 11px',
+                    borderRadius: 8,
+                    background: '#FBF8F3',
+                    border: '1px solid var(--card-border)',
+                    fontSize: 12,
+                    color: 'var(--ink-secondary)',
+                  }}
+                >
+                  <strong>Praktikan Klinik Hukum:</strong>{' '}
+                  {assignedPractitionerList.map((p) => p.name).join(', ')}
+                </div>
+              )}
+              </div>
+            </div>
+          </div>
+        </section>
       )}
-    </>
+
+      {/* TAHAP 3: Kasus Telah DITUGASKAN / PROSES / SELESAI — Workspace Tray + Task Cards */}
+      {['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'].includes(caseData.status) && (
+        <section className="ui-task-tray">
+          <div className="ui-task-tray-head">
+            <span className="ui-task-tray-label">
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#1F4E42' }} />
+              Tugas &amp; Penugasan Tim Perkara
+            </span>
+          </div>
+
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+              gap: 14,
+              alignItems: 'stretch',
+            }}
+          >
+            {/* Kiri: Tim Advokat Bertugas */}
+            {caseData.status !== 'SELESAI' && (
+              <div className="ui-task-card">
+                <div className="ui-task-card-head">
+                  <div className="ui-task-card-title">
+                    <span className="ui-task-icon-box">
+                      <Users size={15} />
+                    </span>
+                    <span>Tim Advokat Bertugas ({assignedAdvocateLabels.length})</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReassign(!showReassign)}
+                    className={showReassign ? undefined : 'btn-primary'}
+                    style={
+                      showReassign
+                        ? {
+                            background: '#FFFFFF',
+                            border: '1px solid var(--card-border)',
+                            height: 32,
+                            padding: '0 12px',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            fontSize: 12,
+                            fontWeight: 600,
+                            color: 'var(--ink-secondary)',
+                          }
+                        : { height: 32, padding: '0 12px', fontSize: 12, borderRadius: 8 }
+                    }
+                  >
+                    {showReassign ? 'Tutup' : 'Atur / Tambah Advokat'}
+                  </button>
+                </div>
+
+                <div className="ui-task-card-body">
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {assignedAdvocateLabels.length > 0 ? (
+                  assignedAdvocateLabels.map((name) => (
+                    <span
+                      key={name}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '5px 10px',
+                        borderRadius: 7,
+                        background: '#ECFDF3',
+                        color: '#166534',
+                        border: '1px solid #A7D7B8',
+                        fontSize: 12.5,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#15803D' }} />
+                      {name}
+                    </span>
+                  ))
+                ) : (
+                  <span style={{ fontSize: 13, color: 'var(--muted)' }}>Belum ada advokat ditugaskan.</span>
+                )}
+              </div>
+
+              {suratTugasUrl && (
+                <div
+                  style={{
+                    padding: '9px 12px',
+                    borderRadius: 8,
+                    background: '#FBF8F3',
+                    border: '1px solid var(--card-border)',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 8,
+                  }}
+                >
+                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                    <FileText size={14} color="#1F4E42" /> Surat Perintah (SPRIN)
+                  </span>
+                  <FileActionButtons
+                    fileUrl={suratTugasUrl}
+                    fileName={`Surat_Perintah_${caseData.sprinNumber || caseData.code}.pdf`}
+                    previewLabel="Preview"
+                    downloadLabel="Unduh"
+                    variant="green"
+                  />
+                </div>
+              )}
+
+              {showReassign && (
+                <div style={{ paddingTop: 10, borderTop: '1px dashed var(--card-border)', display: 'flex', flexDirection: 'column', gap: 9 }}>
+                  <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                    {[
+                      { key: 'ALL', label: 'Semua' },
+                      { key: 'LITIGASI', label: 'Litigasi' },
+                      { key: 'NON_LITIGASI', label: 'Non-Litigasi' },
+                    ].map((tab) => (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setPetugasFilter(tab.key)}
+                        style={{
+                          padding: '4px 10px',
+                          borderRadius: 6,
+                          fontSize: 12,
+                          fontWeight: 600,
+                          cursor: 'pointer',
+                          border: `1px solid ${petugasFilter === tab.key ? '#1F4E42' : 'var(--card-border)'}`,
+                          background: petugasFilter === tab.key ? '#1F4E42' : '#FFFFFF',
+                          color: petugasFilter === tab.key ? '#F2EEE3' : 'var(--ink-secondary)',
+                        }}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+                  <form onSubmit={handleAssignConsultant} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 190, overflowY: 'auto' }}>
+                      {filteredConsultants.map((c) => {
+                        const checked = selectedConsultantIds.includes(c.id);
+                        return (
+                          <label
+                            key={c.id}
+                            style={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 8,
+                              padding: '8px 10px',
+                              borderRadius: 8,
+                              border: `1px solid ${checked ? '#1F4E42' : 'var(--card-border)'}`,
+                              background: checked ? '#ECFDF3' : '#FFFFFF',
+                              cursor: 'pointer',
+                              fontSize: 12.5,
+                              fontWeight: 600,
+                              color: 'var(--ink)',
+                            }}
+                          >
+                            <input
+                              type="checkbox"
+                              checked={checked}
+                              onChange={() => toggleConsultantSelection(c.id)}
+                              style={{ width: 15, height: 15, accentColor: '#1F4E42' }}
+                            />
+                            <span>{c.user.name}</span>
+                          </label>
+                        );
+                      })}
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={loading || selectedConsultantIds.length === 0}
+                      className="btn-primary"
+                      style={{
+                        height: 36,
+                        fontSize: 12.5,
+                        opacity: loading || selectedConsultantIds.length === 0 ? 0.55 : 1,
+                        cursor: loading || selectedConsultantIds.length === 0 ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      {loading ? 'Menyimpan...' : `Simpan Tim Advokat (${selectedConsultantIds.length})`}
+                    </button>
+                  </form>
+                </div>
+              )}
+                </div>
+              </div>
+            )}
+
+            {/* Kanan: Paralegal Tersertifikasi & Praktikan */}
+            <div className="ui-task-card">
+              <div className="ui-task-card-head">
+                <div className="ui-task-card-title">
+                  <span className={`ui-task-icon-box${assignedParalegal ? ' is-done' : ''}`}>
+                    <GraduationCap size={15} />
+                  </span>
+                  <span>Paralegal Tersertifikasi</span>
+                </div>
+                {statusPill(assignedParalegal ? 'Ditugaskan' : 'Belum Diisi', assignedParalegal ? 'done' : 'todo')}
+              </div>
+
+              <div className="ui-task-card-body">
+
+            {assignedParalegal ? (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: 10,
+                  padding: '10px 13px',
+                  borderRadius: 9,
+                  background: '#ECFDF3',
+                  border: '1px solid #A7D7B8',
+                }}
+              >
+                <div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: '#166534' }}>
+                    {assignedParalegal.name}
+                  </div>
+                  {assignedParalegal.email && (
+                    <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{assignedParalegal.email}</div>
+                  )}
+                </div>
+                {!['SELESAI', 'DITOLAK'].includes(caseData.status) && (
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={handleCancelParalegal}
+                    style={{
+                      background: '#FFFFFF',
+                      color: '#991B1B',
+                      border: '1px solid #FCA5A5',
+                      padding: '5px 11px',
+                      borderRadius: 7,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: loading ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    Batalkan
+                  </button>
+                )}
+              </div>
+            ) : !['SELESAI', 'DITOLAK'].includes(caseData.status) ? (
+              <form onSubmit={handleAssignParalegal} style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <select
+                  value={selectedParalegalId}
+                  onChange={(e) => setSelectedParalegalId(e.target.value)}
+                  style={{
+                    flex: '1 1 180px',
+                    padding: '8px 11px',
+                    borderRadius: 8,
+                    border: '1.5px solid var(--card-border)',
+                    fontSize: 12.5,
+                    background: '#FFFFFF',
+                    color: 'var(--ink)',
+                  }}
+                >
+                  <option value="">-- Pilih Paralegal Tersertifikasi --</option>
+                  {paralegals.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="submit"
+                  disabled={loading || !selectedParalegalId}
+                  className="btn-primary"
+                  style={{
+                    height: 36,
+                    padding: '0 14px',
+                    fontSize: 12.5,
+                    opacity: loading || !selectedParalegalId ? 0.55 : 1,
+                    cursor: loading || !selectedParalegalId ? 'not-allowed' : 'pointer',
+                  }}
+                >
+                  Tugaskan
+                </button>
+              </form>
+            ) : (
+              <span style={{ fontSize: 13, color: 'var(--muted)' }}>Tidak ada paralegal ditugaskan.</span>
+            )}
+
+            {assignedPractitionerList.length > 0 && (
+              <div
+                style={{
+                  padding: '9px 12px',
+                  borderRadius: 8,
+                  background: '#FBF8F3',
+                  border: '1px solid var(--card-border)',
+                  fontSize: 12.5,
+                  color: 'var(--ink-secondary)',
+                }}
+              >
+                <strong>Praktikan Klinik Hukum ({assignedPractitionerList.length}):</strong>{' '}
+                {assignedPractitionerList.map((p) => p.name).join(', ')}
+              </div>
+            )}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* Modal ACC & Penerbitan Legal Opinion (Forest Cream Portal) */}
+      {showAccModal &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div
+            onMouseDown={(e) => {
+              if (e.target === e.currentTarget) setShowAccModal(false);
+            }}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 42, 36, 0.52)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              padding: 20,
+              zIndex: 980,
+            }}
+          >
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="ACC Kasus dan Penerbitan Legal Opinion"
+              style={{
+                background: '#FCF9F4',
+                borderRadius: 14,
+                width: '100%',
+                maxWidth: 540,
+                overflow: 'hidden',
+                border: '1.5px solid #C8BBAE',
+                boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
+              }}
+            >
+              <div
+                style={{
+                  background: '#1F4E42',
+                  color: '#F2EEE3',
+                  padding: '16px 20px',
+                  borderBottom: '2px solid #D8C28A',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  gap: 12,
+                }}
+              >
+                <div>
+                  <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#F2EEE3', display: 'flex', alignItems: 'center', gap: 8 }}>
+                    <FileCheck size={18} /> ACC Kasus &amp; Terbitkan Legal Opinion
+                  </h3>
+                  <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.8)', marginTop: 2 }}>
+                    Hasil Rapat Evaluasi Kelayakan LKBH STHM
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowAccModal(false)}
+                  className="ui-case-drawer-close"
+                  aria-label="Tutup modal ACC"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <p style={{ fontSize: 13, color: '#364942', lineHeight: 1.55, margin: 0 }}>
+                  Dengan menyetujui (ACC) perkara ini, dokumen resmi <strong>Legal Opinion</strong> akan diterbitkan sebagai dasar penanganan bantuan hukum LKBH STHM.
+                </p>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Bentuk Layanan yang Diputuskan
+                  <select
+                    value={selectedServiceType}
+                    onChange={(e) => setSelectedServiceType(e.target.value)}
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: 8,
+                      border: '1.5px solid #C8BBAE',
+                      fontSize: 13,
+                      background: '#FFFFFF',
+                      fontWeight: 600,
+                      color: '#0F2A24',
+                    }}
+                  >
+                    <option value="PENDAMPINGAN_HUKUM">Pendampingan Hukum (Litigasi / Non-Litigasi)</option>
+                    <option value="KONSULTASI_HUKUM">Konsultasi Hukum Terarah</option>
+                    <option value="LEGAL_OPINION">Legal Opinion Khusus</option>
+                    <option value="MEDIASI">Mediasi Perkara</option>
+                    <option value="PENDAFTARAN_HKI">Pendaftaran HKI</option>
+                    <option value="PRO_BONO">Bantuan Hukum Pro Bono</option>
+                  </select>
+                </label>
+
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                  Catatan Rapat / Dasar Analisis Kelayakan (Opsional)
+                  <textarea
+                    value={loNotes}
+                    onChange={(e) => setLoNotes(filterSafeTextInput(e.target.value, (m) => notify(m, 'error')))}
+                    placeholder="Misal: Pemohon memenuhi syarat kriteria bantuan hukum dan kronologi perkara memiliki dasar hukum kuat."
+                    rows={3}
+                    style={{
+                      width: '100%',
+                      padding: '9px 11px',
+                      borderRadius: 8,
+                      border: '1.5px solid #C8BBAE',
+                      fontSize: 13,
+                      background: '#FFFFFF',
+                      color: '#0F2A24',
+                      boxSizing: 'border-box',
+                    }}
+                  />
+                </label>
+
+                <div style={{ padding: '12px 14px', background: '#FFFFFF', borderRadius: 9, border: '1.5px dashed #C8BBAE' }}>
+                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#0F2A24', marginBottom: 6 }}>
+                    Atau Unggah Berkas PDF Legal Opinion Mandiri (Opsional)
+                  </label>
+                  <input
+                    type="file"
+                    accept=".pdf"
+                    onChange={(e) => setCustomLoFile(e.target.files?.[0] || null)}
+                    style={{ fontSize: 12.5 }}
+                  />
+                  {customLoFile && (
+                    <span style={{ display: 'block', fontSize: 11.5, color: '#166534', fontWeight: 600, marginTop: 4 }}>
+                      File dipilih: {customLoFile.name}
+                    </span>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
+                  <button
+                    type="button"
+                    onClick={() => setShowAccModal(false)}
+                    disabled={loading}
+                    style={{
+                      background: '#FFFFFF',
+                      border: '1px solid #C8BBAE',
+                      padding: '9px 15px',
+                      borderRadius: 8,
+                      cursor: 'pointer',
+                      fontSize: 13,
+                      fontWeight: 600,
+                      color: '#1B2E28',
+                    }}
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAccAndGenerateLO}
+                    disabled={loading}
+                    style={{
+                      background: '#1F4E42',
+                      color: '#F2EEE3',
+                      border: '1px solid #1F4E42',
+                      padding: '9px 18px',
+                      borderRadius: 8,
+                      cursor: loading ? 'wait' : 'pointer',
+                      opacity: loading ? 0.65 : 1,
+                      fontWeight: 600,
+                      fontSize: 13,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 7,
+                    }}
+                  >
+                    <FileCheck size={15} />
+                    {loading ? 'Menerbitkan...' : 'Konfirmasi ACC & Terbitkan'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </div>
   );
 }

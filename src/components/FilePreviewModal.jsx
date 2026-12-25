@@ -161,7 +161,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
               >
                 {resolvedName}
               </div>
-              <div style={{ fontSize: 11, color: '#94a3b8' }}>
+              <div style={{ fontSize: 11, color: '#5A6B64' }}>
                 Pratinjau Dokumen — Periksa isi berkas sebelum memutuskan untuk mengunduh
               </div>
             </div>
@@ -179,7 +179,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                     gap: 6,
                     padding: '7px 12px',
                     borderRadius: 7,
-                    background: '#16a34a',
+                    background: '#15803D',
                     color: '#fff',
                     fontSize: 12,
                     fontWeight: 700,

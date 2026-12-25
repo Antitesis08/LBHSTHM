@@ -132,19 +132,8 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '8px 12px',
-              borderRadius: 6,
-              border: '1px solid #cbd5e1',
-              background: '#f8fafc',
-              color: '#0f172a',
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
+            className="ui-preview-btn"
+            style={{ padding: '8px 12px' }}
           >
             <Eye size={14} /> Preview Sebelum Unggah
           </button>

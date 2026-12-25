@@ -1,13 +1,16 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
+import { motion } from 'framer-motion';
+import { Search, Users, Scale, Briefcase, Plus } from 'lucide-react';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 
-export default function PetugasFilterClient({ consultants, isSuperAdmin }) {
-  const [division, setDivision] = useState('ALL'); // 'ALL' | 'LITIGASI' | 'NON_LITIGASI'
+export default function PetugasFilterClient({ consultants = [], isSuperAdmin }) {
+  const [division, setDivision] = useState('ALL');
   const [search, setSearch] = useState('');
 
-  const filtered = (consultants || []).filter((c) => {
+  const filtered = consultants.filter((c) => {
     const div = (c.division || '').toUpperCase();
     if (division === 'LITIGASI' && div !== 'LITIGASI') return false;
     if (division === 'NON_LITIGASI' && div !== 'NON_LITIGASI') return false;
@@ -15,127 +18,165 @@ export default function PetugasFilterClient({ consultants, isSuperAdmin }) {
     return true;
   });
 
-  const litigasiCount = (consultants || []).filter((c) => (c.division || '').toUpperCase() === 'LITIGASI').length;
-  const nonLitigasiCount = (consultants || []).filter((c) => (c.division || '').toUpperCase() === 'NON_LITIGASI').length;
+  const litigasiCount = consultants.filter((c) => (c.division || '').toUpperCase() === 'LITIGASI').length;
+  const nonLitigasiCount = consultants.filter((c) => (c.division || '').toUpperCase() === 'NON_LITIGASI').length;
+
+  const tabs = [
+    { key: 'ALL', label: `Semua Petugas (${consultants.length})`, icon: Users },
+    { key: 'LITIGASI', label: `Litigasi (${litigasiCount})`, icon: Scale },
+    { key: 'NON_LITIGASI', label: `Non-Litigasi (${nonLitigasiCount})`, icon: Briefcase },
+  ];
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: 24 }}>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <PageBreadcrumbs
         items={[
           { label: isSuperAdmin ? 'Dashboard Super Admin' : 'Dashboard Kepala', href: isSuperAdmin ? '/super-admin/dashboard' : '/admin/dashboard' },
-          { label: 'Pilih & Daftar Petugas' },
+          { label: 'Daftar Petugas' },
         ]}
         backHref={isSuperAdmin ? '/super-admin/dashboard' : '/admin/dashboard'}
       />
 
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 18 }}>
+      {/* Clean Header */}
+      <div className="cust-header-row">
         <div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, margin: '0 0 4px', color: '#0f172a' }}>Daftar Petugas</h1>
-          <p style={{ margin: 0, color: '#64748b', fontSize: 13.5 }}>
-            Filter daftar nama Petugas berdasarkan bidang Litigasi dan Non-Litigasi.
+          <h1 className="cust-page-title">Daftar Petugas LKBH STHM</h1>
+          <p className="cust-page-sub">
+            Daftar advokat dan petugas bantuan hukum berdasarkan bidang Litigasi dan Non-Litigasi.
           </p>
         </div>
         {isSuperAdmin && (
-          <a
-            href="/admin/konsultan/tambah"
-            style={{ background: '#3b4a2e', color: '#fff', padding: '10px 14px', borderRadius: 10, textDecoration: 'none', fontSize: 13, fontWeight: 600 }}
-          >
-            Tambah Petugas
-          </a>
+          <Link href="/admin/konsultan/tambah" className="btn-primary">
+            <Plus size={15} /> Tambah Petugas
+          </Link>
         )}
       </div>
 
-      {/* Menu Filter Khusus Litigasi & Non-Litigasi */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          {[
-            { key: 'ALL', label: `Semua Petugas (${consultants.length})` },
-            { key: 'LITIGASI', label: `Petugas Litigasi (${litigasiCount})` },
-            { key: 'NON_LITIGASI', label: `Petugas Non-Litigasi (${nonLitigasiCount})` },
-          ].map((tab) => (
+      {/* 3 Sliding Tabs */}
+      <div className="cust-tabs-bar" role="tablist">
+        {tabs.map((tab) => {
+          const Icon = tab.icon;
+          const active = division === tab.key;
+          return (
             <button
               key={tab.key}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setDivision(tab.key)}
-              style={{
-                padding: '8px 14px',
-                borderRadius: 8,
-                fontSize: 13,
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: `1px solid ${division === tab.key ? '#1d4ed8' : '#cbd5e1'}`,
-                background: division === tab.key ? '#eff6ff' : '#fff',
-                color: division === tab.key ? '#1d4ed8' : '#475569',
-              }}
+              className={`cust-tab-btn${active ? ' is-active' : ''}`}
             >
-              {tab.label}
+              {active && (
+                <motion.span
+                  layoutId="adminPetugasDivisionTab"
+                  className="cust-tab-pill-bg"
+                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                />
+              )}
+              <Icon size={15} />
+              <span>{tab.label}</span>
             </button>
-          ))}
+          );
+        })}
+      </div>
+
+      {/* Search + Numbered Table Card */}
+      <section className="ui-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="ui-filter-bar" style={{ marginBottom: 0 }}>
+          <div className="ui-filter-search">
+            <Search
+              size={16}
+              color="var(--muted)"
+              style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+            />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama petugas..."
+              aria-label="Cari nama petugas"
+            />
+          </div>
         </div>
 
-        <input
-          type="text"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Cari nama petugas..."
-          style={{ padding: '8px 12px', borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 13, minWidth: 220 }}
-        />
-      </div>
-
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-          <thead style={{ background: '#f8fafc' }}>
-            <tr>
-              <th style={{ textAlign: 'left', padding: 12, fontSize: 12.5, color: '#475569' }}>Nama Petugas</th>
-              <th style={{ textAlign: 'left', padding: 12, fontSize: 12.5, color: '#475569' }}>Bidang</th>
-              <th style={{ textAlign: 'left', padding: 12, fontSize: 12.5, color: '#475569' }}>Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filtered.length === 0 ? (
-              <tr>
-                <td colSpan={3} style={{ padding: 24, textAlign: 'center', color: '#94a3b8', fontSize: 13 }}>
-                  Tidak ada petugas pada kategori yang dipilih.
-                </td>
-              </tr>
-            ) : (
-              filtered.map((c) => (
-                <tr key={c.id} style={{ borderTop: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: 12, fontWeight: 600, color: '#0f172a', fontSize: 13.5 }}>{c.name}</td>
-                  <td style={{ padding: 12 }}>
-                    <span
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: 999,
-                        background: c.division === 'LITIGASI' ? '#fef3c7' : '#ccfbf1',
-                        color: c.division === 'LITIGASI' ? '#92400e' : '#115e59',
-                        fontSize: 12,
-                        fontWeight: 700,
-                      }}
-                    >
-                      {c.division === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
-                    </span>
-                  </td>
-                  <td style={{ padding: 12 }}>
-                    <span
-                      style={{
-                        padding: '4px 10px',
-                        borderRadius: 999,
-                        background: c.isAvailable ? '#dcfce7' : '#f1f5f9',
-                        color: c.isAvailable ? '#166534' : '#475569',
-                        fontSize: 12,
-                        fontWeight: 600,
-                      }}
-                    >
-                      {c.isAvailable ? 'Aktif' : 'Nonaktif'}
-                    </span>
-                  </td>
+        <div className="ui-table-card">
+          <div className="ui-table-wrap">
+            <table className="ui-table">
+              <thead>
+                <tr>
+                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th>Nama Petugas</th>
+                  <th style={{ width: 180 }}>Bidang</th>
+                  <th style={{ width: 160, textAlign: 'center' }}>Status Ketersediaan</th>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
+                      Tidak ada petugas pada kategori yang dipilih.
+                    </td>
+                  </tr>
+                ) : (
+                  filtered.map((c, idx) => {
+                    const isLit = (c.division || '').toUpperCase() === 'LITIGASI';
+                    return (
+                      <tr key={c.id}>
+                        <td className="ui-table-num">{idx + 1}</td>
+                        <td style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>{c.name}</td>
+                        <td>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              padding: '4px 10px',
+                              borderRadius: 6,
+                              background: isLit ? '#EFF6FF' : '#FDF8EC',
+                              color: isLit ? '#1D4ED8' : '#7A5312',
+                              border: `1px solid ${isLit ? '#BFDBFE' : '#E5D2A3'}`,
+                              fontSize: 12,
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {isLit ? 'Litigasi' : 'Non-Litigasi'}
+                          </span>
+                        </td>
+                        <td style={{ textAlign: 'center' }}>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              padding: '4px 10px',
+                              borderRadius: 6,
+                              background: c.isAvailable ? '#ECFDF3' : '#FEF2F2',
+                              color: c.isAvailable ? '#166534' : '#991B1B',
+                              border: `1px solid ${c.isAvailable ? '#A7D7B8' : '#FCA5A5'}`,
+                              fontSize: 12,
+                              fontWeight: 600,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            <span
+                              style={{
+                                width: 6,
+                                height: 6,
+                                borderRadius: '50%',
+                                background: c.isAvailable ? '#15803D' : '#991B1B',
+                              }}
+                            />
+                            {c.isAvailable ? 'Aktif' : 'Nonaktif'}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

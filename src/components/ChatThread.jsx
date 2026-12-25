@@ -119,7 +119,7 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
           const isMine = message.sender?.id === user.id;
           return (
             <div key={message.id} style={{ display: 'flex', justifyContent: isMine ? 'flex-end' : 'flex-start' }}>
-              <div style={{ maxWidth: '80%', padding: '10px 12px', borderRadius: 12, background: isMine ? '#3b4a2e' : '#f3f4f6', color: isMine ? '#fff' : '#111827' }}>
+              <div style={{ maxWidth: '80%', padding: '10px 12px', borderRadius: 12, background: isMine ? '#1F4E42' : '#f3f4f6', color: isMine ? '#fff' : '#111827' }}>
                 <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>{message.sender?.name || 'System'}</div>
                 <div style={{ fontSize: 13, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{message.content}</div>
                 <div style={{ fontSize: 10, opacity: 0.7, marginTop: 6 }}>{new Date(message.createdAt).toLocaleString('id-ID')}</div>
@@ -140,7 +140,7 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
           placeholder="Ketik pesan diskusi..."
           style={{ flex: 1, border: '1px solid #d1d5db', borderRadius: 999, padding: '10px 12px', fontSize: 13 }}
         />
-        <button type="submit" disabled={sending} style={{ border: 'none', width: 40, height: 40, borderRadius: '50%', background: '#3b4a2e', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="submit" disabled={sending} style={{ border: 'none', width: 40, height: 40, borderRadius: '50%', background: '#1F4E42', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <SendHorizonal size={16} />
         </button>
       </form>

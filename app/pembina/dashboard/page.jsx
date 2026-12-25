@@ -77,12 +77,12 @@ export default async function PembinaDashboardPage() {
             type: 'bar',
             labels: ['Pemasukan', 'Pengeluaran'],
             values: [totalIncome, totalExpense],
-            colors: ['#173B32', '#B91C1C'],
+            colors: ['#1F4E42', '#B91C1C'],
           },
         ]}
         highlights={[
           { label: 'Total Perkara', value: totalCases, accent: '#0F2A24' },
-          { label: 'Saldo Kas', value: formatRupiah(totalIncome - totalExpense), accent: '#173B32', href: '/bendahara/dashboard' },
+          { label: 'Saldo Kas', value: formatRupiah(totalIncome - totalExpense), accent: '#1F4E42', href: '/bendahara/dashboard' },
           { label: 'Laporan Pengawas', value: `${incomingReportsCount} File`, accent: '#8A671F', href: '/pembina/laporan' },
         ]}
       />

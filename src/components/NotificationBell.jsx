@@ -281,7 +281,7 @@ export default function NotificationBell() {
                 style={{
                   flexShrink: 0,
                   padding: '16px 20px',
-                  background: '#22352b',
+                  background: '#1F4E42',
                   color: '#ffffff',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -376,8 +376,8 @@ export default function NotificationBell() {
                       borderRadius: 999,
                       fontSize: 12,
                       fontWeight: 700,
-                      border: `1px solid ${filterTab === 'ALL' ? '#22352b' : '#cbd5e1'}`,
-                      background: filterTab === 'ALL' ? '#22352b' : '#fff',
+                      border: `1px solid ${filterTab === 'ALL' ? '#1F4E42' : '#cbd5e1'}`,
+                      background: filterTab === 'ALL' ? '#1F4E42' : '#fff',
                       color: filterTab === 'ALL' ? '#fff' : '#334155',
                       cursor: 'pointer',
                     }}
@@ -496,7 +496,7 @@ export default function NotificationBell() {
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                             {isRoleOpen ? <ChevronDown size={16} color="#334155" /> : <ChevronRight size={16} color="#64748b" />}
-                            <UserCheck size={15} color="#22352b" />
+                            <UserCheck size={15} color="#1F4E42" />
                             <span style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
                               Dari: {group.roleName}
                             </span>
@@ -628,7 +628,7 @@ export default function NotificationBell() {
                                           borderRadius: 6,
                                           border: 'none',
                                           background: 'transparent',
-                                          color: '#94a3b8',
+                                          color: '#5A6B64',
                                           cursor: 'pointer',
                                         }}
                                       >

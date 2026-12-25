@@ -899,7 +899,7 @@ export default function WizardClient({ user }) {
                         borderRadius: 999,
                         background: 'rgba(216,194,138,0.18)',
                         border: '1px solid rgba(216,194,138,0.45)',
-                        color: 'var(--gold-cream)',
+                        color: 'var(--cream-text)',
                         fontSize: 12,
                         fontWeight: 600,
                       }}

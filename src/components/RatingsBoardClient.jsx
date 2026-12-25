@@ -324,7 +324,7 @@ export default function RatingsBoardClient({
                           height: 44,
                           borderRadius: 11,
                           background: 'var(--forest-deep)',
-                          color: 'var(--gold-cream)',
+                          color: 'var(--cream-text)',
                           display: 'grid',
                           placeItems: 'center',
                           fontSize: 14,

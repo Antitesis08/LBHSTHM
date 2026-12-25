@@ -881,7 +881,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       height: 32,
                       borderRadius: 8,
                       background: 'var(--forest-deep)',
-                      color: 'var(--gold-cream)',
+                      color: 'var(--cream-text)',
                       display: 'grid',
                       placeItems: 'center',
                       fontWeight: 700,
@@ -909,7 +909,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       height: 32,
                       borderRadius: 8,
                       background: 'var(--forest-deep)',
-                      color: 'var(--gold-cream)',
+                      color: 'var(--cream-text)',
                       display: 'grid',
                       placeItems: 'center',
                       flexShrink: 0,
@@ -1275,7 +1275,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         gap: 9,
                         padding: '11px 12px',
                         borderRadius: 9,
-                        border: `1.5px solid ${isCurrent ? '#173B32' : isDone ? '#A7D7B8' : 'var(--card-border)'}`,
+                        border: `1.5px solid ${isCurrent ? '#1F4E42' : isDone ? '#A7D7B8' : 'var(--card-border)'}`,
                         background: isCurrent ? '#ECFDF3' : isDone ? '#F6FBF7' : '#FBF8F3',
                         color: isCurrent ? '#0F2A24' : isDone ? '#166534' : 'var(--ink-secondary)',
                         fontSize: 13,
@@ -1289,7 +1289,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           width: 22,
                           height: 22,
                           borderRadius: '50%',
-                          background: isCurrent ? '#173B32' : isDone ? '#15803D' : '#C8BBAE',
+                          background: isCurrent ? '#1F4E42' : isDone ? '#15803D' : '#C8BBAE',
                           color: '#FFFFFF',
                           fontSize: 11.5,
                           fontWeight: 700,
@@ -1390,7 +1390,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         borderRadius: 8,
                         background: isActive ? '#ECFDF3' : isPassed ? '#F6FBF7' : '#FFFFFF',
                         border: isActive
-                          ? '1.5px solid #173B32'
+                          ? '1.5px solid #1F4E42'
                           : isPassed
                             ? '1px solid #A7D7B8'
                             : '1px solid var(--card-border)',
@@ -1401,7 +1401,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           style={{
                             fontSize: 12,
                             fontWeight: 700,
-                            color: isActive ? '#173B32' : isPassed ? '#166534' : 'var(--muted)',
+                            color: isActive ? '#1F4E42' : isPassed ? '#166534' : 'var(--muted)',
                           }}
                         >
                           {idx + 1}. {lvl.short}
@@ -1413,7 +1413,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                               fontWeight: 700,
                               padding: '1px 7px',
                               borderRadius: 999,
-                              background: isActive ? '#173B32' : '#15803D',
+                              background: isActive ? '#1F4E42' : '#15803D',
                               color: '#FFFFFF',
                             }}
                           >
@@ -1468,7 +1468,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           border: '1px solid var(--card-border)',
                         }}
                       >
-                        <div style={{ fontSize: 10.5, fontWeight: 700, color: '#173B32' }}>
+                        <div style={{ fontSize: 10.5, fontWeight: 700, color: '#1F4E42' }}>
                           {new Date(h.date).toLocaleDateString('id-ID', { month: 'short' }).toUpperCase()}
                         </div>
                         <div style={{ fontSize: 19, fontWeight: 700, color: 'var(--ink)', lineHeight: 1.15 }}>
@@ -1485,7 +1485,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                             {h.title}
                           </h4>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                            <span style={{ fontSize: 11, background: '#173B32', color: '#F2EEE3', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
+                            <span style={{ fontSize: 11, background: '#1F4E42', color: '#F2EEE3', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
                               {getCourtLevelLabel(h.courtLevel || 'TINGKAT_PERTAMA')}
                             </span>
                             {h.caseTrack && (
@@ -1929,7 +1929,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
             >
               <div
                 style={{
-                  background: '#173B32',
+                  background: '#1F4E42',
                   color: '#F2EEE3',
                   padding: '16px 20px',
                   borderBottom: '2px solid #D8C28A',
@@ -2092,8 +2092,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       gap: 6,
                       padding: '9px 18px',
                       borderRadius: 8,
-                      border: '1px solid #173B32',
-                      background: '#173B32',
+                      border: '1px solid #1F4E42',
+                      background: '#1F4E42',
                       color: '#F2EEE3',
                       fontSize: 13,
                       fontWeight: 600,
@@ -2155,7 +2155,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
             >
               <div
                 style={{
-                  background: '#173B32',
+                  background: '#1F4E42',
                   color: '#F2EEE3',
                   padding: '16px 20px',
                   borderBottom: '2px solid #D8C28A',
@@ -2275,7 +2275,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
                         {uploadedClosingFiles[previewClosingIdx] && (
                           <div style={{ marginTop: 6, border: '1px solid #C8BBAE', borderRadius: 8, overflow: 'hidden', background: '#FFFFFF' }}>
-                            <div style={{ padding: '6px 10px', background: '#FBF8F3', borderBottom: '1px solid #C8BBAE', fontSize: 11.5, fontWeight: 700, color: '#173B32' }}>
+                            <div style={{ padding: '6px 10px', background: '#FBF8F3', borderBottom: '1px solid #C8BBAE', fontSize: 11.5, fontWeight: 700, color: '#1F4E42' }}>
                               Preview PDF: {buildFinalFileName(uploadedClosingFiles[previewClosingIdx].customBase, uploadedClosingFiles[previewClosingIdx].ext, uploadedClosingFiles[previewClosingIdx].file.name)}
                             </div>
                             <iframe
@@ -2341,9 +2341,9 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       type="submit"
                       disabled={submittingCompletion}
                       style={{
-                        background: '#173B32',
+                        background: '#1F4E42',
                         color: '#F2EEE3',
-                        border: '1px solid #173B32',
+                        border: '1px solid #1F4E42',
                         padding: '9px 18px',
                         borderRadius: 8,
                         fontSize: 13,
@@ -2372,7 +2372,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
         return (
           <div style={{
             position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
-            background: isErr ? '#dc2626' : '#16a34a', color: '#fff',
+            background: isErr ? '#dc2626' : '#15803D', color: '#fff',
             border: `1px solid ${isErr ? '#991b1b' : '#15803d'}`,
             padding: '12px 20px', borderRadius: 10, fontSize: 13, fontWeight: 600,
             boxShadow: isErr ? '0 6px 24px rgba(220,38,38,0.35)' : '0 4px 20px rgba(0,0,0,0.15)',

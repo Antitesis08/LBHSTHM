@@ -72,9 +72,10 @@ function isCasePending(item, pendingMode) {
     const hasConsultant = Boolean(
       item.consultantId ||
         item.consultant ||
+        (Array.isArray(item.caseAdvocates) && item.caseAdvocates.length > 0) ||
         (item.consultantName && item.consultantName !== 'Belum ditugaskan')
     );
-    return item.status === 'DIVERIFIKASI' && !hasConsultant;
+    return ['DIAJUKAN', 'DIVERIFIKASI'].includes(item.status) && !hasConsultant;
   }
   if (pendingMode === 'BENDAHARA') {
     return ['DITUGASKAN', 'PROSES'].includes(item.status) && (!item.expenses || item.expenses.length === 0);
@@ -585,7 +586,7 @@ export default function GroupedCaseAccordion({
                             borderRadius: 6,
                             background: 'rgba(216,194,138,0.2)',
                             border: '1px solid rgba(216,194,138,0.48)',
-                            color: 'var(--gold-cream)',
+                            color: 'var(--cream-text)',
                           }}
                         >
                           {selectedCase.code}
@@ -637,94 +638,162 @@ export default function GroupedCaseAccordion({
                     {renderDetail ? (
                       renderDetail(selectedCase)
                     ) : (
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-                        {/* Metadata Grid */}
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-                            gap: 12,
-                          }}
-                        >
-                          <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                              <User size={13} /> Pemohon (Klien)
-                            </div>
-                            <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14 }}>
-                              {getUserName(selectedCase)}
-                            </div>
-                            {getUserEmail(selectedCase) && (
-                              <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
-                                {getUserEmail(selectedCase)}
-                              </div>
-                            )}
-                          </div>
-
-                          <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                              <Briefcase size={13} /> Petugas Penanggung Jawab
-                            </div>
-                            <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14 }}>
-                              {getConsultantName(selectedCase)}
-                            </div>
-                            {selectedCase.sprinNumber && (
-                              <div style={{ fontSize: 12, color: 'var(--forest-surface)', marginTop: 2, fontWeight: 500 }}>
-                                {selectedCase.sprinNumber}
-                              </div>
-                            )}
-                          </div>
-
-                          <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                              <Calendar size={13} /> Tanggal Masuk
-                            </div>
-                            <div style={{ fontWeight: 600, color: 'var(--ink)', marginTop: 4, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
-                              {formatDate(selectedCase.createdAt)}
-                            </div>
-                          </div>
-
-                          {(selectedCase.registrationNumber ||
-                            selectedCase.bagkNumber ||
-                            selectedCase.dossierNumber ||
-                            selectedCase.dossierCode ||
-                            selectedCase.documentsCount != null ||
-                            selectedCase.documents?.length != null) && (
-                            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
-                                <FileText size={13} /> Administrasi &amp; Arsip
-                              </div>
-                              <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 4, lineHeight: 1.55 }}>
-                                {selectedCase.registrationNumber && <div>No. Reg: <strong>{selectedCase.registrationNumber}</strong></div>}
-                                {selectedCase.bagkNumber && <div>BAGK: <strong>{selectedCase.bagkNumber}</strong></div>}
-                                {selectedCase.isArchived && (
-                                  <div>Dossier: <strong>{selectedCase.dossierNumber || selectedCase.dossierCode || 'Terarsip'}</strong></div>
-                                )}
-                                {(selectedCase.documentsCount ?? selectedCase.documents?.length) != null && (
-                                  <div>Berkas: <strong>{selectedCase.documentsCount ?? selectedCase.documents?.length} file</strong></div>
-                                )}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Case Description */}
-                        {selectedCase.description && (
-                          <div style={{ padding: '16px 18px', borderRadius: 12, background: 'var(--surface-subtle)', border: '1px solid var(--card-border)' }}>
-                            <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)', marginBottom: 6 }}>
-                              Uraian Pokok Perkara
-                            </div>
-                            <p style={{ margin: 0, fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
-                              {selectedCase.description}
-                            </p>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                        {/* Top Action Bar (Primary Action right-aligned at top of Drawer) */}
+                        {selectedCase.actionHref && (
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                            <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                              Ringkasan &amp; Informasi Perkara
+                            </span>
+                            <Link
+                              href={selectedCase.actionHref}
+                              style={{
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 7,
+                                padding: '8px 15px',
+                                borderRadius: 8,
+                                background: '#1F4E42',
+                                color: '#F2EEE3',
+                                border: '1px solid #1F4E42',
+                                fontSize: 13,
+                                fontWeight: 600,
+                                textDecoration: 'none',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {selectedCase.actionLabel || 'Buka Halaman Detail Perkara'} <ArrowRight size={15} />
+                            </Link>
                           </div>
                         )}
 
-                        {/* Action Link if available */}
-                        {selectedCase.actionHref && (
-                          <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 6 }}>
-                            <Link href={selectedCase.actionHref} className="cust-primary-cta">
-                              {selectedCase.actionLabel || 'Buka Halaman Detail Perkara'} <ArrowRight size={16} />
-                            </Link>
+                        {/* Unified 2x2 Highlight Metadata Card */}
+                        {(() => {
+                          const consultantLabel = getConsultantName(selectedCase);
+                          const isAssigned = consultantLabel !== 'Belum ditugaskan';
+                          const hasAdminMeta = Boolean(
+                            selectedCase.registrationNumber ||
+                              selectedCase.bagkNumber ||
+                              selectedCase.dossierNumber ||
+                              selectedCase.dossierCode ||
+                              selectedCase.documentsCount != null ||
+                              selectedCase.documents?.length != null
+                          );
+
+                          return (
+                            <div
+                              className="ui-card"
+                              style={{
+                                padding: '16px 18px',
+                                display: 'grid',
+                                gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+                                gap: 16,
+                              }}
+                            >
+                              <div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                  <User size={13} /> Pemohon (Klien)
+                                </div>
+                                <div style={{ fontWeight: 700, color: 'var(--ink)', marginTop: 5, fontSize: 14 }}>
+                                  {getUserName(selectedCase)}
+                                </div>
+                                {getUserEmail(selectedCase) && (
+                                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                                    {getUserEmail(selectedCase)}
+                                  </div>
+                                )}
+                              </div>
+
+                              <div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                  <Briefcase size={13} /> Petugas Penanggung Jawab
+                                </div>
+                                <div style={{ marginTop: 6 }}>
+                                  <span
+                                    style={{
+                                      display: 'inline-flex',
+                                      alignItems: 'center',
+                                      gap: 6,
+                                      fontSize: 12.5,
+                                      fontWeight: 600,
+                                      padding: '4px 10px',
+                                      borderRadius: 6,
+                                      background: isAssigned ? '#ECFDF3' : '#FDF8EC',
+                                      color: isAssigned ? '#166534' : '#7A5312',
+                                      border: `1px solid ${isAssigned ? '#A7D7B8' : '#E5D2A3'}`,
+                                      lineHeight: 1.35,
+                                    }}
+                                  >
+                                    <span
+                                      style={{
+                                        width: 6,
+                                        height: 6,
+                                        borderRadius: '50%',
+                                        background: isAssigned ? '#15803D' : '#D97706',
+                                        flexShrink: 0,
+                                      }}
+                                    />
+                                    {consultantLabel}
+                                  </span>
+                                </div>
+                                {selectedCase.sprinNumber && (
+                                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4, fontWeight: 500 }}>
+                                    SPRIN: <strong style={{ color: 'var(--ink)' }}>{selectedCase.sprinNumber}</strong>
+                                  </div>
+                                )}
+                              </div>
+
+                              <div>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                  <Calendar size={13} /> Tanggal Masuk
+                                </div>
+                                <div style={{ fontWeight: 700, color: 'var(--ink)', marginTop: 5, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                                  {formatDate(selectedCase.createdAt)}
+                                </div>
+                              </div>
+
+                              {hasAdminMeta && (
+                                <div>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                    <FileText size={13} /> Administrasi &amp; Berkas
+                                  </div>
+                                  <div style={{ fontSize: 13, color: 'var(--ink)', marginTop: 5, lineHeight: 1.55 }}>
+                                    {(selectedCase.documentsCount ?? selectedCase.documents?.length) != null && (
+                                      <div style={{ fontWeight: 700 }}>
+                                        {selectedCase.documentsCount ?? selectedCase.documents?.length} Berkas Terlampir
+                                      </div>
+                                    )}
+                                    {selectedCase.registrationNumber && (
+                                      <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                                        No. Reg: <strong>{selectedCase.registrationNumber}</strong>
+                                      </div>
+                                    )}
+                                    {selectedCase.bagkNumber && (
+                                      <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                                        BAGK: <strong>{selectedCase.bagkNumber}</strong>
+                                      </div>
+                                    )}
+                                    {selectedCase.isArchived && (
+                                      <div style={{ fontSize: 12, color: '#166534', fontWeight: 600 }}>
+                                        Dossier: {selectedCase.dossierNumber || selectedCase.dossierCode || 'Terarsip'}
+                                      </div>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+
+                        {/* Case Description */}
+                        {selectedCase.description && (
+                          <div className="ui-card" style={{ padding: '14px 16px' }}>
+                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+                              Uraian Pokok Perkara
+                            </div>
+                            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.68, whiteSpace: 'pre-wrap' }}>
+                              {selectedCase.description}
+                            </p>
                           </div>
                         )}
                       </div>

@@ -148,7 +148,7 @@ export default function JadwalGelarKasusActions({
             borderRadius: 8,
             fontSize: 14,
             fontWeight: 600,
-            background: msg.type === 'error' ? '#fee2e2' : '#dcfce7',
+            background: msg.type === 'error' ? '#fee2e2' : '#ECFDF3',
             color: msg.type === 'error' ? '#991b1b' : '#166534',
           }}
         >
@@ -249,7 +249,7 @@ export default function JadwalGelarKasusActions({
                 padding: '12px 18px',
                 borderRadius: 8,
                 border: 'none',
-                background: !pdfFile ? '#94a3b8' : '#0369a1',
+                background: !pdfFile ? '#5A6B64' : '#0369a1',
                 color: '#fff',
                 fontSize: 15,
                 fontWeight: 700,
@@ -397,7 +397,7 @@ export default function JadwalGelarKasusActions({
                   padding: '12px 18px',
                   borderRadius: 8,
                   border: 'none',
-                  background: !pdfFile ? '#94a3b8' : '#1d4ed8',
+                  background: !pdfFile ? '#5A6B64' : '#1d4ed8',
                   color: '#fff',
                   fontSize: 15,
                   fontWeight: 700,
@@ -426,7 +426,7 @@ export default function JadwalGelarKasusActions({
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 16, fontWeight: 800, color: '#0f172a' }}>
-              <FileText size={18} color="#16a34a" /> Legal Opinion Bertanda Tangan Ketua STHM: {loFileName}
+              <FileText size={18} color="#15803D" /> Legal Opinion Bertanda Tangan Ketua STHM: {loFileName}
             </div>
             <FileActionButtons
               fileUrl={normalizedLoUrl}
@@ -574,7 +574,7 @@ export default function JadwalGelarKasusActions({
               padding: '14px 20px',
               borderRadius: 10,
               border: 'none',
-              background: selectedIds.length === 0 ? '#94a3b8' : '#16a34a',
+              background: selectedIds.length === 0 ? '#5A6B64' : '#15803D',
               color: '#fff',
               fontSize: 15.5,
               fontWeight: 700,

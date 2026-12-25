@@ -1,13 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, CalendarDays, Clock, MapPin, Mail, Send, Users, CheckSquare, Square, Eye } from 'lucide-react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  CalendarDays,
+  Clock,
+  MapPin,
+  Mail,
+  Send,
+  Users,
+  CheckSquare,
+  Square,
+  Eye,
+  Search,
+  ChevronDown,
+  ChevronRight,
+  RotateCcw,
+  X,
+  FolderOpen,
+  CheckCircle2,
+} from 'lucide-react';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
-import SuratUndanganPreviewModal, {
-  DRESSCODE_OPTIONS,
-} from '../../../src/components/SuratUndanganPreviewModal';
-import ClientCaseSelector from '../../../src/components/ClientCaseSelector';
+import SuratUndanganPreviewModal, { DRESSCODE_OPTIONS } from '../../../src/components/SuratUndanganPreviewModal';
 import InlineNotice from '../../../src/components/InlineNotice';
 
 function getIndonesianDay(dateStr) {
@@ -17,15 +33,30 @@ function getIndonesianDay(dateStr) {
   return new Intl.DateTimeFormat('id-ID', { weekday: 'long' }).format(d);
 }
 
-export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }) {
+function getInitials(name) {
+  if (!name) return 'K';
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0] || ''}${parts[1][0] || ''}`.toUpperCase();
+}
+
+export default function KepalaGelarKasusClient({ cases = [], internalOfficials = [] }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+
   const now = new Date();
   const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
+  // Filter & accordion state (collapsed by default)
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL'); // 'ALL' | 'PENDING' | 'SCHEDULED'
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [expandedClients, setExpandedClients] = useState({});
+
+  // Drawer & form state
   const [selectedCase, setSelectedCase] = useState(null);
-  const [bagkNumber, setBagkNumber] = useState(
-    `BAGK/${Math.floor(100 + Math.random() * 900)}/LKBH-STHM/${new Date().getFullYear()}`
-  );
+  const [bagkNumber, setBagkNumber] = useState('');
   const [scheduleDate, setScheduleDate] = useState(todayStr);
   const [dayName, setDayName] = useState(getIndonesianDay(todayStr));
   const [scheduleTime, setScheduleTime] = useState('09:00');
@@ -34,13 +65,27 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
   const [dresscode, setDresscode] = useState(DRESSCODE_OPTIONS[2]);
   const [previewOpen, setPreviewOpen] = useState(false);
 
-  // Default: otomatis pilih semua pejabat internal terdaftar (kecuali CUSTOMER & SUPER_ADMIN)
   const [selectedIds, setSelectedIds] = useState(() => internalOfficials.map((u) => u.id));
-
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [formNotice, setFormNotice] = useState({ type: '', text: '' });
+
+  // Esc key & body scroll lock when drawer is open
+  useEffect(() => {
+    if (!selectedCase) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !previewOpen) {
+        setSelectedCase(null);
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedCase, previewOpen]);
 
   const showFormNotice = (type, text) => {
     setFormNotice({ type, text });
@@ -49,10 +94,14 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
 
   const handleSelectCase = (c) => {
     setSelectedCase(c);
-    setBagkNumber(c.bagkNumber || `BAGK/${Math.floor(100 + Math.random() * 900)}/LKBH-STHM/${new Date().getFullYear()}`);
+    setBagkNumber(
+      c.bagkNumber || `BAGK/${Math.floor(100 + Math.random() * 900)}/LKBH-STHM/${new Date().getFullYear()}`
+    );
     setDresscode(c.invitationDresscode || DRESSCODE_OPTIONS[2]);
-    setResult(null);
+    setScheduleDate(todayStr);
+    setDayName(getIndonesianDay(todayStr));
     setErrorMsg('');
+    setFormNotice({ type: '', text: '' });
   };
 
   const handleDateChange = (val) => {
@@ -70,6 +119,77 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
   const toggleAllRecipients = () => {
     if (allSelected) setSelectedIds([]);
     else setSelectedIds(internalOfficials.map((u) => u.id));
+  };
+
+  const isCasePending = (c) => !c.bagkNumber;
+  const totalPending = useMemo(() => cases.filter(isCasePending).length, [cases]);
+
+  const userOptions = useMemo(() => {
+    const map = new Map();
+    for (const c of cases) {
+      const name = c.client?.name || c.clientName || 'Pemohon';
+      const key = c.clientId || c.client?.id || name;
+      if (!map.has(key)) map.set(key, { key, name, count: 0 });
+      map.get(key).count += 1;
+    }
+    return Array.from(map.values());
+  }, [cases]);
+
+  const filteredCases = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return cases.filter((c) => {
+      const pending = isCasePending(c);
+      if (onlyPending && !pending) return false;
+      if (statusFilter === 'PENDING' && !pending) return false;
+      if (statusFilter === 'SCHEDULED' && pending) return false;
+      if (userFilter !== 'ALL') {
+        const key = c.clientId || c.client?.id || c.client?.name || c.clientName || 'Pemohon';
+        if (key !== userFilter) return false;
+      }
+      if (!q) return true;
+      const hay = `${c.code || ''} ${c.title || ''} ${c.client?.name || ''} ${c.invitationNumber || ''} ${c.bagkNumber || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [cases, search, statusFilter, userFilter, onlyPending]);
+
+  const groupedClients = useMemo(() => {
+    const map = new Map();
+    for (const c of filteredCases) {
+      const name = c.client?.name || c.clientName || 'Pemohon';
+      const key = c.clientId || c.client?.id || name;
+      if (!map.has(key)) map.set(key, { key, name, items: [], pendingCount: 0 });
+      const g = map.get(key);
+      g.items.push(c);
+      if (isCasePending(c)) g.pendingCount += 1;
+    }
+    return Array.from(map.values());
+  }, [filteredCases]);
+
+  const toggleClient = (key) => {
+    setExpandedClients((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const allExpanded =
+    groupedClients.length > 0 && groupedClients.every((g) => Boolean(expandedClients[g.key]));
+
+  const toggleAllGroups = () => {
+    if (allExpanded) {
+      setExpandedClients({});
+    } else {
+      const next = {};
+      for (const g of groupedClients) next[g.key] = true;
+      setExpandedClients(next);
+    }
+  };
+
+  const hasActiveFilters =
+    Boolean(search.trim()) || statusFilter !== 'ALL' || userFilter !== 'ALL' || onlyPending;
+
+  const resetFilters = () => {
+    setSearch('');
+    setStatusFilter('ALL');
+    setUserFilter('ALL');
+    setOnlyPending(false);
   };
 
   const handleSubmitSchedule = async (e) => {
@@ -105,7 +225,6 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
 
     setLoading(true);
     setErrorMsg('');
-    setResult(null);
     try {
       const res = await fetch(`/api/cases/${selectedCase.id}/bagk`, {
         method: 'POST',
@@ -124,7 +243,6 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Gagal menjadwalkan gelar kasus.');
 
-      setResult(data);
       showFormNotice(
         'success',
         `Jadwal Gelar Kasus (${data.bagkNumber}) berhasil ditetapkan untuk ${data.recipients?.length || 0} pejabat internal!`
@@ -140,279 +258,678 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
     }
   };
 
-  return (
-    <div style={{ maxWidth: 980, margin: '0 auto', paddingBottom: 48 }}>
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          SOP-02 · Penjadwalan gelar kasus (Kepala LKBH STHM)
-        </span>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, color: 'var(--ink)', margin: '6px 0 8px', letterSpacing: '-0.02em' }}>
-          Penjadwalan &amp; Undangan Gelar Kasus
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
-          {!selectedCase
-            ? 'Langkah 1: Pilih nama klien dan perkara yang akan dijadwalkan Gelar Kasus.'
-            : 'Langkah 2: Atur jadwal rapat Gelar Kasus dan pilih pejabat internal LKBH yang diundang.'}
-        </p>
-      </div>
+  const inputStyle = {
+    width: '100%',
+    padding: '9px 11px',
+    borderRadius: 8,
+    border: '1.5px solid #C8BBAE',
+    fontSize: 13,
+    background: '#FFFFFF',
+    color: '#0F2A24',
+    boxSizing: 'border-box',
+  };
 
-      {!selectedCase ? (
-        <ClientCaseSelector
-          cases={cases}
-          selectedCaseId={null}
-          onSelectCase={handleSelectCase}
-          isPendingFn={(c) => !c.bagkNumber}
-          title="Pilih Klien & Perkara untuk Gelar Kasus"
-          emptyText="Belum ada berkas tervalidasi yang siap dijadwalkan gelar kasus."
-          accentColor="#b45309"
-          accentBg="#fffbeb"
-          large={true}
-          renderCaseBadge={(c) => (
-            <span
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                padding: '4px 10px',
-                borderRadius: 999,
-                background: c.bagkNumber ? '#dcfce7' : '#fef3c7',
-                color: c.bagkNumber ? '#15803d' : '#b45309',
-              }}
-            >
-              {c.bagkNumber ? 'Sudah Dijadwalkan' : 'Belum Dijadwalkan'}
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Clean Page Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Penjadwalan &amp; Undangan Gelar Kasus</h1>
+          <p className="cust-page-sub">
+            Klik tombol Jadwalkan pada perkara untuk menetapkan jadwal rapat Gelar Kasus, preview surat undangan, dan mengirim undangan ke pejabat internal.
+          </p>
+        </div>
+
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 6,
+              padding: '6px 12px',
+              borderRadius: 8,
+              background: '#FFFFFF',
+              border: '1.5px solid var(--card-border)',
+              color: 'var(--ink)',
+              fontSize: 12.5,
+              fontWeight: 600,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            <FolderOpen size={14} color="var(--forest-deep)" />
+            {cases.length} Perkara
+          </span>
+
+          {totalPending > 0 ? (
+            <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 12.5 }}>
+              <span className="portal-action-pill-dot" aria-hidden="true" />
+              {totalPending} Belum Dijadwalkan
             </span>
-          )}
-          renderCaseMeta={(c) => (c.invitationNumber ? `No. Undangan: ${c.invitationNumber}` : 'No. Undangan belum diisi Sekretaris')}
-        />
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          <div>
-            <button
-              type="button"
-              onClick={() => setSelectedCase(null)}
+          ) : (
+            <span
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 8,
-                padding: '10px 16px',
+                gap: 6,
+                padding: '6px 12px',
                 borderRadius: 8,
-                border: '1.5px solid #cbd5e1',
-                background: '#fff',
-                color: '#0f172a',
-                fontSize: 15,
-                fontWeight: 700,
-                cursor: 'pointer',
+                background: '#ECFDF3',
+                color: '#166534',
+                border: '1px solid #A7D7B8',
+                fontSize: 12.5,
+                fontWeight: 600,
               }}
             >
-              <ArrowLeft size={18} /> Kembali ke Daftar Klien
-            </button>
-          </div>
+              <CheckCircle2 size={14} /> Semua Terjadwal
+            </span>
+          )}
+        </div>
+      </div>
 
-          <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: 26 }}>
-            <form onSubmit={handleSubmitSchedule} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div>
-                  <div style={{ fontSize: 14, color: '#475569', fontWeight: 700 }}>{selectedCase.code}</div>
-                  <h2 style={{ margin: '4px 0 0', fontSize: 22, fontWeight: 800, color: '#0f172a' }}>{selectedCase.title}</h2>
-                </div>
-              </div>
+      {/* 1-Row Standard Filter Toolbar */}
+      <div className="ui-filter-bar">
+        <div className="ui-filter-search">
+          <Search
+            size={16}
+            color="var(--muted)"
+            style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari kode, judul, pemohon, atau no. undangan..."
+            aria-label="Cari perkara gelar kasus"
+          />
+        </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                  Nomor Surat Undangan
-                  <input
-                    value={selectedCase.invitationNumber || ''}
-                    readOnly
-                    placeholder="Belum diinput Sekretaris LKBH"
-                    style={{
-                      padding: '12px 14px',
-                      borderRadius: 8,
-                      border: `1.5px solid ${selectedCase.invitationNumber ? '#86efac' : '#fca5a5'}`,
-                      fontSize: 15,
-                      background: selectedCase.invitationNumber ? '#f0fdf4' : '#fef2f2',
-                      color: selectedCase.invitationNumber ? '#166534' : '#991b1b',
-                      fontWeight: 700,
-                    }}
-                  />
-                  {!selectedCase.invitationNumber && (
-                    <span style={{ fontSize: 13.5, color: '#dc2626', fontWeight: 600 }}>
-                      Sekretaris wajib mengisi Nomor Surat Undangan terlebih dahulu sebelum surat undangan dapat dikeluarkan.
-                    </span>
-                  )}
-                </label>
+        <select
+          aria-label="Filter status penjadwalan"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+          className="ui-filter-select"
+        >
+          <option value="ALL">Semua Status ({cases.length})</option>
+          <option value="PENDING">Belum Dijadwalkan ({totalPending})</option>
+          <option value="SCHEDULED">Sudah Dijadwalkan ({cases.length - totalPending})</option>
+        </select>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                  Nomor Agenda BAGK
-                  <span style={{ fontSize: 13, fontWeight: 500, color: '#475569' }}>
-                    Contoh: <strong>BAGK/012/LKBH-STHM/2026</strong>
-                  </span>
-                  <input
-                    value={bagkNumber}
-                    onChange={(e) => setBagkNumber(e.target.value)}
-                    required
-                    placeholder="Nomor Agenda BAGK"
-                    style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15, background: '#fff', color: '#0f172a', fontWeight: 600 }}
-                  />
-                </label>
-              </div>
+        <select
+          aria-label="Filter pemohon"
+          value={userFilter}
+          onChange={(e) => setUserFilter(e.target.value)}
+          className="ui-filter-select"
+        >
+          <option value="ALL">Semua Pemohon ({userOptions.length})</option>
+          {userOptions.map((u) => (
+            <option key={u.key} value={u.key}>
+              {u.name} ({u.count})
+            </option>
+          ))}
+        </select>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 14 }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><CalendarDays size={16} /> Hari</span>
-                  <input
-                    value={dayName}
-                    onChange={(e) => setDayName(filterSafeTextInput(e.target.value, setErrorMsg))}
-                    required
-                    placeholder="Misal: Kamis"
-                    style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15 }}
-                  />
-                </label>
+        {totalPending > 0 && (
+          <button
+            type="button"
+            onClick={() => setOnlyPending((prev) => !prev)}
+            aria-pressed={onlyPending}
+            className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+          >
+            <span className="portal-action-pill-dot" aria-hidden="true" />
+            Perlu Aksi Saja ({totalPending})
+          </button>
+        )}
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                  Tanggal
-                  <input
-                    type="date"
-                    min={todayStr}
-                    value={scheduleDate}
-                    onChange={(e) => handleDateChange(e.target.value)}
-                    required
-                    style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15 }}
-                  />
-                </label>
+        {groupedClients.length > 0 && (
+          <button type="button" onClick={toggleAllGroups} className="ui-filter-toggle">
+            <ChevronDown
+              size={15}
+              style={{
+                transition: 'transform 160ms ease',
+                transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
+              }}
+            />
+            {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
+          </button>
+        )}
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><Clock size={16} /> Jam (WIB)</span>
-                  <input
-                    type="time"
-                    value={scheduleTime}
-                    onChange={(e) => setScheduleTime(e.target.value)}
-                    required
-                    style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15 }}
-                  />
-                </label>
-              </div>
+        {hasActiveFilters && (
+          <button type="button" onClick={resetFilters} className="ui-filter-toggle">
+            <RotateCcw size={14} /> Reset
+          </button>
+        )}
+      </div>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><MapPin size={16} /> Lokasi Gelar Kasus</span>
-                <input
-                  value={location}
-                  onChange={(e) => setLocation(filterSafeTextInput(e.target.value, setErrorMsg))}
-                  required
-                  placeholder="Contoh: Ruang Rapat Utama LKBH STHM Lt. 2, Jakarta Timur"
-                  style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15 }}
-                />
-              </label>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                Pakaian / Dresscode
-                <select
-                  value={dresscode}
-                  onChange={(e) => setDresscode(e.target.value)}
-                  style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15, background: '#fff' }}
-                >
-                  {DRESSCODE_OPTIONS.map((opt) => (
-                    <option key={opt} value={opt}>{opt}</option>
-                  ))}
-                </select>
-              </label>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 15, fontWeight: 700 }}>
-                Agenda / Keterangan Gelar Kasus
-                <textarea
-                  rows={3}
-                  value={agenda}
-                  onChange={(e) => setAgenda(filterSafeTextInput(e.target.value, setErrorMsg))}
-                  placeholder="Tuliskan agenda pembahasan, pokok perkara, atau berkas yang perlu disiapkan peserta rapat."
-                  style={{ padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15 }}
-                />
-              </label>
-
-              {/* Daftar Penerima Email Pejabat Internal */}
-              <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, padding: 16, background: '#f8fafc' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
-                    <Users size={18} /> Penerima Email Undangan Pejabat Internal ({selectedIds.length} / {internalOfficials.length})
-                  </div>
-                  <button
-                    type="button"
-                    onClick={toggleAllRecipients}
-                    style={{
-                      display: 'inline-flex', alignItems: 'center', gap: 6,
-                      padding: '6px 12px', borderRadius: 6, border: '1px solid #cbd5e1',
-                      background: '#fff', fontSize: 13.5, fontWeight: 700, cursor: 'pointer', color: '#334155',
-                    }}
-                  >
-                    {allSelected ? <CheckSquare size={16} /> : <Square size={16} />}
-                    {allSelected ? 'Hapus Semua Pilihan' : 'Pilih Semua Pejabat'}
-                  </button>
-                </div>
-
-                <div style={{ maxHeight: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {internalOfficials.map((official) => {
-                    const checked = selectedIds.includes(official.id);
-                    return (
-                      <label
-                        key={official.id}
-                        style={{
-                          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12,
-                          padding: '10px 12px', borderRadius: 8, cursor: 'pointer',
-                          background: checked ? '#fff' : '#f1f5f9',
-                          border: `1.5px solid ${checked ? '#cbd5e1' : '#e2e8f0'}`,
-                          fontSize: 14,
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() => toggleRecipient(official.id)}
-                            style={{ width: 18, height: 18 }}
-                          />
-                          <div>
-                            <div style={{ fontWeight: 700, color: '#0f172a', fontSize: 14.5 }}>{official.name}</div>
-                            <div style={{ fontSize: 13, color: '#475569', display: 'flex', alignItems: 'center', gap: 5 }}>
-                              <Mail size={13} /> {official.email}
-                            </div>
-                          </div>
-                        </div>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', marginTop: 4 }}>
-                <button
-                  type="button"
-                  onClick={() => setPreviewOpen(true)}
-                  style={{
-                    display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    padding: '14px 20px', borderRadius: 10, border: '1.5px solid #1e40af',
-                    background: '#eff6ff', color: '#1e40af', fontSize: 15, fontWeight: 700,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <Eye size={18} /> Preview &amp; Cetak Surat Undangan
-                </button>
-                <button
-                  type="submit"
-                  disabled={loading || selectedIds.length === 0 || !selectedCase.invitationNumber}
-                  style={{
-                    flex: 1,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                    padding: '14px 20px', borderRadius: 10, border: 'none',
-                    background: !selectedCase.invitationNumber ? '#94a3b8' : '#16a34a',
-                    color: '#fff', fontSize: 15.5, fontWeight: 700,
-                    cursor: loading ? 'wait' : !selectedCase.invitationNumber ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  <Send size={18} /> {loading ? 'Menyimpan & Mengirim Email Undangan...' : `Tetapkan Jadwal & Kirim Email Undangan (${selectedIds.length} Pejabat)`}
-                </button>
-              </div>
-              <InlineNotice notice={formNotice.text ? formNotice : errorMsg ? { type: 'error', text: errorMsg } : null} style={{ marginTop: 2 }} />
-            </form>
+      {/* Per-Client Collapsible Numbered Tables */}
+      {groupedClients.length === 0 ? (
+        <div className="ui-card" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--muted)' }}>
+          <CalendarDays size={30} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
+          <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>
+            Belum ada berkas tervalidasi yang sesuai filter
           </div>
         </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {groupedClients.map((group, gIdx) => {
+            const isOpen = Boolean(expandedClients[group.key]);
+            return (
+              <div key={group.key} className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
+                <button
+                  type="button"
+                  onClick={() => toggleClient(group.key)}
+                  style={{
+                    width: '100%',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: 12,
+                    padding: '13px 16px',
+                    background: isOpen ? '#FBF8F3' : '#FFFFFF',
+                    border: 'none',
+                    borderBottom: isOpen ? '1px solid var(--card-border)' : 'none',
+                    cursor: 'pointer',
+                    textAlign: 'left',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                    <span
+                      style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 7,
+                        border: '1px solid var(--card-border)',
+                        background: '#FFFFFF',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--ink-secondary)',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                    </span>
+                    <span
+                      style={{
+                        width: 34,
+                        height: 34,
+                        borderRadius: 9,
+                        background: 'var(--forest-deep)',
+                        color: 'var(--cream-text)',
+                        fontSize: 12.5,
+                        fontWeight: 700,
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        flexShrink: 0,
+                      }}
+                    >
+                      {getInitials(group.name)}
+                    </span>
+                    <div
+                      style={{
+                        fontSize: 14.5,
+                        fontWeight: 700,
+                        color: 'var(--ink)',
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                      }}
+                    >
+                      <span style={{ color: 'var(--muted)', fontWeight: 600, marginRight: 6 }}>
+                        #{gIdx + 1}
+                      </span>
+                      {group.name}
+                    </div>
+                  </div>
+
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                    {group.pendingCount > 0 && (
+                      <span className="portal-action-pill">
+                        <span className="portal-action-pill-dot" aria-hidden="true" />
+                        {group.pendingCount} Perlu Aksi
+                      </span>
+                    )}
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 600,
+                        padding: '4px 10px',
+                        borderRadius: 7,
+                        background: 'var(--forest-deep)',
+                        color: 'var(--cream-text)',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
+                      {group.items.length} Perkara
+                    </span>
+                  </div>
+                </button>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      key={`kepala-gelar-${group.key}`}
+                      initial={prefersReducedMotion ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ overflow: 'hidden' }}
+                    >
+                      <div className="ui-table-wrap">
+                        <table className="ui-table">
+                          <thead>
+                            <tr>
+                              <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                              <th style={{ minWidth: 280 }}>Kode &amp; Perkara</th>
+                              <th style={{ minWidth: 200 }}>No. Undangan</th>
+                              <th style={{ minWidth: 165 }}>Status</th>
+                              <th style={{ textAlign: 'center', width: 140 }}>Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {group.items.map((c, idx) => {
+                              const pending = isCasePending(c);
+                              return (
+                                <tr key={c.id}>
+                                  <td className="ui-table-num">{idx + 1}</td>
+
+                                  <td style={{ maxWidth: 420 }}>
+                                    <div style={{ marginBottom: 5 }}>
+                                      <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                                        {c.code}
+                                      </span>
+                                    </div>
+                                    <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                                      {c.title}
+                                    </div>
+                                  </td>
+
+                                  <td>
+                                    {c.invitationNumber ? (
+                                      <span
+                                        style={{
+                                          display: 'inline-block',
+                                          fontSize: 12,
+                                          fontWeight: 600,
+                                          padding: '4px 10px',
+                                          borderRadius: 6,
+                                          background: '#ECFDF3',
+                                          color: '#166534',
+                                          border: '1px solid #A7D7B8',
+                                        }}
+                                      >
+                                        {c.invitationNumber}
+                                      </span>
+                                    ) : (
+                                      <span
+                                        style={{
+                                          display: 'inline-block',
+                                          fontSize: 12,
+                                          fontWeight: 600,
+                                          padding: '4px 10px',
+                                          borderRadius: 6,
+                                          background: '#FEF2F2',
+                                          color: '#991B1B',
+                                          border: '1px solid #FCA5A5',
+                                        }}
+                                      >
+                                        Belum diisi Sekretaris
+                                      </span>
+                                    )}
+                                  </td>
+
+                                  <td>
+                                    <span
+                                      style={{
+                                        display: 'inline-block',
+                                        fontSize: 12,
+                                        fontWeight: 600,
+                                        padding: '4px 10px',
+                                        borderRadius: 6,
+                                        background: pending ? '#FDF8EC' : '#ECFDF3',
+                                        color: pending ? '#7A5312' : '#166534',
+                                        border: `1px solid ${pending ? '#E5D2A3' : '#A7D7B8'}`,
+                                        whiteSpace: 'nowrap',
+                                      }}
+                                    >
+                                      {pending ? 'Belum Dijadwalkan' : 'Sudah Dijadwalkan'}
+                                    </span>
+                                  </td>
+
+                                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                    <div className="ui-table-aksi-stack">
+                                      {pending && (
+                                        <span className="portal-action-pill">
+                                          <span className="portal-action-pill-dot" aria-hidden="true" />
+                                          Perlu Aksi
+                                        </span>
+                                      )}
+                                      <button
+                                        type="button"
+                                        onClick={() => handleSelectCase(c)}
+                                        className="ui-table-detail-btn"
+                                      >
+                                        <CalendarDays size={14} /> {pending ? 'Jadwalkan' : 'Ubah Jadwal'}
+                                      </button>
+                                    </div>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            );
+          })}
+        </div>
       )}
+
+      {/* Slide-Over Drawer Penjadwalan Gelar Kasus (createPortal) */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {selectedCase && (
+              <motion.div
+                key="kepala-gelar-backdrop"
+                className="ui-case-drawer-backdrop"
+                initial={prefersReducedMotion ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={prefersReducedMotion ? undefined : { opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onMouseDown={(e) => {
+                  if (e.target === e.currentTarget) setSelectedCase(null);
+                }}
+              >
+                <motion.aside
+                  key={`kepala-gelar-drawer-${selectedCase.id}`}
+                  className="ui-case-drawer"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label={`Penjadwalan Gelar Kasus ${selectedCase.code}`}
+                  initial={prefersReducedMotion ? false : { x: '100%' }}
+                  animate={{ x: 0 }}
+                  exit={prefersReducedMotion ? undefined : { x: '100%' }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {/* Drawer Header */}
+                  <div className="ui-case-drawer-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 14 }}>
+                      <div style={{ minWidth: 0, flex: 1 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 7 }}>
+                          <span
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: 700,
+                              padding: '3px 9px',
+                              borderRadius: 6,
+                              background: 'rgba(216,194,138,0.18)',
+                              color: 'var(--cream-text)',
+                              border: '1px solid rgba(216,194,138,0.4)',
+                            }}
+                          >
+                            {selectedCase.code}
+                          </span>
+                          <span
+                            style={{
+                              fontSize: 11.5,
+                              fontWeight: 600,
+                              padding: '3px 9px',
+                              borderRadius: 6,
+                              background: 'rgba(255,255,255,0.14)',
+                              color: 'var(--cream-text)',
+                            }}
+                          >
+                            {selectedCase.bagkNumber ? 'Sudah Dijadwalkan' : 'Penjadwalan Baru'}
+                          </span>
+                        </div>
+                        <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                          {selectedCase.title}
+                        </h2>
+                        <div style={{ marginTop: 5, fontSize: 12.5, color: 'rgba(242,238,227,0.82)' }}>
+                          Pemohon: <strong>{selectedCase.client?.name || '-'}</strong>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCase(null)}
+                        className="ui-case-drawer-close"
+                        aria-label="Tutup drawer penjadwalan"
+                      >
+                        <X size={18} />
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Drawer Body */}
+                  <div className="ui-case-drawer-body">
+                    {/* Top Action Bar inside Drawer */}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                      <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                        Formulir Penjadwalan &amp; Undangan Resmi
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewOpen(true)}
+                        className="ui-preview-btn"
+                        style={{ padding: '8px 14px', fontSize: 12.5, borderRadius: 8 }}
+                      >
+                        <Eye size={14} /> Preview Surat Undangan
+                      </button>
+                    </div>
+
+                    <form onSubmit={handleSubmitSchedule} noValidate className="ui-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'start' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Nomor Surat Undangan</span>
+                          <input
+                            value={selectedCase.invitationNumber || ''}
+                            readOnly
+                            placeholder="Belum diinput Sekretaris LKBH"
+                            style={{
+                              ...inputStyle,
+                              height: 40,
+                              borderColor: selectedCase.invitationNumber ? '#A7D7B8' : '#FCA5A5',
+                              background: selectedCase.invitationNumber ? '#ECFDF3' : '#FEF2F2',
+                              color: selectedCase.invitationNumber ? '#166534' : '#991B1B',
+                              fontWeight: 700,
+                            }}
+                          />
+                          {!selectedCase.invitationNumber && (
+                            <span style={{ fontSize: 11.5, color: '#991B1B', fontWeight: 600 }}>
+                              Sekretaris wajib mengisi Nomor Surat Undangan terlebih dahulu.
+                            </span>
+                          )}
+                        </label>
+
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Nomor Agenda BAGK</span>
+                          <input
+                            value={bagkNumber}
+                            onChange={(e) => setBagkNumber(e.target.value)}
+                            required
+                            placeholder="BAGK/012/LKBH-STHM/2026"
+                            style={{ ...inputStyle, height: 40 }}
+                          />
+                        </label>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, alignItems: 'start' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 20 }}><CalendarDays size={13} color="#1F4E42" /> Hari</span>
+                          <input
+                            value={dayName}
+                            onChange={(e) => setDayName(filterSafeTextInput(e.target.value, setErrorMsg))}
+                            required
+                            placeholder="Misal: Kamis"
+                            style={{ ...inputStyle, height: 40 }}
+                          />
+                        </label>
+
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Tanggal</span>
+                          <input
+                            type="date"
+                            min={todayStr}
+                            value={scheduleDate}
+                            onChange={(e) => handleDateChange(e.target.value)}
+                            required
+                            style={{ ...inputStyle, height: 40 }}
+                          />
+                        </label>
+
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 20 }}><Clock size={13} color="#1F4E42" /> Jam (WIB)</span>
+                          <input
+                            type="time"
+                            value={scheduleTime}
+                            onChange={(e) => setScheduleTime(e.target.value)}
+                            required
+                            style={{ ...inputStyle, height: 40 }}
+                          />
+                        </label>
+                      </div>
+
+                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'start' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 20 }}><MapPin size={13} color="#1F4E42" /> Lokasi Gelar Kasus</span>
+                          <input
+                            value={location}
+                            onChange={(e) => setLocation(filterSafeTextInput(e.target.value, setErrorMsg))}
+                            required
+                            placeholder="Contoh: Ruang Rapat Utama LKBH STHM Lt. 2"
+                            style={{ ...inputStyle, height: 40 }}
+                          />
+                        </label>
+
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                          <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Pakaian / Dresscode</span>
+                          <select
+                            value={dresscode}
+                            onChange={(e) => setDresscode(e.target.value)}
+                            style={{ ...inputStyle, height: 40 }}
+                          >
+                            {DRESSCODE_OPTIONS.map((opt) => (
+                              <option key={opt} value={opt}>{opt}</option>
+                            ))}
+                          </select>
+                        </label>
+                      </div>
+
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        Agenda / Keterangan Gelar Kasus
+                        <textarea
+                          rows={3}
+                          value={agenda}
+                          onChange={(e) => setAgenda(filterSafeTextInput(e.target.value, setErrorMsg))}
+                          placeholder="Tuliskan agenda pembahasan, pokok perkara, atau berkas yang perlu disiapkan peserta rapat."
+                          style={{ ...inputStyle, lineHeight: 1.5, resize: 'vertical' }}
+                        />
+                      </label>
+
+                      {/* Penerima Email Pejabat Internal (Sage Header Strip Style) */}
+                      <div className="ui-task-card" style={{ borderColor: '#B5CEC4', boxShadow: 'none' }}>
+                        <div className="ui-task-card-head" style={{ padding: '10px 13px' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 700, color: '#0F2A24' }}>
+                            <Users size={15} color="#1F4E42" /> Pejabat Internal Penerima Undangan ({selectedIds.length}/{internalOfficials.length})
+                          </div>
+                          <button
+                            type="button"
+                            onClick={toggleAllRecipients}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 5,
+                              padding: '5px 10px',
+                              borderRadius: 7,
+                              border: '1px solid #8EB1A3',
+                              background: '#FFFFFF',
+                              fontSize: 11.5,
+                              fontWeight: 600,
+                              cursor: 'pointer',
+                              color: '#1F4E42',
+                            }}
+                          >
+                            {allSelected ? <CheckSquare size={13} /> : <Square size={13} />}
+                            {allSelected ? 'Hapus Semua' : 'Pilih Semua'}
+                          </button>
+                        </div>
+
+                        <div style={{ padding: 10, maxHeight: 205, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6, background: '#FAFDFB' }}>
+                          {internalOfficials.map((official) => {
+                            const checked = selectedIds.includes(official.id);
+                            return (
+                              <label
+                                key={official.id}
+                                style={{
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  gap: 10,
+                                  padding: '7px 10px',
+                                  borderRadius: 8,
+                                  cursor: 'pointer',
+                                  background: checked ? '#FFFFFF' : '#F4F7F5',
+                                  border: `1px solid ${checked ? '#7B9E90' : '#D5E0DB'}`,
+                                }}
+                              >
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleRecipient(official.id)}
+                                  style={{ width: 15, height: 15, accentColor: '#1F4E42' }}
+                                />
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontWeight: 600, color: '#0F2A24', fontSize: 13 }}>{official.name}</div>
+                                  <div style={{ fontSize: 11.5, color: '#364942', display: 'flex', alignItems: 'center', gap: 4 }}>
+                                    <Mail size={11} /> {official.email}
+                                  </div>
+                                </div>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <InlineNotice
+                        notice={formNotice.text ? formNotice : errorMsg ? { type: 'error', text: errorMsg } : null}
+                      />
+
+                      <button
+                        type="submit"
+                        disabled={loading || selectedIds.length === 0 || !selectedCase.invitationNumber}
+                        style={{
+                          width: '100%',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          gap: 8,
+                          padding: '11px 18px',
+                          borderRadius: 9,
+                          border: `1px solid ${!selectedCase.invitationNumber || selectedIds.length === 0 ? '#C8BBAE' : '#1F4E42'}`,
+                          background: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#E8E2D7' : '#1F4E42',
+                          color: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#64746E' : '#F2EEE3',
+                          fontSize: 13.5,
+                          fontWeight: 600,
+                          cursor: loading ? 'wait' : !selectedCase.invitationNumber || selectedIds.length === 0 ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        <Send size={15} />
+                        {loading
+                          ? 'Menyimpan & Mengirim Undangan...'
+                          : `Tetapkan Jadwal & Kirim Undangan (${selectedIds.length} Pejabat)`}
+                      </button>
+                    </form>
+                  </div>
+                </motion.aside>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
+        )}
 
       <SuratUndanganPreviewModal
         open={previewOpen}
@@ -427,7 +944,11 @@ export default function KepalaGelarKasusClient({ cases, internalOfficials = [] }
                 caseCode: selectedCase.code,
                 caseTitle: selectedCase.title,
                 clientName: selectedCase.client?.name,
-                dayDateStr: `${dayName || ''}, ${scheduleDate ? new Date(`${scheduleDate}T00:00:00`).toLocaleDateString('id-ID', { dateStyle: 'long' }) : '-'}`,
+                dayDateStr: `${dayName || ''}, ${
+                  scheduleDate
+                    ? new Date(`${scheduleDate}T00:00:00`).toLocaleDateString('id-ID', { dateStyle: 'long' })
+                    : '-'
+                }`,
                 timeStr: scheduleTime,
                 location: location || '(Belum diisi)',
                 dresscode,

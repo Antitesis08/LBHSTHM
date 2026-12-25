@@ -73,7 +73,13 @@ export async function GET() {
       badges['/sekretaris/dossier'] = dossierCount;
     } else if (user.role === 'KEPALA_LKBH') {
       const [manajemenCount, bagkCount, gelarLoCount] = await Promise.all([
-        prisma.case.count({ where: { status: { notIn: ['SELESAI', 'DITOLAK'] } } }),
+        prisma.case.count({
+          where: {
+            status: { in: ['DIAJUKAN', 'DIVERIFIKASI'] },
+            consultantId: null,
+            caseAdvocates: { none: {} },
+          },
+        }),
         prisma.case.count({ where: { status: 'DIVERIFIKASI', bagkNumber: null } }),
         countPendingGelarKasusHearings(user, ['GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
       ]);

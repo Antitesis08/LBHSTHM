@@ -253,7 +253,7 @@ export default function NeracaClient({ records = [] }) {
           <div
             style={{
               padding: '14px 20px',
-              background: '#173B32',
+              background: '#1F4E42',
               color: '#F2EEE3',
               borderBottom: '2px solid #D8C28A',
               display: 'flex',
@@ -273,7 +273,7 @@ export default function NeracaClient({ records = [] }) {
                 padding: '3px 10px',
                 borderRadius: 6,
                 background: 'rgba(216,194,138,0.18)',
-                color: '#D8C28A',
+                color: '#F2EEE3',
               }}
             >
               {formatMonthKeyLabel(filterMonth)}

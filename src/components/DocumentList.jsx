@@ -183,7 +183,7 @@ export default function DocumentList({
                 fontSize: 13,
                 fontWeight: 700,
                 cursor: 'pointer',
-                border: `1.5px solid ${filterTab === tab.key ? '#16a34a' : '#cbd5e1'}`,
+                border: `1.5px solid ${filterTab === tab.key ? '#15803D' : '#cbd5e1'}`,
                 background: filterTab === tab.key ? '#f0fdf4' : '#fff',
                 color: filterTab === tab.key ? '#166534' : '#475569',
               }}

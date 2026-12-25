@@ -7,36 +7,36 @@ import FileDownloadRenameModal from './FileDownloadRenameModal';
 
 const VARIANT_STYLES = {
   default: {
-    previewBg: '#eff6ff',
-    previewColor: '#1d4ed8',
-    previewBorder: '1px solid #bfdbfe',
-    downloadBg: '#fff',
-    downloadColor: '#334155',
-    downloadBorder: '1px solid #cbd5e1',
+    previewBg: '#1F4E42',
+    previewColor: '#F2EEE3',
+    previewBorder: '1px solid #1F4E42',
+    downloadBg: '#FFFFFF',
+    downloadColor: '#1F4E42',
+    downloadBorder: '1.5px solid #1F4E42',
   },
   green: {
-    previewBg: '#16a34a',
-    previewColor: '#fff',
-    previewBorder: '1px solid #16a34a',
-    downloadBg: '#fff',
-    downloadColor: '#15803d',
-    downloadBorder: '1px solid #86efac',
+    previewBg: '#1F4E42',
+    previewColor: '#F2EEE3',
+    previewBorder: '1px solid #1F4E42',
+    downloadBg: '#FFFFFF',
+    downloadColor: '#1F4E42',
+    downloadBorder: '1.5px solid #1F4E42',
   },
   blue: {
-    previewBg: '#2563eb',
-    previewColor: '#fff',
-    previewBorder: '1px solid #2563eb',
-    downloadBg: '#fff',
-    downloadColor: '#1d4ed8',
-    downloadBorder: '1px solid #93c5fd',
+    previewBg: '#1F4E42',
+    previewColor: '#F2EEE3',
+    previewBorder: '1px solid #1F4E42',
+    downloadBg: '#FFFFFF',
+    downloadColor: '#1F4E42',
+    downloadBorder: '1.5px solid #1F4E42',
   },
   dark: {
-    previewBg: '#0f172a',
-    previewColor: '#fff',
-    previewBorder: '1px solid #0f172a',
-    downloadBg: '#fff',
-    downloadColor: '#334155',
-    downloadBorder: '1px solid #cbd5e1',
+    previewBg: '#1F4E42',
+    previewColor: '#F2EEE3',
+    previewBorder: '1px solid #1F4E42',
+    downloadBg: '#FFFFFF',
+    downloadColor: '#1F4E42',
+    downloadBorder: '1.5px solid #1F4E42',
   },
 };
 
@@ -135,15 +135,10 @@ export default function FileActionButtons({
         {showPreview && (
           <button
             type="button"
+            className="ui-preview-btn"
             onClick={(e) => {
               e.stopPropagation();
               setOpen(true);
-            }}
-            style={{
-              ...baseStyle,
-              background: theme.previewBg,
-              color: theme.previewColor,
-              border: theme.previewBorder,
             }}
           >
             <Eye size={14} /> {previewLabel}
@@ -153,18 +148,13 @@ export default function FileActionButtons({
         {(directUrl || docId) && (
           <button
             type="button"
+            className="ui-download-btn"
             disabled={downloading}
             onClick={(e) => {
               e.stopPropagation();
               setRenameOpen(true);
             }}
-            style={{
-              ...baseStyle,
-              background: theme.downloadBg,
-              color: theme.downloadColor,
-              border: theme.downloadBorder,
-              opacity: downloading ? 0.65 : 1,
-            }}
+            style={{ opacity: downloading ? 0.65 : 1 }}
           >
             <Download size={14} /> {downloading ? 'Mengunduh...' : downloadLabel}
           </button>

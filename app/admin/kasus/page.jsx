@@ -13,6 +13,10 @@ export default async function AdminCasesPage({ searchParams }) {
     include: {
       client: { select: { name: true, email: true } },
       consultant: { select: { id: true, user: { select: { name: true } } } },
+      caseAdvocates: {
+        include: { consultant: { select: { user: { select: { name: true } } } } },
+        orderBy: { createdAt: 'asc' },
+      },
       _count: { select: { documents: true } },
     },
     orderBy: { createdAt: 'desc' },
@@ -32,18 +36,26 @@ export default async function AdminCasesPage({ searchParams }) {
     createdAt: c.createdAt.toISOString(),
     clientName: c.client?.name || 'Pemohon Umum',
     clientEmail: c.client?.email || '',
-    consultantName: c.consultant?.user?.name || 'Belum ditugaskan',
+    consultantName:
+      (c.caseAdvocates || []).length > 0
+        ? c.caseAdvocates.map((ca) => ca.consultant?.user?.name).filter(Boolean).join(', ')
+        : c.consultant?.user?.name || 'Belum ditugaskan',
     documentsCount: c._count.documents,
     actionHref: `/admin/kasus/${c.id}`,
     actionLabel: 'Buka & Kelola Perkara',
   }));
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto', padding: 24 }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 6 }}>Manajemen Kasus</h1>
-      <p style={{ color: '#657068', marginBottom: 18, fontSize: 14 }}>
-        Klik nama pengguna untuk membuka daftar perkaranya, lalu klik perkara untuk melihat detail & tombol kelola.
-      </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Manajemen Perkara</h1>
+          <p className="cust-page-sub">
+            Klik nama pemohon untuk membuka daftar perkaranya, lalu klik Detail untuk meninjau atau menugaskan tim.
+          </p>
+        </div>
+      </div>
+
       <GroupedCaseAccordion
         cases={serializedCases}
         groupByUser={true}

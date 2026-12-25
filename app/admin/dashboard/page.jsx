@@ -1,39 +1,30 @@
-import { redirect } from 'next/navigation';
+﻿import { redirect } from 'next/navigation';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
 import { LEADERSHIP_ROLES } from '../../../lib/roles';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 
-function statusBadge(status) {
-  const map = {
-    DIAJUKAN: { label: 'Diajukan', bg: '#fef3c7', color: '#92400e' },
-    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#dbeafe', color: '#1e40af' },
-    DITUGASKAN: { label: 'Ditugaskan', bg: '#dcfce7', color: '#166534' },
-    PROSES: { label: 'Proses', bg: '#dbeafe', color: '#1e40af' },
-    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: '#fef3c7', color: '#92400e' },
-    SELESAI: { label: 'Selesai', bg: '#dcfce7', color: '#166534' },
-    DITOLAK: { label: 'Ditolak', bg: '#fee2e2', color: '#991b1b' },
-  };
-  return map[status] || { label: status, bg: '#f3f4f6', color: '#374151' };
-}
-
 export default async function AdminDashboardPage() {
-  const { user, error } = await requireRole(LEADERSHIP_ROLES);
+  const { error } = await requireRole(LEADERSHIP_ROLES);
   if (error) redirect('/unauthorized');
 
-  const [cases, users, consultants, statusGroups, divisionGroups] = await Promise.all([
+  const [cases, consultants, statusGroups, divisionGroups] = await Promise.all([
     prisma.case.findMany({
       include: {
         client: { select: { name: true, email: true } },
         consultant: { include: { user: { select: { name: true } } } },
+        caseAdvocates: {
+          include: { consultant: { select: { user: { select: { name: true } } } } },
+          orderBy: { createdAt: 'asc' },
+        },
         _count: { select: { documents: true } },
       },
       orderBy: { createdAt: 'desc' },
       take: 30,
     }),
-    prisma.user.count(),
     prisma.consultantProfile.count(),
     prisma.case.groupBy({ by: ['status'], _count: { id: true } }),
     prisma.consultantProfile.groupBy({ by: ['division'], _count: { id: true } }),
@@ -50,16 +41,21 @@ export default async function AdminDashboardPage() {
     (statusMap.MENUNGGU_VERIFIKASI_SEKRETARIS || 0);
 
   return (
-    <div style={{ maxWidth: 1200, margin: '0 auto' }}>
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          Ikhtisar pimpinan LKBH STHM
-        </span>
-        <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>Dashboard Kepala LKBH</h1>
-        <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>Ringkasan perkara dan komposisi petugas aktif LKBH STHM</p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      {/* Clean Page Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Dashboard Kepala LKBH</h1>
+          <p className="cust-page-sub">
+            Ikhtisar perkara, status penanganan, dan komposisi petugas aktif LKBH STHM.
+          </p>
+        </div>
+        <Link href="/admin/kasus" className="btn-primary">
+          Manajemen Perkara <ArrowRight size={15} />
+        </Link>
       </div>
 
-      {/* Chart.js Summary */}
+      {/* Chart.js Summary (Forest Cream Palette) */}
       <DashboardChartSection
         title="Statistik Perkara & Petugas LKBH"
         charts={[
@@ -74,31 +70,59 @@ export default async function AdminDashboardPage() {
               statusMap.SELESAI || 0,
               statusMap.DITOLAK || 0,
             ],
-            colors: ['#c99d2b', '#5a7690', '#3b4a2e', '#22352b', '#a35d4b'],
+            colors: ['#B6914B', '#1D4ED8', '#1F4E42', '#15803D', '#991B1B'],
           },
           {
             title: 'Petugas per Kategori',
             type: 'doughnut',
             labels: ['Litigasi', 'Non-Litigasi'],
             values: [divisionMap.LITIGASI || 0, divisionMap.NON_LITIGASI || 0],
-            colors: ['#22352b', '#c99d2b'],
+            colors: ['#1F4E42', '#B6914B'],
           },
         ]}
         highlights={[
-          { label: 'Total Kasus', value: totalCases, accent: '#1e2923', href: '/admin/kasus' },
-          { label: 'Menunggu Proses', value: pendingCount, accent: '#854d0e', href: '/admin/kasus?status=DIAJUKAN' },
-          { label: 'Petugas Aktif', value: consultants, accent: '#3b4a2e', href: '/admin/konsultan' },
+          { label: 'Total Kasus', value: totalCases, accent: '#1F4E42', href: '/admin/kasus' },
+          { label: 'Menunggu Proses', value: pendingCount, accent: '#854D0E', href: '/admin/kasus?status=DIAJUKAN' },
+          { label: 'Petugas Aktif', value: consultants, accent: '#15803D', href: '/admin/konsultan' },
         ]}
       />
 
       {/* Recent cases grouped by user */}
-      <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e5e7eb', padding: 18 }}>
-        <div style={{ marginBottom: 14, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0 }}>Daftar Perkara Terbaru (Per Pengguna)</h2>
-          <Link href="/admin/kasus" style={{ fontSize: 13, color: 'var(--primary, #3b4a2e)', fontWeight: 600, textDecoration: 'none' }}>
-            Lihat semua →
+      <section className="ui-card" style={{ padding: 20 }}>
+        <div
+          style={{
+            marginBottom: 14,
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 10,
+          }}
+        >
+          <div>
+            <h2 style={{ fontSize: 16.5, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+              Daftar Perkara Terbaru (Per Pemohon)
+            </h2>
+            <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+              Klik Detail pada perkara untuk melihat ringkasan atau membuka halaman penugasan tim.
+            </p>
+          </div>
+          <Link
+            href="/admin/kasus"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 5,
+              fontSize: 13,
+              color: 'var(--forest-deep)',
+              fontWeight: 600,
+              textDecoration: 'none',
+            }}
+          >
+            Lihat semua <ArrowRight size={14} />
           </Link>
         </div>
+
         <GroupedCaseAccordion
           cases={cases.map((c) => ({
             id: c.id,
@@ -112,7 +136,10 @@ export default async function AdminDashboardPage() {
             createdAt: c.createdAt.toISOString(),
             clientName: c.client?.name || 'Pemohon Umum',
             clientEmail: c.client?.email || '',
-            consultantName: c.consultant?.user?.name || 'Belum ditugaskan',
+            consultantName:
+              (c.caseAdvocates || []).length > 0
+                ? c.caseAdvocates.map((ca) => ca.consultant?.user?.name).filter(Boolean).join(', ')
+                : c.consultant?.user?.name || 'Belum ditugaskan',
             documentsCount: c._count.documents,
             actionHref: `/admin/kasus/${c.id}`,
             actionLabel: 'Buka Perkara',
@@ -121,7 +148,7 @@ export default async function AdminDashboardPage() {
           pendingMode="ADMIN_ASSIGN"
           emptyMessage="Belum ada kasus terdaftar di sistem."
         />
-      </div>
+      </section>
     </div>
   );
 }

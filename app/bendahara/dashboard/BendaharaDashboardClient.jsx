@@ -175,9 +175,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
       label: 'Total Pemasukan',
       value: formatRupiah(liveIncome),
       icon: TrendingUp,
-      accent: '#173B32',
+      accent: '#1F4E42',
       iconBg: '#EDF5F0',
-      iconColor: '#173B32',
+      iconColor: '#1F4E42',
       iconBorder: '#B8D4C4',
       valueColor: '#0F2A24',
     },
@@ -302,7 +302,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
             </span>
           </div>
 
-          <div className="cust-tabs-bar" style={{ marginBottom: 0, padding: 4 }} role="tablist" aria-label="Mode Grafik Keuangan">
+          <div className="cust-tabs-bar" style={{ margin: 0, padding: 4 }} role="tablist" aria-label="Mode Grafik Keuangan">
             {[
               { key: 'UNIVERSAL', label: 'Ringkasan Universal', icon: BarChart3 },
               { key: 'MONTHLY', label: 'Tren Bulanan', icon: CalendarRange },
@@ -346,14 +346,14 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 type: 'bar',
                 labels: ['Pemasukan', 'Pengeluaran'],
                 values: [liveIncome, liveExpense],
-                colors: ['#173B32', '#B91C1C'],
+                colors: ['#1F4E42', '#B91C1C'],
               },
               {
                 title: 'Alokasi Pengeluaran per Kategori',
                 type: 'doughnut',
                 labels: expenseLabels,
                 values: expenseValues,
-                colors: ['#173B32', '#C59A3B', '#52806A', '#8A671F', '#B91C1C'],
+                colors: ['#1F4E42', '#C59A3B', '#52806A', '#8A671F', '#B91C1C'],
               },
             ]}
           />
@@ -387,7 +387,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
               {selectedMonth !== 'ALL' && (
                 <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
                   Periode <strong>{formatMonthKeyLabel(selectedMonth)}</strong> · Masuk:{' '}
-                  <strong style={{ color: '#173B32' }}>{formatRupiah(visibleIncome)}</strong> · Keluar:{' '}
+                  <strong style={{ color: '#1F4E42' }}>{formatRupiah(visibleIncome)}</strong> · Keluar:{' '}
                   <strong style={{ color: '#991B1B' }}>{formatRupiah(visibleExpense)}</strong>
                 </span>
               )}
@@ -573,7 +573,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
             >
               <div
                 style={{
-                  background: '#173B32',
+                  background: '#1F4E42',
                   color: '#F2EEE3',
                   padding: '16px 20px',
                   borderBottom: '2px solid #D8C28A',
@@ -739,8 +739,8 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       gap: 7,
                       padding: '9px 18px',
                       borderRadius: 8,
-                      border: '1px solid #173B32',
-                      background: '#173B32',
+                      border: '1px solid #1F4E42',
+                      background: '#1F4E42',
                       color: '#F2EEE3',
                       fontSize: 13,
                       fontWeight: 600,

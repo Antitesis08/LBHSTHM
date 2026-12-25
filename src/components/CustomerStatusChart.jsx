@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Chart as ChartJS, ArcElement, Tooltip } from 'chart.js';
 import { Doughnut } from 'react-chartjs-2';
@@ -15,7 +15,7 @@ export default function CustomerStatusChart({
   rejected = 0,
 }) {
   const segments = [
-    { label: 'Diproses', value: active, color: '#173B32' },
+    { label: 'Diproses', value: active, color: '#1F4E42' },
     { label: 'Tindak Lanjut', value: actionNeeded, color: '#DC2626' },
     { label: 'Selesai', value: completedRated, color: '#C59A3B' },
     ...(rejected > 0 ? [{ label: 'Ditolak', value: rejected, color: '#78716C' }] : []),
@@ -51,7 +51,7 @@ export default function CustomerStatusChart({
         enabled: !isEmpty,
         backgroundColor: '#0F2A24',
         titleColor: '#F2EEE3',
-        bodyColor: '#D8C28A',
+        bodycolor: '#F2EEE3',
         padding: 9,
         cornerRadius: 8,
         displayColors: true,
@@ -73,9 +73,9 @@ export default function CustomerStatusChart({
       label: 'Sedang Diproses',
       value: active,
       icon: Clock,
-      accent: '#173B32',
+      accent: '#1F4E42',
       iconBg: '#EDF5F0',
-      iconColor: '#173B32',
+      iconColor: '#1F4E42',
       iconBorder: '#B8D4C4',
     },
     {

@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -99,9 +99,9 @@ export default function ArsipDossierClient({ dossiers = [] }) {
       label: 'Dossier Litigasi',
       value: litigasiCount,
       icon: Scale,
-      accent: '#173B32',
+      accent: '#1F4E42',
       iconBg: '#EDF5F0',
-      iconColor: '#173B32',
+      iconColor: '#1F4E42',
       iconBorder: '#B8D4C4',
     },
     {
@@ -383,7 +383,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                             borderRadius: 6,
                             background: 'rgba(216,194,138,0.2)',
                             border: '1px solid rgba(216,194,138,0.48)',
-                            color: 'var(--gold-cream)',
+                            color: 'var(--cream-text)',
                           }}
                         >
                           <CheckCircle2 size={13} /> {selected.dossierNumber}

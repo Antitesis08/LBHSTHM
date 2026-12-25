@@ -155,7 +155,7 @@ export default function AccountSecurityForm({ user }) {
         )}
 
         {emailMessage.text && (
-          <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: emailMessage.type === 'error' ? '#fee2e2' : '#dcfce7', color: emailMessage.type === 'error' ? '#991b1b' : '#166534' }}>
+          <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: emailMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: emailMessage.type === 'error' ? '#991b1b' : '#166534' }}>
             {emailMessage.text}
           </div>
         )}
@@ -208,7 +208,7 @@ export default function AccountSecurityForm({ user }) {
         ) : (
           <>
             {passwordMessage.text && (
-              <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: passwordMessage.type === 'error' ? '#fee2e2' : '#dcfce7', color: passwordMessage.type === 'error' ? '#991b1b' : '#166534' }}>
+              <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: passwordMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: passwordMessage.type === 'error' ? '#991b1b' : '#166534' }}>
                 {passwordMessage.text}
               </div>
             )}

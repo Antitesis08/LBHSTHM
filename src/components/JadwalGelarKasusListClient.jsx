@@ -475,7 +475,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                             borderRadius: 6,
                             background: 'rgba(216,194,138,0.2)',
                             border: '1px solid rgba(216,194,138,0.48)',
-                            color: 'var(--gold-cream)',
+                            color: 'var(--cream-text)',
                           }}
                         >
                           {selectedSchedule.caseCode}

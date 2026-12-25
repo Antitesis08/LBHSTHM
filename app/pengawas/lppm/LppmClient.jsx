@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { Printer, FolderArchive, FileText } from 'lucide-react';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
@@ -59,19 +59,19 @@ export default function LppmClient({ cases }) {
             type: 'bar',
             labels: ['Total Pengabdian', 'Selesai / Inkracht', 'Asistensi Paralegal', 'Terarsip Dossier'],
             values: [totalCases, closedCases, paralegalAssisted, archivedCases],
-            colors: ['#0F2A24', '#173B32', '#52806A', '#C59A3B'],
+            colors: ['#0F2A24', '#1F4E42', '#52806A', '#C59A3B'],
           },
           {
             title: 'Distribusi Jenis Layanan Pengabdian',
             type: 'doughnut',
             labels: serviceLabels.length > 0 ? serviceLabels : ['Belum Ada Data'],
             values: serviceValues.length > 0 ? serviceValues : [0],
-            colors: ['#173B32', '#C59A3B', '#52806A'],
+            colors: ['#1F4E42', '#C59A3B', '#52806A'],
           },
         ]}
         highlights={[
           { label: 'Total Pengabdian', value: `${totalCases} Perkara`, accent: '#0F2A24' },
-          { label: 'Selesai / Inkracht', value: `${closedCases} Perkara`, accent: '#173B32' },
+          { label: 'Selesai / Inkracht', value: `${closedCases} Perkara`, accent: '#1F4E42' },
           { label: 'Asistensi Paralegal', value: `${paralegalAssisted} Perkara`, accent: '#8A671F' },
         ]}
       />

@@ -150,7 +150,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
               height: 78,
               borderRadius: 12,
               background: 'var(--forest-deep)',
-              color: 'var(--gold-cream)',
+              color: 'var(--cream-text)',
               display: 'grid',
               placeItems: 'center',
               fontWeight: 700,

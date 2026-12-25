@@ -15,61 +15,89 @@ export default async function KepalaLaporanPengawasPage() {
   });
 
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-      <div style={{ marginBottom: 20 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, margin: '0 0 6px' }}>Laporan Hasil Pengawasan Masuk</h1>
-        <p style={{ margin: 0, fontSize: 13, color: '#64748b' }}>
-          File cetakan hasil pengawasan / aduan dari Dewan Pengawas yang dikirimkan kepada Kepala LKBH STHM.
-        </p>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Laporan Hasil Pengawasan Masuk</h1>
+          <p className="cust-page-sub">
+            Dokumen cetakan hasil pengawasan mutu layanan dan laporan aduan dari Dewan Pengawas kepada Kepala LKBH STHM.
+          </p>
+        </div>
+        <span
+          style={{
+            padding: '6px 12px',
+            borderRadius: 8,
+            background: '#FFFFFF',
+            border: '1.5px solid var(--card-border)',
+            fontSize: 12.5,
+            fontWeight: 600,
+            color: 'var(--ink)',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          {reports.length} Laporan
+        </span>
       </div>
 
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
-          <thead>
-            <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#475569' }}>
-              <th style={{ padding: '12px 16px' }}>Judul Laporan & Catatan</th>
-              <th style={{ padding: '12px 16px' }}>Pengirim (Dewan Pengawas)</th>
-              <th style={{ padding: '12px 16px' }}>Tanggal Diterima</th>
-              <th style={{ padding: '12px 16px', textAlign: 'right' }}>File Cetakan</th>
-            </tr>
-          </thead>
-          <tbody>
-            {reports.length === 0 ? (
+      <section className="ui-table-card">
+        <div className="ui-table-wrap">
+          <table className="ui-table">
+            <thead>
               <tr>
-                <td colSpan="4" style={{ padding: 28, textAlign: 'center', color: '#64748b' }}>
-                  Belum ada file laporan pengawasan yang masuk.
-                </td>
+                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                <th style={{ minWidth: 280 }}>Judul Laporan &amp; Catatan</th>
+                <th style={{ minWidth: 200 }}>Pengirim (Dewan Pengawas)</th>
+                <th style={{ minWidth: 155 }}>Tanggal Diterima</th>
+                <th style={{ textAlign: 'center', minWidth: 185 }}>File Cetakan</th>
               </tr>
-            ) : (
-              reports.map((r) => (
-                <tr key={r.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '12px 16px' }}>
-                    <div style={{ fontWeight: 700, color: '#0f172a' }}>{r.title}</div>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>{r.fileName}</div>
-                    {r.notes && <div style={{ fontSize: 12, color: '#334155', marginTop: 4 }}>{r.notes}</div>}
-                  </td>
-                  <td style={{ padding: '12px 16px' }}>
-                    <div style={{ fontWeight: 600 }}>{r.sender?.name}</div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>{r.sender?.email}</div>
-                  </td>
-                  <td style={{ padding: '12px 16px', color: '#64748b', fontSize: 12 }}>
-                    {new Date(r.createdAt).toLocaleString('id-ID')}
-                  </td>
-                  <td style={{ padding: '12px 16px', textAlign: 'right' }}>
-                    <FileActionButtons
-                      fileUrl={r.fileUrl}
-                      fileName={r.fileName || 'Laporan_Pengawasan.pdf'}
-                      previewLabel="Preview"
-                      downloadLabel="Unduh"
-                      variant="dark"
-                    />
+            </thead>
+            <tbody>
+              {reports.length === 0 ? (
+                <tr>
+                  <td colSpan={5} style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
+                    Belum ada file laporan pengawasan yang masuk.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+              ) : (
+                reports.map((r, idx) => (
+                  <tr key={r.id}>
+                    <td className="ui-table-num">{idx + 1}</td>
+                    <td>
+                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>{r.title}</div>
+                      {r.fileName && (
+                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{r.fileName}</div>
+                      )}
+                      {r.notes && (
+                        <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                          {r.notes}
+                        </div>
+                      )}
+                    </td>
+                    <td>
+                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>{r.sender?.name || '-'}</div>
+                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{r.sender?.email || '-'}</div>
+                    </td>
+                    <td style={{ color: 'var(--ink-secondary)', fontSize: 12.5, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                      {new Date(r.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
+                    </td>
+                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                      <div style={{ display: 'inline-flex', justifyContent: 'center' }}>
+                        <FileActionButtons
+                          fileUrl={r.fileUrl}
+                          fileName={r.fileName || 'Laporan_Pengawasan.pdf'}
+                          previewLabel="Preview"
+                          downloadLabel="Unduh"
+                          variant="green"
+                        />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   );
 }

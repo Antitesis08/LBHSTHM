@@ -544,7 +544,7 @@ export default function AnggaranClient({ initialCases = [] }) {
             >
               <div
                 style={{
-                  background: '#173B32',
+                  background: '#1F4E42',
                   color: '#F2EEE3',
                   padding: '16px 20px',
                   borderBottom: '2px solid #D8C28A',
@@ -709,8 +709,8 @@ export default function AnggaranClient({ initialCases = [] }) {
                       gap: 6,
                       padding: '9px 18px',
                       borderRadius: 8,
-                      border: '1px solid #173B32',
-                      background: '#173B32',
+                      border: '1px solid #1F4E42',
+                      background: '#1F4E42',
                       color: '#F2EEE3',
                       fontSize: 13,
                       fontWeight: 600,

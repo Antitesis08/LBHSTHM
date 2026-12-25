@@ -44,7 +44,7 @@ export default async function CustomerProfilePage() {
                 height: 56,
                 borderRadius: 14,
                 background: 'var(--forest-deep)',
-                color: 'var(--gold-cream)',
+                color: 'var(--cream-text)',
                 display: 'grid',
                 placeItems: 'center',
                 fontFamily: 'Poppins, sans-serif',

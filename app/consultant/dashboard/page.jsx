@@ -1,4 +1,4 @@
-import { redirect } from 'next/navigation';
+﻿import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { UserCircle, ArrowRight } from 'lucide-react';
 import { requireRole } from '../../../lib/auth';
@@ -62,11 +62,11 @@ export default async function ConsultantDashboardPage() {
             type: 'doughnut',
             labels: ['Aktif / Proses', 'Verifikasi Akhir', 'Selesai / Tuntas'],
             values: [countByStatus.active, countByStatus.waitingReview, countByStatus.completed],
-            colors: ['#173B32', '#B6914B', '#15803D'],
+            colors: ['#1F4E42', '#B6914B', '#15803D'],
           },
         ]}
         highlights={[
-          { label: 'Total Ditugaskan', value: countByStatus.total, accent: '#173B32', href: '/consultant/kasus' },
+          { label: 'Total Ditugaskan', value: countByStatus.total, accent: '#1F4E42', href: '/consultant/kasus' },
           { label: 'Sedang Aktif', value: countByStatus.active, accent: '#1D4ED8' },
           { label: 'Selesai / Tuntas', value: countByStatus.completed, accent: '#15803D' },
         ]}

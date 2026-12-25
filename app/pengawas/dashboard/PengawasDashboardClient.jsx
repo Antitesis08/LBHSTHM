@@ -203,7 +203,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
               metrics.paralegalAssistedCases,
               metrics.archivedCases,
             ],
-            colors: ['#173B32', '#2E6B52', '#52806A', '#C59A3B', '#0F2A24'],
+            colors: ['#1F4E42', '#2E6B52', '#52806A', '#C59A3B', '#0F2A24'],
           },
           {
             title: 'Skor Kepatuhan (%)',

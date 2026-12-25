@@ -71,11 +71,11 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
             type: 'bar',
             labels: ['Kasus Aktif', 'Kasus Selesai', 'Agenda Sidang', 'Berkas Perkara'],
             values: [activeCount, completedCount, totalHearings, totalDocs],
-            colors: ['#173B32', '#15803D', '#B6914B', '#4B5563'],
+            colors: ['#1F4E42', '#15803D', '#B6914B', '#4B5563'],
           },
         ]}
         highlights={[
-          { label: 'Perkara Asistensi', value: cases.length, accent: '#173B32' },
+          { label: 'Perkara Asistensi', value: cases.length, accent: '#1F4E42' },
           { label: 'Agenda Sidang', value: totalHearings, accent: '#854D0E' },
           { label: 'Total Berkas', value: totalDocs, accent: '#15803D' },
         ]}

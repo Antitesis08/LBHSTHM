@@ -376,7 +376,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                         </span>
                       </div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                        <button type="button" onClick={openLocalPreview} className="portal-back-btn" style={{ padding: '5px 9px', fontSize: 12 }}>
+                        <button type="button" onClick={openLocalPreview} className="ui-preview-btn" style={{ padding: '5px 10px' }}>
                           <Eye size={13} /> Preview
                         </button>
                         <button type="button" onClick={clearSelectedFile} aria-label="Hapus lampiran" style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}>

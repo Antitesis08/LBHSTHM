@@ -74,7 +74,7 @@ export default function GlobalToast() {
           t.type === 'error'
             ? { bg: '#7f1d1d', border: '#ef4444', Icon: AlertCircle }
             : t.type === 'info'
-              ? { bg: '#1e3a8a', border: '#3b82f6', Icon: Info }
+              ? { bg: '#1e3a8a', border: '#1F4E42', Icon: Info }
               : { bg: '#14532d', border: '#22c55e', Icon: CheckCircle2 };
         const { Icon } = palette;
 

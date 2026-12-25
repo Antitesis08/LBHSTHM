@@ -561,7 +561,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         height: 34,
                         borderRadius: 9,
                         background: 'var(--forest-deep)',
-                        color: 'var(--gold-cream)',
+                        color: 'var(--cream-text)',
                         fontSize: 12.5,
                         fontWeight: 700,
                         display: 'inline-flex',
@@ -794,7 +794,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                               padding: '3px 9px',
                               borderRadius: 6,
                               background: 'rgba(216,194,138,0.18)',
-                              color: 'var(--gold-cream)',
+                              color: 'var(--cream-text)',
                               border: '1px solid rgba(216,194,138,0.4)',
                             }}
                           >

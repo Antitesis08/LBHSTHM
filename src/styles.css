@@ -199,18 +199,18 @@
 }
 .portal-content{
   width:100%;max-width:1440px;margin:0 auto;padding:24px 28px 64px;box-sizing:border-box;
-  --forest-deep:#173B32;
-  --forest-surface:#1F4E42;
-  --olive-deep:#173B32;
-  --olive:#173B32;
-  --olive-hover:#1F4E42;
+  --forest-deep:#1F4E42;
+  --forest-surface:#2A6556;
+  --olive-deep:#1F4E42;
+  --olive:#1F4E42;
+  --olive-hover:#2A6556;
 }
 .ui-case-drawer{
-  --forest-deep:#173B32;
-  --forest-surface:#1F4E42;
-  --olive-deep:#173B32;
-  --olive:#173B32;
-  --olive-hover:#1F4E42;
+  --forest-deep:#1F4E42;
+  --forest-surface:#2A6556;
+  --olive-deep:#1F4E42;
+  --olive:#1F4E42;
+  --olive-hover:#2A6556;
 }
 .portal-content > div,.portal-content > .portal-page-enter > div,.portal-content > .portal-page-enter > main,.portal-content > .portal-page-enter > section{max-width:100% !important;margin-left:0 !important;margin-right:0 !important;width:100% !important;box-sizing:border-box}
 .portal-content > .portal-page-enter > div[style*="max-width"],.portal-content > .portal-page-enter > main[style*="max-width"]{padding-left:0 !important;padding-right:0 !important;padding-top:4px !important}
@@ -463,14 +463,31 @@
 .cust-page{max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
 .cust-header-row{
   display:flex;justify-content:space-between;align-items:flex-end;
-  flex-wrap:wrap;gap:16px;padding-bottom:16px;border-bottom:1.5px solid var(--line);
+  flex-wrap:wrap;gap:16px;padding-bottom:16px;
+  border-bottom:1.5px solid #D5C8B7;
 }
-.cust-eyebrow{font-size:13px;font-weight:600;color:var(--forest-surface);margin:0 0 4px}
-.cust-title{
-  font-family:'Poppins',sans-serif;font-size:26px;font-weight:700;
+.cust-header-row > div:first-child{
+  position:relative;
+  padding-left:14px;
+}
+.cust-header-row > div:first-child::before{
+  content:'';
+  position:absolute;
+  left:0;top:3px;bottom:3px;width:3.5px;
+  border-radius:999px;
+  background:linear-gradient(180deg, #1F4E42 0%, #C59A3B 100%);
+}
+.cust-eyebrow{font-size:12.5px;font-weight:600;color:var(--forest-deep);margin:0 0 3px}
+.cust-title,
+.cust-page-title{
+  font-family:'Poppins',sans-serif;font-size:27px;font-weight:700;
   color:var(--ink);margin:0;letter-spacing:-0.02em;line-height:1.25;
 }
-.cust-subtitle{font-size:14px;font-weight:500;color:var(--muted);margin:6px 0 0;line-height:1.55}
+.cust-subtitle,
+.cust-page-sub{
+  font-size:14.5px;font-weight:500;color:var(--muted);
+  margin:5px 0 0;line-height:1.55;max-width:78ch;
+}
 .cust-primary-cta,
 .btn-primary{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;
@@ -572,7 +589,7 @@
 .ui-customer-group-head:hover{background:#F1E9DC}
 .ui-customer-group-avatar{
   width:38px;height:38px;border-radius:10px;
-  background:var(--forest-deep);color:var(--gold-cream);
+  background:var(--forest-deep);color:var(--cream-text);
   display:grid;place-items:center;font-size:13px;font-weight:700;flex-shrink:0;
 }
 .ui-customer-group-chevron{
@@ -774,7 +791,7 @@
   font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;
   background:var(--surface-warm);color:var(--ink-secondary);
 }
-.cust-wizard-step.is-active .cust-wizard-num{background:var(--forest-deep);color:var(--gold-cream)}
+.cust-wizard-step.is-active .cust-wizard-num{background:var(--forest-deep);color:var(--cream-text)}
 .cust-wizard-step.is-done .cust-wizard-num{background:var(--success-solid);color:#FFFFFF}
 
 .cust-upload-progress{
@@ -790,7 +807,7 @@
   background:rgba(255,255,255,0.1);color:#D5DFDA;border:1px solid rgba(255,255,255,0.16);
 }
 .cust-upload-pill.is-done{
-  background:rgba(216,194,138,0.2);color:var(--gold-cream);border-color:rgba(216,194,138,0.55);
+  background:rgba(242,238,227,0.18);color:var(--cream-text);border-color:rgba(242,238,227,0.45);
 }
 
 .cust-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
@@ -806,7 +823,7 @@
 .cust-upload-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .cust-upload-num{
   width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex-shrink:0;
-  background:var(--forest-deep);color:var(--gold-cream);font-size:12.5px;font-weight:700;
+  background:var(--forest-deep);color:var(--cream-text);font-size:12.5px;font-weight:700;
 }
 .cust-upload-card.is-filled .cust-upload-num{background:var(--success-solid);color:#FFFFFF}
 .cust-upload-badge-done{
@@ -846,7 +863,7 @@
 .cust-guide-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
 .cust-guide-list li{display:flex;align-items:flex-start;gap:10px;font-size:13px;color:var(--ink-secondary);line-height:1.5}
 .cust-guide-num{
-  width:22px;height:22px;border-radius:50%;background:var(--forest-deep);color:var(--gold-cream);
+  width:22px;height:22px;border-radius:50%;background:var(--forest-deep);color:var(--cream-text);
   font-size:11.5px;font-weight:700;display:grid;place-items:center;flex-shrink:0;margin-top:1px;
 }
 .cust-char-pill{
@@ -894,26 +911,84 @@
 @media(max-width:760px){.cust-next-steps-grid{grid-template-columns:1fr}}
 .cust-next-step-item{display:flex;align-items:flex-start;gap:10px}
 .cust-next-step-num{
-  width:26px;height:26px;border-radius:50%;background:var(--forest-deep);color:var(--gold-cream);
+  width:26px;height:26px;border-radius:50%;background:var(--forest-deep);color:var(--cream-text);
   font-size:12px;font-weight:700;display:grid;place-items:center;flex-shrink:0;margin-top:1px;
 }
 
-/* Case Detail Sliding Pill Tabs (Framer Motion) */
+/* Floating Pill Capsule Tabs (Centered, Fit-Content, Framer Motion) */
 .cust-tabs-bar{
-  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
-  background:var(--paper);border:1.5px solid var(--card-border);
-  border-radius:12px;padding:6px;box-shadow:var(--card-shadow);margin-bottom:20px;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;
+  width:fit-content;max-width:100%;margin:0 auto 4px;
+  background:#FFFFFF;border:1.5px solid #C8BBAE;
+  border-radius:999px;padding:5px;
+  box-shadow:0 3px 12px rgba(15,42,36,0.08);
 }
 .cust-tab-btn{
-  position:relative;display:inline-flex;align-items:center;gap:8px;
-  padding:10px 16px;border-radius:8px;border:none;background:transparent;
-  font-size:13.5px;font-weight:500;color:var(--ink-secondary);cursor:pointer;
-  transition:color 150ms var(--ease-out);z-index:1;
+  position:relative;display:inline-flex;align-items:center;gap:7px;
+  padding:8px 17px;border-radius:999px;border:none;background:transparent;
+  font-size:13px;font-weight:600;color:var(--ink-secondary);cursor:pointer;
+  transition:color 150ms var(--ease-out),background-color 150ms var(--ease-out);z-index:1;white-space:nowrap;
 }
-.cust-tab-btn:hover{color:var(--ink)}
-.cust-tab-btn.is-active{color:var(--cream-text);font-weight:600}
+.cust-tab-btn:not(.is-active):hover{background:#EEF4F1;color:var(--forest-deep)}
+.cust-tab-btn.is-active{color:var(--cream-text)}
+.cust-tab-btn.is-active svg{color:var(--cream-text)}
 .cust-tab-pill-bg{
-  position:absolute;inset:0;border-radius:8px;background:var(--forest-deep);z-index:-1;
+  position:absolute;inset:0;border-radius:999px;background:var(--forest-deep);
+  box-shadow:0 2px 6px rgba(15,42,36,0.22);z-index:-1;
+}
+@media(max-width:640px){
+  .cust-tabs-bar{border-radius:16px;padding:6px}
+  .cust-tab-btn{border-radius:10px;padding:8px 12px;font-size:12.5px}
+  .cust-tab-pill-bg{border-radius:10px}
+}
+
+/* Operational Workspace Tray & Task Cards (Soft Sage Tray — Crisp Outline & Elevation) */
+.ui-task-tray{
+  background:#E3EEE9;
+  border:1.5px solid #8EB1A3;
+  border-radius:16px;
+  padding:14px 16px 16px;
+  box-shadow:0 3px 12px rgba(15,42,36,0.08);
+  display:flex;flex-direction:column;gap:12px;
+}
+.ui-task-tray-head{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  padding:0 2px;
+}
+.ui-task-tray-label{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11.5px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;
+  color:var(--forest-deep);
+}
+.ui-task-card{
+  background:#FFFFFF;
+  border:1.5px solid #7B9E90;
+  border-radius:13px;
+  overflow:hidden;
+  box-shadow:0 4px 14px rgba(15,42,36,0.12),0 1px 3px rgba(15,42,36,0.08);
+  display:flex;flex-direction:column;
+}
+.ui-task-card-head{
+  background:#E6F0EC;
+  border-bottom:1.5px solid #B5CEC4;
+  padding:11px 15px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+}
+.ui-task-card-title{
+  display:flex;align-items:center;gap:9px;
+  font-size:14px;font-weight:700;color:var(--ink);margin:0;
+}
+.ui-task-icon-box{
+  width:29px;height:29px;border-radius:8px;
+  background:var(--forest-deep);color:var(--cream-text);
+  display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  font-size:12px;font-weight:700;
+}
+.ui-task-icon-box.is-done{background:#15803D;color:#FFFFFF}
+.ui-task-icon-box.is-locked{background:#991B1B;color:#FFFFFF}
+.ui-task-card-body{
+  padding:14px 15px 16px;
+  display:flex;flex-direction:column;gap:12px;flex:1;
 }
 
 /* Rating Star Selector & Profile 2-Column */
@@ -977,3 +1052,23 @@
   .no-print{display:none !important}
   .neraca-tab-panel.is-hidden{display:flex !important}
 }
+
+/* Unified Preview & Download Document Buttons (Forest #1F4E42 + #F2EEE3) */
+.ui-preview-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:6px 12px;border-radius:7px;
+  background:#1F4E42;color:#F2EEE3;border:1px solid #1F4E42;
+  font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;
+  cursor:pointer;text-decoration:none;
+  transition:background-color 140ms var(--ease-out),border-color 140ms var(--ease-out);
+}
+.ui-preview-btn:hover{background:#2A6556;border-color:#2A6556;color:#F2EEE3}
+.ui-download-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  padding:6px 12px;border-radius:7px;
+  background:#FFFFFF;color:#1F4E42;border:1.5px solid #1F4E42;
+  font-size:12px;font-weight:600;line-height:1.25;white-space:nowrap;
+  cursor:pointer;text-decoration:none;
+  transition:background-color 140ms var(--ease-out);
+}
+.ui-download-btn:hover{background:#F2F7F5;color:#1F4E42}
