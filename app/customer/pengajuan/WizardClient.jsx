@@ -23,9 +23,9 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import Link from 'next/link';
 import FilePreviewModal from '../../../src/components/FilePreviewModal';
 import DocxToPdfButton from '../../../src/components/DocxToPdfButton';
-import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import { showToast } from '../../../src/components/GlobalToast';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import { MAX_DOCUMENT_SIZE_BYTES, MAX_DOCUMENT_SIZE_MB, MAX_IMAGE_SIZE_BYTES, MAX_IMAGE_SIZE_MB } from '../../../lib/fileLimits';
@@ -328,22 +328,18 @@ export default function WizardClient({ user }) {
     : { duration: 0.22, ease: [0.22, 1, 0.36, 1] };
 
   return (
-    <div style={{ maxWidth: 960, margin: '0 auto', paddingBottom: 64 }}>
-      <PageBreadcrumbs
-        items={[
-          { label: 'Kasus Saya', href: '/customer/dashboard' },
-          { label: 'Ajukan Bantuan Hukum' },
-        ]}
-        backHref="/customer/dashboard"
-      />
-
-      {/* Header */}
-      <div style={{ marginBottom: 24 }}>
-        <p className="cust-eyebrow">Pengajuan Baru · Gratis (Pro Bono)</p>
-        <h1 className="cust-title">Ajukan Bantuan Hukum</h1>
-        <p className="cust-subtitle">
-          Isi kronologi perkara Anda dan unggah berkas persyaratan dalam 3 langkah mudah.
-        </p>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 48 }}>
+      {/* Clean Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Ajukan Bantuan Hukum</h1>
+          <p className="cust-page-sub">
+            Isi kronologi perkara Anda dan unggah berkas persyaratan layanan pro bono dalam 3 langkah mudah.
+          </p>
+        </div>
+        <Link href="/customer/dashboard" className="btn-secondary">
+          <ArrowLeft size={15} /> Kembali ke Kasus Saya
+        </Link>
       </div>
 
       {/* 3-Column Elevated Stepper */}

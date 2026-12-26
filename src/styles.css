@@ -366,8 +366,14 @@
 .portal-content table tbody tr:nth-child(even){background-color:var(--surface-subtle)}
 .portal-content table tbody tr:hover{background-color:var(--paper) !important}
 .portal-content table tbody tr:nth-child(even):hover{background-color:var(--surface-subtle) !important}
-.portal-content table tbody tr.is-clickable{cursor:pointer;transition:background-color 140ms var(--ease-out)}
-.portal-content table tbody tr.is-clickable:hover{background-color:#F2ECE1 !important}
+.portal-content table tbody tr.is-clickable{cursor:pointer}
+.portal-content table tbody tr.is-selected,
+.portal-content table tbody tr.is-selected:nth-child(even),
+.portal-content table tbody tr.is-selected:hover{background-color:#EDF5F2 !important;box-shadow:inset 3.5px 0 0 #1F4E42}
+.portal-content table.ui-table-no-zebra tbody tr,
+.portal-content table.ui-table-no-zebra tbody tr:nth-child(even),
+.portal-content table.ui-table-no-zebra tbody tr:hover,
+.portal-content table.ui-table-no-zebra tbody tr:nth-child(even):hover{background-color:#FFFFFF !important}
 .portal-content table tbody td{color:var(--txt-secondary);font-size:var(--fs-sm);border-bottom:1px solid var(--line)}
 .portal-content table tbody td[colspan]{color:var(--txt-secondary) !important;font-weight:500;background:var(--surface-subtle)}
 .portal-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),.portal-content select,.portal-content textarea{color:var(--txt-primary);background-color:var(--paper);border-color:var(--line-strong);transition:border-color 150ms var(--ease-out),box-shadow 150ms var(--ease-out),background-color 150ms var(--ease-out)}
@@ -546,8 +552,20 @@
 .ui-table tbody tr:nth-child(even){background:var(--surface-subtle)}
 .ui-table tbody tr:hover{background:var(--paper)}
 .ui-table tbody tr:nth-child(even):hover{background:var(--surface-subtle)}
-.ui-table tbody tr.is-clickable{cursor:pointer;transition:background-color 140ms var(--ease-out)}
-.ui-table tbody tr.is-clickable:hover{background:#F3ECE0}
+.ui-table tbody tr.is-clickable{cursor:pointer}
+.ui-table tbody tr.is-selected,
+.ui-table tbody tr.is-selected:nth-child(even),
+.ui-table tbody tr.is-selected:hover{
+  background:#EDF5F2 !important;
+  box-shadow:inset 3.5px 0 0 #1F4E42;
+}
+.ui-row-selected-pill{
+  display:inline-flex;align-items:center;
+  font-size:var(--fs-2xs);font-weight:700;
+  padding:1px 7px;border-radius:999px;
+  background:#1F4E42;color:var(--txt-on-dark);
+  white-space:nowrap;
+}
 .ui-table tbody td{
   padding:15px 18px;color:var(--txt-secondary);font-size:var(--fs-sm);vertical-align:top;
   border-bottom:none;border-right:1px solid var(--line);
@@ -1106,8 +1124,25 @@
   animation:actionDotPing 2.4s cubic-bezier(0,0,0.2,1) infinite;
   pointer-events:none;
 }
+@keyframes stepperNodePing{
+  0%{transform:scale(1);opacity:0.75}
+  75%{transform:scale(1.62);opacity:0}
+  100%{transform:scale(1.62);opacity:0}
+}
+.ui-stepper-node-current::after{
+  content:'';
+  position:absolute;
+  inset:-2px;
+  border-radius:50%;
+  border:2px solid #C59A3B;
+  animation:stepperNodePing 2.4s cubic-bezier(0,0,0.2,1) infinite;
+  pointer-events:none;
+}
+.ui-stepper-node-current.is-revision::after{
+  border-color:#EF4444;
+}
 @media(prefers-reduced-motion:reduce){
-  .ui-btn-action-dot::after,.portal-action-pill-dot::after{animation:none;opacity:0}
+  .ui-btn-action-dot::after,.portal-action-pill-dot::after,.ui-stepper-node-current::after{animation:none;opacity:0}
 }
 
 /* Print-safe tab panels (visible when printing full Neraca report) */

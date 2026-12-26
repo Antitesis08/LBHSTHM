@@ -61,6 +61,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
 
   const [cases, setCases] = useState(initialCases);
   const [selectedCaseId, setSelectedCaseId] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
   const [drawerTab, setDrawerTab] = useState('observasi'); // 'observasi' | 'dokumen'
 
   // Filter & accordion state (collapsed by default)
@@ -622,9 +623,10 @@ export default function ObservasiClient({ initialCases = [], user }) {
                               const needsAction = isCasePending(c);
                               const badge = getStatusBadge(c.status);
                               const unnotedCount = (c.hearings || []).filter((h) => !h.notes).length;
+                              const isRowSelected = selectedCaseId ? selectedCaseId === c.id : markedRowId === c.id;
 
                               return (
-                                <tr key={c.id}>
+                                <tr key={c.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === c.id ? null : c.id))}>
                                   <td className="ui-table-num">{idx + 1}</td>
 
                                   <td style={{ maxWidth: 420 }}>
@@ -632,6 +634,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                       <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                                         {c.code}
                                       </span>
+                                      {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                                       <span
                                         style={{
                                           fontSize: 'var(--fs-xs)',

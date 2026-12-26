@@ -73,6 +73,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
   // Default: semua grup pemohon TERTUTUP agar tampilan awal rapi
   const [openUsers, setOpenUsers] = useState({});
   const [selectedScheduleId, setSelectedScheduleId] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
   const [previewSchedule, setPreviewSchedule] = useState(null);
 
   const canPrintPhysical = userRole === 'KEPALA_LKBH' || userRole === 'SEKRETARIS';
@@ -399,8 +400,9 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                 const rowNeedsAction =
                                   activeTab === 'lo' && canManageLo && isPendingForLoTab(s, userRole);
 
+                                const isRowSelected = selectedScheduleId ? selectedScheduleId === s.id : markedRowId === s.id;
                                 return (
-                                  <tr key={s.id}>
+                                  <tr key={s.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === s.id ? null : s.id))}>
                                     <td className="ui-table-num">{idx + 1}</td>
 
                                     <td style={{ maxWidth: 420 }}>
@@ -408,6 +410,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                         <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                                           {s.caseCode}
                                         </span>
+                                        {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                                       </div>
                                       <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
                                         {s.caseTitle}

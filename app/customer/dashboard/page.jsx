@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { FilePlus2 } from 'lucide-react';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
-import CustomerStatusChart from '../../../src/components/CustomerStatusChart';
+import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import CustomerCasesList from './CustomerCasesList';
 
 export default async function CustomerDashboardPage() {
@@ -20,13 +20,19 @@ export default async function CustomerDashboardPage() {
   });
 
   const totalCount = cases.length;
-  const activeCount = cases.filter((c) => !['SELESAI', 'DITOLAK', 'MENUNGGU_DOKUMEN'].includes(c.status)).length;
+  const submittedCount = cases.filter((c) => c.status === 'DIAJUKAN').length;
+  const verifiedCount = cases.filter((c) => c.status === 'DIVERIFIKASI').length;
+  const inProgressCount = cases.filter((c) =>
+    ['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS'].includes(c.status)
+  ).length;
+  const revisionCount = cases.filter((c) => c.status === 'MENUNGGU_DOKUMEN').length;
+  const completedCount = cases.filter((c) => c.status === 'SELESAI').length;
+  const rejectedCount = cases.filter((c) => c.status === 'DITOLAK').length;
+
+  const activeCount = submittedCount + verifiedCount + inProgressCount;
   const actionNeededCount = cases.filter(
     (c) => c.status === 'MENUNGGU_DOKUMEN' || (c.status === 'SELESAI' && !c.clientRating)
   ).length;
-  const completedCount = cases.filter((c) => c.status === 'SELESAI').length;
-  const completedRatedCount = cases.filter((c) => c.status === 'SELESAI' && Boolean(c.clientRating)).length;
-  const rejectedCount = cases.filter((c) => c.status === 'DITOLAK').length;
 
   const serializedCases = cases.map((c) => ({
     id: c.id,
@@ -39,32 +45,53 @@ export default async function CustomerDashboardPage() {
   }));
 
   return (
-    <div className="cust-page">
-      {/* Header Bar */}
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Clean Editorial Header */}
       <div className="cust-header-row">
         <div>
-          <p className="cust-eyebrow">Portal Pemohon · Bantuan Hukum Pro Bono</p>
-          <h1 className="cust-title">Kasus Saya</h1>
-          <p className="cust-subtitle">
-            Pantau status permohonan, berkas, dan jadwal pendampingan hukum Anda secara transparan.
+          <h1 className="cust-page-title">Kasus Saya</h1>
+          <p className="cust-page-sub">
+            Pantau status permohonan, berkas, dan jadwal pendampingan hukum pro bono Anda secara transparan.
           </p>
         </div>
-        <Link href="/customer/pengajuan" className="cust-primary-cta">
-          <FilePlus2 size={18} strokeWidth={1.75} /> Ajukan Bantuan Hukum
+        <Link href="/customer/pengajuan" className="btn-primary">
+          <FilePlus2 size={17} strokeWidth={1.85} /> Ajukan Bantuan Hukum
         </Link>
       </div>
 
-      {/* Compact Unified Summary Card: Doughnut Chart (Left) + 4 Mini Stat Tiles (Right) */}
-      <CustomerStatusChart
-        total={totalCount}
-        active={activeCount}
-        actionNeeded={actionNeededCount}
-        completed={completedCount}
-        completedRated={completedRatedCount}
-        rejected={rejectedCount}
+      {/* Unified 3-Panel DashboardChartSection */}
+      <DashboardChartSection
+        title="Statistik Permohonan Bantuan Hukum"
+        style={{ marginBottom: 0 }}
+        charts={[
+          {
+            title: 'Tahapan Perkara Saya',
+            type: 'bar',
+            labels: ['Diajukan', 'Diverifikasi', 'Diproses', 'Revisi', 'Selesai', 'Ditolak'],
+            values: [submittedCount, verifiedCount, inProgressCount, revisionCount, completedCount, rejectedCount],
+            colors: ['#B6914B', '#1D4ED8', '#1F4E42', '#991B1B', '#15803D', '#64746C'],
+          },
+          {
+            title: 'Status Penyelesaian',
+            type: 'doughnut',
+            labels: ['Sedang Berjalan', 'Perlu Tindak Lanjut', 'Selesai'],
+            values: [activeCount, actionNeededCount, completedCount],
+            colors: ['#1F4E42', '#991B1B', '#15803D'],
+          },
+        ]}
+        highlights={[
+          { label: 'Total Perkara', value: totalCount, accent: '#0F2A24' },
+          { label: 'Sedang Diproses', value: activeCount, accent: '#1F4E42' },
+          {
+            label: 'Perlu Tindak Lanjut',
+            value: actionNeededCount,
+            accent: actionNeededCount > 0 ? '#991B1B' : '#166534',
+            href: actionNeededCount > 0 && completedCount > 0 ? '/customer/rating' : undefined,
+          },
+        ]}
       />
 
-      {/* Interactive Cases List with Status Filter & Collapse Dropdown */}
+      {/* Spotlight Timeline 7-Node + Interactive Cases Table */}
       <CustomerCasesList cases={serializedCases} />
     </div>
   );

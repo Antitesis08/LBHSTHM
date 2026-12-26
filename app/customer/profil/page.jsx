@@ -23,12 +23,11 @@ export default async function CustomerProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="cust-page" style={{ maxWidth: 1040, paddingBottom: 48 }}>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 48 }}>
       <div className="cust-header-row">
         <div>
-          <p className="cust-eyebrow">Pengaturan Akun</p>
-          <h1 className="cust-title">Profil &amp; Keamanan Akun</h1>
-          <p className="cust-subtitle">
+          <h1 className="cust-page-title">Profil &amp; Keamanan Akun</h1>
+          <p className="cust-page-sub">
             Periksa data identitas Anda dan kelola email atau kata sandi untuk keamanan akun.
           </p>
         </div>

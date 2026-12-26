@@ -117,6 +117,7 @@ export default function GroupedCaseAccordion({
   // Default: semua grup customer TERTUTUP agar tampilan awal rapi (simpan yang dibuka)
   const [openUsers, setOpenUsers] = useState({});
   const [selectedCaseId, setSelectedCaseId] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
 
   const pendingTotal = useMemo(
     () => cases.filter((c) => isCasePending(c, pendingMode)).length,
@@ -259,8 +260,9 @@ export default function GroupedCaseAccordion({
             const needsAction = isCasePending(item, pendingMode);
             const rightSummary = renderRightSummary ? renderRightSummary(item) : null;
 
+            const isRowSelected = selectedCaseId ? selectedCaseId === item.id : markedRowId === item.id;
             return (
-              <tr key={item.id}>
+              <tr key={item.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === item.id ? null : item.id))}>
                 <td className="ui-table-num">{idx + 1}</td>
 
                 <td style={{ maxWidth: 460 }}>
@@ -268,6 +270,7 @@ export default function GroupedCaseAccordion({
                     <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                       {item.code}
                     </span>
+                    {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                     {item.createdAt && (
                       <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                         {formatDate(item.createdAt)}

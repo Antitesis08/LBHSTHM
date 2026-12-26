@@ -57,6 +57,7 @@ export default function PraktikanClient({
 
   // Drawer for case delegation
   const [drawerCaseId, setDrawerCaseId] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
   const [selectedPractitionerIds, setSelectedPractitionerIds] = useState([]);
   const [assigning, setAssigning] = useState(false);
 
@@ -498,8 +499,9 @@ export default function PraktikanClient({
                     {filteredCases.map((c, idx) => {
                       const prList = c.practitioners || [];
                       const needsAction = prList.length === 0;
+                      const isRowSelected = drawerCaseId ? drawerCaseId === c.id : markedRowId === c.id;
                       return (
-                        <tr key={c.id}>
+                        <tr key={c.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === c.id ? null : c.id))}>
                           <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{idx + 1}</td>
                           <td>
                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
@@ -509,6 +511,7 @@ export default function PraktikanClient({
                               <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#F2F7F5', color: 'var(--txt-brand)', border: '1px solid #C3D6CE' }}>
                                 {c.status}
                               </span>
+                              {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                             </div>
                             <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.4 }}>{c.title}</div>
                           </td>

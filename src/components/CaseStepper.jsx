@@ -36,7 +36,7 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
   return (
     <div>
       {/* Stepper bar */}
-      <div style={{ display: 'flex', gap: 0, alignItems: 'flex-start', overflowX: 'auto', paddingBottom: 4 }}>
+      <div style={{ display: 'flex', gap: 0, alignItems: 'flex-start', overflowX: 'auto', paddingTop: 10, paddingBottom: 4 }}>
         {STEPS.map((step, i) => {
           const isCompleted = !isDitolak && !isRevision && (i < currentIdx || (isFullyCompleted && i === currentIdx));
           const isCurrent = !isDitolak && i === currentIdx && !isFullyCompleted;
@@ -66,6 +66,7 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
                 />
               )}
               <div
+                className={isCurrent ? `ui-stepper-node-current${isRevision ? ' is-revision' : ''}` : undefined}
                 style={{
                   width: 30,
                   height: 30,

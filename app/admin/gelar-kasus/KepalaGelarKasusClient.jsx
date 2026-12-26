@@ -57,6 +57,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
 
   // Drawer & form state
   const [selectedCase, setSelectedCase] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
   const [bagkNumber, setBagkNumber] = useState('');
   const [scheduleDate, setScheduleDate] = useState(todayStr);
   const [dayName, setDayName] = useState(getIndonesianDay(todayStr));
@@ -515,15 +516,17 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                           <tbody>
                             {group.items.map((c, idx) => {
                               const pending = isCasePending(c);
+                              const isRowSelected = selectedCase?.id ? selectedCase?.id === c.id : markedRowId === c.id;
                               return (
-                                <tr key={c.id}>
+                                <tr key={c.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === c.id ? null : c.id))}>
                                   <td className="ui-table-num">{idx + 1}</td>
 
                                   <td style={{ maxWidth: 420 }}>
-                                    <div style={{ marginBottom: 5 }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
                                       <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                                         {c.code}
                                       </span>
+                                      {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                                     </div>
                                     <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
                                       {c.title}

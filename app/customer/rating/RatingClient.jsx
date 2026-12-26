@@ -3,7 +3,6 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Star, CheckCircle2, MessageSquareHeart } from 'lucide-react';
-import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import { showToast } from '../../../src/components/GlobalToast';
 
 const RATING_SCALE = [
@@ -62,24 +61,13 @@ export default function RatingClient({ initialCases }) {
   }
 
   return (
-    <div className="cust-page" style={{ maxWidth: 920, paddingBottom: 48 }}>
-      <div>
-        <PageBreadcrumbs
-          items={[
-            { label: 'Kasus Saya', href: '/customer/dashboard' },
-            { label: 'Rating Kepuasan' },
-          ]}
-          backHref="/customer/dashboard"
-        />
-
-        <div className="cust-header-row" style={{ marginTop: 8 }}>
-          <div>
-            <p className="cust-eyebrow">Evaluasi Layanan</p>
-            <h1 className="cust-title">Rating Kepuasan Layanan</h1>
-            <p className="cust-subtitle">
-              Masukan Anda membantu LKBH STHM meningkatkan kualitas pendampingan hukum.
-            </p>
-          </div>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20, paddingBottom: 48 }}>
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Rating Kepuasan Layanan</h1>
+          <p className="cust-page-sub">
+            Masukan Anda membantu LKBH STHM meningkatkan kualitas pendampingan hukum pro bono.
+          </p>
         </div>
       </div>
 

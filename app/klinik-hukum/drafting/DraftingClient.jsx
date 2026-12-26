@@ -35,6 +35,7 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
 
   // Detail Drawer
   const [selectedId, setSelectedId] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
 
   // Evaluate Modal
   const [evalTarget, setEvalTarget] = useState(null);
@@ -230,8 +231,9 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
                   const st = STATUS_BADGE[d.status] || STATUS_BADGE.MENUNGGU_EVALUASI;
                   const typeLabel = DRAFT_TYPES.find((t) => t.value === d.draftType)?.label || d.draftType;
                   const needsEval = canEvaluate && d.status === 'MENUNGGU_EVALUASI';
+                  const isRowSelected = selectedId ? selectedId === d.id : markedRowId === d.id;
                   return (
-                    <tr key={d.id}>
+                    <tr key={d.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === d.id ? null : d.id))}>
                       <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{idx + 1}</td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
@@ -243,6 +245,7 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
                               {d.case.code}
                             </span>
                           )}
+                          {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                         </div>
                         <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>{d.title}</div>
                       </td>

@@ -44,6 +44,7 @@ export default function SuratTugasClient({ cases = [] }) {
   const [expandedClients, setExpandedClients] = useState({});
 
   const [selectedCase, setSelectedCase] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
   const [pdfFile, setPdfFile] = useState(null);
   const [pdfBaseName, setPdfBaseName] = useState('');
   const [pdfExt, setPdfExt] = useState('.pdf');
@@ -460,24 +461,27 @@ export default function SuratTugasClient({ cases = [] }) {
                         {group.cases.map((c, cIdx) => {
                           const hasSprin = Boolean(c.powerOfAttorneyUrl);
                           const readyToUpload = !hasSprin && c.hasCompletedGelarKasus;
+                          const isRowSelected = selectedCase?.id ? selectedCase?.id === c.id : markedRowId === c.id;
                           return (
-                            <tr key={c.id}>
+                            <tr key={c.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === c.id ? null : c.id))}>
                               <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{cIdx + 1}</td>
                               <td>
-                                <span
-                                  style={{
-                                    display: 'inline-block',
-                                    fontSize: 'var(--fs-xs)',
-                                    fontWeight: 700,
-                                    padding: '2px 8px',
-                                    borderRadius: 6,
-                                    background: '#F4EFE4',
-                                    color: 'var(--txt-warning)',
-                                    marginBottom: 4,
-                                  }}
-                                >
-                                  {c.code}
-                                </span>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                                  <span
+                                    style={{
+                                      display: 'inline-block',
+                                      fontSize: 'var(--fs-xs)',
+                                      fontWeight: 700,
+                                      padding: '2px 8px',
+                                      borderRadius: 6,
+                                      background: '#F4EFE4',
+                                      color: 'var(--txt-warning)',
+                                    }}
+                                  >
+                                    {c.code}
+                                  </span>
+                                  {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
+                                </div>
                                 <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.4 }}>
                                   {c.title}
                                 </div>

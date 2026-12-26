@@ -1096,20 +1096,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
               {Number(tab.badgeCount || 0) > 0 && (
                 <span
                   aria-label={`${tab.badgeCount} pesan belum dibaca`}
-                  style={{
-                    minWidth: 18,
-                    height: 18,
-                    padding: '0 5px',
-                    borderRadius: 999,
-                    background: '#B91C1C',
-                    color: 'var(--txt-on-dark)',
-                    fontSize: 'var(--fs-2xs)',
-                    fontWeight: 700,
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    lineHeight: 1,
-                  }}
+                  className="portal-nav-badge"
                 >
                   {tab.badgeCount > 99 ? '99+' : tab.badgeCount}
                 </span>

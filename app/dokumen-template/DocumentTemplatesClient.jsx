@@ -21,6 +21,7 @@ import { showToast } from '../../src/components/GlobalToast';
 export default function DocumentTemplatesClient({ initialTemplates = [], homeHref, homeLabel }) {
   const [templates, setTemplates] = useState(initialTemplates);
   const [selectedKey, setSelectedKey] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [saving, setSaving] = useState(false);
@@ -199,8 +200,10 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                 </tr>
               </thead>
               <tbody>
-                {filteredTemplates.map((t, idx) => (
-                  <tr key={t.key}>
+                {filteredTemplates.map((t, idx) => {
+                  const isRowSelected = selectedKey ? selectedKey === t.key : markedRowId === t.key;
+                  return (
+                  <tr key={t.key} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === t.key ? null : t.key))}>
                     <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{idx + 1}</td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
@@ -217,6 +220,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         >
                           {t.category}
                         </span>
+                        {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                       </div>
                       <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>{t.name}</div>
                     </td>
@@ -271,7 +275,8 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                       </button>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

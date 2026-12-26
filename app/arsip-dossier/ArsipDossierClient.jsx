@@ -39,6 +39,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [selectedId, setSelectedId] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -245,12 +246,14 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                   filtered.map((d, idx) => {
                     const isLit = d.category === 'LITIGASI';
                     const zipName = `Dossier_${(d.dossierNumber && d.dossierNumber !== '-' ? d.dossierNumber : d.code || d.id).replace(/[^a-zA-Z0-9._-]/g, '_')}.zip`;
+                    const isRowSelected = selectedId ? selectedId === d.id : markedRowId === d.id;
                     return (
-                      <tr key={d.id}>
+                      <tr key={d.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === d.id ? null : d.id))}>
                         <td className="ui-table-num">{idx + 1}</td>
 
                         <td style={{ maxWidth: 440 }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+                            {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                             <span
                               style={{
                                 display: 'inline-flex',

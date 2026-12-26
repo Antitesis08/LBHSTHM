@@ -95,6 +95,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
   const [reportStatusFilter, setReportStatusFilter] = useState('ALL');
   const [reportCategoryFilter, setReportCategoryFilter] = useState('ALL');
   const [selectedReportId, setSelectedReportId] = useState('');
+  const [markedRowId, setMarkedRowId] = useState(null);
 
   // Drawer state
   const [selectedCaseId, setSelectedCaseId] = useState('');
@@ -579,13 +580,17 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                             {group.cases.map((c, cIdx) => {
                               const st = statusBadge(c.report?.syncStatus, c.isArchived);
                               const pending = isCasePendingAnon(c);
+                              const isRowSelected = selectedCaseId ? selectedCaseId === c.id : markedRowId === c.id;
                               return (
-                                <tr key={c.id}>
+                                <tr key={c.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === c.id ? null : c.id))}>
                                   <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{cIdx + 1}</td>
                                   <td>
-                                    <span style={{ display: 'inline-block', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)', marginBottom: 4 }}>
-                                      {c.code}
-                                    </span>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                                      <span style={{ display: 'inline-block', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)' }}>
+                                        {c.code}
+                                      </span>
+                                      {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
+                                    </div>
                                     <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.4 }}>{c.title}</div>
                                   </td>
                                   <td>
@@ -706,14 +711,16 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                       const categoryText = getReportCategory(r);
                       const isFinalized = r.case?.isArchived || ['SYNCED_LPPM', 'TERSINKRON'].includes(r.syncStatus);
                       const needsAction = r.syncStatus === 'PERLU_PERBAIKAN';
+                      const isRowSelected = selectedReportId ? selectedReportId === r.id : markedRowId === r.id;
                       return (
-                        <tr key={r.id}>
+                        <tr key={r.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === r.id ? null : r.id))}>
                           <td className="ui-table-num">{idx + 1}</td>
                           <td>
                             <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', marginBottom: 4 }}>
                               <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                                 {r.anonymizedCode}
                               </span>
+                              {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
                             </div>
                             <div style={{ fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)', lineHeight: 1.4 }}>
                               {r.policyBriefTitle}
