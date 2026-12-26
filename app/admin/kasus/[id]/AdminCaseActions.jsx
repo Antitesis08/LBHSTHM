@@ -481,13 +481,19 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
   const completedStepsCount = [isStep1Done, isStep2Done, isStep3Done].filter(Boolean).length;
 
   const statusPill = (label, tone) => {
+    if (tone === 'todo' || tone === 'ready') {
+      return (
+        <span className="portal-action-pill" style={{ whiteSpace: 'nowrap', flexShrink: 0 }}>
+          <span className="portal-action-pill-dot" aria-hidden="true" />
+          {label}
+        </span>
+      );
+    }
     const map = {
       done: { bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
-      todo: { bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
       locked: { bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
-      ready: { bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
     };
-    const s = map[tone] || map.todo;
+    const s = map[tone] || map.done;
     return (
       <span
         style={{

@@ -21,6 +21,7 @@ import {
 import JadwalGelarKasusActions from './JadwalGelarKasusActions';
 import FileActionButtons from './FileActionButtons';
 import SafePdfIframe from './SafePdfIframe';
+import DrawerQuickNav from './DrawerQuickNav';
 import SuratUndanganPreviewModal, { ATTENDANCE_NOTE } from './SuratUndanganPreviewModal';
 
 function getStatusBadge(stage) {
@@ -67,6 +68,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
   const [activeTab, setActiveTab] = useState(hasPendingLoForKepala ? 'lo' : 'jadwal');
   const [search, setSearch] = useState('');
   const [stageFilter, setStageFilter] = useState('ALL');
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [onlyPending, setOnlyPending] = useState(false);
   // Default: semua grup pemohon TERTUTUP agar tampilan awal rapi
   const [openUsers, setOpenUsers] = useState({});
   const [selectedScheduleId, setSelectedScheduleId] = useState(null);
@@ -87,10 +90,28 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
     return schedules;
   }, [schedules, activeTab, canManageLo]);
 
+  const userOptions = useMemo(() => {
+    const map = new Map();
+    tabBaseSchedules.forEach((s) => {
+      const key = s.clientName || 'Pemohon Umum';
+      if (!map.has(key)) map.set(key, { key, name: key, count: 0 });
+      map.get(key).count += 1;
+    });
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [tabBaseSchedules]);
+
+  const pendingActionCount = useMemo(
+    () => (activeTab === 'lo' && canManageLo ? tabBaseSchedules.filter((s) => isPendingForLoTab(s, userRole)).length : 0),
+    [tabBaseSchedules, activeTab, canManageLo, userRole]
+  );
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return tabBaseSchedules.filter((s) => {
       if (stageFilter !== 'ALL' && s.stage !== stageFilter) return false;
+      const clientKey = s.clientName || 'Pemohon Umum';
+      if (userFilter !== 'ALL' && clientKey !== userFilter) return false;
+      if (onlyPending && !(activeTab === 'lo' && canManageLo && isPendingForLoTab(s, userRole))) return false;
       if (!q) return true;
       return (
         (s.caseCode || '').toLowerCase().includes(q) ||
@@ -99,7 +120,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
         (s.location || '').toLowerCase().includes(q)
       );
     });
-  }, [tabBaseSchedules, search, stageFilter]);
+  }, [tabBaseSchedules, search, stageFilter, userFilter, onlyPending, activeTab, canManageLo, userRole]);
 
   const grouped = useMemo(() => {
     const map = new Map();
@@ -111,9 +132,16 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
     return Array.from(map.values());
   }, [filtered]);
 
+  const orderedSchedules = useMemo(() => grouped.flatMap((g) => g.items), [grouped]);
+
   const selectedSchedule = useMemo(
     () => (selectedScheduleId ? schedules.find((s) => s.id === selectedScheduleId) || null : null),
     [schedules, selectedScheduleId]
+  );
+
+  const selectedScheduleIndex = useMemo(
+    () => (selectedScheduleId ? orderedSchedules.findIndex((s) => s.id === selectedScheduleId) : -1),
+    [orderedSchedules, selectedScheduleId]
   );
 
   // Close drawer on Escape & lock scroll
@@ -133,8 +161,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
     };
   }, [selectedSchedule, previewSchedule]);
 
-  const isAutoExpand = search.trim().length > 0 || stageFilter !== 'ALL';
-  const hasActiveFilters = search.trim().length > 0 || stageFilter !== 'ALL';
+  const isAutoExpand = search.trim().length > 0 || stageFilter !== 'ALL' || userFilter !== 'ALL' || onlyPending;
+  const hasActiveFilters = search.trim().length > 0 || stageFilter !== 'ALL' || userFilter !== 'ALL' || onlyPending;
 
   const allExpanded =
     grouped.length > 0 && grouped.every((g) => isAutoExpand || Boolean(openUsers[g.key]));
@@ -154,18 +182,21 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
   const resetFilters = () => {
     setSearch('');
     setStageFilter('ALL');
+    setUserFilter('ALL');
+    setOnlyPending(false);
   };
 
   const switchTab = (tab) => {
     setActiveTab(tab);
     setSelectedScheduleId(null);
     setStageFilter('ALL');
+    setOnlyPending(false);
   };
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Sliding Pill Tabs (Forest Cream) */}
-      <div className="cust-tabs-bar" style={{ marginBottom: 0, alignSelf: 'flex-start' }} role="tablist" aria-label="Tab Gelar Kasus">
+      <div className="cust-tabs-bar" style={{ marginBottom: 0 }} role="tablist" aria-label="Tab Gelar Kasus">
         {[
           { key: 'jadwal', label: 'Jadwal & Undangan', icon: CalendarDays, hasDot: false },
           { key: 'lo', label: 'Legal Opinion (LO)', icon: FileText, hasDot: hasPendingLo },
@@ -196,7 +227,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
               {tab.hasDot && (
                 <span
                   aria-label="Ada dokumen perlu tindakan"
-                  style={{ width: 8, height: 8, borderRadius: '50%', background: '#dc2626', flexShrink: 0 }}
+                  className="ui-btn-action-dot"
                 />
               )}
             </button>
@@ -237,16 +268,29 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
             </select>
           )}
 
-          {grouped.length > 0 && (
-            <button type="button" onClick={toggleAllGroups} className="ui-filter-toggle">
-              <ChevronDown
-                size={15}
-                style={{
-                  transition: 'transform 160ms ease',
-                  transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-                }}
-              />
-              {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
+          <select
+            aria-label="Filter pemohon"
+            value={userFilter}
+            onChange={(e) => setUserFilter(e.target.value)}
+            className="ui-filter-select"
+          >
+            <option value="ALL">Semua Pemohon ({userOptions.length})</option>
+            {userOptions.map((u) => (
+              <option key={u.key} value={u.key}>
+                {u.name} ({u.count})
+              </option>
+            ))}
+          </select>
+
+          {canManageLo && (
+            <button
+              type="button"
+              onClick={() => setOnlyPending((prev) => !prev)}
+              aria-pressed={onlyPending}
+              className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+            >
+              {pendingActionCount > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
+              Perlu Aksi Saja ({pendingActionCount})
             </button>
           )}
 
@@ -404,21 +448,15 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                     </td>
 
                                     <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                                      <div className="ui-table-aksi-stack">
-                                        {rowNeedsAction && (
-                                          <span className="portal-action-pill">
-                                            <span className="portal-action-pill-dot" aria-hidden="true" />
-                                            Perlu Aksi
-                                          </span>
-                                        )}
-                                        <button
-                                          type="button"
-                                          onClick={() => setSelectedScheduleId(s.id)}
-                                          className="ui-table-detail-btn"
-                                        >
-                                          <Eye size={14} strokeWidth={1.85} /> Detail
-                                        </button>
-                                      </div>
+                                      <button
+                                        type="button"
+                                        onClick={() => setSelectedScheduleId(s.id)}
+                                        className="ui-table-detail-btn"
+                                        title={rowNeedsAction ? 'Perlu Aksi' : 'Lihat Detail'}
+                                      >
+                                        <Eye size={14} strokeWidth={1.85} /> Detail
+                                        {rowNeedsAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                                      </button>
                                     </td>
                                   </tr>
                                 );
@@ -455,6 +493,16 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                 aria-modal="true"
                 aria-label={`Detail Gelar Kasus ${selectedSchedule.caseCode}`}
               >
+                <DrawerQuickNav
+                  items={orderedSchedules}
+                  currentIndex={selectedScheduleIndex}
+                  onSelectIndex={(idx) => {
+                    const next = orderedSchedules[idx];
+                    if (next) setSelectedScheduleId(next.id);
+                  }}
+                  getItemLabel={(item) => `${item.clientName || 'Pemohon'} · ${item.caseCode || ''}`}
+                  disabled={Boolean(previewSchedule)}
+                />
                 <motion.aside
                   key="gelar-drawer-panel"
                   className="ui-case-drawer"

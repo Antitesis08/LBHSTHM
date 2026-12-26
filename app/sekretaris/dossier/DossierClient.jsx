@@ -9,6 +9,7 @@ import ZipDownloadButton from '../../../src/components/ZipDownloadButton';
 import DossierFilesFilterPanel from '../../../src/components/DossierFilesFilterPanel';
 import InlineNotice from '../../../src/components/InlineNotice';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
+import TaskStatusBadge from '../../../src/components/TaskStatusBadge';
 
 export default function DossierClient({ cases }) {
   const router = useRouter();
@@ -269,18 +270,21 @@ export default function DossierClient({ cases }) {
                       </div>
                       <div className="ui-task-card">
                         <div className="ui-task-card-head">
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                            <div className="ui-task-icon-box">
-                              <FolderArchive size={16} />
-                            </div>
-                            <div>
-                              <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                                ACC Akhir &amp; Penomoran Dossier
+                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                              <div className="ui-task-icon-box">
+                                <FolderArchive size={16} />
                               </div>
-                              <div style={{ fontSize: 12, color: '#4B5B53' }}>
-                                Contoh format: <strong>{`DOSSIER/001/X/${new Date().getFullYear()}/LKBH-STHM`}</strong>
+                              <div>
+                                <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                                  ACC Akhir &amp; Penomoran Dossier
+                                </div>
+                                <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                                  Contoh format: <strong>{`DOSSIER/001/X/${new Date().getFullYear()}/LKBH-STHM`}</strong>
+                                </div>
                               </div>
                             </div>
+                            <TaskStatusBadge done={false} pendingLabel="Perlu Aksi" />
                           </div>
                         </div>
 

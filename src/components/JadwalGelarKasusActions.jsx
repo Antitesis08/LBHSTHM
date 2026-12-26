@@ -19,6 +19,8 @@ import FileActionButtons from './FileActionButtons';
 import SafePdfIframe from './SafePdfIframe';
 import UploadFileNameInput from './UploadFileNameInput';
 import PdfDropzoneInput from './PdfDropzoneInput';
+import TaskStatusBadge from './TaskStatusBadge';
+import { showToast } from './GlobalToast';
 
 export default function JadwalGelarKasusActions({
   hearingId,
@@ -46,16 +48,29 @@ export default function JadwalGelarKasusActions({
 
   const showMsg = (type, text) => {
     setMsg({ type, text });
-    if (text) setTimeout(() => setMsg({ type: '', text: '' }), 5000);
+    if (text) {
+      showToast(text, type === 'error' ? 'error' : 'success', 4500);
+      setTimeout(() => setMsg({ type: '', text: '' }), 5000);
+    }
   };
 
   const handlePdfPick = (e) => {
     const f = e.target.files?.[0] || null;
     if (f) {
+      const isPdf = f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf');
+      if (!isPdf) {
+        const errMsg = 'File Legal Opinion wajib berformat PDF (.pdf).';
+        showToast(errMsg, 'error', 4500);
+        if (e.target && 'value' in e.target) e.target.value = '';
+        setPdfFile(null);
+        setPdfBaseName('');
+        setPdfExt('.pdf');
+        return;
+      }
       const err = validateClientFileSize(f, { kind: 'document' });
       if (err) {
-        setMsg({ type: 'error', text: err });
-        e.target.value = '';
+        showToast(err, 'error', 4500);
+        if (e.target && 'value' in e.target) e.target.value = '';
         setPdfFile(null);
         setPdfBaseName('');
         setPdfExt('.pdf');
@@ -87,13 +102,13 @@ export default function JadwalGelarKasusActions({
   const handleUploadLo = async (e) => {
     e.preventDefault();
     if (!pdfFile) {
-      setMsg({
-        type: 'error',
-        text:
-          role === 'KEPALA_LKBH'
-            ? 'Pilih file PDF Legal Opinion yang sudah ditandatangani Ketua STHM / Pembina STHM.'
-            : 'Pilih file PDF Draf Legal Opinion hasil Gelar Kasus terlebih dahulu.',
-      });
+      showToast(
+        role === 'KEPALA_LKBH'
+          ? 'Pilih file PDF Legal Opinion yang sudah ditandatangani Ketua STHM / Pembina STHM.'
+          : 'Pilih file PDF Draf Legal Opinion hasil Gelar Kasus terlebih dahulu.',
+        'error',
+        4500
+      );
       return;
     }
     setLoading(true);
@@ -194,24 +209,26 @@ export default function JadwalGelarKasusActions({
 
       {/* SEKRETARIS: Unggah Draf PDF Legal Opinion hasil gelar kasus -> dikirim ke Kepala LKBH */}
       {showLoSection && role === 'SEKRETARIS' && ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT'].includes(stage) && (
-        <div className="ui-task-tray">
+        <div className="ui-task-tray" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
           <div className="ui-task-tray-label">
             <span className="ui-task-tray-dot" />
             TUGAS SEKRETARIS · DRAF LEGAL OPINION (LO)
           </div>
+
+          {/* Kartu 1: Template Resmi & Status Draf Terkirim */}
           <div className="ui-task-card">
-            <div className="ui-task-card-head">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                   <div className="ui-task-icon-box">
                     <FileText size={15} />
                   </div>
-                  <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                      Kirim Draf Legal Opinion (PDF) ke Kepala LKBH
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24' }}>
+                      1. Template Resmi Legal Opinion
                     </div>
                     <div style={{ fontSize: 12, color: '#4B5B53' }}>
-                      Unggah draf hasil Rapat Gelar Kasus (maks. {MAX_DOCUMENT_SIZE_MB} MB) untuk dimintakan tanda tangan Ketua STHM.
+                      Unduh format Word (.docx) untuk menyusun draf hasil Rapat Gelar Kasus.
                     </div>
                   </div>
                 </div>
@@ -219,14 +236,12 @@ export default function JadwalGelarKasusActions({
                   href="/templates/Template_Legal_Opinion_LKBH_STHM.docx"
                   download
                   className="ui-download-btn"
-                  style={{ textDecoration: 'none' }}
+                  style={{ textDecoration: 'none', flexShrink: 0 }}
                 >
-                  <Download size={14} /> Template LO (.docx)
+                  <Download size={14} /> Unduh Template (.docx)
                 </a>
               </div>
-            </div>
 
-            <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
               {stage === 'GELAR_KASUS_LO_SENT' && normalizedLoUrl && (
                 <div
                   style={{
@@ -252,7 +267,31 @@ export default function JadwalGelarKasusActions({
                   />
                 </div>
               )}
+            </div>
+          </div>
 
+          {/* Kartu 2: Unggah & Kirim Draf PDF */}
+          <div className="ui-task-card">
+            <div className="ui-task-card-head">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="ui-task-icon-box">
+                    <UploadCloud size={15} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                      2. Unggah &amp; Kirim Draf Legal Opinion (PDF)
+                    </div>
+                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                      Kirim PDF draf ke Kepala LKBH (maks. {MAX_DOCUMENT_SIZE_MB} MB) untuk ditandatangani Ketua STHM.
+                    </div>
+                  </div>
+                </div>
+                <TaskStatusBadge done={stage === 'GELAR_KASUS_LO_SENT'} pendingLabel="Perlu Aksi" doneLabel="Draf Terkirim" />
+              </div>
+            </div>
+
+            <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <PdfDropzoneInput
                 file={pdfFile}
                 onChange={handlePdfPick}
@@ -262,13 +301,22 @@ export default function JadwalGelarKasusActions({
               />
 
               {pdfFile && (
-                <UploadFileNameInput
-                  baseName={pdfBaseName}
-                  ext={pdfExt}
-                  disabled={loading}
-                  onChange={setPdfBaseName}
-                  label="Nama File sebelum diunggah"
-                />
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    background: '#FAF8F2',
+                    border: '1px solid #DFDAD0',
+                  }}
+                >
+                  <UploadFileNameInput
+                    baseName={pdfBaseName}
+                    ext={pdfExt}
+                    disabled={loading}
+                    onChange={setPdfBaseName}
+                    label="Nama File sebelum diunggah"
+                  />
+                </div>
               )}
 
               <button
@@ -407,18 +455,21 @@ export default function JadwalGelarKasusActions({
           {/* Kartu 2: Unggah PDF LO Bertanda Tangan */}
           <div className="ui-task-card">
             <div className="ui-task-card-head">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div className="ui-task-icon-box">
-                  <UploadCloud size={15} />
-                </div>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                    2. Unggah PDF Legal Opinion Bertanda Tangan
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="ui-task-icon-box">
+                    <UploadCloud size={15} />
                   </div>
-                  <div style={{ fontSize: 12, color: '#4B5B53' }}>
-                    Unggah dokumen LO yang sudah ditandatangani Ketua STHM / Pembina STHM.
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                      2. Unggah PDF Legal Opinion Bertanda Tangan
+                    </div>
+                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                      Unggah dokumen LO yang sudah ditandatangani Ketua STHM / Pembina STHM.
+                    </div>
                   </div>
                 </div>
+                <TaskStatusBadge done={false} pendingLabel="Perlu Aksi" />
               </div>
             </div>
             <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -473,6 +524,7 @@ export default function JadwalGelarKasusActions({
             TUGAS KEPALA LKBH · SEBARKAN LEGAL OPINION &amp; SELESAIKAN GELAR KASUS
           </div>
 
+          {/* Kartu 1: Pratinjau LO Bertanda Tangan */}
           <div className="ui-task-card">
             <div className="ui-task-card-head">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, width: '100%' }}>
@@ -482,7 +534,7 @@ export default function JadwalGelarKasusActions({
                   </div>
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                      Legal Opinion Bertanda Tangan Ketua STHM
+                      1. Legal Opinion Bertanda Tangan Ketua STHM
                     </div>
                     <div style={{ fontSize: 12, color: '#4B5B53', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {loFileName}
@@ -498,24 +550,44 @@ export default function JadwalGelarKasusActions({
               </div>
             </div>
 
-            <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div className="ui-task-card-body">
               <SafePdfIframe
                 src={normalizedLoUrl}
                 title={`Preview ${loFileName}`}
-                style={{ width: '100%', height: 380, border: '1px solid #DFDAD0', borderRadius: 9 }}
+                style={{ width: '100%', height: 360, border: '1px solid #DFDAD0', borderRadius: 9 }}
               />
+            </div>
+          </div>
 
-              {/* Ganti file opsional */}
-              <form onSubmit={handleUploadLo} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <PdfDropzoneInput
-                  file={pdfFile}
-                  onChange={handlePdfPick}
-                  disabled={loading}
-                  title="Ganti file PDF LO bertanda tangan (opsional)"
-                  subtitle="Biarkan kosong jika berkas di atas sudah sesuai"
-                />
-                {pdfFile && (
-                  <>
+          {/* Kartu 2: Ganti File LO (Opsional) */}
+          <div className="ui-task-card">
+            <div className="ui-task-card-head">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div className="ui-task-icon-box">
+                  <UploadCloud size={15} />
+                </div>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                    2. Ganti File PDF LO Bertanda Tangan (Opsional)
+                  </div>
+                  <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                    Lewati langkah ini jika dokumen di atas sudah sesuai.
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <PdfDropzoneInput
+                file={pdfFile}
+                onChange={handlePdfPick}
+                disabled={loading}
+                title="Klik untuk mengganti file PDF LO bertanda tangan"
+                subtitle={`Format PDF (.pdf) · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
+              />
+              {pdfFile && (
+                <>
+                  <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
                     <UploadFileNameInput
                       baseName={pdfBaseName}
                       ext={pdfExt}
@@ -523,33 +595,48 @@ export default function JadwalGelarKasusActions({
                       onChange={setPdfBaseName}
                       label="Nama File"
                     />
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      style={{
-                        alignSelf: 'flex-start',
-                        padding: '9px 16px',
-                        borderRadius: 9,
-                        border: 'none',
-                        background: '#1F4E42',
-                        color: '#F2EEE3',
-                        fontSize: 13,
-                        fontWeight: 700,
-                        cursor: loading ? 'wait' : 'pointer',
-                      }}
-                    >
-                      Perbarui PDF
-                    </button>
-                  </>
-                )}
-              </form>
+                  </div>
+                  <button
+                    type="submit"
+                    disabled={loading}
+                    style={{
+                      alignSelf: 'flex-start',
+                      padding: '9px 16px',
+                      borderRadius: 9,
+                      border: 'none',
+                      background: '#1F4E42',
+                      color: '#F2EEE3',
+                      fontSize: 13,
+                      fontWeight: 700,
+                      cursor: loading ? 'wait' : 'pointer',
+                    }}
+                  >
+                    Perbarui PDF
+                  </button>
+                </>
+              )}
+            </form>
+          </div>
 
-              {/* Penerima Sebaran LO */}
-              <div style={{ background: '#FAF8F2', border: '1px solid #DFDAD0', borderRadius: 10, padding: 14 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, flexWrap: 'wrap', gap: 8 }}>
-                  <strong style={{ fontSize: 13.5, color: '#0F2A24' }}>
-                    Penerima Sebaran Legal Opinion ({selectedIds.length} / {recipientPool.length})
-                  </strong>
+          {/* Kartu 3: Sebarkan ke Pengguna LKBH & Selesaikan */}
+          <div className="ui-task-card">
+            <div className="ui-task-card-head">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="ui-task-icon-box">
+                    <Send size={15} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                      3. Sebarkan Legal Opinion ({selectedIds.length} / {recipientPool.length})
+                    </div>
+                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                      Pilih penerima internal lalu selesaikan Rapat Gelar Kasus.
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                  <TaskStatusBadge done={false} pendingLabel="Perlu Aksi" />
                   <button
                     type="button"
                     onClick={toggleAll}
@@ -571,50 +658,53 @@ export default function JadwalGelarKasusActions({
                     {allSelected ? 'Hapus Semua' : 'Pilih Semua'}
                   </button>
                 </div>
-                <div style={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {recipientPool.map((u) => {
-                    const checked = selectedIds.includes(u.id);
-                    return (
-                      <label
-                        key={u.id}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 9,
-                          padding: '9px 11px',
-                          borderRadius: 8,
-                          cursor: 'pointer',
-                          background: checked ? '#ECFDF3' : '#FFFFFF',
-                          border: `1.5px solid ${checked ? '#A7D7B8' : '#E2DDD1'}`,
-                          fontSize: 13,
-                        }}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={checked}
-                          onChange={() => toggleRecipient(u.id)}
-                          style={{ width: 16, height: 16, accentColor: '#1F4E42' }}
-                        />
-                        <strong style={{ color: '#0F2A24' }}>{u.name}</strong>
-                        {u.roleLabel && (
-                          <span
-                            style={{
-                              fontSize: 11.5,
-                              fontWeight: 700,
-                              padding: '2px 8px',
-                              borderRadius: 999,
-                              background: '#F2F7F5',
-                              color: '#1F4E42',
-                              border: '1px solid #C3D6CE',
-                            }}
-                          >
-                            {u.roleLabel}
-                          </span>
-                        )}
-                      </label>
-                    );
-                  })}
-                </div>
+              </div>
+            </div>
+
+            <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div style={{ maxHeight: 240, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                {recipientPool.map((u) => {
+                  const checked = selectedIds.includes(u.id);
+                  return (
+                    <label
+                      key={u.id}
+                      style={{
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 9,
+                        padding: '9px 11px',
+                        borderRadius: 8,
+                        cursor: 'pointer',
+                        background: checked ? '#ECFDF3' : '#FAF8F2',
+                        border: `1.5px solid ${checked ? '#A7D7B8' : '#E2DDD1'}`,
+                        fontSize: 13,
+                      }}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleRecipient(u.id)}
+                        style={{ width: 16, height: 16, accentColor: '#1F4E42' }}
+                      />
+                      <strong style={{ color: '#0F2A24' }}>{u.name}</strong>
+                      {u.roleLabel && (
+                        <span
+                          style={{
+                            fontSize: 11.5,
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: 999,
+                            background: '#F2F7F5',
+                            color: '#1F4E42',
+                            border: '1px solid #C3D6CE',
+                          }}
+                        >
+                          {u.roleLabel}
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
               </div>
 
               <button

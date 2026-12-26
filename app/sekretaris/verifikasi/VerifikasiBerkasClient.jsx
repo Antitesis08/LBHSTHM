@@ -17,6 +17,7 @@ import {
 import GroupedCaseAccordion from '../../../src/components/GroupedCaseAccordion';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import { showToast } from '../../../src/components/GlobalToast';
+import TaskStatusBadge from '../../../src/components/TaskStatusBadge';
 
 const SERVICE_LABELS = {
   KONSULTASI_HUKUM: 'Konsultasi Hukum',
@@ -249,18 +250,21 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                     </div>
                     <div className="ui-task-card">
                       <div className="ui-task-card-head">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                          <div className="ui-task-icon-box">
-                            <ShieldCheck size={16} />
-                          </div>
-                          <div>
-                            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                              Telaah &amp; Putuskan Penyelesaian Perkara
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <div className="ui-task-icon-box">
+                              <ShieldCheck size={16} />
                             </div>
-                            <div style={{ fontSize: 12, color: '#4B5B53' }}>
-                              Pastikan berkas laporan akhir &amp; bukti penyelesaian di bawah telah sesuai SOP.
+                            <div>
+                              <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                                Telaah &amp; Putuskan Penyelesaian Perkara
+                              </div>
+                              <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                                Pastikan berkas laporan akhir &amp; bukti penyelesaian di bawah telah sesuai SOP.
+                              </div>
                             </div>
                           </div>
+                          <TaskStatusBadge done={false} pendingLabel="Perlu Aksi" />
                         </div>
                       </div>
                       <div className="ui-task-card-body" style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>

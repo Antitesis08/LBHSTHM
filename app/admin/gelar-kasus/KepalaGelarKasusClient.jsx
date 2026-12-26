@@ -25,6 +25,7 @@ import {
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import SuratUndanganPreviewModal, { DRESSCODE_OPTIONS } from '../../../src/components/SuratUndanganPreviewModal';
 import InlineNotice from '../../../src/components/InlineNotice';
+import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
 
 function getIndonesianDay(dateStr) {
   if (!dateStr) return '';
@@ -368,30 +369,15 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
           ))}
         </select>
 
-        {totalPending > 0 && (
-          <button
-            type="button"
-            onClick={() => setOnlyPending((prev) => !prev)}
-            aria-pressed={onlyPending}
-            className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
-          >
-            <span className="portal-action-pill-dot" aria-hidden="true" />
-            Perlu Aksi Saja ({totalPending})
-          </button>
-        )}
-
-        {groupedClients.length > 0 && (
-          <button type="button" onClick={toggleAllGroups} className="ui-filter-toggle">
-            <ChevronDown
-              size={15}
-              style={{
-                transition: 'transform 160ms ease',
-                transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-              }}
-            />
-            {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOnlyPending((prev) => !prev)}
+          aria-pressed={onlyPending}
+          className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+        >
+          {totalPending > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
+          Perlu Aksi Saja ({totalPending})
+        </button>
 
         {hasActiveFilters && (
           <button type="button" onClick={resetFilters} className="ui-filter-toggle">
@@ -597,21 +583,15 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                   </td>
 
                                   <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                                    <div className="ui-table-aksi-stack">
-                                      {pending && (
-                                        <span className="portal-action-pill">
-                                          <span className="portal-action-pill-dot" aria-hidden="true" />
-                                          Perlu Aksi
-                                        </span>
-                                      )}
-                                      <button
-                                        type="button"
-                                        onClick={() => handleSelectCase(c)}
-                                        className="ui-table-detail-btn"
-                                      >
-                                        <CalendarDays size={14} /> {pending ? 'Jadwalkan' : 'Ubah Jadwal'}
-                                      </button>
-                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSelectCase(c)}
+                                      className="ui-table-detail-btn"
+                                      title={pending ? 'Perlu Aksi: Jadwalkan' : 'Ubah Jadwal'}
+                                    >
+                                      <CalendarDays size={14} /> {pending ? 'Jadwalkan' : 'Ubah Jadwal'}
+                                      {pending && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                                    </button>
                                   </td>
                                 </tr>
                               );
@@ -644,6 +624,16 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                   if (e.target === e.currentTarget) setSelectedCase(null);
                 }}
               >
+                <DrawerQuickNav
+                  items={groupedClients.flatMap((g) => g.items)}
+                  currentIndex={groupedClients.flatMap((g) => g.items).findIndex((c) => c.id === selectedCase.id)}
+                  onSelectIndex={(idx) => {
+                    const list = groupedClients.flatMap((g) => g.items);
+                    if (list[idx]) handleSelectCase(list[idx]);
+                  }}
+                  getItemLabel={(item) => `${item.client?.name || 'Pemohon'} · ${item.code || ''}`}
+                  disabled={loading || previewOpen}
+                />
                 <motion.aside
                   key={`kepala-gelar-drawer-${selectedCase.id}`}
                   className="ui-case-drawer"

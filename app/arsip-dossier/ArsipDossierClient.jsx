@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import ZipDownloadButton from '../../src/components/ZipDownloadButton';
 import DossierFilesFilterPanel from '../../src/components/DossierFilesFilterPanel';
+import DrawerQuickNav from '../../src/components/DrawerQuickNav';
 
 function formatTanggal(iso) {
   if (!iso) return '-';
@@ -359,6 +360,14 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                 aria-modal="true"
                 aria-label={`Detail Dossier ${selected.dossierNumber}`}
               >
+                <DrawerQuickNav
+                  items={filtered}
+                  currentIndex={filtered.findIndex((d) => d.id === selected.id)}
+                  onSelectIndex={(idx) => {
+                    if (filtered[idx]) setSelectedId(filtered[idx].id);
+                  }}
+                  getItemLabel={(item) => `${item.dossierNumber || item.code || 'Dossier'} · ${item.title || ''}`}
+                />
                 <motion.aside
                   key="dossier-drawer-panel"
                   className="ui-case-drawer"

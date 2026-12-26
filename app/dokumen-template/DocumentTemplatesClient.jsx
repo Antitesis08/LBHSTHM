@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import PageBreadcrumbs from '../../src/components/PageBreadcrumbs';
 import DocxToPdfButton from '../../src/components/DocxToPdfButton';
+import DrawerQuickNav from '../../src/components/DrawerQuickNav';
 import { showToast } from '../../src/components/GlobalToast';
 
 export default function DocumentTemplatesClient({ initialTemplates = [], homeHref, homeLabel }) {
@@ -283,6 +284,15 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
           className="ui-case-drawer-backdrop"
           onClick={() => !saving && !uploading && setSelectedKey(null)}
         >
+          <DrawerQuickNav
+            items={filteredTemplates}
+            currentIndex={filteredTemplates.findIndex((t) => t.key === selected.key)}
+            onSelectIndex={(idx) => {
+              if (filteredTemplates[idx]) setSelectedKey(filteredTemplates[idx].key);
+            }}
+            getItemLabel={(item) => item.name || item.key}
+            disabled={saving || uploading}
+          />
           <div
             className="ui-case-drawer"
             role="dialog"

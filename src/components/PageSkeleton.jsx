@@ -30,7 +30,7 @@ export function ChatSkeleton() {
 export default function PageSkeleton({ variant = 'dashboard' }) {
   if (variant === 'table') {
     return (
-      <div className="cust-page" aria-busy="true" aria-label="Memuat tabel halaman">
+      <div className="cust-page ui-page-skeleton-delayed" aria-busy="true" aria-label="Memuat tabel halaman">
         {/* Header Skeleton */}
         <div className="cust-header-row">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 280px' }}>
@@ -90,7 +90,7 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
 
   if (variant === 'detail') {
     return (
-      <div className="cust-page" style={{ maxWidth: 1000 }} aria-busy="true" aria-label="Memuat detail halaman">
+      <div className="cust-page ui-page-skeleton-delayed" style={{ maxWidth: 1000 }} aria-busy="true" aria-label="Memuat detail halaman">
         <span className="ui-skel" style={{ width: 96, height: 20 }} />
 
         {/* Detail Header Card */}
@@ -137,7 +137,7 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
 
   // Default: 'dashboard'
   return (
-    <div className="cust-page" aria-busy="true" aria-label="Memuat dashboard">
+    <div className="cust-page ui-page-skeleton-delayed" aria-busy="true" aria-label="Memuat dashboard">
       {/* Header Skeleton */}
       <div className="cust-header-row">
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 280px' }}>

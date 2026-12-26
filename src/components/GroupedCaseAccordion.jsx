@@ -17,6 +17,7 @@ import {
   FileText,
   ChevronDown,
 } from 'lucide-react';
+import DrawerQuickNav from './DrawerQuickNav';
 
 const STATUS_META = {
   DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
@@ -176,9 +177,19 @@ export default function GroupedCaseAccordion({
     return Array.from(map.values());
   }, [filteredCases]);
 
+  const orderedCases = useMemo(
+    () => (groupByUser ? groupedUsers.flatMap((g) => g.items) : filteredCases),
+    [groupByUser, groupedUsers, filteredCases]
+  );
+
   const selectedCase = useMemo(
     () => (selectedCaseId ? cases.find((c) => c.id === selectedCaseId) || null : null),
     [cases, selectedCaseId]
+  );
+
+  const selectedCaseIndex = useMemo(
+    () => (selectedCaseId ? orderedCases.findIndex((c) => c.id === selectedCaseId) : -1),
+    [orderedCases, selectedCaseId]
   );
 
   // Close drawer on Escape key & lock body scroll while open
@@ -335,21 +346,15 @@ export default function GroupedCaseAccordion({
                 </td>
 
                 <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                  <div className="ui-table-aksi-stack">
-                    {needsAction && (
-                      <span className="portal-action-pill">
-                        <span className="portal-action-pill-dot" aria-hidden="true" />
-                        Perlu Aksi
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCaseId(item.id)}
-                      className="ui-table-detail-btn"
-                    >
-                      <Eye size={14} strokeWidth={1.85} /> Detail
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCaseId(item.id)}
+                    className="ui-table-detail-btn"
+                    title={needsAction ? 'Perlu Aksi' : 'Lihat Detail'}
+                  >
+                    <Eye size={14} strokeWidth={1.85} /> Detail
+                    {needsAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                  </button>
                 </td>
               </tr>
             );
@@ -395,7 +400,7 @@ export default function GroupedCaseAccordion({
             </select>
           )}
 
-          {groupByUser && userOptions.length > 1 && (
+          {groupByUser && userOptions.length > 0 && (
             <select
               aria-label="Filter pemohon"
               value={userFilter}
@@ -411,32 +416,15 @@ export default function GroupedCaseAccordion({
             </select>
           )}
 
-          {pendingTotal > 0 && pendingMode !== 'NONE' && (
+          {pendingMode !== 'NONE' && (
             <button
               type="button"
               onClick={() => setOnlyPending((prev) => !prev)}
               aria-pressed={onlyPending}
               className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
             >
-              <span className="portal-action-pill-dot" aria-hidden="true" />
+              {pendingTotal > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
               Perlu Aksi Saja ({pendingTotal})
-            </button>
-          )}
-
-          {groupByUser && groupedUsers.length > 0 && (
-            <button
-              type="button"
-              onClick={toggleAllGroups}
-              className="ui-filter-toggle"
-            >
-              <ChevronDown
-                size={15}
-                style={{
-                  transition: 'transform 160ms ease',
-                  transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-                }}
-              />
-              {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
             </button>
           )}
 
@@ -565,6 +553,15 @@ export default function GroupedCaseAccordion({
                 aria-modal="true"
                 aria-label={`Detail perkara ${selectedCase.code}`}
               >
+                <DrawerQuickNav
+                  items={orderedCases}
+                  currentIndex={selectedCaseIndex}
+                  onSelectIndex={(idx) => {
+                    const next = orderedCases[idx];
+                    if (next) setSelectedCaseId(next.id);
+                  }}
+                  getItemLabel={(item) => `${getUserName(item)} · ${item.code || ''}`}
+                />
                 <motion.aside
                   key="case-drawer-panel"
                   className="ui-case-drawer"

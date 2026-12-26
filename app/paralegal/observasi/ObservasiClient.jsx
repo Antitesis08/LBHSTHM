@@ -26,6 +26,7 @@ import {
 import DocumentList from '../../../src/components/DocumentList';
 import UploadFileNameInput from '../../../src/components/UploadFileNameInput';
 import FilePreviewModal from '../../../src/components/FilePreviewModal';
+import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
 import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../../lib/fileLimits';
 import { splitFileName, renameFileObject } from '../../../lib/fileNameHelper';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
@@ -461,34 +462,15 @@ export default function ObservasiClient({ initialCases = [], user }) {
           ))}
         </select>
 
-        {totalPendingCases > 0 && (
-          <button
-            type="button"
-            onClick={() => setOnlyPending((prev) => !prev)}
-            aria-pressed={onlyPending}
-            className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
-          >
-            <span className="portal-action-pill-dot" aria-hidden="true" />
-            Perlu Aksi Saja ({totalPendingCases})
-          </button>
-        )}
-
-        {groupedClients.length > 0 && (
-          <button
-            type="button"
-            onClick={toggleAllGroups}
-            className="ui-filter-toggle"
-          >
-            <ChevronDown
-              size={15}
-              style={{
-                transition: 'transform 160ms ease',
-                transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-              }}
-            />
-            {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOnlyPending((prev) => !prev)}
+          aria-pressed={onlyPending}
+          className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+        >
+          {totalPendingCases > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
+          Perlu Aksi Saja ({totalPendingCases})
+        </button>
 
         {hasActiveFilters && (
           <button
@@ -721,21 +703,15 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                   </td>
 
                                   <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                                    <div className="ui-table-aksi-stack">
-                                      {needsAction && (
-                                        <span className="portal-action-pill">
-                                          <span className="portal-action-pill-dot" aria-hidden="true" />
-                                          Perlu Aksi
-                                        </span>
-                                      )}
-                                      <button
-                                        type="button"
-                                        onClick={() => openCaseDrawer(c)}
-                                        className="ui-table-detail-btn"
-                                      >
-                                        <FileEdit size={14} strokeWidth={1.85} /> Kelola
-                                      </button>
-                                    </div>
+                                    <button
+                                      type="button"
+                                      onClick={() => openCaseDrawer(c)}
+                                      className="ui-table-detail-btn"
+                                      title={needsAction ? 'Perlu Aksi: Kelola Observasi' : 'Kelola Observasi'}
+                                    >
+                                      <FileEdit size={14} strokeWidth={1.85} /> Kelola
+                                      {needsAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                                    </button>
                                   </td>
                                 </tr>
                               );
@@ -771,6 +747,15 @@ export default function ObservasiClient({ initialCases = [], user }) {
                   }
                 }}
               >
+                <DrawerQuickNav
+                  items={groupedClients.flatMap((g) => g.items)}
+                  currentIndex={groupedClients.flatMap((g) => g.items).findIndex((c) => c.id === selectedCase.id)}
+                  onSelectIndex={(idx) => {
+                    const list = groupedClients.flatMap((g) => g.items);
+                    if (list[idx]) openCaseDrawer(list[idx]);
+                  }}
+                  getItemLabel={(item) => `${item.client?.name || 'Pemohon'} · ${item.code || ''}`}
+                />
                 <motion.aside
                   key={`obs-drawer-${selectedCase.id}`}
                   className="ui-case-drawer"

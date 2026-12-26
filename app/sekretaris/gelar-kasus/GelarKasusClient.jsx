@@ -22,6 +22,8 @@ import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../.
 import { parseRevisionInfo } from '../../../lib/docRevisionHelper';
 import InlineNotice from '../../../src/components/InlineNotice';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
+import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
+import TaskStatusBadge from '../../../src/components/TaskStatusBadge';
 
 const MISSING_DOC_OPTIONS = [
   'Formulir Bantuan Hukum (Lampiran E — Formulir 1)',
@@ -147,6 +149,16 @@ export default function GelarKasusClient({ cases = [] }) {
     }
     return Array.from(map.values()).sort((a, b) => b.pendingCount - a.pendingCount || a.name.localeCompare(b.name));
   }, [filteredCases]);
+
+  const orderedCases = useMemo(
+    () => groupedClients.flatMap((g) => g.cases),
+    [groupedClients]
+  );
+
+  const selectedCaseIndex = useMemo(
+    () => (selectedCase ? orderedCases.findIndex((c) => c.id === selectedCase.id) : -1),
+    [orderedCases, selectedCase]
+  );
 
   const toggleClient = (key) => {
     setExpandedClients((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -339,30 +351,15 @@ export default function GelarKasusClient({ cases = [] }) {
           ))}
         </select>
 
-        {totalPending > 0 && (
-          <button
-            type="button"
-            onClick={() => setOnlyPending((prev) => !prev)}
-            aria-pressed={onlyPending}
-            className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
-          >
-            <span className="portal-action-pill-dot" aria-hidden="true" />
-            Perlu Aksi Saja ({totalPending})
-          </button>
-        )}
-
-        {groupedClients.length > 0 && (
-          <button type="button" onClick={toggleAllGroups} className="ui-filter-toggle">
-            <ChevronDown
-              size={15}
-              style={{
-                transition: 'transform 160ms ease',
-                transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-              }}
-            />
-            {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOnlyPending((prev) => !prev)}
+          aria-pressed={onlyPending}
+          className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+        >
+          {totalPending > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
+          Perlu Aksi Saja ({totalPending})
+        </button>
 
         {hasActiveFilters && (
           <button type="button" onClick={resetFilters} className="ui-filter-toggle">
@@ -536,21 +533,15 @@ export default function GelarKasusClient({ cases = [] }) {
                                 </span>
                               </td>
                               <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                                <div className="ui-table-aksi-stack">
-                                  {needsAction && (
-                                    <span className="portal-action-pill">
-                                      <span className="portal-action-pill-dot" aria-hidden="true" />
-                                      Perlu Aksi
-                                    </span>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSelectCase(c)}
-                                    className="ui-table-detail-btn"
-                                  >
-                                    {needsAction ? 'Validasi' : 'Detail'}
-                                  </button>
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelectCase(c)}
+                                  className="ui-table-detail-btn"
+                                  title={needsAction ? 'Perlu Aksi: Validasi Berkas' : 'Lihat Detail'}
+                                >
+                                  {needsAction ? 'Validasi' : 'Detail'}
+                                  {needsAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                                </button>
                               </td>
                             </tr>
                           );
@@ -571,6 +562,16 @@ export default function GelarKasusClient({ cases = [] }) {
           className="ui-case-drawer-backdrop"
           onClick={() => !loading && !savingInvNo && setSelectedCase(null)}
         >
+          <DrawerQuickNav
+            items={orderedCases}
+            currentIndex={selectedCaseIndex}
+            onSelectIndex={(idx) => {
+              const next = orderedCases[idx];
+              if (next) handleSelectCase(next);
+            }}
+            getItemLabel={(item) => `${item.client?.name || 'Pemohon'} · ${item.code || ''}`}
+            disabled={loading || savingInvNo}
+          />
           <div
             className="ui-case-drawer"
             role="dialog"
@@ -765,18 +766,21 @@ export default function GelarKasusClient({ cases = [] }) {
                 {/* Card 2: Penomoran Surat Undangan */}
                 <div className="ui-task-card">
                   <div className="ui-task-card-head">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div className="ui-task-icon-box">
-                        <Hash size={15} />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                          2. Nomor Surat Undangan Gelar Kasus
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className="ui-task-icon-box">
+                          <Hash size={15} />
                         </div>
-                        <div style={{ fontSize: 12, color: '#4B5B53' }}>
-                          Wajib diisi sebelum ACC. Contoh: <strong>012/LKBH-STHM/XII/2026</strong>
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                            2. Nomor Surat Undangan Gelar Kasus
+                          </div>
+                          <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                            Wajib diisi sebelum ACC. Contoh: <strong>012/LKBH-STHM/XII/2026</strong>
+                          </div>
                         </div>
                       </div>
+                      <TaskStatusBadge done={Boolean(selectedCase.invitationNumber)} pendingLabel="Perlu Aksi" doneLabel="Tersimpan" />
                     </div>
                   </div>
                   <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -822,18 +826,21 @@ export default function GelarKasusClient({ cases = [] }) {
                 {/* Card 3: Keputusan Validasi */}
                 <div className="ui-task-card">
                   <div className="ui-task-card-head">
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <div className="ui-task-icon-box">
-                        <ClipboardCheck size={15} />
-                      </div>
-                      <div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                          3. Keputusan Validasi Berkas
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className="ui-task-icon-box">
+                          <ClipboardCheck size={15} />
                         </div>
-                        <div style={{ fontSize: 12, color: '#4B5B53' }}>
-                          Pilih tindakan: kembalikan ke pemohon untuk revisi atau teruskan ke Kepala LKBH.
+                        <div>
+                          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                            3. Keputusan Validasi Berkas
+                          </div>
+                          <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                            Pilih tindakan: kembalikan ke pemohon untuk revisi atau teruskan ke Kepala LKBH.
+                          </div>
                         </div>
                       </div>
+                      <TaskStatusBadge done={isAlreadySentToKepala} pendingLabel="Perlu Aksi" doneLabel="Selesai" />
                     </div>
                   </div>
                   <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>

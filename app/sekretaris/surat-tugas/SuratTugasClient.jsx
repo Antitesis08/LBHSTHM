@@ -24,6 +24,8 @@ import InlineNotice from '../../../src/components/InlineNotice';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import UploadFileNameInput from '../../../src/components/UploadFileNameInput';
 import PdfDropzoneInput from '../../../src/components/PdfDropzoneInput';
+import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
+import TaskStatusBadge from '../../../src/components/TaskStatusBadge';
 
 function getInitials(name = '') {
   const parts = String(name).trim().split(/\s+/).filter(Boolean);
@@ -121,6 +123,16 @@ export default function SuratTugasClient({ cases = [] }) {
     }
     return Array.from(map.values()).sort((a, b) => b.pendingCount - a.pendingCount || a.name.localeCompare(b.name));
   }, [filteredCases]);
+
+  const orderedCases = useMemo(
+    () => groupedClients.flatMap((g) => g.cases),
+    [groupedClients]
+  );
+
+  const selectedCaseIndex = useMemo(
+    () => (selectedCase ? orderedCases.findIndex((c) => c.id === selectedCase.id) : -1),
+    [orderedCases, selectedCase]
+  );
 
   const toggleClient = (key) => {
     setExpandedClients((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -324,30 +336,15 @@ export default function SuratTugasClient({ cases = [] }) {
           ))}
         </select>
 
-        {pendingUploadCount > 0 && (
-          <button
-            type="button"
-            onClick={() => setOnlyPending((prev) => !prev)}
-            aria-pressed={onlyPending}
-            className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
-          >
-            <span className="portal-action-pill-dot" aria-hidden="true" />
-            Perlu Aksi Saja ({pendingUploadCount})
-          </button>
-        )}
-
-        {groupedClients.length > 0 && (
-          <button type="button" onClick={toggleAllGroups} className="ui-filter-toggle">
-            <ChevronDown
-              size={15}
-              style={{
-                transition: 'transform 160ms ease',
-                transform: allExpanded ? 'rotate(0deg)' : 'rotate(-90deg)',
-              }}
-            />
-            {allExpanded ? 'Lipat Semua' : 'Buka Semua'}
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => setOnlyPending((prev) => !prev)}
+          aria-pressed={onlyPending}
+          className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+        >
+          {pendingUploadCount > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
+          Perlu Aksi Saja ({pendingUploadCount})
+        </button>
 
         {hasActiveFilters && (
           <button type="button" onClick={resetFilters} className="ui-filter-toggle">
@@ -573,21 +570,15 @@ export default function SuratTugasClient({ cases = [] }) {
                                 )}
                               </td>
                               <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                                <div className="ui-table-aksi-stack">
-                                  {readyToUpload && (
-                                    <span className="portal-action-pill">
-                                      <span className="portal-action-pill-dot" aria-hidden="true" />
-                                      Perlu Aksi
-                                    </span>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => handleSelect(c)}
-                                    className="ui-table-detail-btn"
-                                  >
-                                    {readyToUpload ? 'Upload SPRIN' : 'Detail'}
-                                  </button>
-                                </div>
+                                <button
+                                  type="button"
+                                  onClick={() => handleSelect(c)}
+                                  className="ui-table-detail-btn"
+                                  title={readyToUpload ? 'Perlu Aksi: Upload SPRIN' : 'Lihat Detail'}
+                                >
+                                  {readyToUpload ? 'Upload SPRIN' : 'Detail'}
+                                  {readyToUpload && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                                </button>
                               </td>
                             </tr>
                           );
@@ -608,6 +599,16 @@ export default function SuratTugasClient({ cases = [] }) {
           className="ui-case-drawer-backdrop"
           onClick={() => !loading && setSelectedCase(null)}
         >
+          <DrawerQuickNav
+            items={orderedCases}
+            currentIndex={selectedCaseIndex}
+            onSelectIndex={(idx) => {
+              const next = orderedCases[idx];
+              if (next) handleSelect(next);
+            }}
+            getItemLabel={(item) => `${item.client?.name || 'Pemohon'} · ${item.code || ''}`}
+            disabled={loading}
+          />
           <div
             className="ui-case-drawer"
             role="dialog"
@@ -723,18 +724,21 @@ export default function SuratTugasClient({ cases = [] }) {
                   </div>
                   <div className="ui-task-card">
                     <div className="ui-task-card-head">
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <div className="ui-task-icon-box">
-                          <UploadCloud size={15} />
-                        </div>
-                        <div>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
-                            {previewUrl ? 'Perbarui PDF Surat Perintah (SPRIN)' : 'Unggah PDF Surat Perintah (SPRIN)'}
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', width: '100%' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                          <div className="ui-task-icon-box">
+                            <UploadCloud size={15} />
                           </div>
-                          <div style={{ fontSize: 12, color: '#4B5B53' }}>
-                            Format PDF bertanda tangan Ketua STHM (maks. {MAX_DOCUMENT_SIZE_MB} MB)
+                          <div>
+                            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                              {previewUrl ? 'Perbarui PDF Surat Perintah (SPRIN)' : 'Unggah PDF Surat Perintah (SPRIN)'}
+                            </div>
+                            <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                              Format PDF bertanda tangan Ketua STHM (maks. {MAX_DOCUMENT_SIZE_MB} MB)
+                            </div>
                           </div>
                         </div>
+                        <TaskStatusBadge done={Boolean(previewUrl)} pendingLabel="Perlu Aksi" doneLabel="Terkirim" />
                       </div>
                     </div>
                     <form onSubmit={handleUpload} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -748,41 +752,50 @@ export default function SuratTugasClient({ cases = [] }) {
                       />
 
                       {pdfFile && (
-                        <UploadFileNameInput
-                          baseName={pdfBaseName}
-                          ext={pdfExt}
-                          disabled={loading}
-                          onChange={setPdfBaseName}
-                          label="Nama File sebelum diunggah"
-                        />
-                      )}
-
-                      {pdfFile && draftPreviewUrl && (
                         <div
                           style={{
-                            border: '1.5px solid #B5CEC4',
-                            borderRadius: 10,
                             padding: '12px 14px',
-                            background: '#F2F7F5',
+                            borderRadius: 10,
+                            background: '#FAF8F2',
+                            border: '1px solid #DFDAD0',
                             display: 'flex',
-                            justifyContent: 'space-between',
-                            alignItems: 'center',
-                            flexWrap: 'wrap',
+                            flexDirection: 'column',
                             gap: 10,
                           }}
                         >
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: '#1F4E42', minWidth: 0 }}>
-                            <FileText size={16} />
-                            <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                              {buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)} ({Math.max(1, Math.round(pdfFile.size / 1024))} KB)
-                            </span>
-                          </div>
-                          <FileActionButtons
-                            fileUrl={draftPreviewUrl}
-                            fileName={buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)}
-                            previewLabel="Preview Draft"
-                            downloadLabel="Unduh"
+                          <UploadFileNameInput
+                            baseName={pdfBaseName}
+                            ext={pdfExt}
+                            disabled={loading}
+                            onChange={setPdfBaseName}
+                            label="Nama File sebelum diunggah"
                           />
+                          {draftPreviewUrl && (
+                            <div
+                              style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                flexWrap: 'wrap',
+                                gap: 10,
+                                paddingTop: 10,
+                                borderTop: '1px dashed #D4CEC2',
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 700, color: '#1F4E42', minWidth: 0 }}>
+                                <FileText size={15} />
+                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                  {buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)} ({Math.max(1, Math.round(pdfFile.size / 1024))} KB)
+                                </span>
+                              </div>
+                              <FileActionButtons
+                                fileUrl={draftPreviewUrl}
+                                fileName={buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)}
+                                previewLabel="Preview Draft"
+                                downloadLabel="Unduh"
+                              />
+                            </div>
+                          )}
                         </div>
                       )}
 

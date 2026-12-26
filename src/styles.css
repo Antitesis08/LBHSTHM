@@ -252,7 +252,7 @@
   height:18px;
   padding:0 5px;
   border-radius:999px;
-  background:#B91C1C;
+  background:#EF4444;
   color:#FFFFFF;
   font-size:10.5px;
   font-weight:700;
@@ -426,7 +426,8 @@
 .portal-back-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;border:1px solid var(--line-strong);background:var(--surface-subtle);color:var(--ink);font-size:13px;font-weight:500;cursor:pointer;transition:background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
 .portal-back-btn:hover{background:#eef3ec;border-color:var(--olive)}
 .portal-action-pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:6px;background:#fef2f2;color:#991b1b;border:1px solid #fca5a5;white-space:nowrap;font-variant-numeric:tabular-nums}
-.portal-action-pill-dot{width:6px;height:6px;border-radius:999px;background:#dc2626;flex-shrink:0}
+.portal-action-pill-dot{position:relative;width:7px;height:7px;border-radius:999px;background:#EF4444;flex-shrink:0;display:inline-block}
+.portal-action-pill-dot::after{content:'';position:absolute;inset:0;border-radius:999px;background:#F87171;animation:actionDotPing 2.4s cubic-bezier(0,0,0.2,1) infinite;pointer-events:none}
 .portal-count-pill{font-size:12px;font-weight:500;padding:4px 10px;border-radius:6px;background:var(--surface-subtle);color:var(--ink-secondary);border:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
 .portal-count-pill.is-open{background:var(--olive-deep);color:#ffffff;border-color:var(--olive-deep)}
 
@@ -500,6 +501,15 @@
 .btn-primary:hover{background:var(--forest-surface);color:var(--cream-text)}
 .cust-primary-cta:active,
 .btn-primary:active{transform:scale(0.98)}
+.btn-secondary{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;
+  border-radius:10px;background:#FFFFFF;color:var(--forest-deep);
+  font-size:13.5px;font-weight:600;text-decoration:none;border:1.5px solid var(--forest-deep);
+  box-shadow:0 2px 5px rgba(15,42,36,0.08);cursor:pointer;white-space:nowrap;
+  transition:background-color 150ms var(--ease-out),border-color 150ms var(--ease-out),transform 120ms var(--ease-out);
+}
+.btn-secondary:hover{background:#EEF4F1;border-color:var(--forest-surface);color:var(--forest-deep)}
+.btn-secondary:active{transform:scale(0.98)}
 .cust-secondary-cta{
   display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;
   border-radius:10px;background:var(--paper);color:var(--ink);
@@ -604,7 +614,7 @@
   display:flex;justify-content:flex-end;
 }
 .ui-case-drawer{
-  width:min(94vw,760px);height:100%;background:var(--paper);
+  width:min(94vw,max(60vw,720px));height:100%;background:var(--paper);
   border-left:2px solid var(--gold-cream);
   box-shadow:-12px 0 36px rgba(15,42,36,0.24);
   display:flex;flex-direction:column;overflow:hidden;
@@ -1031,6 +1041,17 @@
 @media(prefers-reduced-motion:reduce){
   .ui-skel,.ui-skel-dark{animation:none;background-position:0 0}
 }
+@keyframes skelDelayedReveal{
+  0%{opacity:0}
+  100%{opacity:1}
+}
+.ui-page-skeleton-delayed{
+  opacity:0;
+  animation:skelDelayedReveal 180ms ease-out 180ms forwards;
+}
+@media(prefers-reduced-motion:reduce){
+  .ui-page-skeleton-delayed{opacity:1;animation:none}
+}
 
 /* Stacked Action Cell (Perlu Aksi pill cleanly above Detail/Action CTA) */
 .ui-table-aksi-stack{
@@ -1044,6 +1065,41 @@
   padding:2px 8px;
   font-size:10.5px;
   line-height:1.35;
+}
+@keyframes actionDotPing{
+  0%{
+    transform:scale(1);
+    opacity:0.75;
+  }
+  70%{
+    transform:scale(2.35);
+    opacity:0;
+  }
+  100%{
+    transform:scale(2.35);
+    opacity:0;
+  }
+}
+.ui-btn-action-dot{
+  position:relative;
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:#EF4444;
+  flex-shrink:0;
+  display:inline-block;
+}
+.ui-btn-action-dot::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+  background:#F87171;
+  animation:actionDotPing 2.4s cubic-bezier(0,0,0.2,1) infinite;
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .ui-btn-action-dot::after,.portal-action-pill-dot::after{animation:none;opacity:0}
 }
 
 /* Print-safe tab panels (visible when printing full Neraca report) */
@@ -1072,3 +1128,82 @@
   transition:background-color 140ms var(--ease-out);
 }
 .ui-download-btn:hover{background:#F2F7F5;color:#1F4E42}
+
+/* Floating Vertical Quick-Nav Pill docked to middle-left edge of Slide-Over Drawer */
+.ui-drawer-quicknav{
+  align-self:center;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  padding:8px 6px;
+  margin-right:-1px;
+  z-index:2;
+  background:#FFFFFF;
+  border:1.5px solid #D8C28A;
+  border-right:none;
+  border-radius:14px 0 0 14px;
+  box-shadow:-8px 6px 24px rgba(15,42,36,0.22);
+  flex-shrink:0;
+}
+.ui-drawer-quicknav-btn{
+  width:34px;
+  height:34px;
+  border-radius:9px;
+  border:1.5px solid #D4CEC2;
+  background:#FAF8F2;
+  color:#1F4E42;
+  display:grid;
+  place-items:center;
+  cursor:pointer;
+  transition:background-color 140ms var(--ease-out),color 140ms var(--ease-out),border-color 140ms var(--ease-out),transform 120ms var(--ease-out);
+}
+.ui-drawer-quicknav-btn:hover:not(:disabled){
+  background:#1F4E42;
+  border-color:#1F4E42;
+  color:#F2EEE3;
+}
+.ui-drawer-quicknav-btn:active:not(:disabled){
+  transform:scale(0.94);
+}
+.ui-drawer-quicknav-btn:disabled{
+  opacity:0.35;
+  cursor:not-allowed;
+  background:#F4F1E8;
+  color:#64746C;
+}
+.ui-drawer-quicknav-count{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  line-height:1.05;
+  padding:2px 0;
+  font-variant-numeric:tabular-nums;
+  user-select:none;
+}
+.ui-drawer-quicknav-cur{
+  font-size:12px;
+  font-weight:800;
+  color:#1F4E42;
+}
+.ui-drawer-quicknav-sep{
+  font-size:12px;
+  font-weight:800;
+  color:#0F2A24;
+  line-height:0.9;
+}
+.ui-drawer-quicknav-tot{
+  font-size:10.5px;
+  font-weight:600;
+  color:#4B5B53;
+}
+@media(max-width:640px){
+  .ui-drawer-quicknav{display:none}
+}
+
+/* Responsive Laptop Compact Scale (100% browser zoom on 1280px-1480px Windows laptops = crisp ~84% density) */
+@media(min-width:901px) and (max-width:1480px){
+  .portal-shell{zoom:0.84;min-height:calc(100vh / 0.84)}
+  .portal-sidebar{height:calc(100vh / 0.84)}
+  .ui-case-drawer{zoom:0.88;height:calc(100% / 0.88)}
+}

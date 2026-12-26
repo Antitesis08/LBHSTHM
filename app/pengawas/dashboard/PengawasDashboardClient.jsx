@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import FileActionButtons from '../../../src/components/FileActionButtons';
+import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import {
   ShieldCheck,
@@ -319,6 +320,15 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                 aria-modal="true"
                 aria-label={`Detail Temuan ${activeMatrix.key}`}
               >
+                <DrawerQuickNav
+                  items={sopMatrix}
+                  currentIndex={sopMatrix.findIndex((m) => m.key === activeMatrix.key)}
+                  onSelectIndex={(idx) => {
+                    if (sopMatrix[idx]) handleOpenMatrix(sopMatrix[idx].key);
+                  }}
+                  getItemLabel={(item) => `${item.key} · ${item.title}`}
+                  disabled={sending}
+                />
                 <motion.aside
                   key="sop-drawer-panel"
                   className="ui-case-drawer"

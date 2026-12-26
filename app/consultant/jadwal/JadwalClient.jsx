@@ -302,34 +302,28 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
                       </td>
 
                       <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                        <div className="ui-table-aksi-stack">
-                          {needsStart && (
-                            <span className="portal-action-pill">
-                              <span className="portal-action-pill-dot" aria-hidden="true" />
-                              Perlu Aksi
-                            </span>
-                          )}
-                          {needsStart ? (
-                            <button
-                              type="button"
-                              onClick={() => handleMulaiProses(schedule.id, item.id)}
-                              disabled={processingId === schedule.id}
-                              className="ui-table-detail-btn"
-                              style={{ opacity: processingId === schedule.id ? 0.65 : 1 }}
-                            >
-                              <Play size={13} />
-                              {processingId === schedule.id ? 'Memproses...' : 'Mulai Proses'}
-                            </button>
-                          ) : (
-                            <Link
-                              href={`/consultant/kasus/${item.id}`}
-                              className="ui-table-detail-btn"
-                              style={{ textDecoration: 'none' }}
-                            >
-                              <Eye size={14} /> Detail
-                            </Link>
-                          )}
-                        </div>
+                        {needsStart ? (
+                          <button
+                            type="button"
+                            onClick={() => handleMulaiProses(schedule.id, item.id)}
+                            disabled={processingId === schedule.id}
+                            className="ui-table-detail-btn"
+                            title="Perlu Aksi: Mulai Proses"
+                            style={{ opacity: processingId === schedule.id ? 0.65 : 1 }}
+                          >
+                            <Play size={13} />
+                            {processingId === schedule.id ? 'Memproses...' : 'Mulai Proses'}
+                            <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />
+                          </button>
+                        ) : (
+                          <Link
+                            href={`/consultant/kasus/${item.id}`}
+                            className="ui-table-detail-btn"
+                            style={{ textDecoration: 'none' }}
+                          >
+                            <Eye size={14} /> Detail
+                          </Link>
+                        )}
                       </td>
                     </tr>
                   );
