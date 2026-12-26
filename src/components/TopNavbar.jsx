@@ -357,9 +357,11 @@ export default function TopNavbar({ role, userName }) {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new Event('lbh:clear-nav-cache'));
     }
-    await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/login');
-    router.refresh();
+    try {
+      await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    } finally {
+      window.location.replace('/login');
+    }
   };
 
   const navGroups = getNavGroups(role);

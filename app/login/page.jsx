@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, ChevronDown, ChevronUp, Users } from 'lucide-react';
 import { getSupabaseBrowserClient } from '../../lib/supabase/browserClient';
@@ -58,6 +58,15 @@ export default function LoginPage() {
   const [email, setEmail] = useState('customer@gmail.com');
   const [password, setPassword] = useState('password123');
   const [demoOpen, setDemoOpen] = useState(false);
+
+  // Reset loading state if page is restored from browser Back-Forward Cache (bfcache)
+  useEffect(() => {
+    const handlePageShow = () => {
+      setLoading(false);
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
 
   async function performLogin(targetEmail, targetPassword) {
     setError('');

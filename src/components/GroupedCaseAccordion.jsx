@@ -57,16 +57,27 @@ function isCasePending(item, pendingMode) {
   if (!item) return false;
   if (pendingMode === 'NONE') return false;
   if (pendingMode === 'DOSSIER') {
-    return item.status === 'SELESAI' && !item.isArchived;
+    const rep = item.lppmReport || item.clinicLppmReport;
+    const readyLppm =
+      Boolean(rep) && !['PERLU_PERBAIKAN', 'REVISION_REQUIRED'].includes(rep.syncStatus || '');
+    return (
+      ['MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'].includes(item.status) &&
+      !item.isArchived &&
+      readyLppm
+    );
   }
   if (pendingMode === 'VERIFIKASI') {
     return item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS';
   }
   if (pendingMode === 'SEKRETARIS') {
+    if (item.status === 'DIAJUKAN') return true;
+    const rep = item.lppmReport || item.clinicLppmReport;
+    const readyLppm =
+      Boolean(rep) && !['PERLU_PERBAIKAN', 'REVISION_REQUIRED'].includes(rep.syncStatus || '');
     return (
-      item.status === 'DIAJUKAN' ||
-      item.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' ||
-      (item.status === 'SELESAI' && !item.isArchived)
+      ['MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'].includes(item.status) &&
+      !item.isArchived &&
+      readyLppm
     );
   }
   if (pendingMode === 'ADMIN_ASSIGN') {

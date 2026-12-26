@@ -80,16 +80,8 @@ export default function PdfDropzoneInput({
   if (hasFile) {
     return (
       <div
+        className="ui-file-picked-card"
         style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          flexWrap: 'wrap',
-          padding: '14px 16px',
-          borderRadius: 12,
-          border: '1.5px solid #A7D7B8',
-          background: '#ECFDF3',
           opacity: disabled ? 0.65 : 1,
         }}
       >
@@ -99,7 +91,7 @@ export default function PdfDropzoneInput({
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: '#15803D',
+              background: '#1E3A5F',
               color: 'var(--txt-on-dark)',
               display: 'grid',
               placeItems: 'center',
@@ -113,7 +105,7 @@ export default function PdfDropzoneInput({
               style={{
                 fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
-                color: 'var(--txt-success)',
+                color: 'var(--txt-info)',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -121,7 +113,7 @@ export default function PdfDropzoneInput({
             >
               {file.name}
             </div>
-            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', opacity: 0.9, marginTop: 2 }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-info)', opacity: 0.85, marginTop: 2 }}>
               PDF siap diunggah ({sizeKb} KB)
             </div>
           </div>

@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   CheckCircle2,
   XCircle,
@@ -52,6 +53,7 @@ function getStatusPill(status) {
 
 export default function GelarKasusClient({ cases = [] }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [mounted, setMounted] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -869,57 +871,46 @@ export default function GelarKasusClient({ cases = [] }) {
                       </div>
                     ) : (
                       <>
-                        {/* Segmented Toggle: Perlu Revisi vs Berkas Lengkap (ACC) */}
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: '1fr 1fr',
-                            gap: 8,
-                            padding: 4,
-                            borderRadius: 11,
-                            background: '#F4F1E8',
-                            border: '1px solid #DFDAD0',
-                          }}
-                        >
+                        {/* Centered Floating Pill Tabs (Framer Motion — matches Jadwal Gelar Kasus) */}
+                        <div className="cust-tabs-bar" style={{ marginBottom: 2 }}>
                           <button
                             type="button"
                             onClick={() => setDecisionMode('REVISI')}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: 7,
-                              padding: '9px 12px',
-                              borderRadius: 8,
-                              border: decisionMode === 'REVISI' ? '1.5px solid #FCA5A5' : '1.5px solid transparent',
-                              background: decisionMode === 'REVISI' ? '#FEF2F2' : 'transparent',
-                              color: decisionMode === 'REVISI' ? '#991B1B' : '#4B5B53',
-                              fontSize: 'var(--fs-sm)',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
+                            className={`cust-tab-btn${decisionMode === 'REVISI' ? ' is-active' : ''}`}
                           >
-                            <XCircle size={15} /> Perlu Revisi (Kembalikan)
+                            {decisionMode === 'REVISI' && (
+                              <motion.span
+                                layoutId="sekretaris-validasi-decision-tab"
+                                className="cust-tab-pill-bg"
+                                style={{ background: '#991B1B' }}
+                                transition={
+                                  prefersReducedMotion
+                                    ? { duration: 0 }
+                                    : { type: 'spring', stiffness: 420, damping: 32 }
+                                }
+                              />
+                            )}
+                            <XCircle size={15} />
+                            <span>Perlu Revisi (Kembalikan)</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setDecisionMode('ACC')}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              gap: 7,
-                              padding: '9px 12px',
-                              borderRadius: 8,
-                              border: decisionMode === 'ACC' ? '1.5px solid #1F4E42' : '1.5px solid transparent',
-                              background: decisionMode === 'ACC' ? '#1F4E42' : 'transparent',
-                              color: decisionMode === 'ACC' ? '#F2EEE3' : '#4B5B53',
-                              fontSize: 'var(--fs-sm)',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                            }}
+                            className={`cust-tab-btn${decisionMode === 'ACC' ? ' is-active' : ''}`}
                           >
-                            <CheckCircle2 size={15} /> Berkas Lengkap (ACC)
+                            {decisionMode === 'ACC' && (
+                              <motion.span
+                                layoutId="sekretaris-validasi-decision-tab"
+                                className="cust-tab-pill-bg"
+                                transition={
+                                  prefersReducedMotion
+                                    ? { duration: 0 }
+                                    : { type: 'spring', stiffness: 420, damping: 32 }
+                                }
+                              />
+                            )}
+                            <CheckCircle2 size={15} />
+                            <span>Berkas Lengkap (ACC)</span>
                           </button>
                         </div>
 

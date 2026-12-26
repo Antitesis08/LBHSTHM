@@ -12,6 +12,7 @@ import {
   Download,
   Clock,
   Send,
+  RotateCcw,
 } from 'lucide-react';
 import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../lib/fileLimits';
 import { splitFileName, renameFileObject } from '../../lib/fileNameHelper';
@@ -41,9 +42,11 @@ export default function JadwalGelarKasusActions({
   const [selectedIds, setSelectedIds] = useState(() => recipientPool.map((u) => u.id));
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState({ type: '', text: '' });
+  const [showReplaceLo, setShowReplaceLo] = useState(false);
 
   useEffect(() => {
     setSelectedIds((allLkbhUsers.length > 0 ? allLkbhUsers : invitedOfficials).map((u) => u.id));
+    setShowReplaceLo(false);
   }, [hearingId]);
 
   const showMsg = (type, text) => {
@@ -126,6 +129,7 @@ export default function JadwalGelarKasusActions({
       setPdfFile(null);
       setPdfBaseName('');
       setPdfExt('.pdf');
+      setShowReplaceLo(false);
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       router.refresh();
     } catch (err) {
@@ -243,21 +247,14 @@ export default function JadwalGelarKasusActions({
               </div>
 
               {stage === 'GELAR_KASUS_LO_SENT' && normalizedLoUrl && (
-                <div
-                  style={{
-                    padding: '11px 14px',
-                    borderRadius: 10,
-                    background: '#ECFDF3',
-                    border: '1.5px solid #A7D7B8',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 10,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)' }}>
-                    <CheckCircle2 size={16} /> Draf terkirim: {loFileName}
+                <div className="ui-file-uploaded-banner">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1, flexWrap: 'wrap' }}>
+                    <span className="ui-file-uploaded-badge">
+                      <CheckCircle2 size={12} /> Terkirim
+                    </span>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-info)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {loFileName}
+                    </div>
                   </div>
                   <FileActionButtons
                     fileUrl={normalizedLoUrl}
@@ -291,60 +288,96 @@ export default function JadwalGelarKasusActions({
               </div>
             </div>
 
-            <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <PdfDropzoneInput
-                file={pdfFile}
-                onChange={handlePdfPick}
-                disabled={loading}
-                title="Klik untuk memilih Draf Legal Opinion (.pdf)"
-                subtitle={`Format PDF (.pdf) · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
-              />
-
-              {pdfFile && (
-                <div
-                  style={{
-                    padding: '12px 14px',
-                    borderRadius: 10,
-                    background: '#FAF8F2',
-                    border: '1px solid #DFDAD0',
-                  }}
-                >
-                  <UploadFileNameInput
-                    baseName={pdfBaseName}
-                    ext={pdfExt}
-                    disabled={loading}
-                    onChange={setPdfBaseName}
-                    label="Nama File sebelum diunggah"
-                  />
+            {loFileUrl && !showReplaceLo ? (
+              <div className="ui-task-card-body">
+                <div className="ui-file-replace-box">
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.5 }}>
+                    Draf PDF sudah terkirim ke Kepala LKBH. Perlu mengganti dengan revisi baru?
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowReplaceLo(true)}
+                    className="btn-secondary"
+                    style={{ padding: '7px 13px', fontSize: 'var(--fs-xs)', display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}
+                  >
+                    <RotateCcw size={13} /> Ganti / Perbarui Draf PDF
+                  </button>
                 </div>
-              )}
+              </div>
+            ) : (
+              <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <PdfDropzoneInput
+                  file={pdfFile}
+                  onChange={handlePdfPick}
+                  disabled={loading}
+                  title="Klik untuk memilih Draf Legal Opinion (.pdf)"
+                  subtitle={`Format PDF (.pdf) · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
+                />
 
-              <button
-                type="submit"
-                disabled={loading || !pdfFile}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: 8,
-                  padding: '11px 18px',
-                  borderRadius: 10,
-                  border: 'none',
-                  background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
-                  color: 'var(--txt-on-dark)',
-                  fontSize: 'var(--fs-sm)',
-                  fontWeight: 700,
-                  cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
-                }}
-              >
-                <UploadCloud size={16} />
-                {loading
-                  ? 'Mengirim...'
-                  : loFileUrl
-                  ? 'Perbarui & Kirim Ulang Draf ke Kepala LKBH'
-                  : 'Kirim Draf Legal Opinion ke Kepala LKBH'}
-              </button>
-            </form>
+                {pdfFile && (
+                  <div
+                    style={{
+                      padding: '12px 14px',
+                      borderRadius: 10,
+                      background: '#FAF8F2',
+                      border: '1px solid #DFDAD0',
+                    }}
+                  >
+                    <UploadFileNameInput
+                      baseName={pdfBaseName}
+                      ext={pdfExt}
+                      disabled={loading}
+                      onChange={setPdfBaseName}
+                      label="Nama File sebelum diunggah"
+                    />
+                  </div>
+                )}
+
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <button
+                    type="submit"
+                    disabled={loading || !pdfFile}
+                    style={{
+                      flex: 1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 8,
+                      padding: '11px 18px',
+                      borderRadius: 10,
+                      border: 'none',
+                      background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
+                      color: 'var(--txt-on-dark)',
+                      fontSize: 'var(--fs-sm)',
+                      fontWeight: 700,
+                      cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    <UploadCloud size={16} />
+                    {loading
+                      ? 'Mengirim...'
+                      : loFileUrl
+                      ? 'Perbarui & Kirim Ulang Draf ke Kepala LKBH'
+                      : 'Kirim Draf Legal Opinion ke Kepala LKBH'}
+                  </button>
+                  {loFileUrl && (
+                    <button
+                      type="button"
+                      disabled={loading}
+                      onClick={() => {
+                        setShowReplaceLo(false);
+                        setPdfFile(null);
+                        setPdfBaseName('');
+                      }}
+                      className="btn-secondary"
+                      style={{ padding: '10px 16px', fontSize: 'var(--fs-sm)' }}
+                    >
+                      Batal
+                    </button>
+                  )}
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}
@@ -577,16 +610,32 @@ export default function JadwalGelarKasusActions({
               </div>
             </div>
 
-            <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <PdfDropzoneInput
-                file={pdfFile}
-                onChange={handlePdfPick}
-                disabled={loading}
-                title="Klik untuk mengganti file PDF LO bertanda tangan"
-                subtitle={`Format PDF (.pdf) · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
-              />
-              {pdfFile && (
-                <>
+            {!showReplaceLo ? (
+              <div className="ui-task-card-body">
+                <div className="ui-file-replace-box">
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.5 }}>
+                    PDF LO bertanda tangan sudah siap disebarkan. Klik jika ingin mengganti file.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowReplaceLo(true)}
+                    className="btn-secondary"
+                    style={{ padding: '7px 13px', fontSize: 'var(--fs-xs)', display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}
+                  >
+                    <RotateCcw size={13} /> Ganti File PDF LO
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleUploadLo} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <PdfDropzoneInput
+                  file={pdfFile}
+                  onChange={handlePdfPick}
+                  disabled={loading}
+                  title="Klik untuk mengganti file PDF LO bertanda tangan"
+                  subtitle={`Format PDF (.pdf) · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
+                />
+                {pdfFile && (
                   <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
                     <UploadFileNameInput
                       baseName={pdfBaseName}
@@ -596,26 +645,42 @@ export default function JadwalGelarKasusActions({
                       label="Nama File"
                     />
                   </div>
+                )}
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  {pdfFile && (
+                    <button
+                      type="submit"
+                      disabled={loading}
+                      style={{
+                        padding: '9px 16px',
+                        borderRadius: 9,
+                        border: 'none',
+                        background: '#1F4E42',
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-sm)',
+                        fontWeight: 700,
+                        cursor: loading ? 'wait' : 'pointer',
+                      }}
+                    >
+                      Perbarui PDF
+                    </button>
+                  )}
                   <button
-                    type="submit"
+                    type="button"
                     disabled={loading}
-                    style={{
-                      alignSelf: 'flex-start',
-                      padding: '9px 16px',
-                      borderRadius: 9,
-                      border: 'none',
-                      background: '#1F4E42',
-                      color: 'var(--txt-on-dark)',
-                      fontSize: 'var(--fs-sm)',
-                      fontWeight: 700,
-                      cursor: loading ? 'wait' : 'pointer',
+                    onClick={() => {
+                      setShowReplaceLo(false);
+                      setPdfFile(null);
+                      setPdfBaseName('');
                     }}
+                    className="btn-secondary"
+                    style={{ padding: '8px 14px', fontSize: 'var(--fs-sm)' }}
                   >
-                    Perbarui PDF
+                    Batal
                   </button>
-                </>
-              )}
-            </form>
+                </div>
+              </form>
+            )}
           </div>
 
           {/* Kartu 3: Sebarkan ke Pengguna LKBH & Selesaikan */}

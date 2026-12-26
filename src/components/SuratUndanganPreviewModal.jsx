@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Printer, X } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Printer, X, Globe, FileCheck2 } from 'lucide-react';
 
 export const DRESSCODE_OPTIONS = [
   'PDL',
@@ -88,6 +89,7 @@ export default function SuratUndanganPreviewModal({
   canPrintPhysical = true,
   defaultMode = 'daring',
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [mode, setMode] = useState(defaultMode);
 
   useEffect(() => {
@@ -178,84 +180,88 @@ export default function SuratUndanganPreviewModal({
               {data.invitationNumber || 'Nomor surat belum ditetapkan'} · {data.bagkNumber || 'BAGK'}
             </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            {canPrintPhysical && (
-              <>
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    background: 'rgba(242, 238, 227, 0.14)',
-                    borderRadius: 999,
-                    padding: 3,
-                    gap: 2,
-                  }}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setMode('daring')}
-                    style={{
-                      padding: '5px 12px',
-                      borderRadius: 999,
-                      border: 'none',
-                      background: activeMode === 'daring' ? '#F2EEE3' : 'transparent',
-                      color: activeMode === 'daring' ? '#1F4E42' : '#F2EEE3',
-                      fontSize: 'var(--fs-xs)',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Versi Daring
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMode('cetak')}
-                    style={{
-                      padding: '5px 12px',
-                      borderRadius: 999,
-                      border: 'none',
-                      background: activeMode === 'cetak' ? '#F2EEE3' : 'transparent',
-                      color: activeMode === 'cetak' ? '#1F4E42' : '#F2EEE3',
-                      fontSize: 'var(--fs-xs)',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Versi Cetak (TTD Basah)
-                  </button>
-                </div>
-                {activeMode === 'cetak' && (
-                  <button
-                    type="button"
-                    onClick={handlePrint}
-                    style={{
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 6,
-                      padding: '7px 13px',
-                      borderRadius: 8,
-                      border: 'none',
-                      background: '#F2EEE3',
-                      color: 'var(--txt-brand)',
-                      fontSize: 'var(--fs-xs)',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    <Printer size={14} /> Cetak Surat
-                  </button>
-                )}
-              </>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Tutup pratinjau"
-              className="ui-case-drawer-close"
-            >
-              <X size={16} />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup pratinjau"
+            className="ui-case-drawer-close"
+          >
+            <X size={16} />
+          </button>
         </div>
+
+        {canPrintPhysical && (
+          <div
+            style={{
+              padding: '10px 18px',
+              background: '#FAF6F0',
+              borderBottom: '1px solid #DDD5C7',
+              display: 'grid',
+              gridTemplateColumns: '1fr auto 1fr',
+              alignItems: 'center',
+              gap: 10,
+              flexShrink: 0,
+            }}
+          >
+            <div />
+            <div className="cust-tabs-bar" style={{ margin: 0 }}>
+              <button
+                type="button"
+                onClick={() => setMode('daring')}
+                className={`cust-tab-btn${activeMode === 'daring' ? ' is-active' : ''}`}
+                style={{ padding: '6px 15px', fontSize: 'var(--fs-xs)' }}
+              >
+                {activeMode === 'daring' && (
+                  <motion.span
+                    layoutId="surat-undangan-preview-tab"
+                    className="cust-tab-pill-bg"
+                    style={{ background: '#1F4E42' }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 420, damping: 32 }
+                    }
+                  />
+                )}
+                <Globe size={14} />
+                <span>Versi Daring</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('cetak')}
+                className={`cust-tab-btn${activeMode === 'cetak' ? ' is-active' : ''}`}
+                style={{ padding: '6px 15px', fontSize: 'var(--fs-xs)' }}
+              >
+                {activeMode === 'cetak' && (
+                  <motion.span
+                    layoutId="surat-undangan-preview-tab"
+                    className="cust-tab-pill-bg"
+                    style={{ background: '#1F4E42' }}
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 420, damping: 32 }
+                    }
+                  />
+                )}
+                <FileCheck2 size={14} />
+                <span>Versi Cetak (TTD Basah)</span>
+              </button>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+              {activeMode === 'cetak' && (
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="btn-primary"
+                  style={{ minHeight: 36, padding: '6px 14px', fontSize: 'var(--fs-xs)', borderRadius: 9 }}
+                >
+                  <Printer size={14} /> Cetak Surat
+                </button>
+              )}
+            </div>
+          </div>
+        )}
 
         <div style={{ padding: '20px 24px', overflowY: 'auto' }}>
           <div

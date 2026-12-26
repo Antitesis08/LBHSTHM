@@ -1,12 +1,13 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
-import { Eye } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Eye, UploadCloud } from 'lucide-react';
 import { isAdvocateRole, isLeadershipRole } from '../../lib/roles';
 import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../lib/fileLimits';
 import { splitFileName, buildFinalFileName, renameFileObject } from '../../lib/fileNameHelper';
 import FilePreviewModal from './FilePreviewModal';
 import UploadFileNameInput from './UploadFileNameInput';
+import PdfDropzoneInput from './PdfDropzoneInput';
 
 export default function DocumentUploader({ caseId, role, onUploaded, onNotify, disabled = false }) {
   const [uploading, setUploading] = useState(false);
@@ -15,7 +16,12 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
   const [fileExt, setFileExt] = useState('.pdf');
   const [previewUrl, setPreviewUrl] = useState('');
   const [previewOpen, setPreviewOpen] = useState(false);
-  const fileInputRef = useRef(null);
+
+  const canPickSource =
+    role === 'CONSULTANT' || role === 'ADMIN' || isAdvocateRole(role) || isLeadershipRole(role);
+  const defaultSource =
+    role === 'ADMIN' || isLeadershipRole(role) ? 'CLIENT' : 'CONSULTANT_GENERATED';
+  const [source, setSource] = useState(defaultSource);
 
   useEffect(() => {
     return () => {
@@ -47,8 +53,7 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
       onNotify('Pilih kasus terlebih dahulu.');
       return;
     }
-    const form = new FormData(e.currentTarget);
-    const file = form.get('file');
+    const file = selectedFile;
     if (!file || !file.name) {
       onNotify('Pilih file untuk diunggah.');
       return;
@@ -65,8 +70,7 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
     }
     const uploadData = new FormData();
     uploadData.append('file', renameFileObject(file, customBaseName));
-    const source = form.get('source');
-    if (source) uploadData.append('source', source);
+    if (canPickSource && source) uploadData.append('source', source);
 
     setUploading(true);
     try {
@@ -75,7 +79,6 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
       if (res.ok) {
         onUploaded(data.document);
         onNotify(`Dokumen "${data.document.fileName}" berhasil diunggah.`);
-        e.currentTarget.reset();
         if (previewUrl) URL.revokeObjectURL(previewUrl);
         setSelectedFile(null);
         setCustomBaseName('');
@@ -90,76 +93,119 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
     setUploading(false);
   };
 
+  const isSubmitDisabled = disabled || uploading || !selectedFile;
+
   return (
     <>
       <form
         onSubmit={handleUpload}
-        className="upload-form"
-        style={{ display: 'flex', gap: 10, alignItems: 'flex-end', marginBottom: 20, flexWrap: 'wrap' }}
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 12,
+          marginBottom: 20,
+          padding: 16,
+          borderRadius: 12,
+          background: '#FAF8F2',
+          border: '1px solid #DFDAD0',
+        }}
       >
-        <label style={{ flex: 1, minWidth: 200, fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
-          Unggah dokumen (wajib PDF, maks. {MAX_DOCUMENT_SIZE_MB} MB)
-          <input
-            ref={fileInputRef}
-            type="file"
-            name="file"
-            accept="application/pdf,.pdf"
-            required
-            disabled={disabled || uploading}
-            onChange={handleFileChange}
-            style={{ display: 'block', marginTop: 6, fontSize: 'var(--fs-xs)' }}
-            id="doc-file-input"
-          />
-        </label>
-        {(role === 'CONSULTANT' || role === 'ADMIN' || isAdvocateRole(role) || isLeadershipRole(role)) && (
-          <label style={{ minWidth: 180, fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
-            Sumber
-            <select
-              name="source"
-              disabled={disabled || uploading}
-              style={{ display: 'block', width: '100%', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', marginTop: 6, fontSize: 'var(--fs-xs)' }}
-              id="doc-source-select"
-            >
-              {(role === 'CONSULTANT' || isAdvocateRole(role)) && <option value="CONSULTANT_GENERATED">Dibuat Petugas</option>}
-              {(role === 'CONSULTANT' || isAdvocateRole(role)) && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
-              {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="CLIENT">Klien</option>}
-              {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="CONSULTANT_GENERATED">Dibuat Petugas</option>}
-              {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
-            </select>
-          </label>
-        )}
-        {selectedFile && previewUrl && (
-          <button
-            type="button"
-            onClick={() => setPreviewOpen(true)}
-            className="ui-preview-btn"
-            style={{ padding: '8px 12px' }}
-          >
-            <Eye size={14} /> Preview Sebelum Unggah
-          </button>
-        )}
-        <button className="button primary" type="submit" disabled={disabled || uploading} id="btn-upload-doc">
-          {uploading ? 'Mengunggah...' : 'Unggah'}
-        </button>
-      </form>
-
-      {selectedFile && (
-        <div style={{ marginTop: -10, marginBottom: 18, padding: '12px 14px', borderRadius: 8, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-          <UploadFileNameInput
-            baseName={customBaseName}
-            ext={fileExt}
-            disabled={disabled || uploading}
-            onChange={setCustomBaseName}
-            label="Nama File sebelum diunggah"
-          />
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+            Unggah Dokumen Tambahan (PDF · Maks. {MAX_DOCUMENT_SIZE_MB} MB)
+          </span>
+          {canPickSource && (
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
+              <span>Sumber:</span>
+              <select
+                name="source"
+                value={source}
+                disabled={disabled || uploading}
+                onChange={(e) => setSource(e.target.value)}
+                id="doc-source-select"
+                style={{
+                  border: '1.5px solid var(--card-border)',
+                  borderRadius: 8,
+                  padding: '6px 10px',
+                  fontSize: 'var(--fs-xs)',
+                  fontWeight: 600,
+                  background: '#FFFFFF',
+                  color: 'var(--txt-primary)',
+                }}
+              >
+                {(role === 'CONSULTANT' || isAdvocateRole(role)) && <option value="CONSULTANT_GENERATED">Dibuat Petugas</option>}
+                {(role === 'CONSULTANT' || isAdvocateRole(role)) && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
+                {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="CLIENT">Klien</option>}
+                {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="CONSULTANT_GENERATED">Dibuat Petugas</option>}
+                {(role === 'ADMIN' || isLeadershipRole(role)) && <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>}
+              </select>
+            </label>
+          )}
         </div>
-      )}
+
+        <PdfDropzoneInput
+          file={selectedFile}
+          onChange={handleFileChange}
+          disabled={disabled || uploading}
+        />
+
+        {selectedFile && (
+          <div
+            style={{
+              padding: '12px 14px',
+              borderRadius: 10,
+              background: '#FFFFFF',
+              border: '1px solid #DFDAD0',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+            }}
+          >
+            <UploadFileNameInput
+              baseName={customBaseName}
+              ext={fileExt}
+              disabled={disabled || uploading}
+              onChange={setCustomBaseName}
+              label="Nama File sebelum diunggah"
+            />
+          </div>
+        )}
+
+        <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          {selectedFile && previewUrl && (
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="ui-preview-btn"
+              style={{ height: 38, padding: '0 14px' }}
+            >
+              <Eye size={14} /> Preview Sebelum Unggah
+            </button>
+          )}
+          <button
+            className="btn-primary"
+            type="submit"
+            disabled={isSubmitDisabled}
+            id="btn-upload-doc"
+            style={{
+              height: 38,
+              padding: '0 18px',
+              fontSize: 'var(--fs-xs)',
+              opacity: isSubmitDisabled ? 0.55 : 1,
+              cursor: isSubmitDisabled ? 'not-allowed' : 'pointer',
+            }}
+          >
+            <UploadCloud size={15} />
+            {uploading ? 'Mengunggah...' : 'Unggah Dokumen'}
+          </button>
+        </div>
+      </form>
 
       <FilePreviewModal
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}
         fileUrl={previewUrl}
-        fileName={selectedFile ? buildFinalFileName(customBaseName, fileExt, selectedFile.name) : 'Preview_Dokumen.pdf'}
+        fileName={buildFinalFileName(customBaseName, fileExt, selectedFile?.name || 'Dokumen.pdf')}
       />
     </>
   );

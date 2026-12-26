@@ -1191,7 +1191,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                             </div>
 
                             {uploadFile && (
-                              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+                              <div className="ui-file-picked-card" style={{ alignItems: 'flex-end', gap: 10 }}>
                                 <div style={{ flex: '1 1 240px' }}>
                                   <UploadFileNameInput
                                     baseName={uploadBaseName}
@@ -1210,9 +1210,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                     gap: 6,
                                     padding: '9px 13px',
                                     borderRadius: 8,
-                                    border: '1.5px solid var(--forest-deep)',
+                                    border: '1.5px solid #1E3A5F',
                                     background: '#FFFFFF',
-                                    color: 'var(--txt-brand)',
+                                    color: 'var(--txt-info)',
                                     fontSize: 'var(--fs-xs)',
                                     fontWeight: 600,
                                     cursor: 'pointer',

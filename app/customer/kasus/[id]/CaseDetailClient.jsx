@@ -35,6 +35,8 @@ import ChatThread from '../../../../src/components/ChatThread';
 import FileActionButtons from '../../../../src/components/FileActionButtons';
 import FilePreviewModal from '../../../../src/components/FilePreviewModal';
 import UploadFileNameInput from '../../../../src/components/UploadFileNameInput';
+import PdfDropzoneInput from '../../../../src/components/PdfDropzoneInput';
+import TaskStatusBadge from '../../../../src/components/TaskStatusBadge';
 import { showToast } from '../../../../src/components/GlobalToast';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../../lib/inputSanitizer';
 import { parseRevisionInfo } from '../../../../lib/docRevisionHelper';
@@ -1601,177 +1603,248 @@ export default function CaseDetailClient({ caseData, user, role }) {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
           {/* SKK Section (Khusus Litigasi) */}
           {isLitigationCase && (
-            <div className="ui-card">
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 14 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div style={{ width: 34, height: 34, borderRadius: 8, background: '#ECFDF3', color: 'var(--txt-success)', border: '1px solid #A7D7B8', display: 'grid', placeItems: 'center' }}>
-                    <FileSignature size={18} />
+            <div className="ui-task-card">
+              <div className="ui-task-card-head">
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, width: '100%' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <div className={`ui-task-icon-box${suratKuasaDoc ? ' is-done' : ''}`}>
+                      <FileSignature size={16} />
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                        Surat Kuasa Khusus (SKK)
+                      </div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                        Unduh template SKK, tanda tangani, lalu unggah PDF agar jadwal sidang bisa ditambahkan.
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
-                      Surat Kuasa Khusus (SKK)
-                    </h3>
-                    <p style={{ margin: 0, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
-                      Unduh template SKK, tanda tangani, lalu unggah PDF agar jadwal sidang bisa ditambahkan.
-                    </p>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    {showConsultantControls && (
+                      <>
+                        <a
+                          href="/templates/Template_Surat_Kuasa_Khusus_Perdata_LKBH_STHM.docx"
+                          download
+                          className="ui-preview-btn"
+                          style={{ padding: '6px 11px', fontSize: 'var(--fs-xs)', textDecoration: 'none' }}
+                        >
+                          <Download size={13} /> Template SKK Perdata
+                        </a>
+                        <a
+                          href="/templates/Template_Surat_Kuasa_Khusus_Pidana_LKBH_STHM.docx"
+                          download
+                          className="ui-preview-btn"
+                          style={{ padding: '6px 11px', fontSize: 'var(--fs-xs)', textDecoration: 'none' }}
+                        >
+                          <Download size={13} /> Template SKK Pidana
+                        </a>
+                      </>
+                    )}
+                    <TaskStatusBadge done={Boolean(suratKuasaDoc)} pendingLabel="Perlu Diunggah" doneLabel="Terunggah" />
                   </div>
                 </div>
-
-                {showConsultantControls && (
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <a
-                      href="/templates/Template_Surat_Kuasa_Khusus_Perdata_LKBH_STHM.docx"
-                      download
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid #A7D7B8', background: '#ECFDF3', color: 'var(--txt-success)', fontSize: 'var(--fs-xs)', fontWeight: 600, textDecoration: 'none' }}
-                    >
-                      <Download size={13} /> Template SKK Perdata
-                    </a>
-                    <a
-                      href="/templates/Template_Surat_Kuasa_Khusus_Pidana_LKBH_STHM.docx"
-                      download
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid #A7D7B8', background: '#ECFDF3', color: 'var(--txt-success)', fontSize: 'var(--fs-xs)', fontWeight: 600, textDecoration: 'none' }}
-                    >
-                      <Download size={13} /> Template SKK Pidana
-                    </a>
-                  </div>
-                )}
               </div>
 
-              {suratKuasaDoc ? (
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, padding: '11px 14px', borderRadius: 9, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
-                  <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>{suratKuasaDoc.fileName}</div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <FileActionButtons docId={suratKuasaDoc.id} fileUrl={suratKuasaDoc.fileUrl} fileName={suratKuasaDoc.fileName} previewLabel="Preview SKK" downloadLabel="Unduh PDF" variant="green" />
-                    <button
-                      type="button"
-                      disabled={archivingDocId === suratKuasaDoc.id}
-                      onClick={() => handleToggleArchiveDoc(suratKuasaDoc)}
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7,
-                        border: '1px solid var(--card-border)', background: '#FFFFFF', color: 'var(--txt-secondary)',
-                        fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
-                      }}
-                    >
-                      {suratKuasaDoc.isArchived ? <ArchiveRestore size={13} /> : <Archive size={13} />}
-                      {suratKuasaDoc.isArchived ? 'Batalkan Arsip' : 'Arsipkan'}
-                    </button>
-                    {showConsultantControls && !isWaitingSecretary && (
+              <div className="ui-task-card-body">
+                {suratKuasaDoc ? (
+                  <div className="ui-file-uploaded-banner">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1, flexWrap: 'wrap' }}>
+                      <span className="ui-file-uploaded-badge">
+                        <CheckCircle2 size={12} /> Terunggah
+                      </span>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-info)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {suratKuasaDoc.fileName}
+                      </div>
+                    </div>
+                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                      <FileActionButtons docId={suratKuasaDoc.id} fileUrl={suratKuasaDoc.fileUrl} fileName={suratKuasaDoc.fileName} previewLabel="Preview SKK" downloadLabel="Unduh PDF" variant="green" />
                       <button
                         type="button"
-                        disabled={deletingDocId === suratKuasaDoc.id}
-                        onClick={() => handleDeleteDoc(suratKuasaDoc)}
+                        disabled={archivingDocId === suratKuasaDoc.id}
+                        onClick={() => handleToggleArchiveDoc(suratKuasaDoc)}
                         style={{
-                          padding: '6px 10px', borderRadius: 7, border: '1px solid #FCA5A5',
-                          background: '#FEF2F2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
+                          display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7,
+                          border: '1px solid var(--card-border)', background: '#FFFFFF', color: 'var(--txt-secondary)',
+                          fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
                         }}
                       >
-                        {deletingDocId === suratKuasaDoc.id ? 'Membatalkan...' : 'Batalkan / Kirim Ulang'}
+                        {suratKuasaDoc.isArchived ? <ArchiveRestore size={13} /> : <Archive size={13} />}
+                        {suratKuasaDoc.isArchived ? 'Batalkan Arsip' : 'Arsipkan'}
                       </button>
-                    )}
-                  </div>
-                </div>
-              ) : showConsultantControls ? (
-                <form onSubmit={handleUploadSkk} style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap', padding: '12px 14px', borderRadius: 9, background: '#FBF8F3', border: '1.5px dashed var(--card-border)' }}>
-                  <input
-                    type="file"
-                    accept="application/pdf,.pdf"
-                    disabled={isWaitingSecretary || uploadingSkk}
-                    onChange={(e) => {
-                      const f = e.target.files?.[0] || null;
-                      if (skkPreviewUrl) URL.revokeObjectURL(skkPreviewUrl);
-                      setSkkFile(f);
-                      if (f) {
-                        const parts = splitFileName(f.name, '.pdf');
-                        setSkkBaseName(parts.baseName);
-                        setSkkExt(parts.ext || '.pdf');
-                        setSkkPreviewUrl(URL.createObjectURL(f));
-                      } else {
-                        setSkkBaseName('');
-                        setSkkExt('.pdf');
-                        setSkkPreviewUrl('');
-                      }
-                    }}
-                    style={{ fontSize: 'var(--fs-xs)', flex: 1, minWidth: 200 }}
-                  />
-                  {skkFile && (
-                    <div style={{ flex: '1 1 220px', minWidth: 200 }}>
-                      <UploadFileNameInput baseName={skkBaseName} ext={skkExt} disabled={isWaitingSecretary || uploadingSkk} onChange={setSkkBaseName} compact={true} />
+                      {showConsultantControls && !isWaitingSecretary && (
+                        <button
+                          type="button"
+                          disabled={deletingDocId === suratKuasaDoc.id}
+                          onClick={() => handleDeleteDoc(suratKuasaDoc)}
+                          style={{
+                            padding: '6px 10px', borderRadius: 7, border: '1px solid #FCA5A5',
+                            background: '#FEF2F2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
+                          }}
+                        >
+                          {deletingDocId === suratKuasaDoc.id ? 'Membatalkan...' : 'Batalkan / Kirim Ulang'}
+                        </button>
+                      )}
                     </div>
-                  )}
-                  {skkFile && skkPreviewUrl && (
-                    <button
-                      type="button"
-                      onClick={() => setLocalPreview({ open: true, url: skkPreviewUrl, name: buildFinalFileName(skkBaseName, skkExt, skkFile.name) })}
-                      style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '7px 12px', borderRadius: 7, border: '1px solid var(--forest-deep)', background: '#FFFFFF', color: 'var(--txt-brand)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer' }}
-                    >
-                      <Eye size={14} /> Preview
-                    </button>
-                  )}
-                  <button
-                    type="submit"
-                    disabled={isWaitingSecretary || uploadingSkk || !skkFile}
-                    className="btn-primary"
-                    style={{
-                      height: 36,
-                      padding: '0 14px',
-                      fontSize: 'var(--fs-xs)',
-                      opacity: isWaitingSecretary || uploadingSkk || !skkFile ? 0.55 : 1,
-                      cursor: isWaitingSecretary || uploadingSkk || !skkFile ? 'not-allowed' : 'pointer',
-                    }}
-                  >
-                    <Upload size={14} /> {uploadingSkk ? 'Mengunggah...' : 'Unggah SKK'}
-                  </button>
-                </form>
-              ) : (
-                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontStyle: 'italic' }}>Belum diunggah oleh petugas.</span>
-              )}
+                  </div>
+                ) : showConsultantControls ? (
+                  <form onSubmit={handleUploadSkk} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    <PdfDropzoneInput
+                      file={skkFile}
+                      disabled={isWaitingSecretary || uploadingSkk}
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] || null;
+                        if (skkPreviewUrl) URL.revokeObjectURL(skkPreviewUrl);
+                        setSkkFile(f);
+                        if (f) {
+                          const parts = splitFileName(f.name, '.pdf');
+                          setSkkBaseName(parts.baseName);
+                          setSkkExt(parts.ext || '.pdf');
+                          setSkkPreviewUrl(URL.createObjectURL(f));
+                        } else {
+                          setSkkBaseName('');
+                          setSkkExt('.pdf');
+                          setSkkPreviewUrl('');
+                        }
+                      }}
+                    />
+
+                    {skkFile && (
+                      <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
+                        <UploadFileNameInput
+                          baseName={skkBaseName}
+                          ext={skkExt}
+                          disabled={isWaitingSecretary || uploadingSkk}
+                          onChange={setSkkBaseName}
+                          label="Nama File SKK sebelum diunggah"
+                        />
+                      </div>
+                    )}
+
+                    <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      {skkFile && skkPreviewUrl && (
+                        <button
+                          type="button"
+                          onClick={() => setLocalPreview({ open: true, url: skkPreviewUrl, name: buildFinalFileName(skkBaseName, skkExt, skkFile.name) })}
+                          className="ui-preview-btn"
+                          style={{ height: 38, padding: '0 14px' }}
+                        >
+                          <Eye size={14} /> Preview Sebelum Unggah
+                        </button>
+                      )}
+                      <button
+                        type="submit"
+                        disabled={isWaitingSecretary || uploadingSkk || !skkFile}
+                        className="btn-primary"
+                        style={{
+                          height: 38,
+                          padding: '0 18px',
+                          fontSize: 'var(--fs-xs)',
+                          opacity: isWaitingSecretary || uploadingSkk || !skkFile ? 0.55 : 1,
+                          cursor: isWaitingSecretary || uploadingSkk || !skkFile ? 'not-allowed' : 'pointer',
+                        }}
+                      >
+                        <Upload size={14} /> {uploadingSkk ? 'Mengunggah...' : 'Unggah SKK'}
+                      </button>
+                    </div>
+                  </form>
+                ) : (
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontStyle: 'italic' }}>Belum diunggah oleh petugas.</span>
+                )}
+              </div>
             </div>
           )}
 
           {/* Berkas Penanganan Resmi (Berita Acara, Somasi, LO Perkara, Mediasi) */}
           {showConsultantControls && (
-            <div className="ui-card">
-              <div style={{ marginBottom: 12 }}>
-                <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
-                  Template &amp; Unggah Berkas Penanganan Resmi
-                </h3>
-                <p style={{ margin: '3px 0 0', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
-                  Unduh template resmi (Berita Acara Konsultasi, Somasi, Legal Opinion) lalu unggah PDF hasilnya ke berkas perkara.
-                </p>
+            <div className="ui-task-card">
+              <div className="ui-task-card-head">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="ui-task-icon-box">
+                    <FileText size={16} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Template &amp; Unggah Berkas Penanganan Resmi
+                    </div>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                      Unduh template resmi (Berita Acara Konsultasi, Somasi, Legal Opinion) lalu unggah PDF hasilnya ke berkas perkara.
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-                <a href="/templates/Template_Berita_Acara_Konsultasi_LKBH_STHM.docx" download style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid var(--card-border)', background: '#FBF8F3', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600, textDecoration: 'none' }}>
-                  <Download size={13} /> Berita Acara Konsultasi (.docx)
-                </a>
-                <a href="/templates/Template_Somasi_LKBH_STHM.docx" download style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid var(--card-border)', background: '#FBF8F3', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600, textDecoration: 'none' }}>
-                  <Download size={13} /> Somasi (.docx)
-                </a>
-                <a href="/templates/Template_Legal_Opinion_LKBH_STHM.docx" download style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '6px 11px', borderRadius: 7, border: '1px solid var(--card-border)', background: '#FBF8F3', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600, textDecoration: 'none' }}>
-                  <Download size={13} /> Legal Opinion (.docx)
-                </a>
-              </div>
+              <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    flexWrap: 'wrap',
+                    gap: 10,
+                    padding: '12px 14px',
+                    borderRadius: 10,
+                    background: '#FAF8F2',
+                    border: '1px solid #DFDAD0',
+                  }}
+                >
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                    Unduh Format Template (.docx):
+                  </span>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    <a
+                      href="/templates/Template_Berita_Acara_Konsultasi_LKBH_STHM.docx"
+                      download
+                      className="ui-preview-btn"
+                      style={{ padding: '6px 11px', fontSize: 'var(--fs-xs)', textDecoration: 'none' }}
+                    >
+                      <Download size={13} /> Berita Acara Konsultasi (.docx)
+                    </a>
+                    <a
+                      href="/templates/Template_Somasi_LKBH_STHM.docx"
+                      download
+                      className="ui-preview-btn"
+                      style={{ padding: '6px 11px', fontSize: 'var(--fs-xs)', textDecoration: 'none' }}
+                    >
+                      <Download size={13} /> Somasi (.docx)
+                    </a>
+                    <a
+                      href="/templates/Template_Legal_Opinion_LKBH_STHM.docx"
+                      download
+                      className="ui-preview-btn"
+                      style={{ padding: '6px 11px', fontSize: 'var(--fs-xs)', textDecoration: 'none' }}
+                    >
+                      <Download size={13} /> Legal Opinion (.docx)
+                    </a>
+                  </div>
+                </div>
 
-              <form onSubmit={handleUploadOfficialCaseDoc} style={{ display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap', padding: '12px 14px', borderRadius: 9, background: '#FBF8F3', border: '1.5px dashed var(--card-border)' }}>
-                <label style={{ minWidth: 210, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
-                  Jenis Berkas Perkara
-                  <select
-                    value={caseDocKind}
-                    disabled={isWaitingSecretary || uploadingCaseDoc}
-                    onChange={(e) => setCaseDocKind(e.target.value)}
-                    style={{ display: 'block', width: '100%', marginTop: 4, padding: '8px 10px', borderRadius: 7, border: '1.5px solid var(--card-border)', fontSize: 'var(--fs-xs)', background: '#FFFFFF', color: 'var(--txt-primary)' }}
-                  >
-                    <option value="BERITA_ACARA_KONSULTASI">Berita Acara Konsultasi</option>
-                    <option value="SOMASI">Somasi</option>
-                    <option value="LEGAL_OPINION_PERKARA">Legal Opinion Perkara</option>
-                    <option value="BERITA_ACARA_MEDIASI">Berita Acara Mediasi / Kesepakatan Damai</option>
-                  </select>
-                </label>
-                <label style={{ flex: 1, minWidth: 200, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
-                  Pilih File PDF
-                  <input
-                    type="file"
-                    accept="application/pdf,.pdf"
+                <form onSubmit={handleUploadOfficialCaseDoc} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)', maxWidth: 340 }}>
+                    Jenis Berkas Perkara
+                    <select
+                      value={caseDocKind}
+                      disabled={isWaitingSecretary || uploadingCaseDoc}
+                      onChange={(e) => setCaseDocKind(e.target.value)}
+                      style={{
+                        width: '100%',
+                        padding: '8px 11px',
+                        borderRadius: 8,
+                        border: '1.5px solid var(--card-border)',
+                        fontSize: 'var(--fs-xs)',
+                        fontWeight: 600,
+                        background: '#FFFFFF',
+                        color: 'var(--txt-primary)',
+                      }}
+                    >
+                      <option value="BERITA_ACARA_KONSULTASI">Berita Acara Konsultasi</option>
+                      <option value="SOMASI">Somasi</option>
+                      <option value="LEGAL_OPINION_PERKARA">Legal Opinion Perkara</option>
+                      <option value="BERITA_ACARA_MEDIASI">Berita Acara Mediasi / Kesepakatan Damai</option>
+                    </select>
+                  </label>
+
+                  <PdfDropzoneInput
+                    file={caseDocFile}
                     disabled={isWaitingSecretary || uploadingCaseDoc}
                     onChange={(e) => {
                       const f = e.target.files?.[0] || null;
@@ -1788,69 +1861,106 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         setCaseDocPreviewUrl('');
                       }
                     }}
-                    style={{ display: 'block', marginTop: 6, fontSize: 'var(--fs-xs)' }}
                   />
-                </label>
-                {caseDocFile && (
-                  <div style={{ flex: '1 1 220px', minWidth: 200 }}>
-                    <UploadFileNameInput baseName={caseDocBaseName} ext={caseDocExt} disabled={isWaitingSecretary || uploadingCaseDoc} onChange={setCaseDocBaseName} label="Nama File sebelum diunggah" />
+
+                  {caseDocFile && (
+                    <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
+                      <UploadFileNameInput
+                        baseName={caseDocBaseName}
+                        ext={caseDocExt}
+                        disabled={isWaitingSecretary || uploadingCaseDoc}
+                        onChange={setCaseDocBaseName}
+                        label="Nama File sebelum diunggah"
+                      />
+                    </div>
+                  )}
+
+                  <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                    {caseDocFile && caseDocPreviewUrl && (
+                      <button
+                        type="button"
+                        onClick={() => setLocalPreview({ open: true, url: caseDocPreviewUrl, name: buildFinalFileName(caseDocBaseName, caseDocExt, caseDocFile.name) })}
+                        className="ui-preview-btn"
+                        style={{ height: 38, padding: '0 14px' }}
+                      >
+                        <Eye size={14} /> Preview Sebelum Unggah
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={isWaitingSecretary || uploadingCaseDoc || !caseDocFile}
+                      className="btn-primary"
+                      style={{
+                        height: 38,
+                        padding: '0 18px',
+                        fontSize: 'var(--fs-xs)',
+                        opacity: isWaitingSecretary || uploadingCaseDoc || !caseDocFile ? 0.55 : 1,
+                        cursor: isWaitingSecretary || uploadingCaseDoc || !caseDocFile ? 'not-allowed' : 'pointer',
+                      }}
+                    >
+                      <Upload size={14} /> {uploadingCaseDoc ? 'Mengunggah...' : 'Unggah Berkas'}
+                    </button>
                   </div>
-                )}
-                {caseDocFile && caseDocPreviewUrl && (
-                  <button
-                    type="button"
-                    onClick={() => setLocalPreview({ open: true, url: caseDocPreviewUrl, name: buildFinalFileName(caseDocBaseName, caseDocExt, caseDocFile.name) })}
-                    style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '8px 12px', borderRadius: 7, border: '1px solid var(--forest-deep)', background: '#FFFFFF', color: 'var(--txt-brand)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer' }}
-                  >
-                    <Eye size={14} /> Preview
-                  </button>
-                )}
-                <button
-                  type="submit"
-                  disabled={isWaitingSecretary || uploadingCaseDoc || !caseDocFile}
-                  className="btn-primary"
-                  style={{
-                    height: 36,
-                    padding: '0 14px',
-                    fontSize: 'var(--fs-xs)',
-                    opacity: isWaitingSecretary || uploadingCaseDoc || !caseDocFile ? 0.55 : 1,
-                    cursor: isWaitingSecretary || uploadingCaseDoc || !caseDocFile ? 'not-allowed' : 'pointer',
-                  }}
-                >
-                  <Upload size={14} /> {uploadingCaseDoc ? 'Mengunggah...' : 'Unggah Berkas'}
-                </button>
-              </form>
+                </form>
+              </div>
             </div>
           )}
 
           {/* Seluruh Dokumen Perkara */}
-          <div className="ui-card">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-              <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 700, margin: 0, color: 'var(--txt-primary)' }}>
-                Seluruh Dokumen Perkara ({docs.length})
-              </h2>
+          <div className="ui-task-card">
+            <div className="ui-task-card-head">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, width: '100%' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div className="ui-task-icon-box">
+                    <ClipboardList size={16} />
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Seluruh Dokumen Perkara
+                    </div>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                      Arsip berkas permohonan klien, surat perintah, legal opinion, dan dokumen penanganan perkara.
+                    </div>
+                  </div>
+                </div>
+                <span
+                  style={{
+                    fontSize: 'var(--fs-xs)',
+                    fontWeight: 700,
+                    padding: '4px 11px',
+                    borderRadius: 999,
+                    background: '#1F4E42',
+                    color: 'var(--txt-on-dark)',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
+                  {docs.length} Berkas
+                </span>
+              </div>
             </div>
 
-            {!isCompleted && (
-              <DocumentUploader
-                caseId={currentCase.id}
-                role={role}
-                disabled={isConsultantLocked}
-                onUploaded={handleUploaded}
+            <div className="ui-task-card-body">
+              {!isCompleted && (
+                <DocumentUploader
+                  caseId={currentCase.id}
+                  role={role}
+                  disabled={isConsultantLocked}
+                  onUploaded={handleUploaded}
+                  onNotify={notify}
+                />
+              )}
+
+              <DocumentList
+                docs={docs}
+                flaggedFiles={currentCase.status === 'MENUNGGU_DOKUMEN' ? revisionInfo.flaggedFiles : []}
+                canArchive={role === 'CONSULTANT' || role === 'CUSTOMER'}
+                hideInternalCategories={role === 'CUSTOMER'}
+                onArchiveToggled={(updatedDoc) =>
+                  setDocs((prev) => prev.map((d) => (d.id === updatedDoc.id ? updatedDoc : d)))
+                }
                 onNotify={notify}
               />
-            )}
-
-            <DocumentList
-              docs={docs}
-              flaggedFiles={currentCase.status === 'MENUNGGU_DOKUMEN' ? revisionInfo.flaggedFiles : []}
-              canArchive={role === 'CONSULTANT' || role === 'CUSTOMER'}
-              hideInternalCategories={role === 'CUSTOMER'}
-              onArchiveToggled={(updatedDoc) =>
-                setDocs((prev) => prev.map((d) => (d.id === updatedDoc.id ? updatedDoc : d)))
-              }
-              onNotify={notify}
-            />
+            </div>
           </div>
         </div>
       )}
@@ -2212,7 +2322,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
                     {uploadedClosingFiles.length > 0 && (
                       <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-success)' }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-info)' }}>
                           {uploadedClosingFiles.length} Berkas Tambahan Siap Ikut Dikirim:
                         </div>
                         {uploadedClosingFiles.map((item, idx) => {
@@ -2226,8 +2336,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                                 gap: 8,
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: previewClosingIdx === idx ? '#ECFDF3' : '#FBF8F3',
-                                border: `1px solid ${previewClosingIdx === idx ? '#A7D7B8' : '#C8BBAE'}`,
+                                background: previewClosingIdx === idx ? '#DBEAFE' : '#EFF6FF',
+                                border: `1.5px solid ${previewClosingIdx === idx ? '#1E3A5F' : '#93C5FD'}`,
                               }}
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

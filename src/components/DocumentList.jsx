@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { FileText, Archive, ArchiveRestore } from 'lucide-react';
 import FileActionButtons from './FileActionButtons';
 import FilePreviewModal from './FilePreviewModal';
@@ -10,33 +11,33 @@ export const DOCUMENT_CATEGORIES = [
     key: 'CLIENT',
     label: 'Berkas Permohonan & Bukti Klien',
     badge: 'Berkas Klien',
-    color: 'var(--txt-muted)',
-    bg: '#f1f5f9',
-    border: '#cbd5e1',
+    color: 'var(--txt-secondary)',
+    bg: '#F4EFE4',
+    border: '#D4CEC2',
   },
   {
     key: 'LO_GELAR_KASUS',
     label: 'Legal Opinion (Gelar Kasus)',
     badge: 'LO Gelar Kasus',
     color: 'var(--txt-info)',
-    bg: '#eff6ff',
-    border: '#bfdbfe',
+    bg: '#EFF6FF',
+    border: '#93C5FD',
   },
   {
     key: 'SPRIN',
     label: 'Surat Perintah (SPRIN) & Surat Kuasa',
-    badge: 'SPRIN / Surat Kuasa',
+    badge: 'SPRIN / SKK',
     color: 'var(--txt-warning)',
-    bg: '#fffbeb',
-    border: '#fde68a',
+    bg: '#FDF8EC',
+    border: '#E5D2A3',
   },
   {
     key: 'PENANGANAN',
     label: 'Dokumen Penanganan & Hasil Petugas',
     badge: 'Dokumen Penanganan',
     color: 'var(--txt-success)',
-    bg: '#f0fdf4',
-    border: '#bbf7d0',
+    bg: '#ECFDF3',
+    border: '#A7D7B8',
   },
 ];
 
@@ -76,6 +77,7 @@ export default function DocumentList({
   onArchiveToggled,
   onNotify,
 }) {
+  const prefersReducedMotion = useReducedMotion();
   const [previewDoc, setPreviewDoc] = useState(null);
   const [categoryTab, setCategoryTab] = useState('ALL');
   const [sourceFilter, setSourceFilter] = useState('ALL');
@@ -98,9 +100,19 @@ export default function DocumentList({
 
   if (!categorizedDocs || categorizedDocs.length === 0) {
     return (
-      <div style={{ textAlign: 'center', color: 'var(--txt-muted)', padding: '40px 0', fontSize: 'var(--fs-base)' }}>
-        <FileText size={28} style={{ marginBottom: 8, opacity: 0.5 }} />
-        <p style={{ margin: 0 }}>Belum ada dokumen untuk kasus ini.</p>
+      <div
+        style={{
+          textAlign: 'center',
+          color: 'var(--txt-muted)',
+          padding: '36px 16px',
+          fontSize: 'var(--fs-sm)',
+          background: '#FAF8F2',
+          borderRadius: 12,
+          border: '1px dashed var(--card-border)',
+        }}
+      >
+        <FileText size={26} style={{ margin: '0 auto 8px', opacity: 0.55 }} />
+        <p style={{ margin: 0, fontWeight: 600 }}>Belum ada dokumen untuk kasus ini.</p>
       </div>
     );
   }
@@ -164,57 +176,70 @@ export default function DocumentList({
     }
   };
 
-  return (
-    <>
-      {canArchive && (
-        <div style={{ display: 'flex', gap: 8, marginBottom: 12, flexWrap: 'wrap' }}>
-          {[
-            { key: 'ACTIVE', label: `Berkas Aktif (${activeCount})` },
-            { key: 'ARCHIVED', label: `Arsip (${archivedCount})` },
-            { key: 'ALL', label: `Semua (${categorizedDocs.length})` },
-          ].map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => setFilterTab(tab.key)}
-              style={{
-                padding: '7px 13px',
-                borderRadius: 7,
-                fontSize: 'var(--fs-sm)',
-                fontWeight: 700,
-                cursor: 'pointer',
-                border: `1.5px solid ${filterTab === tab.key ? '#15803D' : '#cbd5e1'}`,
-                background: filterTab === tab.key ? '#f0fdf4' : '#fff',
-                color: filterTab === tab.key ? '#166534' : '#475569',
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      )}
+  const archiveTabs = [
+    { key: 'ACTIVE', label: `Berkas Aktif (${activeCount})` },
+    { key: 'ARCHIVED', label: `Arsip (${archivedCount})` },
+    { key: 'ALL', label: `Semua (${categorizedDocs.length})` },
+  ];
 
-      {/* Dropdown Filter Kategori & Sumber Dokumen */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16, flexWrap: 'wrap' }}>
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      {/* Toolbar Filter: Animated Pill Tabs + Dropdown Kategori & Sumber */}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 12,
+        }}
+      >
+        {canArchive && (
+          <div className="cust-tabs-bar" role="tablist" aria-label="Filter Arsip Dokumen" style={{ margin: 0 }}>
+            {archiveTabs.map((tab) => {
+              const active = filterTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setFilterTab(tab.key)}
+                  className={`cust-tab-btn${active ? ' is-active' : ''}`}
+                  style={{ position: 'relative' }}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="doc-list-archive-tab"
+                      transition={
+                        prefersReducedMotion
+                          ? { duration: 0 }
+                          : { type: 'spring', stiffness: 460, damping: 36 }
+                      }
+                      style={{
+                        position: 'absolute',
+                        inset: 0,
+                        borderRadius: 999,
+                        background: '#1F4E42',
+                        zIndex: 0,
+                      }}
+                    />
+                  )}
+                  <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <label htmlFor="doc-category-filter" style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
-            Kategori Dokumen:
-          </label>
           <select
             id="doc-category-filter"
+            aria-label="Filter Kategori Dokumen"
             value={categoryTab}
             onChange={(e) => handleCategoryChange(e.target.value)}
-            style={{
-              padding: '10px 14px',
-              borderRadius: 8,
-              border: '1.5px solid #cbd5e1',
-              background: '#fff',
-              color: 'var(--txt-primary)',
-              fontSize: 'var(--fs-base)',
-              fontWeight: 700,
-              minWidth: 280,
-              cursor: 'pointer',
-            }}
+            className="ui-filter-select"
+            style={{ minWidth: 230 }}
           >
             <option value="ALL">Semua Kategori ({archiveFilteredDocs.length})</option>
             {visibleCategories.map((cat) => (
@@ -223,40 +248,38 @@ export default function DocumentList({
               </option>
             ))}
           </select>
-        </div>
 
-        {categoryTab === 'PENANGANAN' && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <label htmlFor="doc-source-filter" style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
-              Sumber:
-            </label>
+          {categoryTab === 'PENANGANAN' && (
             <select
               id="doc-source-filter"
+              aria-label="Filter Sumber Dokumen"
               value={sourceFilter}
               onChange={(e) => setSourceFilter(e.target.value)}
-              style={{
-                padding: '10px 14px',
-                borderRadius: 8,
-                border: '1.5px solid #cbd5e1',
-                background: '#fff',
-                color: 'var(--txt-primary)',
-                fontSize: 'var(--fs-base)',
-                fontWeight: 700,
-                minWidth: 230,
-                cursor: 'pointer',
-              }}
+              className="ui-filter-select"
+              style={{ minWidth: 200 }}
             >
               <option value="ALL">Semua Sumber ({penangananDocs.length})</option>
               <option value="CONSULTANT_GENERATED">Dibuat Petugas ({consultantGeneratedCount})</option>
               <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal ({externalOfficialCount})</option>
             </select>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
+      {/* Daftar Dokumen (Forest Cream Numbered Table) */}
       {visibleDocs.length === 0 ? (
-        <div style={{ textAlign: 'center', color: 'var(--txt-muted)', padding: '32px 0', fontSize: 'var(--fs-base)', background: '#f8fafc', borderRadius: 10, border: '1px dashed #cbd5e1' }}>
-          <FileText size={26} style={{ marginBottom: 6, opacity: 0.5 }} />
+        <div
+          style={{
+            textAlign: 'center',
+            color: 'var(--txt-muted)',
+            padding: '32px 16px',
+            fontSize: 'var(--fs-sm)',
+            background: '#FAF8F2',
+            borderRadius: 12,
+            border: '1px dashed var(--card-border)',
+          }}
+        >
+          <FileText size={26} style={{ margin: '0 auto 6px', opacity: 0.55 }} />
           <p style={{ margin: 0, fontWeight: 600 }}>
             {categoryTab !== 'ALL'
               ? `Belum ada dokumen pada kategori "${CATEGORY_MAP[categoryTab]?.label || ''}"${categoryTab === 'PENANGANAN' && sourceFilter !== 'ALL' ? ` dengan sumber "${SOURCE_LABELS[sourceFilter] || ''}"` : ''}.`
@@ -266,104 +289,151 @@ export default function DocumentList({
           </p>
         </div>
       ) : (
-        <div className="document-grid">
-          {visibleDocs.map((doc) => {
-            const isFlagged = flaggedFiles.includes(doc.fileName);
-            const cat = CATEGORY_MAP[doc._categoryKey] || DOCUMENT_CATEGORIES[0];
-            const sourceLabel = SOURCE_LABELS[doc.source] || '';
+        <div className="ui-table-card">
+          <div className="ui-table-wrap">
+            <table className="ui-table">
+              <thead>
+                <tr>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
+                  <th style={{ minWidth: 280 }}>Nama Dokumen &amp; Kategori</th>
+                  <th style={{ minWidth: 190 }}>Sumber &amp; Waktu Unggah</th>
+                  <th style={{ textAlign: 'center', width: canArchive ? 290 : 190 }}>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visibleDocs.map((doc, idx) => {
+                  const isFlagged = flaggedFiles.includes(doc.fileName);
+                  const cat = CATEGORY_MAP[doc._categoryKey] || DOCUMENT_CATEGORIES[0];
+                  const sourceLabel = SOURCE_LABELS[doc.source] || '';
 
-            return (
-              <div
-                className="document-card"
-                key={doc.id}
-                id={`doc-${doc.id}`}
-                onClick={() => setPreviewDoc(doc)}
-                style={{
-                  cursor: 'pointer',
-                  alignItems: 'center',
-                  gap: 12,
-                  background: isFlagged ? '#fef2f2' : doc.isArchived ? '#f8fafc' : undefined,
-                  borderColor: isFlagged ? '#fca5a5' : doc.isArchived ? '#cbd5e1' : undefined,
-                }}
-              >
-                <div
-                  className={`file-icon ${doc.isGenerated ? '' : 'warm'}`}
-                  style={{ background: cat.bg, color: cat.color, border: `1px solid ${cat.border}` }}
-                >
-                  <FileText size={20} />
-                </div>
-                <div style={{ minWidth: 0, flex: '1 1 200px', overflow: 'hidden' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
-                    <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: isFlagged ? '#991b1b' : '#0f172a', fontSize: 'var(--fs-base)' }}>
-                      {doc.fileName}
-                    </strong>
-                    <span
-                      style={{
-                        fontSize: 'var(--fs-2xs)',
-                        fontWeight: 700,
-                        padding: '2px 8px',
-                        borderRadius: 999,
-                        background: cat.bg,
-                        color: cat.color,
-                        border: `1px solid ${cat.border}`,
-                        whiteSpace: 'nowrap',
-                      }}
+                  return (
+                    <tr
+                      key={doc.id}
+                      id={`doc-${doc.id}`}
+                      style={
+                        isFlagged
+                          ? { background: '#FEF2F2' }
+                          : doc.isArchived
+                          ? { background: '#FAF8F2' }
+                          : undefined
+                      }
                     >
-                      {cat.badge}
-                    </span>
-                    {isFlagged && (
-                      <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#dc2626', color: 'var(--txt-on-dark)' }}>
-                        Perlu Revisi
-                      </span>
-                    )}
-                    {doc.isArchived && (
-                      <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#e2e8f0', color: 'var(--txt-secondary)' }}>
-                        Diarsipkan
-                      </span>
-                    )}
-                  </div>
-                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
-                    {doc.fileType?.split('/').pop()?.toUpperCase() || 'PDF'}
-                    {sourceLabel ? ` · ${sourceLabel}` : ''}
-                    {doc.uploader ? ` · ${doc.uploader.name}` : ''}
-                  </span>
-                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
-                    {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(doc.createdAt))}
-                  </span>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }} onClick={(e) => e.stopPropagation()}>
-                  <FileActionButtons
-                    docId={doc.id}
-                    fileUrl={doc.fileUrl}
-                    fileName={doc.fileName}
-                  />
-                  {canArchive && (
-                    <button
-                      type="button"
-                      disabled={togglingId === doc.id}
-                      onClick={(e) => handleToggleArchive(e, doc)}
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        padding: '6px 10px',
-                        borderRadius: 6,
-                        border: '1px solid #cbd5e1',
-                        background: doc.isArchived ? '#eff6ff' : '#fff',
-                        color: doc.isArchived ? '#1d4ed8' : '#334155',
-                        fontSize: 'var(--fs-xs)',
-                        fontWeight: 700,
-                        cursor: togglingId === doc.id ? 'wait' : 'pointer',
-                      }}
-                    >
-                      {doc.isArchived ? <ArchiveRestore size={13} /> : <Archive size={13} />}
-                      {togglingId === doc.id ? '...' : doc.isArchived ? 'Batalkan Arsip' : 'Arsipkan'}
-                    </button>
-                  )}
-                </div>
-              </div>
-            );
-          })}
+                      <td className="ui-table-num">{idx + 1}</td>
+
+                      <td style={{ maxWidth: 440 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                          <span
+                            style={{
+                              fontSize: 'var(--fs-2xs)',
+                              fontWeight: 700,
+                              padding: '2px 8px',
+                              borderRadius: 999,
+                              background: cat.bg,
+                              color: cat.color,
+                              border: `1px solid ${cat.border}`,
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {cat.badge}
+                          </span>
+                          {isFlagged && (
+                            <span
+                              style={{
+                                fontSize: 'var(--fs-2xs)',
+                                fontWeight: 700,
+                                padding: '2px 8px',
+                                borderRadius: 999,
+                                background: '#991B1B',
+                                color: 'var(--txt-on-dark)',
+                              }}
+                            >
+                              Perlu Revisi
+                            </span>
+                          )}
+                          {doc.isArchived && (
+                            <span
+                              style={{
+                                fontSize: 'var(--fs-2xs)',
+                                fontWeight: 700,
+                                padding: '2px 8px',
+                                borderRadius: 999,
+                                background: '#F4EFE4',
+                                color: 'var(--txt-secondary)',
+                                border: '1px solid #D4CEC2',
+                              }}
+                            >
+                              Diarsipkan
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewDoc(doc)}
+                          style={{
+                            background: 'none',
+                            border: 'none',
+                            padding: 0,
+                            textAlign: 'left',
+                            cursor: 'pointer',
+                            fontWeight: 700,
+                            fontSize: 'var(--fs-sm)',
+                            color: isFlagged ? 'var(--txt-danger)' : 'var(--txt-primary)',
+                            lineHeight: 1.45,
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {doc.fileName}
+                        </button>
+                      </td>
+
+                      <td>
+                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+                          {sourceLabel || 'Dokumen Perkara'}
+                          {doc.uploader?.name ? ` · ${doc.uploader.name}` : ''}
+                        </div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                          {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
+                            new Date(doc.createdAt)
+                          )}
+                        </div>
+                      </td>
+
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+                          <FileActionButtons
+                            docId={doc.id}
+                            fileUrl={doc.fileUrl}
+                            fileName={doc.fileName}
+                          />
+                          {canArchive && (
+                            <button
+                              type="button"
+                              disabled={togglingId === doc.id}
+                              onClick={(e) => handleToggleArchive(e, doc)}
+                              className="btn-secondary"
+                              style={{
+                                padding: '5px 10px',
+                                fontSize: 'var(--fs-xs)',
+                                display: 'inline-flex',
+                                alignItems: 'center',
+                                gap: 4,
+                                background: doc.isArchived ? '#EFF6FF' : '#FFFFFF',
+                                borderColor: doc.isArchived ? '#93C5FD' : 'var(--card-border)',
+                                color: doc.isArchived ? 'var(--txt-info)' : 'var(--txt-secondary)',
+                              }}
+                            >
+                              {doc.isArchived ? <ArchiveRestore size={13} /> : <Archive size={13} />}
+                              {togglingId === doc.id ? '...' : doc.isArchived ? 'Pulihkan' : 'Arsipkan'}
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -374,6 +444,6 @@ export default function DocumentList({
         fileUrl={previewDoc?.fileUrl}
         fileName={previewDoc?.fileName || 'Dokumen.pdf'}
       />
-    </>
+    </div>
   );
 }

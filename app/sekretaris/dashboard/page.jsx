@@ -126,6 +126,7 @@ export default async function SekretarisDashboardPage() {
                 registrationNumber: c.registrationNumber || `REG-${100 + idx}/LKBH`,
                 isArchived: c.isArchived,
                 dossierNumber: c.dossierNumber,
+                clinicLppmReport: c.clinicLppmReport || null,
                 createdAt: c.createdAt.toISOString(),
                 clientName: c.client?.name || 'Pemohon Umum',
                 clientEmail: c.client?.email || '',

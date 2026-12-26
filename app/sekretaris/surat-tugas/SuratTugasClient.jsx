@@ -51,6 +51,7 @@ export default function SuratTugasClient({ cases = [] }) {
   const [draftPreviewUrl, setDraftPreviewUrl] = useState('');
   const [loading, setLoading] = useState(false);
   const [sprinMsg, setSprinMsg] = useState({ type: '', text: '' });
+  const [showReplaceSprin, setShowReplaceSprin] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -204,6 +205,7 @@ export default function SuratTugasClient({ cases = [] }) {
     setPdfBaseName('');
     setPdfExt('.pdf');
     setSprinMsg({ type: '', text: '' });
+    setShowReplaceSprin(false);
   };
 
   const handleUpload = async (e) => {
@@ -233,6 +235,7 @@ export default function SuratTugasClient({ cases = [] }) {
       setPdfFile(null);
       setPdfBaseName('');
       setPdfExt('.pdf');
+      setShowReplaceSprin(false);
       window.dispatchEvent(new Event('lbh:refresh-badges'));
       router.refresh();
     } catch (err) {
@@ -670,26 +673,16 @@ export default function SuratTugasClient({ cases = [] }) {
             {/* Drawer Body */}
             <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {previewUrl && (
-                <div
-                  style={{
-                    padding: '14px 16px',
-                    borderRadius: 12,
-                    background: '#ECFDF3',
-                    border: '1.5px solid #A7D7B8',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: 12,
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                    <CheckCircle2 size={20} color="#15803D" />
-                    <div>
-                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)' }}>
+                <div className="ui-file-uploaded-banner">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flex: 1, flexWrap: 'wrap' }}>
+                    <span className="ui-file-uploaded-badge">
+                      <CheckCircle2 size={12} /> Terkirim
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-info)' }}>
                         PDF Surat Perintah (SPRIN) Terkirim
                       </div>
-                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', opacity: 0.88 }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-info)', opacity: 0.85 }}>
                         {selectedCase.sprinNumber || 'Dokumen SPRIN Resmi'}
                       </div>
                     </div>
@@ -722,9 +715,19 @@ export default function SuratTugasClient({ cases = [] }) {
                 </div>
               ) : (
                 <div className="ui-task-tray">
-                  <div className="ui-task-tray-label">
-                    <span className="ui-task-tray-dot" />
-                    TUGAS SEKRETARIS · UNGGAH PDF SURAT PERINTAH (SPRIN)
+                  <div className="ui-task-tray-head">
+                    <div className="ui-task-tray-label">
+                      <span className="ui-task-tray-dot" />
+                      TUGAS SEKRETARIS · UNGGAH PDF SURAT PERINTAH (SPRIN)
+                    </div>
+                    <a
+                      href="/templates/Template_Surat_Tugas_SPRIN_LKBH_STHM.docx"
+                      download
+                      className="ui-preview-btn"
+                      style={{ padding: '6px 12px', fontSize: 'var(--fs-xs)', textDecoration: 'none' }}
+                    >
+                      <Download size={13} /> Download Template SPRIN (.docx)
+                    </a>
                   </div>
                   <div className="ui-task-card">
                     <div className="ui-task-card-head">
@@ -745,92 +748,129 @@ export default function SuratTugasClient({ cases = [] }) {
                         <TaskStatusBadge done={Boolean(previewUrl)} pendingLabel="Perlu Aksi" doneLabel="Terkirim" />
                       </div>
                     </div>
-                    <form onSubmit={handleUpload} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-                      <PdfDropzoneInput
-                        file={pdfFile}
-                        onChange={handleFileChange}
-                        disabled={loading}
-                        required={true}
-                        title="Klik untuk memilih PDF Surat Perintah (SPRIN)"
-                        subtitle={`Format PDF bertanda tangan Ketua STHM · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
-                      />
+                    {previewUrl && !showReplaceSprin ? (
+                      <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <div className="ui-file-replace-box">
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.5 }}>
+                            PDF SPRIN sudah terkirim ke Kepala LKBH. Perlu mengunggah file perbaikan?
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setShowReplaceSprin(true)}
+                            className="btn-secondary"
+                            style={{ padding: '7px 13px', fontSize: 'var(--fs-xs)', display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}
+                          >
+                            <RotateCcw size={13} /> Ganti / Perbarui PDF SPRIN
+                          </button>
+                        </div>
+                        <InlineNotice notice={sprinMsg} style={{ margin: 0 }} />
+                      </div>
+                    ) : (
+                      <form onSubmit={handleUpload} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                        <PdfDropzoneInput
+                          file={pdfFile}
+                          onChange={handleFileChange}
+                          disabled={loading}
+                          required={true}
+                          title="Klik untuk memilih PDF Surat Perintah (SPRIN)"
+                          subtitle={`Format PDF bertanda tangan Ketua STHM · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
+                        />
 
-                      {pdfFile && (
-                        <div
-                          style={{
-                            padding: '12px 14px',
-                            borderRadius: 10,
-                            background: '#FAF8F2',
-                            border: '1px solid #DFDAD0',
-                            display: 'flex',
-                            flexDirection: 'column',
-                            gap: 10,
-                          }}
-                        >
-                          <UploadFileNameInput
-                            baseName={pdfBaseName}
-                            ext={pdfExt}
-                            disabled={loading}
-                            onChange={setPdfBaseName}
-                            label="Nama File sebelum diunggah"
-                          />
-                          {draftPreviewUrl && (
-                            <div
-                              style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                flexWrap: 'wrap',
-                                gap: 10,
-                                paddingTop: 10,
-                                borderTop: '1px dashed #D4CEC2',
-                              }}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)', minWidth: 0 }}>
-                                <FileText size={15} />
-                                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                                  {buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)} ({Math.max(1, Math.round(pdfFile.size / 1024))} KB)
-                                </span>
+                        {pdfFile && (
+                          <div
+                            style={{
+                              padding: '12px 14px',
+                              borderRadius: 10,
+                              background: '#FAF8F2',
+                              border: '1px solid #DFDAD0',
+                              display: 'flex',
+                              flexDirection: 'column',
+                              gap: 10,
+                            }}
+                          >
+                            <UploadFileNameInput
+                              baseName={pdfBaseName}
+                              ext={pdfExt}
+                              disabled={loading}
+                              onChange={setPdfBaseName}
+                              label="Nama File sebelum diunggah"
+                            />
+                            {draftPreviewUrl && (
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  justifyContent: 'space-between',
+                                  alignItems: 'center',
+                                  flexWrap: 'wrap',
+                                  gap: 10,
+                                  paddingTop: 10,
+                                  borderTop: '1px dashed #D4CEC2',
+                                }}
+                              >
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-info)', minWidth: 0 }}>
+                                  <FileText size={15} />
+                                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                    {buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)} ({Math.max(1, Math.round(pdfFile.size / 1024))} KB)
+                                  </span>
+                                </div>
+                                <FileActionButtons
+                                  fileUrl={draftPreviewUrl}
+                                  fileName={buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)}
+                                  previewLabel="Preview Draft"
+                                  downloadLabel="Unduh"
+                                />
                               </div>
-                              <FileActionButtons
-                                fileUrl={draftPreviewUrl}
-                                fileName={buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)}
-                                previewLabel="Preview Draft"
-                                downloadLabel="Unduh"
-                              />
-                            </div>
+                            )}
+                          </div>
+                        )}
+
+                        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                          <button
+                            type="submit"
+                            disabled={loading || !pdfFile}
+                            style={{
+                              flex: 1,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              gap: 8,
+                              padding: '11px 18px',
+                              borderRadius: 10,
+                              border: 'none',
+                              background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
+                              color: 'var(--txt-on-dark)',
+                              fontSize: 'var(--fs-sm)',
+                              fontWeight: 700,
+                              cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
+                            }}
+                          >
+                            <UploadCloud size={16} />
+                            {loading
+                              ? 'Mengirim...'
+                              : previewUrl
+                              ? 'Perbarui & Kirim Ulang PDF ke Kepala LKBH'
+                              : 'Kirim PDF Surat Perintah (SPRIN) ke Kepala LKBH'}
+                          </button>
+                          {previewUrl && (
+                            <button
+                              type="button"
+                              disabled={loading}
+                              onClick={() => {
+                                setShowReplaceSprin(false);
+                                setPdfFile(null);
+                                setPdfBaseName('');
+                              }}
+                              className="btn-secondary"
+                              style={{ padding: '10px 16px', fontSize: 'var(--fs-sm)' }}
+                            >
+                              Batal
+                            </button>
                           )}
                         </div>
-                      )}
 
-                      <button
-                        type="submit"
-                        disabled={loading || !pdfFile}
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          gap: 8,
-                          padding: '11px 18px',
-                          borderRadius: 10,
-                          border: 'none',
-                          background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
-                          color: 'var(--txt-on-dark)',
-                          fontSize: 'var(--fs-sm)',
-                          fontWeight: 700,
-                          cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
-                        }}
-                      >
-                        <UploadCloud size={16} />
-                        {loading
-                          ? 'Mengirim...'
-                          : previewUrl
-                          ? 'Perbarui & Kirim Ulang PDF ke Kepala LKBH'
-                          : 'Kirim PDF Surat Perintah (SPRIN) ke Kepala LKBH'}
-                      </button>
-
-                      <InlineNotice notice={sprinMsg} style={{ margin: 0 }} />
-                    </form>
+                        <InlineNotice notice={sprinMsg} style={{ margin: 0 }} />
+                      </form>
+                    )}
                   </div>
                 </div>
               )}

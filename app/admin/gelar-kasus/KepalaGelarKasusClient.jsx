@@ -700,21 +700,6 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
 
                   {/* Drawer Body */}
                   <div className="ui-case-drawer-body">
-                    {/* Top Action Bar inside Drawer */}
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
-                        Formulir Penjadwalan &amp; Undangan Resmi
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setPreviewOpen(true)}
-                        className="ui-preview-btn"
-                        style={{ padding: '8px 14px', fontSize: 'var(--fs-xs)', borderRadius: 8 }}
-                      >
-                        <Eye size={14} /> Preview Surat Undangan
-                      </button>
-                    </div>
-
                     <form onSubmit={handleSubmitSchedule} noValidate className="ui-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'start' }}>
                         <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
@@ -890,6 +875,15 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                       <InlineNotice
                         notice={formNotice.text ? formNotice : errorMsg ? { type: 'error', text: errorMsg } : null}
                       />
+
+                      <button
+                        type="button"
+                        onClick={() => setPreviewOpen(true)}
+                        className="btn-secondary"
+                        style={{ width: '100%' }}
+                      >
+                        <Eye size={15} /> Preview Surat Undangan
+                      </button>
 
                       <button
                         type="submit"

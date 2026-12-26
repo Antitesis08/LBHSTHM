@@ -1099,13 +1099,18 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
 
                   <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {selectedCase.anonymizedDocuments.length > 0 && (
-                      <div style={{ padding: 12, borderRadius: 9, background: '#ECFDF3', border: '1px solid #A7D7B8', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-success)' }}>
-                          Sudah Terunggah ({selectedCase.anonymizedDocuments.length}):
+                      <div className="ui-file-uploaded-banner" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                          <span className="ui-file-uploaded-badge">
+                            <CheckCircle2 size={12} /> Terunggah ({selectedCase.anonymizedDocuments.length})
+                          </span>
+                          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-info)' }}>
+                            Dokumen Anonimisasi Tersimpan di Sistem
+                          </span>
                         </div>
                         {selectedCase.anonymizedDocuments.map((d) => (
-                          <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '7px 10px', borderRadius: 8, background: '#FFFFFF', border: '1px solid #C3E6CE' }}>
-                            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>{d.fileName}</span>
+                          <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '7px 10px', borderRadius: 8, background: '#FFFFFF', border: '1px solid #BFDBFE' }}>
+                            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-info)' }}>{d.fileName}</span>
                             <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
                           </div>
                         ))}
@@ -1172,7 +1177,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                         {pickedFiles.map((item, idx) => {
                           const finalPreviewName = buildFinalFileName(item.customBase, item.ext, item.file.name);
                           return (
-                            <div key={`${item.file.name}-${idx}`} style={{ padding: '10px 12px', borderRadius: 9, background: '#FAF8F2', border: '1px solid #DFDAD0', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            <div key={`${item.file.name}-${idx}`} style={{ padding: '10px 12px', borderRadius: 9, background: '#EFF6FF', border: '1.5px solid #93C5FD', display: 'flex', flexDirection: 'column', gap: 8 }}>
                               <UploadFileNameInput
                                 baseName={item.customBase}
                                 ext={item.ext}

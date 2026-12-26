@@ -461,6 +461,76 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     }
   };
 
+  const handleSaveClassification = async () => {
+    const payload = { action: 'UPDATE_CLASSIFICATION' };
+    const savingCat = !savedCategory && Boolean(draftCategory);
+    const savingField = !savedLawField && Boolean(draftLawField);
+
+    if (!savingCat && !savingField) {
+      notify('Pilih kategori penanganan atau bidang hukum terlebih dahulu.', 'error');
+      return;
+    }
+
+    if (savingCat) {
+      payload.caseCategory = draftCategory;
+    }
+    if (savingField) {
+      const payloadField = draftLawField === 'LAINNYA' ? customLawField.trim() : draftLawField;
+      if (draftLawField === 'LAINNYA' && payloadField.length < 2) {
+        notify('Tuliskan bidang hukum perkara minimal 2 karakter.', 'error');
+        return;
+      }
+      payload.lawField = payloadField;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/cases/${caseData.id}/assign`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Gagal menyimpan klasifikasi perkara.');
+
+      if (savingCat) {
+        const val = data.case?.caseCategory || '';
+        setSavedCategory(val);
+        setDraftCategory(val);
+        setPetugasFilter(val || 'ALL');
+        setSelectedConsultantIds([]);
+      }
+      if (savingField) {
+        const val = data.case?.lawField || '';
+        setSavedLawField(val);
+        if (!val) {
+          setDraftLawField('');
+          setCustomLawField('');
+        } else if (['PIDANA', 'PERDATA'].includes(val)) {
+          setDraftLawField(val);
+          setCustomLawField('');
+        } else {
+          setDraftLawField('LAINNYA');
+          setCustomLawField(val);
+        }
+      }
+
+      const parts = [];
+      if (savingCat && data.case?.caseCategory) {
+        parts.push(`Kategori: ${data.case.caseCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}`);
+      }
+      if (savingField && data.case?.lawField) {
+        parts.push(`Bidang: ${formatLawFieldLabel(data.case.lawField)}`);
+      }
+      notify(parts.length > 0 ? `Klasifikasi ditetapkan (${parts.join(' · ')}).` : 'Klasifikasi berhasil diperbarui.', 'success');
+      router.refresh();
+    } catch (err) {
+      notify(err.message || 'Terjadi kesalahan.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const stepBadgeStyle = (done) => ({
     width: 24,
     height: 24,
@@ -755,21 +825,6 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                         </label>
                       ))}
                     </div>
-                    <button
-                      type="button"
-                      disabled={loading || !draftCategory}
-                      onClick={() => handleSaveCategory(draftCategory)}
-                      className="btn-primary"
-                      style={{
-                        height: 34,
-                        fontSize: 'var(--fs-xs)',
-                        width: '100%',
-                        opacity: loading || !draftCategory ? 0.5 : 1,
-                        cursor: loading || !draftCategory ? 'not-allowed' : 'pointer',
-                      }}
-                    >
-                      Tetapkan Kategori
-                    </button>
                   </div>
                 )}
               </div>
@@ -847,24 +902,47 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                         }}
                       />
                     )}
-                    <button
-                      type="button"
-                      disabled={loading || !draftLawField || (draftLawField === 'LAINNYA' && customLawField.trim().length < 2)}
-                      onClick={() => handleSaveLawField(draftLawField)}
-                      className="btn-primary"
-                      style={{
-                        height: 34,
-                        fontSize: 'var(--fs-xs)',
-                        width: '100%',
-                        opacity: loading || !draftLawField || (draftLawField === 'LAINNYA' && customLawField.trim().length < 2) ? 0.5 : 1,
-                        cursor: loading || !draftLawField || (draftLawField === 'LAINNYA' && customLawField.trim().length < 2) ? 'not-allowed' : 'pointer',
-                      }}
-                    >
-                      Tetapkan Bidang
-                    </button>
                   </div>
                 )}
               </div>
+
+              {/* 1 Unified Submit Button at Bottom (Always Visible) */}
+              {(() => {
+                const isAllSaved = Boolean(savedCategory && savedLawField);
+                const hasSelection = (!savedCategory && Boolean(draftCategory)) || (!savedLawField && Boolean(draftLawField));
+                const invalidCustom = !savedLawField && draftLawField === 'LAINNYA' && customLawField.trim().length < 2;
+                const isDisabled = loading || isAllSaved || !hasSelection || invalidCustom;
+                const btnLabel = isAllSaved
+                  ? 'Kategori & Bidang Ditetapkan'
+                  : !savedCategory && !savedLawField
+                  ? 'Tetapkan Kategori & Bidang'
+                  : !savedCategory
+                  ? 'Tetapkan Kategori'
+                  : 'Tetapkan Bidang';
+                return (
+                  <button
+                    type="button"
+                    disabled={isDisabled}
+                    onClick={handleSaveClassification}
+                    className="btn-primary"
+                    style={{
+                      marginTop: 'auto',
+                      minHeight: 38,
+                      fontSize: 'var(--fs-xs)',
+                      width: '100%',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      opacity: isDisabled ? 0.5 : 1,
+                      cursor: isDisabled ? 'not-allowed' : 'pointer',
+                    }}
+                  >
+                    {isAllSaved && <CheckCircle2 size={14} />}
+                    {btnLabel}
+                  </button>
+                );
+              })()}
               </div>
             </div>
 

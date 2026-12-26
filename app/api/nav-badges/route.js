@@ -50,7 +50,9 @@ export async function GET() {
         dossierCount,
       ] = await Promise.all([
         prisma.case.count({ where: { status: 'DIAJUKAN' } }),
-        prisma.case.count({ where: { status: 'DIVERIFIKASI', bagkNumber: null } }),
+        prisma.case.count({
+          where: { status: { in: ['DIVERIFIKASI', 'DITUGASKAN', 'PROSES'] }, bagkNumber: null },
+        }),
         countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
         prisma.case.count({
           where: {
@@ -86,8 +88,10 @@ export async function GET() {
             caseAdvocates: { none: {} },
           },
         }),
-        prisma.case.count({ where: { status: 'DIVERIFIKASI', bagkNumber: null } }),
-        countPendingGelarKasusHearings(user, ['GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
+        prisma.case.count({
+          where: { status: { in: ['DIVERIFIKASI', 'DITUGASKAN', 'PROSES'] }, bagkNumber: null },
+        }),
+        countPendingGelarKasusHearings(user, ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
       ]);
 
       badges['/admin/kasus'] = manajemenCount;
@@ -114,7 +118,7 @@ export async function GET() {
             casePractitioners: { none: {} },
           },
         }),
-        countPendingGelarKasusHearings(user, ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
+        countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
       ]);
 
       badges['/klinik-hukum/lppm'] = lppmPendingCount;
@@ -135,7 +139,7 @@ export async function GET() {
               },
             })
           : 0,
-        countPendingGelarKasusHearings(user, ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
+        countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
       ]);
 
       badges['/consultant/kasus'] = activeCasesCount;
@@ -148,27 +152,41 @@ export async function GET() {
             status: { in: ['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN'] },
           },
         }),
-        prisma.caseHearing.count({
+        prisma.case.count({
           where: {
-            case: { assignedParalegalId: user.id },
-            NOT: { stage: { startsWith: 'GELAR_KASUS' } },
-            OR: [{ notes: null }, { notes: '' }],
+            assignedParalegalId: user.id,
+            hearings: {
+              some: {
+                NOT: { stage: { startsWith: 'GELAR_KASUS' } },
+                OR: [{ notes: null }, { notes: '' }],
+              },
+            },
           },
         }),
-        countPendingGelarKasusHearings(user, ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
+        countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
       ]);
 
       badges['/paralegal/dashboard'] = assignedCasesCount;
       badges['/paralegal/observasi'] = emptyObsCount;
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     } else if (user.role === 'CUSTOMER') {
-      const needFixCount = await prisma.case.count({
-        where: {
-          clientId: user.id,
-          status: 'MENUNGGU_DOKUMEN',
-        },
-      });
-      badges['/customer/dashboard'] = needFixCount;
+      const [needFixCount, needRatingCount] = await Promise.all([
+        prisma.case.count({
+          where: {
+            clientId: user.id,
+            status: 'MENUNGGU_DOKUMEN',
+          },
+        }),
+        prisma.case.count({
+          where: {
+            clientId: user.id,
+            status: 'SELESAI',
+            clientRating: null,
+          },
+        }),
+      ]);
+      badges['/customer/dashboard'] = needFixCount + needRatingCount;
+      badges['/customer/rating'] = needRatingCount;
     } else if (user.role === 'BENDAHARA') {
       const [unbudgetedCasesCount, gelarActiveCount] = await Promise.all([
         prisma.case.count({
@@ -177,25 +195,17 @@ export async function GET() {
             expenses: { none: {} },
           },
         }),
-        countPendingGelarKasusHearings(user, ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
+        countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
       ]);
 
       badges['/bendahara/anggaran'] = unbudgetedCasesCount;
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     } else if (user.role === 'PENGAWAS' || user.role === 'PENASIHAT') {
-      const gelarActiveCount = await countPendingGelarKasusHearings(user, [
-        'GELAR_KASUS',
-        'GELAR_KASUS_LO_SENT',
-        'GELAR_KASUS_LO_SIGNED',
-      ]);
+      const gelarActiveCount = await countPendingGelarKasusHearings(user, ['GELAR_KASUS']);
 
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     } else if (user.role === 'PEMBINA') {
-      const gelarActiveCount = await countPendingGelarKasusHearings(user, [
-        'GELAR_KASUS',
-        'GELAR_KASUS_LO_SENT',
-        'GELAR_KASUS_LO_SIGNED',
-      ]);
+      const gelarActiveCount = await countPendingGelarKasusHearings(user, ['GELAR_KASUS']);
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     }
 

@@ -125,8 +125,8 @@ export default function SendAuditReportForm() {
         {file ? (
           <div className="cust-file-chip">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-              <CheckCircle2 size={18} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
-              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <CheckCircle2 size={18} color="var(--txt-info)" style={{ flexShrink: 0 }} />
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-info)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {file.name}
               </span>
             </div>

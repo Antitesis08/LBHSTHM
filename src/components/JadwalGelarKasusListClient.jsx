@@ -101,10 +101,12 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
     return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
   }, [tabBaseSchedules]);
 
-  const pendingActionCount = useMemo(
-    () => (activeTab === 'lo' && canManageLo ? tabBaseSchedules.filter((s) => isPendingForLoTab(s, userRole)).length : 0),
-    [tabBaseSchedules, activeTab, canManageLo, userRole]
-  );
+  const pendingActionCount = useMemo(() => {
+    if (activeTab === 'lo') {
+      return canManageLo ? tabBaseSchedules.filter((s) => isPendingForLoTab(s, userRole)).length : 0;
+    }
+    return tabBaseSchedules.filter((s) => getStatusBadge(s.stage).label === 'Terjadwal').length;
+  }, [tabBaseSchedules, activeTab, canManageLo, userRole]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -112,7 +114,13 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
       if (stageFilter !== 'ALL' && s.stage !== stageFilter) return false;
       const clientKey = s.clientName || 'Pemohon Umum';
       if (userFilter !== 'ALL' && clientKey !== userFilter) return false;
-      if (onlyPending && !(activeTab === 'lo' && canManageLo && isPendingForLoTab(s, userRole))) return false;
+      if (onlyPending) {
+        if (activeTab === 'lo') {
+          if (!(canManageLo && isPendingForLoTab(s, userRole))) return false;
+        } else if (getStatusBadge(s.stage).label !== 'Terjadwal') {
+          return false;
+        }
+      }
       if (!q) return true;
       return (
         (s.caseCode || '').toLowerCase().includes(q) ||
@@ -194,12 +202,17 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
     setOnlyPending(false);
   };
 
+  const hasTerjadwal = useMemo(
+    () => schedules.some((s) => getStatusBadge(s.stage).label === 'Terjadwal'),
+    [schedules]
+  );
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Sliding Pill Tabs (Forest Cream) */}
       <div className="cust-tabs-bar" style={{ marginBottom: 0 }} role="tablist" aria-label="Tab Gelar Kasus">
         {[
-          { key: 'jadwal', label: 'Jadwal & Undangan', icon: CalendarDays, hasDot: false },
+          { key: 'jadwal', label: 'Jadwal & Undangan', icon: CalendarDays, hasDot: hasTerjadwal },
           { key: 'lo', label: 'Legal Opinion (LO)', icon: FileText, hasDot: hasPendingLo },
         ].map((tab) => {
           const isActive = activeTab === tab.key;
@@ -283,7 +296,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
             ))}
           </select>
 
-          {canManageLo && (
+          {(activeTab === 'jadwal' || canManageLo) && (
             <button
               type="button"
               onClick={() => setOnlyPending((prev) => !prev)}
@@ -291,7 +304,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
               className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
             >
               {pendingActionCount > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
-              Perlu Aksi Saja ({pendingActionCount})
+              {activeTab === 'jadwal' ? `Terjadwal Saja (${pendingActionCount})` : `Perlu Aksi Saja (${pendingActionCount})`}
             </button>
           )}
 
@@ -366,6 +379,15 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                           {pendingCount} Perlu Aksi
                         </span>
                       )}
+                      {activeTab === 'jadwal' && pendingCount === 0 && (() => {
+                        const terjadwalCount = group.items.filter((s) => getStatusBadge(s.stage).label === 'Terjadwal').length;
+                        return terjadwalCount > 0 ? (
+                          <span className="portal-action-pill">
+                            <span className="portal-action-pill-dot" aria-hidden="true" />
+                            {terjadwalCount} Terjadwal
+                          </span>
+                        ) : null;
+                      })()}
                       <span className={`portal-count-pill${isOpen ? ' is-open' : ''}`}>
                         {group.items.length} Agenda
                       </span>
@@ -398,7 +420,9 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                 const badge =
                                   activeTab === 'lo' ? getLoTabBadge(s.stage) : getStatusBadge(s.stage);
                                 const rowNeedsAction =
-                                  activeTab === 'lo' && canManageLo && isPendingForLoTab(s, userRole);
+                                  activeTab === 'lo'
+                                    ? canManageLo && isPendingForLoTab(s, userRole)
+                                    : badge.label === 'Terjadwal';
 
                                 const isRowSelected = selectedScheduleId ? selectedScheduleId === s.id : markedRowId === s.id;
                                 return (
@@ -435,7 +459,9 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                     <td>
                                       <span
                                         style={{
-                                          display: 'inline-block',
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          gap: 6,
                                           fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
                                           padding: '4px 10px',
@@ -444,8 +470,12 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                           color: badge.color,
                                           border: `1px solid ${badge.border}`,
                                           lineHeight: 1.35,
+                                          whiteSpace: 'nowrap',
                                         }}
                                       >
+                                        {badge.label === 'Terjadwal' && (
+                                          <span className="portal-action-pill-dot" aria-hidden="true" />
+                                        )}
                                         {badge.label}
                                       </span>
                                     </td>
