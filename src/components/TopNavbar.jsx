@@ -19,97 +19,300 @@ import {
 import { ROLE_LABELS, getRoleHome, isAdvocateRole } from '../../lib/roles';
 import NotificationBell from './NotificationBell';
 
-function getNavItems(role) {
-  const navItems = [];
+const cachedBadgesByRole = new Map();
+
+function getNavGroups(role) {
   if (role === 'CUSTOMER') {
-    navItems.push({ label: 'Kasus Saya', href: '/customer/dashboard', icon: ClipboardList });
-    navItems.push({ label: 'Ajukan Bantuan', href: '/customer/pengajuan', icon: FileText });
-    navItems.push({ label: 'Rating Kepuasan', href: '/customer/rating', icon: FileCheck });
-  } else if (role === 'DIVISI_KLINIK_HUKUM') {
-    navItems.push({ label: 'Dashboard Klinik Hukum', href: '/klinik-hukum/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Praktikan', href: '/klinik-hukum/praktikan', icon: Users });
-    navItems.push({ label: 'Anonimisasi Berkas Kasus', href: '/klinik-hukum/lppm', icon: FileCheck });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
-  } else if (isAdvocateRole(role)) {
-    navItems.push({ label: 'Dashboard Petugas', href: '/consultant/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Kasus Ditugaskan', href: '/consultant/kasus', icon: ClipboardList });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
-    navItems.push({ label: 'Profil Petugas', href: '/consultant/profil', icon: UserCircle });
-  } else if (role === 'SEKRETARIS') {
-    navItems.push({ label: 'Buku Induk Registrasi', href: '/sekretaris/dashboard', icon: ClipboardList });
-    navItems.push({ label: 'Validasi Berkas & No. Undangan', href: '/sekretaris/gelar-kasus', icon: FileText });
-    navItems.push({ label: 'Jadwalkan Gelar Kasus', href: '/sekretaris/jadwalkan-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Daftar Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Surat Perintah (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck });
-    navItems.push({ label: 'Verifikasi Akhir & Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard });
-    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
-    navItems.push({ label: 'Format Dokumen', href: '/dokumen-template', icon: FileText });
-    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
-    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
-  } else if (role === 'BENDAHARA') {
-    navItems.push({ label: 'Ikhtisar Keuangan', href: '/bendahara/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Anggaran Kasus', href: '/bendahara/anggaran', icon: ClipboardList });
-    navItems.push({ label: 'Buku Kas & Neraca', href: '/bendahara/neraca', icon: FileText });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
-  } else if (role === 'PARALEGAL') {
-    navItems.push({ label: 'Kasus Asistensi', href: '/paralegal/dashboard', icon: ClipboardList });
-    navItems.push({ label: 'Observasi Kasus', href: '/paralegal/observasi', icon: FileText });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
-  } else if (role === 'PENGAWAS') {
-    navItems.push({ label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Kirim Laporan', href: '/pengawas/laporan', icon: FileText });
-    navItems.push({ label: 'Kepatuhan SOP', href: '/pengawas/kepatuhan', icon: ClipboardList });
-    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
-    navItems.push({ label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users });
-    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
-  } else if (role === 'PEMBINA') {
-    navItems.push({ label: 'Dashboard Pembina', href: '/pembina/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Laporan Pengawas', href: '/pembina/laporan', icon: FileText });
-    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
-    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
-    navItems.push({ label: 'Keuangan LKBH', href: '/bendahara/dashboard', icon: ClipboardList });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-  } else if (role === 'PENASIHAT') {
-    navItems.push({ label: 'Masukan & Nasihat', href: '/penasihat/dashboard', icon: FileText });
-    navItems.push({ label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Kepatuhan SOP', href: '/pengawas/kepatuhan', icon: ClipboardList });
-    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
-    navItems.push({ label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users });
-    navItems.push({ label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
-  } else if (role === 'KEPALA_LKBH') {
-    navItems.push({ label: 'Dashboard Kepala', href: '/admin/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Manajemen Perkara', href: '/admin/kasus', icon: ClipboardList });
-    navItems.push({ label: 'Daftar Petugas', href: '/admin/konsultan', icon: Users });
-    navItems.push({ label: 'Gelar Kasus (BAGK)', href: '/admin/gelar-kasus', icon: FileCheck });
-    navItems.push({ label: 'Jadwal Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays });
-    navItems.push({ label: 'Saran Penasihat', href: '/admin/saran-penasihat', icon: FileText });
-    navItems.push({ label: 'Laporan Pengawas', href: '/admin/laporan-pengawas', icon: FileText });
-    navItems.push({ label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive });
-    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
-    navItems.push({ label: 'Keuangan LKBH', href: '/bendahara/dashboard', icon: LayoutDashboard });
-  } else if (role === 'SUPER_ADMIN') {
-    navItems.push({ label: 'Dashboard TIM IT STHM', href: '/super-admin/dashboard', icon: LayoutDashboard });
-    navItems.push({ label: 'Manajemen User', href: '/admin/users', icon: Users });
-    navItems.push({ label: 'Konten Landing Page', href: '/super-admin/landing-page', icon: LayoutDashboard });
-    navItems.push({ label: 'Format Dokumen', href: '/dokumen-template', icon: FileText });
-    navItems.push({ label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText });
-    navItems.push({ label: 'Rating Klien', href: '/rating-klien', icon: FileCheck });
-    navItems.push({ label: 'Backup & Restore', href: '/super-admin/backup', icon: FileText });
+    return [
+      {
+        title: 'Layanan Saya',
+        items: [
+          { label: 'Kasus Saya', href: '/customer/dashboard', icon: ClipboardList },
+          { label: 'Ajukan Bantuan', href: '/customer/pengajuan', icon: FileText },
+          { label: 'Rating Kepuasan', href: '/customer/rating', icon: FileCheck },
+        ],
+      },
+    ];
   }
-  return navItems;
+  if (role === 'DIVISI_KLINIK_HUKUM') {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Dashboard Klinik', href: '/klinik-hukum/dashboard', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Praktikan', href: '/klinik-hukum/praktikan', icon: Users },
+          { label: 'Anonimisasi & LPPM', href: '/klinik-hukum/lppm', icon: FileCheck },
+        ],
+      },
+      {
+        title: 'Koordinasi',
+        items: [
+          { label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+          { label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText },
+        ],
+      },
+    ];
+  }
+  if (isAdvocateRole(role)) {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Dashboard Petugas', href: '/consultant/dashboard', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Kasus Ditugaskan', href: '/consultant/kasus', icon: ClipboardList },
+        ],
+      },
+      {
+        title: 'Koordinasi',
+        items: [
+          { label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+          { label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText },
+        ],
+      },
+      {
+        title: 'Akun',
+        items: [
+          { label: 'Profil Petugas', href: '/consultant/profil', icon: UserCircle },
+        ],
+      },
+    ];
+  }
+  if (role === 'SEKRETARIS') {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Buku Induk Registrasi', href: '/sekretaris/dashboard', icon: ClipboardList },
+        ],
+      },
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Validasi Berkas', href: '/sekretaris/gelar-kasus', icon: FileText },
+          { label: 'Jadwalkan Gelar Kasus', href: '/sekretaris/jadwalkan-gelar-kasus', icon: CalendarDays },
+          { label: 'Surat Perintah (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck },
+          { label: 'Verifikasi & Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Koordinasi',
+        items: [
+          { label: 'Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+          { label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText },
+        ],
+      },
+      {
+        title: 'Arsip & Data',
+        items: [
+          { label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive },
+          { label: 'Format Dokumen', href: '/dokumen-template', icon: FileText },
+          { label: 'Rating Klien', href: '/rating-klien', icon: FileCheck },
+        ],
+      },
+    ];
+  }
+  if (role === 'BENDAHARA') {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Ikhtisar Keuangan', href: '/bendahara/dashboard', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Anggaran Kasus', href: '/bendahara/anggaran', icon: ClipboardList },
+          { label: 'Buku Kas & Neraca', href: '/bendahara/neraca', icon: FileText },
+        ],
+      },
+      {
+        title: 'Koordinasi',
+        items: [
+          { label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+          { label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText },
+        ],
+      },
+    ];
+  }
+  if (role === 'PARALEGAL') {
+    return [
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Kasus Asistensi', href: '/paralegal/dashboard', icon: ClipboardList },
+          { label: 'Observasi Kasus', href: '/paralegal/observasi', icon: FileText },
+        ],
+      },
+      {
+        title: 'Koordinasi',
+        items: [
+          { label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+          { label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText },
+        ],
+      },
+    ];
+  }
+  if (role === 'PENGAWAS') {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Kirim Laporan', href: '/pengawas/laporan', icon: FileText },
+          { label: 'Kepatuhan SOP', href: '/pengawas/kepatuhan', icon: ClipboardList },
+        ],
+      },
+      {
+        title: 'Koordinasi',
+        items: [
+          { label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+          { label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText },
+        ],
+      },
+      {
+        title: 'Arsip & Data',
+        items: [
+          { label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive },
+          { label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users },
+          { label: 'Rating Klien', href: '/rating-klien', icon: FileCheck },
+        ],
+      },
+    ];
+  }
+  if (role === 'PEMBINA') {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Dashboard Pembina', href: '/pembina/dashboard', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Pengawasan & Laporan',
+        items: [
+          { label: 'Laporan Pengawas', href: '/pembina/laporan', icon: FileText },
+          { label: 'Keuangan LKBH', href: '/bendahara/dashboard', icon: ClipboardList },
+          { label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+        ],
+      },
+      {
+        title: 'Arsip & Data',
+        items: [
+          { label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive },
+          { label: 'Rating Klien', href: '/rating-klien', icon: FileCheck },
+        ],
+      },
+    ];
+  }
+  if (role === 'PENASIHAT') {
+    return [
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Masukan & Nasihat', href: '/penasihat/dashboard', icon: FileText },
+        ],
+      },
+      {
+        title: 'Pengawasan',
+        items: [
+          { label: 'Audit Pengawasan', href: '/pengawas/dashboard', icon: LayoutDashboard },
+          { label: 'Kepatuhan SOP', href: '/pengawas/kepatuhan', icon: ClipboardList },
+          { label: 'Jadwal Gelar Kasus', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+        ],
+      },
+      {
+        title: 'Arsip & Data',
+        items: [
+          { label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive },
+          { label: 'Data LPPM STHM', href: '/pengawas/lppm', icon: Users },
+          { label: 'Rating Klien', href: '/rating-klien', icon: FileCheck },
+        ],
+      },
+    ];
+  }
+  if (role === 'KEPALA_LKBH') {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Dashboard Kepala', href: '/admin/dashboard', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Operasional',
+        items: [
+          { label: 'Manajemen Perkara', href: '/admin/kasus', icon: ClipboardList },
+          { label: 'Daftar Petugas', href: '/admin/konsultan', icon: Users },
+          { label: 'Gelar Kasus (BAGK)', href: '/admin/gelar-kasus', icon: FileCheck },
+        ],
+      },
+      {
+        title: 'Koordinasi',
+        items: [
+          { label: 'Gelar Kasus & LO', href: '/jadwal-gelar-kasus', icon: CalendarDays },
+          { label: 'Saran Penasihat', href: '/admin/saran-penasihat', icon: FileText },
+          { label: 'Laporan Pengawas', href: '/admin/laporan-pengawas', icon: FileText },
+        ],
+      },
+      {
+        title: 'Arsip & Data',
+        items: [
+          { label: 'Arsip Dossier', href: '/arsip-dossier', icon: Archive },
+          { label: 'Rating Klien', href: '/rating-klien', icon: FileCheck },
+          { label: 'Keuangan LKBH', href: '/bendahara/dashboard', icon: LayoutDashboard },
+        ],
+      },
+    ];
+  }
+  if (role === 'SUPER_ADMIN') {
+    return [
+      {
+        title: 'Utama',
+        items: [
+          { label: 'Dashboard TIM IT', href: '/super-admin/dashboard', icon: LayoutDashboard },
+        ],
+      },
+      {
+        title: 'Administrasi',
+        items: [
+          { label: 'Manajemen User', href: '/admin/users', icon: Users },
+          { label: 'Konten Landing Page', href: '/super-admin/landing-page', icon: LayoutDashboard },
+          { label: 'Backup & Restore', href: '/super-admin/backup', icon: FileText },
+        ],
+      },
+      {
+        title: 'Koordinasi & Data',
+        items: [
+          { label: 'Format Dokumen', href: '/dokumen-template', icon: FileText },
+          { label: 'Masukan Penasihat', href: '/masukan-penasihat', icon: FileText },
+          { label: 'Rating Klien', href: '/rating-klien', icon: FileCheck },
+        ],
+      },
+    ];
+  }
+  return [];
 }
 
 export default function TopNavbar({ role, userName }) {
   const [mobileNav, setMobileNav] = useState(false);
   const [drawerClosing, setDrawerClosing] = useState(false);
-  const [badges, setBadges] = useState({});
+  const [badges, setBadges] = useState(() => cachedBadgesByRole.get(role) || {});
   const pathname = usePathname();
   const router = useRouter();
 
@@ -121,6 +324,7 @@ export default function TopNavbar({ role, userName }) {
         if (!res.ok) return;
         const data = await res.json();
         if (!cancelled && data?.badges) {
+          cachedBadgesByRole.set(role, data.badges);
           setBadges(data.badges);
         }
       } catch {
@@ -138,7 +342,7 @@ export default function TopNavbar({ role, userName }) {
       window.removeEventListener('lbh:refresh-badges', handleRefresh);
       clearInterval(intervalId);
     };
-  }, [pathname]);
+  }, [pathname, role]);
 
   const closeMobileNav = () => {
     setDrawerClosing(true);
@@ -149,12 +353,16 @@ export default function TopNavbar({ role, userName }) {
   };
 
   const handleLogout = async () => {
+    cachedBadgesByRole.clear();
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('lbh:clear-nav-cache'));
+    }
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/login');
     router.refresh();
   };
 
-  const navItems = getNavItems(role);
+  const navGroups = getNavGroups(role);
   const initials = userName
     ? userName
         .split(' ')
@@ -195,49 +403,55 @@ export default function TopNavbar({ role, userName }) {
         <div className="sidebar-role-badge">{ROLE_LABELS[role] || role}</div>
       </div>
 
-      {/* Navigation Links */}
+      {/* Grouped Navigation Links */}
       <nav aria-label="Navigasi Utama" className="sidebar-nav">
-        <div className="sidebar-section-label">Menu navigasi</div>
-        {navItems.map((item) => {
-          const isActive =
-            pathname === item.href ||
-            (item.href !== `/${(role || '').toLowerCase()}` &&
-              item.href !== '/admin/dashboard' &&
-              item.href !== '/sekretaris/dashboard' &&
-              item.href !== '/bendahara/dashboard' &&
-              item.href !== '/consultant/dashboard' &&
-              item.href !== '/paralegal/dashboard' &&
-              item.href !== '/pengawas/dashboard' &&
-              item.href !== '/pembina/dashboard' &&
-              item.href !== '/super-admin/dashboard' &&
-              item.href !== '/customer/dashboard' &&
-              pathname.startsWith(item.href));
+        {navGroups.map((group) => (
+          <div key={group.title} className="sidebar-nav-group">
+            <div className="sidebar-group-label">{group.title}</div>
+            {group.items.map((item) => {
+              const isActive =
+                pathname === item.href ||
+                (item.href !== `/${(role || '').toLowerCase()}` &&
+                  item.href !== '/admin/dashboard' &&
+                  item.href !== '/sekretaris/dashboard' &&
+                  item.href !== '/bendahara/dashboard' &&
+                  item.href !== '/consultant/dashboard' &&
+                  item.href !== '/paralegal/dashboard' &&
+                  item.href !== '/pengawas/dashboard' &&
+                  item.href !== '/pembina/dashboard' &&
+                  item.href !== '/super-admin/dashboard' &&
+                  item.href !== '/customer/dashboard' &&
+                  item.href !== '/klinik-hukum/dashboard' &&
+                  pathname.startsWith(item.href));
 
-          const badgeCount = Number(badges[item.href] || 0);
+              const badgeCount = Number(badges[item.href] || 0);
 
-          return (
-            <Link
-              key={item.href + item.label}
-              href={item.href}
-              onClick={onLinkClick}
-              className={`portal-nav-link${isActive ? ' is-active' : ''}`}
-            >
-              <span className="portal-nav-link-main">
-                <item.icon size={18} strokeWidth={1.75} className="portal-nav-link-icon" />
-                <span className="portal-nav-link-label">{item.label}</span>
-              </span>
-              {badgeCount > 0 && (
-                <span
-                  aria-label={`${badgeCount} tugas perlu tindakan`}
-                  title={`${badgeCount} perlu tindakan aksi`}
-                  className="portal-nav-badge"
+              return (
+                <Link
+                  key={item.href + item.label}
+                  href={item.href}
+                  title={item.label}
+                  onClick={onLinkClick}
+                  className={`portal-nav-link${isActive ? ' is-active' : ''}`}
                 >
-                  {badgeCount > 99 ? '99+' : badgeCount}
-                </span>
-              )}
-            </Link>
-          );
-        })}
+                  <span className="portal-nav-link-main">
+                    <item.icon size={17} strokeWidth={1.8} className="portal-nav-link-icon" />
+                    <span className="portal-nav-link-label">{item.label}</span>
+                  </span>
+                  {badgeCount > 0 && (
+                    <span
+                      aria-label={`${badgeCount} tugas perlu tindakan`}
+                      title={`${badgeCount} perlu tindakan aksi`}
+                      className="portal-nav-badge"
+                    >
+                      {badgeCount > 99 ? '99+' : badgeCount}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       {/* Bottom Account Section */}
@@ -246,7 +460,7 @@ export default function TopNavbar({ role, userName }) {
           <div className="sidebar-account-info">
             <div className="sidebar-avatar">{initials}</div>
             <div className="sidebar-account-meta">
-              <div className="sidebar-account-name">{userName}</div>
+              <div className="sidebar-account-name" title={userName}>{userName}</div>
               <div className="sidebar-account-status">Sesi aktif</div>
             </div>
           </div>

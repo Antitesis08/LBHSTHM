@@ -2,7 +2,19 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronRight, Search, Wifi, WifiOff, Clock, RefreshCw } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronRight,
+  Search,
+  Wifi,
+  WifiOff,
+  Clock,
+  RefreshCw,
+  Database,
+  Users,
+  UserPlus,
+  RotateCcw,
+} from 'lucide-react';
 import { ALL_ROLES, ROLE_LABELS } from '../../../lib/roles';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 
@@ -27,6 +39,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
   const [users, setUsers] = useState(initialUsers);
   const [panelOpen, setPanelOpen] = useState(true);
   const [statusFilter, setStatusFilter] = useState('ALL'); // ALL | ONLINE | OFFLINE
+  const [roleFilter, setRoleFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [openUserId, setOpenUserId] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -57,6 +70,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
       .filter((u) => {
         if (statusFilter === 'ONLINE' && !u.isOnline) return false;
         if (statusFilter === 'OFFLINE' && u.isOnline) return false;
+        if (roleFilter !== 'ALL' && u.role !== roleFilter) return false;
         if (!q) return true;
         return (
           (u.name || '').toLowerCase().includes(q) ||
@@ -70,44 +84,35 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
         const tB = b.lastSeenAt ? new Date(b.lastSeenAt).getTime() : 0;
         return tB - tA;
       });
-  }, [users, statusFilter, search]);
+  }, [users, statusFilter, roleFilter, search]);
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Editorial Header */}
+      <div className="cust-header-row">
         <div>
-          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-brand)' }}>
-            Super Admin · Sistem Informasi LKBH STHM
-          </span>
-          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 'var(--fs-2xl)', fontWeight: 600, margin: '6px 0 4px', color: 'var(--txt-primary)', letterSpacing: '-0.02em' }}>Dashboard TIM IT STHM</h1>
-          <p style={{ margin: 0, color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
-            Pemantauan sesi aktif pengguna, manajemen akun, dan kontrol sistem LKBH STHM.
+          <h1 className="cust-page-title">Dashboard TIM IT STHM</h1>
+          <p className="cust-page-sub">
+            Pemantauan sesi aktif pengguna secara real-time, distribusi akun RBAC, dan kontrol sistem LKBH STHM.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <Link
-            href="/super-admin/backup"
-            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}
-          >
-            Backup &amp; Restore Data
+          <Link href="/super-admin/backup" className="btn-secondary">
+            <Database size={15} /> Backup &amp; Restore
           </Link>
-          <Link
-            href="/admin/users"
-            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}
-          >
-            Kelola Semua User
+          <Link href="/admin/users" className="btn-secondary">
+            <Users size={15} /> Kelola User
           </Link>
-          <Link
-            href="/admin/users/tambah"
-            style={{ padding: '10px 16px', background: 'var(--olive-deep)', color: 'var(--txt-on-dark)', borderRadius: 8, textDecoration: 'none', fontSize: 'var(--fs-sm)', fontWeight: 600 }}
-          >
-            + Tambah User
+          <Link href="/admin/users/tambah" className="btn-primary">
+            <UserPlus size={15} /> Tambah User
           </Link>
         </div>
       </div>
 
+      {/* Charts & Live Session Monitor */}
       <DashboardChartSection
         title="Statistik Pengguna & Status Sesi Aktif"
+        style={{ marginBottom: 0 }}
         charts={[
           {
             title: 'Distribusi Akun per Role',
@@ -121,39 +126,17 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
             type: 'doughnut',
             labels: ['Sedang Aktif (Online)', 'Tidak Aktif (Offline)'],
             values: [onlineUsers.length, offlineUsers.length],
-            colors: ['#16a34a', '#94a3b8'],
+            colors: ['#1F4E42', '#B6914B'],
           },
         ]}
         highlights={[
-          { label: 'Total Akun', value: users.length, accent: '#0f172a', href: '/admin/users' },
-          { label: 'Sedang Aktif (Online)', value: onlineUsers.length, accent: '#16a34a' },
-          { label: 'Tidak Aktif (Offline)', value: offlineUsers.length, accent: '#64748b' },
+          { label: 'Total Akun Terdaftar', value: users.length, accent: '#0F2A24', href: '/admin/users' },
+          { label: 'Sedang Aktif (Online)', value: onlineUsers.length, accent: '#166534' },
+          { label: 'Tidak Aktif (Offline)', value: offlineUsers.length, accent: '#7A5312' },
         ]}
       >
-        {/* Role Quick Filter Pills */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-          {ALL_ROLES.map((r) => (
-            <Link
-              key={r}
-              href={`/admin/users?role=${r}`}
-              style={{
-                padding: '5px 10px',
-                borderRadius: 999,
-                border: '1px solid #e2e8f0',
-                background: '#f8fafc',
-                textDecoration: 'none',
-                color: 'var(--txt-secondary)',
-                fontSize: 'var(--fs-xs)',
-                fontWeight: 600,
-              }}
-            >
-              {ROLE_LABELS[r]} ({roleCountMap[r] || 0})
-            </Link>
-          ))}
-        </div>
-
-        {/* Dropdown Monitor Sesi Aktif / Tidak Aktif & Terakhir Dilihat */}
-        <div style={{ border: '1px solid #e2e8f0', borderRadius: 10, background: '#fff', overflow: 'hidden' }}>
+        {/* Monitor Sesi Akun */}
+        <div style={{ border: '1.5px solid #C8BBAE', borderRadius: 12, background: '#FFFFFF', overflow: 'hidden' }}>
           <div
             onClick={() => setPanelOpen((v) => !v)}
             style={{
@@ -161,97 +144,99 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
               justifyContent: 'space-between',
               alignItems: 'center',
               gap: 10,
-              padding: '12px 16px',
-              background: '#f8fafc',
-              borderBottom: panelOpen ? '1px solid #e2e8f0' : 'none',
+              padding: '13px 16px',
+              background: '#FAF6F0',
+              borderBottom: panelOpen ? '1.5px solid #C8BBAE' : 'none',
               cursor: 'pointer',
               flexWrap: 'wrap',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              {panelOpen ? <ChevronDown size={16} color="#0f172a" /> : <ChevronRight size={16} color="#475569" />}
+              {panelOpen ? <ChevronDown size={16} color="var(--txt-brand)" /> : <ChevronRight size={16} color="var(--txt-muted)" />}
               <strong style={{ fontSize: 'var(--fs-base)', color: 'var(--txt-primary)' }}>
                 Monitor Sesi Akun (Sedang Aktif / Tidak Aktif &amp; Terakhir Dilihat)
               </strong>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} onClick={(e) => e.stopPropagation()}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: '#dcfce7', color: 'var(--txt-success)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }} onClick={(e) => e.stopPropagation()}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 999, background: '#ECFDF3', color: 'var(--txt-success)', border: '1px solid #A7D7B8', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                 <Wifi size={12} /> {onlineUsers.length} Online
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: '#f1f5f9', color: 'var(--txt-muted)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
-                <WifiOff size={12} /> {offlineUsers.length} Tidak Aktif
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 999, background: '#F4F1E8', color: 'var(--txt-muted)', border: '1px solid #D5CEC0', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
+                <WifiOff size={12} /> {offlineUsers.length} Offline
               </span>
               <button
                 type="button"
                 onClick={refreshSessions}
                 disabled={refreshing}
                 title="Segarkan status sesi"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 4,
-                  padding: '4px 9px',
-                  borderRadius: 6,
-                  border: '1px solid #cbd5e1',
-                  background: '#fff',
-                  color: 'var(--txt-secondary)',
-                  fontSize: 'var(--fs-xs)',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                }}
+                className="ui-download-btn"
               >
-                <RefreshCw size={12} /> {refreshing ? '...' : 'Refresh'}
+                <RefreshCw size={12} /> {refreshing ? 'Menyegarkan...' : 'Refresh'}
               </button>
             </div>
           </div>
 
           {panelOpen && (
             <div style={{ padding: 14 }}>
-              {/* Filter Tabs & Search */}
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  {[
-                    { key: 'ALL', label: `Semua (${users.length})` },
-                    { key: 'ONLINE', label: `Sedang Aktif (${onlineUsers.length})` },
-                    { key: 'OFFLINE', label: `Tidak Aktif (${offlineUsers.length})` },
-                  ].map((tab) => (
-                    <button
-                      key={tab.key}
-                      type="button"
-                      onClick={() => setStatusFilter(tab.key)}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: 999,
-                        fontSize: 'var(--fs-xs)',
-                        fontWeight: 700,
-                        cursor: 'pointer',
-                        border: `1px solid ${statusFilter === tab.key ? (tab.key === 'ONLINE' ? '#16a34a' : '#0f172a') : '#cbd5e1'}`,
-                        background: statusFilter === tab.key ? (tab.key === 'ONLINE' ? '#16a34a' : '#0f172a') : '#fff',
-                        color: statusFilter === tab.key ? '#fff' : '#334155',
-                      }}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-
-                <div style={{ position: 'relative', minWidth: 220, flex: '0 1 280px' }}>
-                  <Search size={14} color="#94a3b8" style={{ position: 'absolute', left: 10, top: '50%', transform: 'translateY(-50%)' }} />
+              {/* Standard 1-Row Filter Bar */}
+              <div className="ui-filter-bar" style={{ marginBottom: 12 }}>
+                <div className="ui-filter-search">
+                  <Search
+                    size={15}
+                    color="var(--txt-muted)"
+                    style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+                  />
                   <input
                     type="text"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama, email, atau role..."
-                    style={{ width: '100%', padding: '7px 10px 7px 32px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 'var(--fs-xs)', boxSizing: 'border-box' }}
                   />
                 </div>
+
+                <select
+                  className="ui-filter-select"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="ALL">Semua Sesi ({users.length})</option>
+                  <option value="ONLINE">Sedang Aktif ({onlineUsers.length})</option>
+                  <option value="OFFLINE">Tidak Aktif ({offlineUsers.length})</option>
+                </select>
+
+                <select
+                  className="ui-filter-select"
+                  value={roleFilter}
+                  onChange={(e) => setRoleFilter(e.target.value)}
+                >
+                  <option value="ALL">Semua Role</option>
+                  {ALL_ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {ROLE_LABELS[r]} ({roleCountMap[r] || 0})
+                    </option>
+                  ))}
+                </select>
+
+                {(search || statusFilter !== 'ALL' || roleFilter !== 'ALL') && (
+                  <button
+                    type="button"
+                    className="ui-filter-toggle"
+                    onClick={() => {
+                      setSearch('');
+                      setStatusFilter('ALL');
+                      setRoleFilter('ALL');
+                    }}
+                  >
+                    <RotateCcw size={14} /> Reset
+                  </button>
+                )}
               </div>
 
-              {/* Scrollable User Session Dropdown List */}
-              <div style={{ maxHeight: 380, overflowY: 'auto', display: 'block' }}>
+              {/* Scrollable User Session List */}
+              <div style={{ maxHeight: 420, overflowY: 'auto', display: 'block', paddingRight: 4 }}>
                 {filteredUsers.length === 0 ? (
-                  <div style={{ padding: 24, textAlign: 'center', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                  <div style={{ padding: 28, textAlign: 'center', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
                     Tidak ada pengguna pada filter status ini.
                   </div>
                 ) : (
@@ -261,10 +246,11 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                       <div
                         key={u.id}
                         style={{
-                          border: `1px solid ${u.isOnline ? '#bbf7d0' : '#e2e8f0'}`,
-                          borderRadius: 8,
+                          border: `1.5px solid ${u.isOnline ? '#A7D7B8' : '#DDD5C7'}`,
+                          borderRadius: 10,
                           marginBottom: 8,
-                          background: u.isOnline ? '#f0fdf4' : '#ffffff',
+                          background: u.isOnline ? '#F4FDF7' : '#FFFFFF',
+                          overflow: 'hidden',
                         }}
                       >
                         <button
@@ -285,45 +271,45 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                           }}
                         >
                           <div style={{ display: 'flex', alignItems: 'center', gap: 9, minWidth: 0 }}>
-                            {isExpanded ? <ChevronDown size={15} color="#475569" /> : <ChevronRight size={15} color="#64748b" />}
+                            {isExpanded ? <ChevronDown size={15} color="var(--txt-brand)" /> : <ChevronRight size={15} color="var(--txt-muted)" />}
                             <span
                               style={{
                                 width: 9,
                                 height: 9,
                                 borderRadius: '50%',
-                                background: u.isOnline ? '#16a34a' : '#94a3b8',
+                                background: u.isOnline ? '#15803D' : '#9E907F',
                                 flexShrink: 0,
                               }}
                             />
                             <div style={{ minWidth: 0 }}>
                               <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>{u.name}</div>
-                              <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
+                              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                                 {u.email} · {ROLE_LABELS[u.role] || u.role}
                               </div>
                             </div>
                           </div>
 
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
-                            <span
-                              style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: 4,
-                                fontSize: 'var(--fs-xs)',
-                                fontWeight: 700,
-                                padding: '3px 9px',
-                                borderRadius: 999,
-                                background: u.isOnline ? '#16a34a' : '#f1f5f9',
-                                color: u.isOnline ? '#fff' : '#475569',
-                              }}
-                            >
-                              {u.isOnline ? 'Sedang Aktif' : `Terakhir dilihat: ${formatLastSeenDateTime(u.lastSeenAt)}`}
-                            </span>
-                          </div>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 4,
+                              fontSize: 'var(--fs-xs)',
+                              fontWeight: 700,
+                              padding: '3px 10px',
+                              borderRadius: 999,
+                              background: u.isOnline ? '#1F4E42' : '#FAF6F0',
+                              color: u.isOnline ? 'var(--txt-on-dark)' : 'var(--txt-muted)',
+                              border: u.isOnline ? '1px solid #1F4E42' : '1px solid #D5CEC0',
+                              flexShrink: 0,
+                            }}
+                          >
+                            {u.isOnline ? 'Sedang Aktif' : `Terakhir dilihat: ${formatLastSeenDateTime(u.lastSeenAt)}`}
+                          </span>
                         </button>
 
                         {isExpanded && (
-                          <div style={{ padding: '10px 14px 12px 36px', borderTop: '1px solid #e2e8f0', background: '#fff', fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                          <div style={{ padding: '11px 14px 13px 38px', borderTop: '1px solid #E5DDD0', background: '#FFFFFF', fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                               <div>
                                 <strong>Status Sesi:</strong>{' '}
@@ -332,8 +318,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                               <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--txt-muted)' }}>
                                 <Clock size={13} />
                                 <span>
-                                  <strong>Terakhir Online:</strong>{' '}
-                                  {formatLastSeenDateTime(u.lastSeenAt)}
+                                  <strong>Terakhir Online:</strong> {formatLastSeenDateTime(u.lastSeenAt)}
                                 </span>
                               </div>
                               <div>
@@ -342,7 +327,8 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                             </div>
                             <Link
                               href={`/admin/users?role=${u.role}`}
-                              style={{ padding: '6px 12px', borderRadius: 6, background: '#0f172a', color: 'var(--txt-on-dark)', textDecoration: 'none', fontSize: 'var(--fs-xs)', fontWeight: 700 }}
+                              className="ui-table-detail-btn"
+                              style={{ textDecoration: 'none' }}
                             >
                               Kelola di Manajemen User →
                             </Link>

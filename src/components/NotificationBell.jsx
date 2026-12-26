@@ -48,11 +48,16 @@ function inferSourceRole(notif) {
   return 'Sistem LKBH STHM';
 }
 
+const cachedNotifState = {
+  notifications: [],
+  unreadCount: 0,
+};
+
 export default function NotificationBell() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [closing, setClosing] = useState(false);
-  const [notifications, setNotifications] = useState([]);
+  const [notifications, setNotifications] = useState(() => cachedNotifState.notifications);
 
   const closeModal = () => {
     if (closing) return;
@@ -62,7 +67,7 @@ export default function NotificationBell() {
       setClosing(false);
     }, 180);
   };
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [unreadCount, setUnreadCount] = useState(() => cachedNotifState.unreadCount);
   const [permission, setPermission] = useState('default');
   const [filterTab, setFilterTab] = useState('ALL'); // ALL | UNREAD
   const [openRoles, setOpenRoles] = useState({});
@@ -80,6 +85,17 @@ export default function NotificationBell() {
       // Ignore browser blocks on non-gesture prompt
     }
   };
+
+  useEffect(() => {
+    const clearCache = () => {
+      cachedNotifState.notifications = [];
+      cachedNotifState.unreadCount = 0;
+      setNotifications([]);
+      setUnreadCount(0);
+    };
+    window.addEventListener('lbh:clear-nav-cache', clearCache);
+    return () => window.removeEventListener('lbh:clear-nav-cache', clearCache);
+  }, []);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && 'Notification' in window) {
@@ -107,8 +123,11 @@ export default function NotificationBell() {
         if (!active) return;
 
         const list = data.notifications || [];
+        const unread = data.unreadCount || 0;
+        cachedNotifState.notifications = list;
+        cachedNotifState.unreadCount = unread;
         setNotifications(list);
-        setUnreadCount(data.unreadCount || 0);
+        setUnreadCount(unread);
 
         if (!initializedRef.current) {
           list.forEach((n) => seenIdsRef.current.add(n.id));

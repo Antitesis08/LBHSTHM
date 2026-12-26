@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Save,
   RotateCcw,
@@ -29,6 +30,7 @@ const TABS = [
 ];
 
 export default function LandingCmsClient({ initialContent, initialRegisteredOfficers = [] }) {
+  const prefersReducedMotion = useReducedMotion();
   const [content, setContent] = useState(() => mergeLandingContent(initialContent));
   const [registeredOfficers, setRegisteredOfficers] = useState(initialRegisteredOfficers);
   const [savingOfficerId, setSavingOfficerId] = useState('');
@@ -287,60 +289,33 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
   const inputStyle = {
     width: '100%',
     padding: '10px 12px',
-    borderRadius: 8,
-    border: '1.5px solid #cbd5e1',
-    fontSize: 'var(--fs-base)',
+    borderRadius: 9,
+    border: '1.5px solid #C8BBAE',
+    fontSize: 'var(--fs-sm)',
+    fontWeight: 400,
     boxSizing: 'border-box',
-    background: '#fff',
+    background: '#FFFFFF',
     color: 'var(--txt-primary)',
+    fontFamily: 'inherit',
   };
 
   const cardStyle = {
-    background: '#fff',
-    border: '1px solid #e2e8f0',
-    borderRadius: 12,
+    background: '#FFFFFF',
+    border: '1.5px solid #C8BBAE',
+    borderRadius: 14,
     padding: 22,
+    boxShadow: 'var(--card-shadow)',
     display: 'flex',
     flexDirection: 'column',
     gap: 14,
   };
 
   return (
-    <div style={{ maxWidth: 1060, margin: '0 auto', padding: '24px 20px 80px' }}>
-      <PageBreadcrumbs
-        items={[
-          { label: 'Dashboard Super Admin', href: '/super-admin/dashboard' },
-          { label: 'Kelola Konten Landing Page' },
-        ]}
-        backHref="/super-admin/dashboard"
-      />
-
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'flex-start',
-          flexWrap: 'wrap',
-          gap: 12,
-          marginBottom: 20,
-        }}
-      >
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className="cust-header-row">
         <div>
-          <span
-            style={{
-              fontSize: 'var(--fs-xs)',
-              fontWeight: 700,
-              color: 'var(--txt-success)',
-              textTransform: 'uppercase',
-              letterSpacing: '0.05em',
-            }}
-          >
-            Pengelolaan Halaman Utama LKBH STHM
-          </span>
-          <h1 style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-primary)', margin: '4px 0 6px' }}>
-            Edit Konten Landing Page
-          </h1>
-          <p style={{ margin: 0, fontSize: 'var(--fs-base)', color: 'var(--txt-muted)' }}>
+          <h1 className="cust-page-title">Konten Landing Page</h1>
+          <p className="cust-page-sub">
             Atur gambar background halaman utama, Visi &amp; Misi, Riwayat Kegiatan LKBH, Profil &amp; Riwayat Pendidikan Petugas, serta informasi kontak publik.
           </p>
         </div>
@@ -349,26 +324,14 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
           href="/"
           target="_blank"
           rel="noreferrer"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 6,
-            padding: '10px 16px',
-            borderRadius: 8,
-            border: '1.5px solid #cbd5e1',
-            background: '#fff',
-            color: 'var(--txt-primary)',
-            fontSize: 'var(--fs-sm)',
-            fontWeight: 700,
-            textDecoration: 'none',
-          }}
+          className="btn-secondary"
         >
           <ExternalLink size={15} /> Lihat Landing Page
         </a>
       </div>
 
-      {/* Section Tabs */}
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
+      {/* Centered White Floating Pill Tabs (Framer Motion) */}
+      <div className="cust-tabs-bar">
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -377,21 +340,21 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 7,
-                padding: '10px 15px',
-                borderRadius: 9,
-                border: `1.5px solid ${active ? '#16a34a' : '#cbd5e1'}`,
-                background: active ? '#f0fdf4' : '#fff',
-                color: active ? '#166534' : '#334155',
-                fontSize: 'var(--fs-sm)',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
+              className={`cust-tab-btn${active ? ' is-active' : ''}`}
             >
-              <Icon size={16} /> {tab.label}
+              {active && (
+                <motion.span
+                  layoutId="super-admin-cms-tab"
+                  className="cust-tab-pill-bg"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 420, damping: 32 }
+                  }
+                />
+              )}
+              <Icon size={15} />
+              <span>{tab.label}</span>
             </button>
           );
         })}
@@ -1457,43 +1420,11 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            onClick={handleReset}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '11px 18px',
-              borderRadius: 8,
-              border: '1.5px solid #cbd5e1',
-              background: '#fff',
-              color: 'var(--txt-muted)',
-              fontSize: 'var(--fs-base)',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            <RotateCcw size={16} /> Reset Bawaan
+          <button type="button" onClick={handleReset} className="btn-secondary">
+            <RotateCcw size={15} /> Reset Bawaan
           </button>
-          <button
-            type="submit"
-            disabled={saving}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 6,
-              padding: '11px 22px',
-              borderRadius: 8,
-              border: 'none',
-              background: '#16a34a',
-              color: 'var(--txt-on-dark)',
-              fontSize: 'var(--fs-base)',
-              fontWeight: 700,
-              cursor: saving ? 'wait' : 'pointer',
-            }}
-          >
-            <Save size={16} /> {saving ? 'Menyimpan...' : 'Simpan Perubahan Landing Page'}
+          <button type="submit" disabled={saving} className="btn-primary">
+            <Save size={15} /> {saving ? 'Menyimpan...' : 'Simpan Perubahan Landing Page'}
           </button>
         </div>
       </form>

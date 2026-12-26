@@ -1,8 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { Database, Download, RotateCcw, UploadCloud, Clock, Trash2, CheckCircle2, AlertTriangle, Eye, X } from 'lucide-react';
+import {
+  Database,
+  Download,
+  RotateCcw,
+  UploadCloud,
+  Clock,
+  Trash2,
+  Eye,
+  X,
+  FileJson,
+} from 'lucide-react';
 
 function formatBytes(bytes) {
   if (!bytes) return '0 B';
@@ -18,6 +29,7 @@ function formatDate(iso) {
 
 export default function BackupClient({ initialBackups, initialSchedule, autoBackupJustRan = false }) {
   const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [backups, setBackups] = useState(initialBackups);
   const [schedule, setSchedule] = useState(initialSchedule);
   const [uploadFile, setUploadFile] = useState(null);
@@ -25,6 +37,24 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
   const [inspectData, setInspectData] = useState(null);
   const [inspectTab, setInspectTab] = useState('');
   const [inspecting, setInspecting] = useState(false);
+  const [msg, setMsg] = useState(
+    autoBackupJustRan
+      ? { type: 'success', text: 'Backup otomatis berkala 2 minggu baru saja dijalankan oleh sistem.' }
+      : { type: '', text: '' }
+  );
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!inspectData) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setInspectData(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [inspectData]);
 
   const handleInspect = async (fileName) => {
     setInspecting(true);
@@ -40,11 +70,6 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
       setInspecting(false);
     }
   };
-  const [msg, setMsg] = useState(
-    autoBackupJustRan
-      ? { type: 'success', text: 'Backup otomatis berkala 2 minggu baru saja dijalankan oleh sistem.' }
-      : { type: '', text: '' }
-  );
 
   const refreshList = async () => {
     const res = await fetch('/api/super-admin/backups', { credentials: 'include' });
@@ -165,37 +190,16 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
   };
 
   return (
-    <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Editorial Header */}
+      <div className="cust-header-row">
         <div>
-          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-brand)' }}>
-            Pemeliharaan basis data · Super Admin TI
-          </span>
-          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 'var(--fs-2xl)', fontWeight: 600, margin: '6px 0 4px', color: 'var(--txt-primary)', letterSpacing: '-0.02em' }}>
-            Backup &amp; Restore Data Sistem
-          </h1>
-          <p style={{ margin: 0, fontSize: 'var(--fs-base)', color: 'var(--txt-muted)' }}>
-            Kelola backup otomatis berkala setiap 14 hari serta backup dan restore data secara manual khusus Super Admin TI.
+          <h1 className="cust-page-title">Backup &amp; Restore Data Sistem</h1>
+          <p className="cust-page-sub">
+            Kelola backup otomatis berkala setiap 14 hari serta backup dan pemulihan basis data secara manual khusus Super Admin TI.
           </p>
         </div>
-        <button
-          type="button"
-          disabled={loading}
-          onClick={handleManualBackup}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '10px 18px',
-            borderRadius: 8,
-            border: 'none',
-            background: 'var(--primary, #3b4a2e)',
-            color: 'var(--txt-on-dark)',
-            fontSize: 'var(--fs-sm)',
-            fontWeight: 700,
-            cursor: loading ? 'wait' : 'pointer',
-          }}
-        >
+        <button type="button" disabled={loading} onClick={handleManualBackup} className="btn-primary">
           <Database size={16} /> {loading ? 'Memproses...' : 'Backup Data Manual Sekarang'}
         </button>
       </div>
@@ -204,260 +208,364 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
         <div
           style={{
             padding: '12px 16px',
-            borderRadius: 8,
-            marginBottom: 18,
+            borderRadius: 10,
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
-            background: msg.type === 'error' ? '#fee2e2' : '#dcfce7',
-            color: msg.type === 'error' ? '#991b1b' : '#166534',
+            background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+            color: msg.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
+            border: `1.5px solid ${msg.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
           }}
         >
           {msg.text}
         </div>
       )}
 
-      {/* Panel Jadwal Backup Otomatis 2 Minggu Sekali + Restore Manual via Upload */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, marginBottom: 22 }}>
-        <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-md)', fontWeight: 700 }}>
-              <Clock size={18} color="#1d4ed8" /> Backup Otomatis Berkala (2 Minggu)
+      {/* 2-Col Panel: Auto Backup Schedule & Manual JSON Restore */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16 }}>
+        <div className="ui-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
+          <div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+                <span style={{ width: 32, height: 32, borderRadius: 8, background: '#1F4E42', color: 'var(--txt-on-dark)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                  <Clock size={16} />
+                </span>
+                <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
+                  Backup Otomatis (14 Hari)
+                </strong>
+              </div>
+              <span
+                style={{
+                  padding: '3px 10px',
+                  borderRadius: 999,
+                  fontSize: 'var(--fs-xs)',
+                  fontWeight: 700,
+                  background: schedule.enabled ? '#ECFDF3' : '#FAF6F0',
+                  color: schedule.enabled ? 'var(--txt-success)' : 'var(--txt-muted)',
+                  border: `1px solid ${schedule.enabled ? '#A7D7B8' : '#D5CEC0'}`,
+                }}
+              >
+                {schedule.enabled ? 'Aktif (Setiap 14 Hari)' : 'Nonaktif'}
+              </span>
             </div>
-            <span
+
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div>
+                Backup Otomatis Terakhir: <strong style={{ color: 'var(--txt-primary)' }}>{formatDate(schedule.lastAutoBackupAt)}</strong>
+              </div>
+              <div>
+                Jadwal Otomatis Berikutnya: <strong style={{ color: 'var(--txt-primary)' }}>{schedule.enabled ? formatDate(schedule.nextAutoBackupAt) : '-'}</strong>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <button
+              type="button"
+              disabled={loading}
+              onClick={handleToggleAuto}
               style={{
-                padding: '3px 10px',
-                borderRadius: 999,
-                fontSize: 'var(--fs-2xs)',
+                padding: '9px 14px',
+                borderRadius: 9,
+                border: `1.5px solid ${schedule.enabled ? '#FCA5A5' : '#A7D7B8'}`,
+                background: schedule.enabled ? '#FEF2F2' : '#ECFDF3',
+                color: schedule.enabled ? 'var(--txt-danger)' : 'var(--txt-success)',
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
-                background: schedule.enabled ? '#dcfce7' : '#f1f5f9',
-                color: schedule.enabled ? '#166534' : '#64748b',
+                cursor: 'pointer',
               }}
             >
-              {schedule.enabled ? 'Aktif (Setiap 14 Hari)' : 'Nonaktif'}
-            </span>
+              {schedule.enabled ? 'Nonaktifkan Backup Otomatis 2 Minggu' : 'Aktifkan Backup Otomatis 2 Minggu'}
+            </button>
           </div>
-
-          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
-            <div>Backup Otomatis Terakhir: <strong>{formatDate(schedule.lastAutoBackupAt)}</strong></div>
-            <div>Jadwal Otomatis Berikutnya: <strong>{schedule.enabled ? formatDate(schedule.nextAutoBackupAt) : '-'}</strong></div>
-          </div>
-
-          <button
-            type="button"
-            disabled={loading}
-            onClick={handleToggleAuto}
-            style={{
-              padding: '8px 14px',
-              borderRadius: 8,
-              border: '1px solid #cbd5e1',
-              background: schedule.enabled ? '#fef2f2' : '#f0fdf4',
-              color: schedule.enabled ? '#991b1b' : '#166534',
-              fontSize: 'var(--fs-xs)',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            {schedule.enabled ? 'Nonaktifkan Backup Otomatis 2 Minggu' : 'Aktifkan Backup Otomatis 2 Minggu'}
-          </button>
         </div>
 
-        <form onSubmit={handleRestoreUpload} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-md)', fontWeight: 700, marginBottom: 8 }}>
-            <UploadCloud size={18} color="#b45309" /> Restore Manual dari File Backup (.json)
+        <form onSubmit={handleRestoreUpload} className="ui-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 8 }}>
+              <span style={{ width: 32, height: 32, borderRadius: 8, background: '#FDF8EC', border: '1px solid #E5D2A3', color: 'var(--txt-warning)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                <UploadCloud size={16} />
+              </span>
+              <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
+                Restore Manual dari File (.json)
+              </strong>
+            </div>
+            <p style={{ margin: '0 0 12px', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.55 }}>
+              Unggah file backup JSON untuk memulihkan seluruh data sistem. Sistem otomatis membuat safety backup sebelum menimpa database.
+            </p>
           </div>
-          <p style={{ margin: '0 0 12px', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.5 }}>
-            Unggah file backup JSON untuk memulihkan seluruh data sistem. Sebelum menimpa database, sistem otomatis membuat safety backup terlebih dahulu.
-          </p>
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
-            <input
-              type="file"
-              accept="application/json,.json"
-              onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-              style={{ fontSize: 'var(--fs-xs)' }}
-            />
-            <button
-              type="submit"
-              disabled={loading || !uploadFile}
+
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' }}>
+            <label
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 6,
-                padding: '8px 14px',
-                borderRadius: 8,
-                border: 'none',
-                background: '#b45309',
-                color: 'var(--txt-on-dark)',
+                gap: 7,
+                padding: '8px 13px',
+                borderRadius: 9,
+                border: '1.5px dashed #9E907F',
+                background: '#FAF6F0',
+                color: 'var(--txt-primary)',
                 fontSize: 'var(--fs-xs)',
-                fontWeight: 700,
-                cursor: loading || !uploadFile ? 'not-allowed' : 'pointer',
+                fontWeight: 600,
+                cursor: 'pointer',
               }}
             >
-              <RotateCcw size={14} /> Restore dari File
-            </button>
+              <FileJson size={15} color="var(--txt-brand)" />
+              <span>{uploadFile ? uploadFile.name : 'Pilih File Backup (.json)'}</span>
+              <input
+                type="file"
+                accept="application/json,.json"
+                onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
+                style={{ display: 'none' }}
+              />
+            </label>
+
+            <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center' }}>
+              {uploadFile && (
+                <button
+                  type="button"
+                  onClick={() => setUploadFile(null)}
+                  aria-label="Batalkan file"
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 8,
+                    border: '1px solid #FCA5A5',
+                    background: '#FEF2F2',
+                    color: 'var(--txt-danger)',
+                    display: 'grid',
+                    placeItems: 'center',
+                    cursor: 'pointer',
+                  }}
+                >
+                  <X size={15} />
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={loading || !uploadFile}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  padding: '9px 15px',
+                  borderRadius: 9,
+                  border: '1.5px solid #7A5312',
+                  background: '#7A5312',
+                  color: 'var(--txt-on-dark)',
+                  fontSize: 'var(--fs-xs)',
+                  fontWeight: 700,
+                  opacity: loading || !uploadFile ? 0.5 : 1,
+                  cursor: loading || !uploadFile ? 'not-allowed' : 'pointer',
+                }}
+              >
+                <RotateCcw size={14} /> Restore dari File
+              </button>
+            </div>
           </div>
         </form>
       </div>
 
-      {/* Daftar Riwayat Backup */}
-      <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-        <div style={{ padding: '14px 18px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 700, fontSize: 'var(--fs-md)' }}>
+      {/* Numbered Forest Cream Backup History Table */}
+      <div className="ui-table-card">
+        <div style={{ padding: '14px 18px', background: '#FAF6F0', borderBottom: '1.5px solid #C8BBAE', fontWeight: 700, fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
           Riwayat File Backup Tersimpan ({backups.length})
         </div>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
-          <thead>
-            <tr style={{ background: '#fafafa', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: 'var(--txt-muted)' }}>
-              <th style={{ padding: '10px 14px' }}>Nama File & Ringkasan</th>
-              <th style={{ padding: '10px 14px' }}>Tipe</th>
-              <th style={{ padding: '10px 14px' }}>Waktu Dibuat</th>
-              <th style={{ padding: '10px 14px' }}>Ukuran</th>
-              <th style={{ padding: '10px 14px', textAlign: 'right' }}>Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {backups.length === 0 ? (
+        <div className="ui-table-wrap">
+          <table className="ui-table">
+            <thead>
               <tr>
-                <td colSpan="5" style={{ padding: 28, textAlign: 'center', color: 'var(--txt-muted)' }}>
-                  Belum ada file backup. Klik "Backup Data Manual Sekarang" untuk membuat snapshot pertama.
-                </td>
+                <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
+                <th style={{ minWidth: 260 }}>Nama File &amp; Ringkasan</th>
+                <th style={{ minWidth: 145 }}>Tipe</th>
+                <th style={{ minWidth: 155 }}>Waktu Dibuat</th>
+                <th style={{ minWidth: 95 }}>Ukuran</th>
+                <th style={{ minWidth: 270, textAlign: 'center' }}>Aksi</th>
               </tr>
-            ) : (
-              backups.map((b) => (
-                <tr key={b.fileName} style={{ borderBottom: '1px solid #f1f5f9' }}>
-                  <td style={{ padding: '12px 14px' }}>
-                    <div style={{ fontWeight: 700, color: 'var(--txt-primary)' }}>{b.fileName}</div>
-                    <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
-                      Oleh: {b.createdBy}
-                      {b.counts ? ` • ${b.counts.users} user, ${b.counts.cases} kasus, ${b.counts.documents} dok` : ''}
-                    </div>
-                  </td>
-                  <td style={{ padding: '12px 14px' }}>
-                    <span
-                      style={{
-                        padding: '3px 8px',
-                        borderRadius: 999,
-                        fontSize: 'var(--fs-2xs)',
-                        fontWeight: 700,
-                        background: b.trigger === 'AUTO' ? '#dbeafe' : '#f1f5f9',
-                        color: b.trigger === 'AUTO' ? '#1e40af' : '#334155',
-                      }}
-                    >
-                      {b.trigger === 'AUTO' ? 'Otomatis (2 Minggu)' : 'Manual'}
-                    </span>
-                  </td>
-                  <td style={{ padding: '12px 14px', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
-                    {formatDate(b.createdAt)}
-                  </td>
-                  <td style={{ padding: '12px 14px', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
-                    {formatBytes(b.sizeBytes)}
-                  </td>
-                  <td style={{ padding: '12px 14px', textAlign: 'right' }}>
-                    <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-                      <button
-                        type="button"
-                        disabled={inspecting}
-                        onClick={() => handleInspect(b.fileName)}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 4,
-                          padding: '6px 10px', borderRadius: 6, border: '1px solid #bfdbfe',
-                          background: '#eff6ff', color: 'var(--txt-info)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
-                        }}
-                      >
-                        <Eye size={13} /> Lihat Isi
-                      </button>
-                      <a
-                        href={`/api/super-admin/backups/download?file=${encodeURIComponent(b.fileName)}`}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 4,
-                          padding: '6px 10px', borderRadius: 6, border: '1px solid #cbd5e1',
-                          background: '#fff', color: 'var(--txt-primary)', textDecoration: 'none', fontSize: 'var(--fs-xs)', fontWeight: 600,
-                        }}
-                      >
-                        <Download size={13} /> Unduh
-                      </a>
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => handleRestoreFromExisting(b.fileName)}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 4,
-                          padding: '6px 10px', borderRadius: 6, border: 'none',
-                          background: '#b45309', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
-                        }}
-                      >
-                        <RotateCcw size={13} /> Restore
-                      </button>
-                      <button
-                        type="button"
-                        disabled={loading}
-                        onClick={() => handleDelete(b.fileName)}
-                        style={{
-                          display: 'inline-flex', alignItems: 'center', gap: 4,
-                          padding: '6px 8px', borderRadius: 6, border: '1px solid #fecaca',
-                          background: '#fef2f2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', cursor: 'pointer',
-                        }}
-                        title="Hapus file backup"
-                      >
-                        <Trash2 size={13} />
-                      </button>
-                    </div>
+            </thead>
+            <tbody>
+              {backups.length === 0 ? (
+                <tr>
+                  <td colSpan={6} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+                    <Database size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+                    Belum ada file backup. Klik &ldquo;Backup Data Manual Sekarang&rdquo; untuk membuat snapshot pertama.
                   </td>
                 </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+              ) : (
+                backups.map((b, idx) => (
+                  <tr key={b.fileName}>
+                    <td className="ui-table-num">{idx + 1}</td>
+                    <td>
+                      <div style={{ fontWeight: 700, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{b.fileName}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
+                        Oleh: {b.createdBy}
+                        {b.counts ? ` · ${b.counts.users} user, ${b.counts.cases} kasus, ${b.counts.documents} dok` : ''}
+                      </div>
+                    </td>
+                    <td>
+                      <span
+                        style={{
+                          padding: '3px 10px',
+                          borderRadius: 999,
+                          fontSize: 'var(--fs-xs)',
+                          fontWeight: 700,
+                          background: b.trigger === 'AUTO' ? '#EFF6FF' : '#FAF6F0',
+                          color: b.trigger === 'AUTO' ? 'var(--txt-info)' : 'var(--txt-secondary)',
+                          border: `1px solid ${b.trigger === 'AUTO' ? '#BFDBFE' : '#D5CEC0'}`,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {b.trigger === 'AUTO' ? 'Otomatis (14 Hari)' : 'Manual'}
+                      </span>
+                    </td>
+                    <td style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', whiteSpace: 'nowrap' }}>
+                      {formatDate(b.createdAt)}
+                    </td>
+                    <td style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                      {formatBytes(b.sizeBytes)}
+                    </td>
+                    <td style={{ textAlign: 'center', verticalAlign: 'middle' }}>
+                      <div style={{ display: 'inline-flex', gap: 6, flexWrap: 'wrap', justifyContent: 'center' }}>
+                        <button
+                          type="button"
+                          disabled={inspecting}
+                          onClick={() => handleInspect(b.fileName)}
+                          className="ui-preview-btn"
+                        >
+                          <Eye size={13} /> Lihat Isi
+                        </button>
+                        <a
+                          href={`/api/super-admin/backups/download?file=${encodeURIComponent(b.fileName)}`}
+                          className="ui-download-btn"
+                        >
+                          <Download size={13} /> Unduh
+                        </a>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => handleRestoreFromExisting(b.fileName)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            padding: '6px 11px',
+                            borderRadius: 7,
+                            border: '1px solid #7A5312',
+                            background: '#FDF8EC',
+                            color: 'var(--txt-warning)',
+                            fontSize: 'var(--fs-xs)',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <RotateCcw size={13} /> Restore
+                        </button>
+                        <button
+                          type="button"
+                          disabled={loading}
+                          onClick={() => handleDelete(b.fileName)}
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            padding: '6px 8px',
+                            borderRadius: 7,
+                            border: '1px solid #FCA5A5',
+                            background: '#FEF2F2',
+                            color: 'var(--txt-danger)',
+                            cursor: 'pointer',
+                          }}
+                          title="Hapus file backup"
+                        >
+                          <Trash2 size={13} />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Modal Pratinjau Isi Data Backup (Super Admin) */}
-      {inspectData && (
+      {/* Portaled Forest Cream Modal: Pratinjau Isi Data Backup */}
+      {mounted && inspectData && createPortal(
         <div
+          className="ui-modal-backdrop"
           style={{
-            position: 'fixed', inset: 0, background: 'rgba(15,23,42,0.55)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, zIndex: 9999,
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 42, 36, 0.56)',
+            backdropFilter: 'blur(2px)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 20,
+            zIndex: 1250,
           }}
           onClick={() => setInspectData(null)}
         >
           <div
+            className="ui-modal-card"
             style={{
-              background: '#fff', borderRadius: 12, maxWidth: 920, width: '100%',
-              maxHeight: '85vh', display: 'flex', flexDirection: 'column', overflow: 'hidden',
-              boxShadow: '0 20px 40px rgba(0,0,0,0.25)',
+              background: '#FCF9F4',
+              borderRadius: 16,
+              border: '1.5px solid #C8BBAE',
+              maxWidth: 920,
+              width: '100%',
+              maxHeight: '86vh',
+              display: 'flex',
+              flexDirection: 'column',
+              overflow: 'hidden',
+              boxShadow: '0 24px 60px rgba(15, 42, 36, 0.3)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ padding: '14px 18px', background: '#0f172a', color: 'var(--txt-on-dark)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '16px 20px', background: '#1F4E42', borderBottom: '2px solid #D8C28A', color: 'var(--txt-on-dark)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
               <div>
-                <strong style={{ fontSize: 'var(--fs-base)' }}>Isi Data Backup: {inspectData.fileName}</strong>
+                <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>
+                  Isi Data Backup: {inspectData.fileName}
+                </strong>
                 {inspectData.meta?.createdAt && (
-                  <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-on-dark-muted)' }}>Dibuat: {formatDate(inspectData.meta.createdAt)}</div>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark-muted)', marginTop: 2 }}>
+                    Dibuat: {formatDate(inspectData.meta.createdAt)}
+                  </div>
                 )}
               </div>
-              <button type="button" onClick={() => setInspectData(null)} style={{ background: 'transparent', border: 'none', color: 'var(--txt-on-dark)', cursor: 'pointer' }}>
-                <X size={18} />
+              <button type="button" onClick={() => setInspectData(null)} className="ui-case-drawer-close" aria-label="Tutup">
+                <X size={17} />
               </button>
             </div>
-            <div style={{ padding: 14, borderBottom: '1px solid #e2e8f0', display: 'flex', gap: 6, flexWrap: 'wrap', background: '#f8fafc' }}>
-              {(inspectData.tables || []).map((t) => (
-                <button
-                  key={t.name}
-                  type="button"
-                  onClick={() => setInspectTab(t.name)}
-                  style={{
-                    padding: '5px 10px', borderRadius: 6, fontSize: 'var(--fs-xs)', fontWeight: 700, cursor: 'pointer',
-                    border: `1px solid ${inspectTab === t.name ? '#1d4ed8' : '#cbd5e1'}`,
-                    background: inspectTab === t.name ? '#eff6ff' : '#fff',
-                    color: inspectTab === t.name ? '#1d4ed8' : '#475569',
-                  }}
-                >
-                  {t.name} ({t.count})
-                </button>
-              ))}
+            <div style={{ padding: 14, borderBottom: '1px solid #E5DDD0', display: 'flex', gap: 6, flexWrap: 'wrap', background: '#FAF6F0' }}>
+              {(inspectData.tables || []).map((t) => {
+                const active = inspectTab === t.name;
+                return (
+                  <button
+                    key={t.name}
+                    type="button"
+                    onClick={() => setInspectTab(t.name)}
+                    style={{
+                      padding: '5px 11px',
+                      borderRadius: 999,
+                      fontSize: 'var(--fs-xs)',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                      border: `1.5px solid ${active ? '#1F4E42' : '#C8BBAE'}`,
+                      background: active ? '#1F4E42' : '#FFFFFF',
+                      color: active ? 'var(--txt-on-dark)' : 'var(--txt-secondary)',
+                    }}
+                  >
+                    {t.name} ({t.count})
+                  </button>
+                );
+              })}
             </div>
             <div style={{ padding: 16, overflowY: 'auto', flex: 1 }}>
               {(() => {
                 const active = (inspectData.tables || []).find((t) => t.name === inspectTab);
                 if (!active || active.sample.length === 0) {
-                  return <div style={{ textAlign: 'center', padding: 24, color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>Tidak ada data pada tabel ini.</div>;
+                  return <div style={{ textAlign: 'center', padding: 28, color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>Tidak ada data pada tabel ini.</div>;
                 }
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -468,8 +576,14 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                       <pre
                         key={idx}
                         style={{
-                          margin: 0, padding: 10, borderRadius: 8, background: '#f8fafc',
-                          border: '1px solid #e2e8f0', fontSize: 'var(--fs-xs)', overflowX: 'auto', color: 'var(--txt-primary)',
+                          margin: 0,
+                          padding: 12,
+                          borderRadius: 10,
+                          background: '#FFFFFF',
+                          border: '1px solid #DDD5C7',
+                          fontSize: 'var(--fs-xs)',
+                          overflowX: 'auto',
+                          color: 'var(--txt-primary)',
                         }}
                       >
                         {JSON.stringify(row, null, 2)}
@@ -480,7 +594,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
               })()}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

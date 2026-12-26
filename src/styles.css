@@ -237,15 +237,15 @@
 .ui-dropdown-reveal{animation:dropdownReveal 0.2s cubic-bezier(0.22,1,0.36,1) both}
 .ui-badge-pulse{animation:none}
 
-/* Interactive Sidebar Links (Forest Cream Dark Sidebar) */
-.portal-nav-link{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;font-size:var(--fs-base);line-height:1.4;font-weight:500;color:var(--txt-on-dark-muted);background:transparent;border-left:3px solid transparent;text-decoration:none;transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
+/* Interactive Sidebar Links (Forest Cream Dark Sidebar — Wrap-Safe, Zero Truncation) */
+.portal-nav-link{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:8px;font-size:var(--fs-sm);line-height:1.35;font-weight:500;color:var(--txt-on-dark-muted);background:transparent;border-left:3px solid transparent;text-decoration:none;transition:background-color 150ms var(--ease-out),color 150ms var(--ease-out),border-color 150ms var(--ease-out)}
 .portal-nav-link:hover{background:var(--forest-surface);color:var(--txt-on-dark)}
 .portal-nav-link:focus-visible{outline:none;box-shadow:0 0 0 2px rgba(216,194,138,0.55)}
 .portal-nav-link.is-active{background:var(--forest-surface);color:var(--txt-on-dark);font-weight:600;border-left-color:var(--gold-cream)}
-.portal-nav-link-main{display:flex;align-items:center;gap:10px;min-width:0}
+.portal-nav-link-main{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .portal-nav-link-icon{flex-shrink:0;color:var(--txt-on-dark-muted);transition:color 150ms var(--ease-out)}
 .portal-nav-link:hover .portal-nav-link-icon,.portal-nav-link.is-active .portal-nav-link-icon{color:var(--txt-gold-accent)}
-.portal-nav-link-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.portal-nav-link-label{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .portal-nav-dot{width:8px;height:8px;border-radius:999px;background:#ef4444;flex-shrink:0}
 .portal-nav-badge{
   min-width:18px;
@@ -278,14 +278,17 @@
 .sidebar-close-btn{width:32px;height:32px;border-radius:8px;border:none;background:var(--forest-surface);color:var(--txt-on-dark);display:grid;place-items:center;cursor:pointer;flex-shrink:0;transition:background-color 150ms var(--ease-out)}
 .sidebar-close-btn:hover{background:#214E43}
 .sidebar-role-badge{margin-top:12px;padding:4px 10px;border-radius:6px;background:var(--forest-surface);border:1px solid rgba(216,194,138,0.38);font-size:var(--fs-xs);font-weight:500;color:var(--txt-gold-accent);display:inline-block;line-height:1.35}
-.sidebar-nav{flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:14px 12px 16px;display:flex;flex-direction:column;gap:0}
+.sidebar-nav-group{display:flex;flex-direction:column;gap:3px}
+.sidebar-nav-group + .sidebar-nav-group{margin-top:14px}
+.sidebar-group-label{font-size:var(--fs-2xs);font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--txt-gold-accent);opacity:0.9;margin:0 10px 6px;padding:0 2px 5px;border-bottom:1px solid rgba(216,194,138,0.28);line-height:1.2;user-select:none}
 .sidebar-section-label{font-size:var(--fs-xs);font-weight:500;color:var(--txt-on-dark-muted);padding:0 12px 8px;line-height:1.3}
 .sidebar-footer{border-top:1px solid #1E443B;padding:16px;background:var(--forest-darker);display:flex;flex-direction:column;gap:12px}
 .sidebar-account-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sidebar-account-info{display:flex;align-items:center;gap:10px;min-width:0}
 .sidebar-avatar{width:36px;height:36px;border-radius:50%;background:var(--gold-cream);color:var(--txt-brand);display:grid;place-items:center;font-weight:600;font-size:var(--fs-sm);flex-shrink:0}
 .sidebar-account-meta{min-width:0}
-.sidebar-account-name{font-size:var(--fs-sm);font-weight:600;color:var(--txt-on-dark);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.sidebar-account-name{font-size:var(--fs-sm);font-weight:600;color:var(--txt-on-dark);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sidebar-account-status{font-size:var(--fs-xs);color:var(--txt-on-dark-muted);line-height:1.3}
 .sidebar-footer-actions{display:flex;flex-direction:column;gap:8px}
 .sidebar-profile-btn{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;border:1px solid #245045;background:var(--forest-surface);color:var(--txt-on-dark);font-size:var(--fs-sm);font-weight:500;text-decoration:none;transition:background-color 150ms var(--ease-out),border-color 150ms var(--ease-out)}

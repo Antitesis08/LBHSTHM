@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { ArrowLeft, UserPlus } from 'lucide-react';
 import { ALL_ROLES, CONSULTANT_DIVISIONS, CONSULTANT_DIVISION_LABELS, ROLE_LABELS, isAdvocateRole } from '../../../../lib/roles';
 import {
   filterSafeTextInput,
@@ -22,26 +24,39 @@ const specializationOptions = [
   'PRO_BONO',
 ];
 
+const fieldStyle = {
+  width: '100%',
+  padding: '10px 12px',
+  borderRadius: 9,
+  border: '1.5px solid #C8BBAE',
+  background: '#FFFFFF',
+  color: 'var(--txt-primary)',
+  fontSize: 'var(--fs-sm)',
+  fontWeight: 400,
+  boxSizing: 'border-box',
+  fontFamily: 'inherit',
+};
+
 export default function AdminUserCreatePage() {
   const router = useRouter();
-  
+
   const [role, setRole] = useState('CUSTOMER');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [phone, setPhone] = useState('');
-  
+
   // Consultant Specifics
   const [division, setDivision] = useState('LITIGASI');
   const [type, setType] = useState('PENGACARA_PUBLIK');
   const [bio, setBio] = useState('');
   const [specialization, setSpecialization] = useState([]);
-  
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: '', text: '' });
 
   const toggleSpecialization = (value) => {
-    setSpecialization((prev) => prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]);
+    setSpecialization((prev) => (prev.includes(value) ? prev.filter((item) => item !== value) : [...prev, value]));
   };
 
   const handleSubmit = async (e) => {
@@ -76,19 +91,19 @@ export default function AdminUserCreatePage() {
           type,
           division,
           bio: bio || undefined,
-          specialization
+          specialization,
         };
       }
 
       const res = await fetch('/api/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
-      
+
       if (!res.ok) throw new Error(data.error || 'Gagal membuat user.');
-      
+
       setMessage({ type: 'success', text: `User ${name} berhasil ditambahkan.` });
       setTimeout(() => router.push('/admin/users'), 1500);
     } catch (err) {
@@ -98,85 +113,163 @@ export default function AdminUserCreatePage() {
   };
 
   return (
-    <div style={{ maxWidth: 800, margin: '0 auto', padding: 24 }}>
-      <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, marginBottom: 8 }}>Tambah User Baru</h1>
-      <p style={{ color: 'var(--txt-muted)', marginBottom: 24 }}>Tambahkan pengguna baru LKBH STHM dengan menetapkan jabatan secara spesifik.</p>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Tambah User Baru</h1>
+          <p className="cust-page-sub">
+            Tambahkan akun pengguna baru LKBH STHM dan tetapkan jabatan RBAC secara spesifik.
+          </p>
+        </div>
+        <Link href="/admin/users" className="btn-secondary">
+          <ArrowLeft size={15} /> Kembali ke Manajemen User
+        </Link>
+      </div>
 
       {message.text && (
-        <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)', background: message.type === 'error' ? '#fee2e2' : '#dcfce7', color: message.type === 'error' ? '#991b1b' : '#166534' }}>
+        <div
+          style={{
+            padding: '12px 16px',
+            borderRadius: 10,
+            fontSize: 'var(--fs-sm)',
+            fontWeight: 600,
+            background: message.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+            color: message.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
+            border: `1.5px solid ${message.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+          }}
+        >
           {message.text}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 24, border: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-          Jabatan / Peran
-          <select value={role} onChange={e => setRole(e.target.value)} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
-            {ALL_ROLES.map((r) => (
-              <option key={r} value={r}>{ROLE_LABELS[r]}</option>
-            ))}
-          </select>
-        </label>
+      <form onSubmit={handleSubmit} noValidate className="ui-card" style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 820 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 14 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+            Jabatan / Peran
+            <select value={role} onChange={(e) => setRole(e.target.value)} style={fieldStyle}>
+              {ALL_ROLES.map((r) => (
+                <option key={r} value={r}>{ROLE_LABELS[r]}</option>
+              ))}
+            </select>
+          </label>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-          Nama Lengkap
-          <input value={name} onChange={e => setName(filterSafeTextInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
-        </label>
-        
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-          Alamat Email
-          <input type="email" value={email} onChange={e => setEmail(filterSafeEmailInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
-        </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+            Nama Lengkap
+            <input
+              value={name}
+              onChange={(e) => setName(filterSafeTextInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))}
+              required
+              placeholder="Contoh: Mayor Chk Budi Santoso, S.H."
+              style={fieldStyle}
+            />
+          </label>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-          Password Awal
-          <input type="password" value={password} onChange={e => setPassword(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
-        </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+            Alamat Email
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(filterSafeEmailInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))}
+              required
+              placeholder="nama@sthm.ac.id"
+              style={fieldStyle}
+            />
+          </label>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-          Nomor Telepon (opsional)
-          <input value={phone} onChange={e => setPhone(filterSafePhoneInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
-        </label>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+            Password Awal (min. 8 karakter)
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              minLength={8}
+              placeholder="••••••••"
+              style={fieldStyle}
+            />
+          </label>
+
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+            Nomor Telepon (opsional)
+            <input
+              value={phone}
+              onChange={(e) => setPhone(filterSafePhoneInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))}
+              placeholder="08xxxxxxxxxx"
+              style={fieldStyle}
+            />
+          </label>
+        </div>
 
         {isAdvocateRole(role) && (
-          <div style={{ marginTop: 16, paddingTop: 16, borderTop: '1px solid #e5e7eb', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 600 }}>Profil Petugas</h2>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-              Kategori Divisi Petugas
-              <select value={division} onChange={e => setDivision(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
-                {CONSULTANT_DIVISIONS.map((div) => (
-                  <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>
-                ))}
-              </select>
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-              Tipe Petugas
-              <select value={type} onChange={e => setType(e.target.value)} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }}>
-                <option value="PENGACARA_PUBLIK">Pengacara Publik</option>
-                <option value="ADVOKAT">Petugas</option>
-              </select>
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-              Spesialisasi
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                {specializationOptions.map((item) => (
-                  <button key={item} type="button" onClick={() => toggleSpecialization(item)} style={{ border: specialization.includes(item) ? '1px solid var(--primary, #3b4a2e)' : '1px solid #d1d5db', background: specialization.includes(item) ? 'var(--primary, #3b4a2e)' : '#fff', color: specialization.includes(item) ? '#fff' : '#374151', borderRadius: 999, padding: '6px 12px', fontSize: 'var(--fs-xs)', cursor: 'pointer' }}>
-                    {item.replaceAll('_', ' ')}
-                  </button>
-                ))}
+          <div style={{ marginTop: 8, paddingTop: 18, borderTop: '1.5px solid #E5DDD0', display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+              Profil Petugas / Advokat
+            </h2>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+                Kategori Divisi Petugas
+                <select value={division} onChange={(e) => setDivision(e.target.value)} required style={fieldStyle}>
+                  {CONSULTANT_DIVISIONS.map((div) => (
+                    <option key={div} value={div}>{CONSULTANT_DIVISION_LABELS[div]}</option>
+                  ))}
+                </select>
+              </label>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+                Tipe Petugas
+                <select value={type} onChange={(e) => setType(e.target.value)} style={fieldStyle}>
+                  <option value="PENGACARA_PUBLIK">Pengacara Publik</option>
+                  <option value="ADVOKAT">Petugas</option>
+                </select>
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>Spesialisasi</span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {specializationOptions.map((item) => {
+                  const selected = specialization.includes(item);
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => toggleSpecialization(item)}
+                      style={{
+                        border: `1.5px solid ${selected ? '#1F4E42' : '#C8BBAE'}`,
+                        background: selected ? '#1F4E42' : '#FFFFFF',
+                        color: selected ? 'var(--txt-on-dark)' : 'var(--txt-secondary)',
+                        borderRadius: 999,
+                        padding: '6px 13px',
+                        fontSize: 'var(--fs-xs)',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {item.replaceAll('_', ' ')}
+                    </button>
+                  );
+                })}
               </div>
-            </label>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-              Bio
-              <textarea value={bio} onChange={e => setBio(filterSafeTextInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))} rows={4} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+            </div>
+
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+              Bio Singkat
+              <textarea
+                value={bio}
+                onChange={(e) => setBio(filterSafeTextInput(e.target.value, (m) => setMessage({ type: 'error', text: m })))}
+                rows={4}
+                placeholder="Ringkasan pengalaman atau bidang penanganan hukum..."
+                style={fieldStyle}
+              />
             </label>
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
-          <button type="button" onClick={() => router.back()} style={{ padding: '10px 16px', background: '#f3f4f6', border: 'none', borderRadius: 8, fontWeight: 500, cursor: 'pointer' }}>Batal</button>
-          <button type="submit" disabled={loading} style={{ padding: '10px 16px', background: 'var(--primary, #3b4a2e)', color: 'var(--txt-on-dark)', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}>
-            {loading ? 'Menyimpan...' : 'Simpan User Baru'}
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 12, borderTop: '1px solid #E5DDD0' }}>
+          <button type="button" onClick={() => router.back()} className="btn-secondary">
+            Batal
+          </button>
+          <button type="submit" disabled={loading} className="btn-primary">
+            <UserPlus size={15} /> {loading ? 'Menyimpan...' : 'Simpan User Baru'}
           </button>
         </div>
       </form>
