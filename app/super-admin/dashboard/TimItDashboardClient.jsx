@@ -76,30 +76,30 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-brand)' }}>
             Super Admin · Sistem Informasi LKBH STHM
           </span>
-          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>Dashboard TIM IT STHM</h1>
-          <p style={{ margin: 0, color: 'var(--muted)', fontSize: 14 }}>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 'var(--fs-2xl)', fontWeight: 600, margin: '6px 0 4px', color: 'var(--txt-primary)', letterSpacing: '-0.02em' }}>Dashboard TIM IT STHM</h1>
+          <p style={{ margin: 0, color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
             Pemantauan sesi aktif pengguna, manajemen akun, dan kontrol sistem LKBH STHM.
           </p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <Link
             href="/super-admin/backup"
-            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--ink)', fontSize: 13, fontWeight: 600 }}
+            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}
           >
             Backup &amp; Restore Data
           </Link>
           <Link
             href="/admin/users"
-            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--ink)', fontSize: 13, fontWeight: 600 }}
+            style={{ padding: '10px 16px', background: '#fff', border: '1px solid var(--line-strong)', borderRadius: 8, textDecoration: 'none', color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}
           >
             Kelola Semua User
           </Link>
           <Link
             href="/admin/users/tambah"
-            style={{ padding: '10px 16px', background: 'var(--olive-deep)', color: '#fff', borderRadius: 8, textDecoration: 'none', fontSize: 13, fontWeight: 600 }}
+            style={{ padding: '10px 16px', background: 'var(--olive-deep)', color: 'var(--txt-on-dark)', borderRadius: 8, textDecoration: 'none', fontSize: 'var(--fs-sm)', fontWeight: 600 }}
           >
             + Tambah User
           </Link>
@@ -142,8 +142,8 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                 border: '1px solid #e2e8f0',
                 background: '#f8fafc',
                 textDecoration: 'none',
-                color: '#334155',
-                fontSize: 12,
+                color: 'var(--txt-secondary)',
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 600,
               }}
             >
@@ -170,16 +170,16 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               {panelOpen ? <ChevronDown size={16} color="#0f172a" /> : <ChevronRight size={16} color="#475569" />}
-              <strong style={{ fontSize: 14, color: '#0f172a' }}>
+              <strong style={{ fontSize: 'var(--fs-base)', color: 'var(--txt-primary)' }}>
                 Monitor Sesi Akun (Sedang Aktif / Tidak Aktif &amp; Terakhir Dilihat)
               </strong>
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }} onClick={(e) => e.stopPropagation()}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: '#dcfce7', color: '#166534', fontSize: 11.5, fontWeight: 700 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: '#dcfce7', color: 'var(--txt-success)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                 <Wifi size={12} /> {onlineUsers.length} Online
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: '#f1f5f9', color: '#475569', fontSize: 11.5, fontWeight: 700 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: '#f1f5f9', color: 'var(--txt-muted)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                 <WifiOff size={12} /> {offlineUsers.length} Tidak Aktif
               </span>
               <button
@@ -195,8 +195,8 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                   borderRadius: 6,
                   border: '1px solid #cbd5e1',
                   background: '#fff',
-                  color: '#334155',
-                  fontSize: 11.5,
+                  color: 'var(--txt-secondary)',
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -223,7 +223,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                       style={{
                         padding: '6px 12px',
                         borderRadius: 999,
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: 'pointer',
                         border: `1px solid ${statusFilter === tab.key ? (tab.key === 'ONLINE' ? '#16a34a' : '#0f172a') : '#cbd5e1'}`,
@@ -243,7 +243,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Cari nama, email, atau role..."
-                    style={{ width: '100%', padding: '7px 10px 7px 32px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 12, boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '7px 10px 7px 32px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 'var(--fs-xs)', boxSizing: 'border-box' }}
                   />
                 </div>
               </div>
@@ -251,7 +251,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
               {/* Scrollable User Session Dropdown List */}
               <div style={{ maxHeight: 380, overflowY: 'auto', display: 'block' }}>
                 {filteredUsers.length === 0 ? (
-                  <div style={{ padding: 24, textAlign: 'center', fontSize: 12.5, color: '#64748b' }}>
+                  <div style={{ padding: 24, textAlign: 'center', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                     Tidak ada pengguna pada filter status ini.
                   </div>
                 ) : (
@@ -296,8 +296,8 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                               }}
                             />
                             <div style={{ minWidth: 0 }}>
-                              <div style={{ fontSize: 13, fontWeight: 700, color: '#0f172a' }}>{u.name}</div>
-                              <div style={{ fontSize: 11, color: '#64748b' }}>
+                              <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>{u.name}</div>
+                              <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
                                 {u.email} · {ROLE_LABELS[u.role] || u.role}
                               </div>
                             </div>
@@ -309,7 +309,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 4,
-                                fontSize: 11.5,
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 700,
                                 padding: '3px 9px',
                                 borderRadius: 999,
@@ -323,13 +323,13 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                         </button>
 
                         {isExpanded && (
-                          <div style={{ padding: '10px 14px 12px 36px', borderTop: '1px solid #e2e8f0', background: '#fff', fontSize: 12, color: '#334155', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                          <div style={{ padding: '10px 14px 12px 36px', borderTop: '1px solid #e2e8f0', background: '#fff', fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                               <div>
                                 <strong>Status Sesi:</strong>{' '}
                                 {u.isOnline ? 'Sedang Online / Aktif di Portal' : 'Tidak Aktif (Offline)'}
                               </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: '#475569' }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 5, color: 'var(--txt-muted)' }}>
                                 <Clock size={13} />
                                 <span>
                                   <strong>Terakhir Online:</strong>{' '}
@@ -342,7 +342,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                             </div>
                             <Link
                               href={`/admin/users?role=${u.role}`}
-                              style={{ padding: '6px 12px', borderRadius: 6, background: '#0f172a', color: '#fff', textDecoration: 'none', fontSize: 11.5, fontWeight: 700 }}
+                              style={{ padding: '6px 12px', borderRadius: 6, background: '#0f172a', color: 'var(--txt-on-dark)', textDecoration: 'none', fontSize: 'var(--fs-xs)', fontWeight: 700 }}
                             >
                               Kelola di Manajemen User →
                             </Link>

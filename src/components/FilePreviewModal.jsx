@@ -140,7 +140,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
             gap: 12,
             padding: '13px 18px',
             background: '#1F4E42',
-            color: '#F2EEE3',
+            color: 'var(--txt-on-dark)',
             borderBottom: '2px solid #D8C28A',
             flexWrap: 'wrap',
           }}
@@ -155,7 +155,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                 display: 'grid',
                 placeItems: 'center',
                 flexShrink: 0,
-                color: '#F2EEE3',
+                color: 'var(--txt-on-dark)',
               }}
             >
               <FileText size={18} />
@@ -163,9 +163,9 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
             <div style={{ minWidth: 0 }}>
               <div
                 style={{
-                  fontSize: 14,
+                  fontSize: 'var(--fs-base)',
                   fontWeight: 700,
-                  color: '#F2EEE3',
+                  color: 'var(--txt-on-dark)',
                   whiteSpace: 'nowrap',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
@@ -173,7 +173,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
               >
                 {resolvedName}
               </div>
-              <div style={{ fontSize: 11.5, color: '#F2EEE3', opacity: 0.82 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.82 }}>
                 Pratinjau Dokumen — Periksa isi berkas sebelum memutuskan untuk mengunduh
               </div>
             </div>
@@ -192,8 +192,8 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                     padding: '7px 12px',
                     borderRadius: 8,
                     background: '#F2EEE3',
-                    color: '#1F4E42',
-                    fontSize: 12,
+                    color: 'var(--txt-brand)',
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 700,
                     textDecoration: 'none',
                   }}
@@ -211,8 +211,8 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                     padding: '7px 10px',
                     borderRadius: 8,
                     background: 'rgba(242, 238, 227, 0.14)',
-                    color: '#F2EEE3',
-                    fontSize: 12,
+                    color: 'var(--txt-on-dark)',
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 600,
                     textDecoration: 'none',
                   }}
@@ -234,7 +234,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                 borderRadius: 8,
                 border: '1px solid rgba(242, 238, 227, 0.24)',
                 background: 'rgba(242, 238, 227, 0.12)',
-                color: '#F2EEE3',
+                color: 'var(--txt-on-dark)',
                 cursor: 'pointer',
               }}
             >
@@ -256,11 +256,11 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
           }}
         >
           {loading ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#364942', fontSize: 13.5, fontWeight: 600 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)', fontWeight: 600 }}>
               <Loader2 size={18} className="animate-spin" /> Memuat pratinjau dokumen...
             </div>
           ) : error ? (
-            <div style={{ padding: 24, textAlign: 'center', color: '#991B1B', fontSize: 13.5 }}>
+            <div style={{ padding: 24, textAlign: 'center', color: 'var(--txt-danger)', fontSize: 'var(--fs-sm)' }}>
               <AlertCircle size={28} style={{ margin: '0 auto 8px', display: 'block' }} />
               {error}
             </div>
@@ -280,10 +280,10 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
               }}
             >
               <FileText size={34} color="#1F4E42" />
-              <div style={{ fontSize: 15, fontWeight: 700, color: '#0F2A24' }}>
+              <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                 Pratinjau Tidak Tersedia untuk Format Ini
               </div>
-              <div style={{ fontSize: 13, color: '#4B5B53', lineHeight: 1.55 }}>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.55 }}>
                 Browser tidak dapat menampilkan pratinjau langsung untuk file <strong>{resolvedName}</strong>. Klik tombol di bawah jika ingin mengunduh dan membukanya di perangkat Anda.
               </div>
               <a
@@ -296,8 +296,8 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                   padding: '9px 16px',
                   borderRadius: 9,
                   background: '#1F4E42',
-                  color: '#F2EEE3',
-                  fontSize: 13,
+                  color: 'var(--txt-on-dark)',
+                  fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                   textDecoration: 'none',
                 }}

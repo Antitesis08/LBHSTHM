@@ -74,7 +74,7 @@ export default function FileDownloadRenameModal({
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 19, fontWeight: 800, color: '#0f172a' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
             <FileEdit size={22} color="#1d4ed8" /> Ubah Nama File Sebelum Unduh
           </div>
           <button
@@ -92,14 +92,14 @@ export default function FileDownloadRenameModal({
               alignItems: 'center',
               justifyContent: 'center',
               cursor: downloading ? 'not-allowed' : 'pointer',
-              color: '#334155',
+              color: 'var(--txt-secondary)',
             }}
           >
             <X size={18} />
           </button>
         </div>
 
-        <p style={{ margin: '0 0 16px', fontSize: 14.5, color: '#475569', lineHeight: 1.55 }}>
+        <p style={{ margin: '0 0 16px', fontSize: 'var(--fs-base)', color: 'var(--txt-muted)', lineHeight: 1.55 }}>
           Anda dapat menyesuaikan nama berkas terlebih dahulu sebelum mengunduhnya. Format ekstensi file tetap dijaga otomatis.
         </p>
 
@@ -107,7 +107,7 @@ export default function FileDownloadRenameModal({
           <div>
             <label
               htmlFor="rename-download-input"
-              style={{ display: 'block', fontSize: 14.5, fontWeight: 700, color: '#0f172a', marginBottom: 8 }}
+              style={{ display: 'block', fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 8 }}
             >
               Nama File
             </label>
@@ -124,9 +124,9 @@ export default function FileDownloadRenameModal({
                   flex: 1,
                   minWidth: 0,
                   padding: '12px 14px',
-                  fontSize: 15.5,
+                  fontSize: 'var(--fs-md)',
                   fontWeight: 600,
-                  color: '#0f172a',
+                  color: 'var(--txt-primary)',
                   border: '1.5px solid #5A6B64',
                   borderRight: ext ? 'none' : '1.5px solid #5A6B64',
                   borderRadius: ext ? '8px 0 0 8px' : 8,
@@ -143,9 +143,9 @@ export default function FileDownloadRenameModal({
                     background: '#f1f5f9',
                     border: '1.5px solid #5A6B64',
                     borderRadius: '0 8px 8px 0',
-                    fontSize: 15,
+                    fontSize: 'var(--fs-md)',
                     fontWeight: 800,
-                    color: '#334155',
+                    color: 'var(--txt-secondary)',
                     userSelect: 'none',
                   }}
                 >
@@ -161,12 +161,12 @@ export default function FileDownloadRenameModal({
               borderRadius: 8,
               background: '#f8fafc',
               border: '1px solid #e2e8f0',
-              fontSize: 13.5,
-              color: '#475569',
+              fontSize: 'var(--fs-sm)',
+              color: 'var(--txt-muted)',
               wordBreak: 'break-all',
             }}
           >
-            Nama file hasil unduhan: <strong style={{ color: '#0f172a' }}>{finalName}</strong>
+            Nama file hasil unduhan: <strong style={{ color: 'var(--txt-primary)' }}>{finalName}</strong>
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
@@ -179,8 +179,8 @@ export default function FileDownloadRenameModal({
                 borderRadius: 8,
                 border: '1.5px solid #cbd5e1',
                 background: '#fff',
-                color: '#334155',
-                fontSize: 14.5,
+                color: 'var(--txt-secondary)',
+                fontSize: 'var(--fs-base)',
                 fontWeight: 700,
                 cursor: downloading ? 'not-allowed' : 'pointer',
               }}
@@ -198,8 +198,8 @@ export default function FileDownloadRenameModal({
                 borderRadius: 8,
                 border: 'none',
                 background: downloading ? '#5A6B64' : '#1d4ed8',
-                color: '#fff',
-                fontSize: 14.5,
+                color: 'var(--txt-on-dark)',
+                fontSize: 'var(--fs-base)',
                 fontWeight: 700,
                 cursor: downloading ? 'wait' : 'pointer',
               }}

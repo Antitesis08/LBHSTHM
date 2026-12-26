@@ -360,10 +360,10 @@ export default function WizardClient({ user }) {
                 {isDone ? <Check size={16} strokeWidth={2} /> : s.num}
               </div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.3 }}>
+                <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', lineHeight: 1.3 }}>
                   {s.label}
                 </div>
-                <div style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.3 }}>{s.hint}</div>
+                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.3 }}>{s.hint}</div>
               </div>
             </div>
           );
@@ -377,7 +377,7 @@ export default function WizardClient({ user }) {
             padding: '12px 16px',
             borderRadius: 10,
             marginBottom: 20,
-            fontSize: 13.5,
+            fontSize: 'var(--fs-sm)',
             display: 'flex',
             alignItems: 'center',
             gap: 10,
@@ -406,10 +406,10 @@ export default function WizardClient({ user }) {
           >
             <div style={{ marginBottom: 20 }}>
               <span className="cust-eyebrow" style={{ display: 'block' }}>Langkah 1 dari 3</span>
-              <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 20, fontWeight: 600, margin: '2px 0 6px', color: 'var(--ink)' }}>
+              <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, margin: '2px 0 6px', color: 'var(--txt-primary)' }}>
                 Ceritakan Pokok Permasalahan Anda
               </h2>
-              <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>
+              <p style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-base)', margin: 0 }}>
                 Tuliskan judul singkat dan kronologi kejadian agar tim LKBH STHM cepat memahami perkara Anda.
               </p>
             </div>
@@ -419,8 +419,8 @@ export default function WizardClient({ user }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-                    <label htmlFor="wizard-title" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
-                      Judul Perkara <span style={{ color: '#DC2626' }}>*</span>
+                    <label htmlFor="wizard-title" style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+                      Judul Perkara <span style={{ color: 'var(--txt-danger)' }}>*</span>
                     </label>
                     <span className={`cust-char-pill ${title.trim().length >= 5 ? 'is-valid' : 'is-pending'}`}>
                       {title.trim().length >= 5 ? (
@@ -443,21 +443,21 @@ export default function WizardClient({ user }) {
                       padding: '12px 14px',
                       borderRadius: 10,
                       border: '1.5px solid var(--card-border)',
-                      fontSize: 14,
+                      fontSize: 'var(--fs-base)',
                       background: '#fff',
-                      color: 'var(--ink)',
+                      color: 'var(--txt-primary)',
                       boxSizing: 'border-box',
                     }}
                   />
-                  <span style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6, display: 'block' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 6, display: 'block' }}>
                     Gunakan huruf, angka, titik (.), dan koma (,)
                   </span>
                 </div>
 
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
-                    <label htmlFor="wizard-desc" style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
-                      Kronologi Kejadian <span style={{ color: '#DC2626' }}>*</span>
+                    <label htmlFor="wizard-desc" style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+                      Kronologi Kejadian <span style={{ color: 'var(--txt-danger)' }}>*</span>
                     </label>
                     <span className={`cust-char-pill ${description.trim().length >= 20 ? 'is-valid' : 'is-pending'}`}>
                       {description.trim().length >= 20 ? (
@@ -480,15 +480,15 @@ export default function WizardClient({ user }) {
                       padding: '12px 14px',
                       borderRadius: 10,
                       border: '1.5px solid var(--card-border)',
-                      fontSize: 14,
+                      fontSize: 'var(--fs-base)',
                       lineHeight: 1.65,
                       resize: 'vertical',
                       background: '#fff',
-                      color: 'var(--ink)',
+                      color: 'var(--txt-primary)',
                       boxSizing: 'border-box',
                     }}
                   />
-                  <span style={{ fontSize: 12, color: 'var(--muted)', marginTop: 6, display: 'block' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 6, display: 'block' }}>
                     Gunakan huruf, angka, titik (.), dan koma (,)
                   </span>
                 </div>
@@ -498,11 +498,11 @@ export default function WizardClient({ user }) {
               <aside className="cust-guide-box">
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   <Sparkles size={16} color="var(--forest-deep)" />
-                  <strong style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>
+                  <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     Panduan Menulis Kronologi
                   </strong>
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.5 }}>
                   Agar telaah hukum lebih cepat, coba cantumkan 4 hal berikut:
                 </p>
                 <ul className="cust-guide-list">
@@ -531,9 +531,9 @@ export default function WizardClient({ user }) {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 8,
-                    fontSize: 12,
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 600,
-                    color: 'var(--forest-surface)',
+                    color: 'var(--txt-brand)',
                   }}
                 >
                   <ShieldCheck size={15} /> Kerahasiaan data &amp; layanan 100% gratis
@@ -555,10 +555,10 @@ export default function WizardClient({ user }) {
           >
             <div style={{ marginBottom: 16 }}>
               <span className="cust-eyebrow" style={{ display: 'block' }}>Langkah 2 dari 3</span>
-              <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 20, fontWeight: 600, margin: '2px 0 4px', color: 'var(--ink)' }}>
+              <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, margin: '2px 0 4px', color: 'var(--txt-primary)' }}>
                 Unggah Berkas Persyaratan
               </h2>
-              <p style={{ color: 'var(--muted)', fontSize: 13.5, margin: 0 }}>
+              <p style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)', margin: 0 }}>
                 Lengkapi 3 berkas wajib di bawah ini (PDF maks. {MAX_DOCUMENT_SIZE_MB} MB, gambar KTP/SKTM maks. {MAX_IMAGE_SIZE_MB} MB).
               </p>
             </div>
@@ -569,10 +569,10 @@ export default function WizardClient({ user }) {
               return (
                 <div className="cust-upload-progress">
                   <div>
-                    <div style={{ fontSize: 12, color: 'var(--sage-muted)', fontWeight: 500 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 500 }}>
                       Status Kelengkapan Berkas Wajib
                     </div>
-                    <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--cream-text)', marginTop: 2 }}>
+                    <div style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-on-dark)', marginTop: 2 }}>
                       {requiredDone === 3
                         ? 'Semua berkas wajib sudah lengkap — siap lanjut!'
                         : `${requiredDone} dari 3 berkas wajib sudah diunggah`}
@@ -605,10 +605,10 @@ export default function WizardClient({ user }) {
                       {formulirFile ? <Check size={14} strokeWidth={2.5} /> : '1'}
                     </span>
                     <div>
-                      <strong style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', display: 'block', lineHeight: 1.3 }}>
+                      <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', display: 'block', lineHeight: 1.3 }}>
                         Formulir Bantuan Hukum
                       </strong>
-                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>Format wajib PDF</span>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Format wajib PDF</span>
                     </div>
                   </div>
                   {formulirFile ? (
@@ -621,7 +621,7 @@ export default function WizardClient({ user }) {
                 </div>
 
                 <div className="cust-upload-helper-strip">
-                  <span style={{ fontSize: 12, color: 'var(--ink-secondary)', lineHeight: 1.45 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', lineHeight: 1.45 }}>
                     <strong>Belum punya formulir?</strong> Unduh template (.docx), isi data Anda, lalu konversi ke PDF:
                   </span>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -633,10 +633,10 @@ export default function WizardClient({ user }) {
                         alignItems: 'center',
                         gap: 6,
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
+                        color: 'var(--txt-on-dark)',
                         padding: '7px 12px',
                         borderRadius: 8,
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         textDecoration: 'none',
                       }}
@@ -656,17 +656,17 @@ export default function WizardClient({ user }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                       <CheckCircle2 size={18} strokeWidth={1.75} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {formulirFile.name}
                         </div>
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{formatFileSize(formulirFile.size)}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>{formatFileSize(formulirFile.size)}</div>
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                      <button type="button" onClick={() => openLocalPreview(formulirFile)} className="portal-back-btn" style={{ padding: '5px 8px', fontSize: 12 }}>
+                      <button type="button" onClick={() => openLocalPreview(formulirFile)} className="portal-back-btn" style={{ padding: '5px 8px', fontSize: 'var(--fs-xs)' }}>
                         <Eye size={13} /> Preview
                       </button>
-                      <button type="button" onClick={() => setFormulirFile(null)} aria-label="Hapus Formulir" style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}>
+                      <button type="button" onClick={() => setFormulirFile(null)} aria-label="Hapus Formulir" style={{ background: 'none', border: 'none', color: 'var(--txt-danger)', cursor: 'pointer', padding: 4 }}>
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -677,7 +677,7 @@ export default function WizardClient({ user }) {
                       <UploadCloud size={19} strokeWidth={1.8} />
                     </span>
                     <span>Pilih File Formulir (PDF)</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--muted)' }}>Format .pdf · Maks. {MAX_DOCUMENT_SIZE_MB} MB</span>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 400, color: 'var(--txt-muted)' }}>Format .pdf · Maks. {MAX_DOCUMENT_SIZE_MB} MB</span>
                   </button>
                 )}
                 <input id="formulir-input-file" type="file" accept="application/pdf,.pdf" onChange={handleFormulirChange} style={{ display: 'none' }} />
@@ -691,10 +691,10 @@ export default function WizardClient({ user }) {
                       {ktpFile ? <Check size={14} strokeWidth={2.5} /> : '2'}
                     </span>
                     <div>
-                      <strong style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', display: 'block', lineHeight: 1.3 }}>
+                      <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', display: 'block', lineHeight: 1.3 }}>
                         Kartu Tanda Penduduk (KTP)
                       </strong>
-                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>PDF atau foto JPG/PNG</span>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>PDF atau foto JPG/PNG</span>
                     </div>
                   </div>
                   {ktpFile ? (
@@ -705,7 +705,7 @@ export default function WizardClient({ user }) {
                     <span className="portal-action-pill">Wajib</span>
                   )}
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', lineHeight: 1.5 }}>
                   Foto atau hasil pindai KTP pemohon yang jelas, tidak buram, dan seluruh teks terbaca.
                 </p>
 
@@ -714,17 +714,17 @@ export default function WizardClient({ user }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                       <CheckCircle2 size={18} strokeWidth={1.75} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {ktpFile.name}
                         </div>
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{formatFileSize(ktpFile.size)}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>{formatFileSize(ktpFile.size)}</div>
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                      <button type="button" onClick={() => openLocalPreview(ktpFile)} className="portal-back-btn" style={{ padding: '5px 8px', fontSize: 12 }}>
+                      <button type="button" onClick={() => openLocalPreview(ktpFile)} className="portal-back-btn" style={{ padding: '5px 8px', fontSize: 'var(--fs-xs)' }}>
                         <Eye size={13} /> Preview
                       </button>
-                      <button type="button" onClick={() => setKtpFile(null)} aria-label="Hapus KTP" style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}>
+                      <button type="button" onClick={() => setKtpFile(null)} aria-label="Hapus KTP" style={{ background: 'none', border: 'none', color: 'var(--txt-danger)', cursor: 'pointer', padding: 4 }}>
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -735,7 +735,7 @@ export default function WizardClient({ user }) {
                       <UploadCloud size={19} strokeWidth={1.8} />
                     </span>
                     <span>Pilih File KTP</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--muted)' }}>PDF (maks. {MAX_DOCUMENT_SIZE_MB} MB) atau PNG/JPG (maks. {MAX_IMAGE_SIZE_MB} MB)</span>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 400, color: 'var(--txt-muted)' }}>PDF (maks. {MAX_DOCUMENT_SIZE_MB} MB) atau PNG/JPG (maks. {MAX_IMAGE_SIZE_MB} MB)</span>
                   </button>
                 )}
                 <input id="ktp-input-file" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={handleKtpChange} style={{ display: 'none' }} />
@@ -749,10 +749,10 @@ export default function WizardClient({ user }) {
                       {sktmFile ? <Check size={14} strokeWidth={2.5} /> : '3'}
                     </span>
                     <div>
-                      <strong style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', display: 'block', lineHeight: 1.3 }}>
+                      <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', display: 'block', lineHeight: 1.3 }}>
                         SKTM / Bukti Tidak Mampu
                       </strong>
-                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>Syarat layanan gratis Pro Bono</span>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Syarat layanan gratis Pro Bono</span>
                     </div>
                   </div>
                   {sktmFile ? (
@@ -763,7 +763,7 @@ export default function WizardClient({ user }) {
                     <span className="portal-action-pill">Wajib Pro Bono</span>
                   )}
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', lineHeight: 1.5 }}>
                   SKTM dari Kelurahan/Desa, atau kartu bantuan sosial resmi (PKH, KPS, KIS/Jamkesmas).
                 </p>
 
@@ -772,17 +772,17 @@ export default function WizardClient({ user }) {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                       <CheckCircle2 size={18} strokeWidth={1.75} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {sktmFile.name}
                         </div>
-                        <div style={{ fontSize: 11.5, color: 'var(--muted)' }}>{formatFileSize(sktmFile.size)}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>{formatFileSize(sktmFile.size)}</div>
                       </div>
                     </div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                      <button type="button" onClick={() => openLocalPreview(sktmFile)} className="portal-back-btn" style={{ padding: '5px 8px', fontSize: 12 }}>
+                      <button type="button" onClick={() => openLocalPreview(sktmFile)} className="portal-back-btn" style={{ padding: '5px 8px', fontSize: 'var(--fs-xs)' }}>
                         <Eye size={13} /> Preview
                       </button>
-                      <button type="button" onClick={() => setSktmFile(null)} aria-label="Hapus SKTM" style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}>
+                      <button type="button" onClick={() => setSktmFile(null)} aria-label="Hapus SKTM" style={{ background: 'none', border: 'none', color: 'var(--txt-danger)', cursor: 'pointer', padding: 4 }}>
                         <Trash2 size={15} />
                       </button>
                     </div>
@@ -793,7 +793,7 @@ export default function WizardClient({ user }) {
                       <UploadCloud size={19} strokeWidth={1.8} />
                     </span>
                     <span>Pilih File SKTM</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--muted)' }}>PDF (maks. {MAX_DOCUMENT_SIZE_MB} MB) atau PNG/JPG (maks. {MAX_IMAGE_SIZE_MB} MB)</span>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 400, color: 'var(--txt-muted)' }}>PDF (maks. {MAX_DOCUMENT_SIZE_MB} MB) atau PNG/JPG (maks. {MAX_IMAGE_SIZE_MB} MB)</span>
                   </button>
                 )}
                 <input id="sktm-input-file" type="file" accept="application/pdf,.pdf,image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" onChange={handleSktmChange} style={{ display: 'none' }} />
@@ -807,10 +807,10 @@ export default function WizardClient({ user }) {
                       {supportingFiles.length > 0 ? <Check size={14} strokeWidth={2.5} /> : '4'}
                     </span>
                     <div>
-                      <strong style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', display: 'block', lineHeight: 1.3 }}>
+                      <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', display: 'block', lineHeight: 1.3 }}>
                         Dokumen Pendukung
                       </strong>
-                      <span style={{ fontSize: 12, color: 'var(--muted)' }}>Opsional · Maks. {MAX_SUPPORTING_FILES} PDF</span>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Opsional · Maks. {MAX_SUPPORTING_FILES} PDF</span>
                     </div>
                   </div>
                   {supportingFiles.length > 0 ? (
@@ -821,7 +821,7 @@ export default function WizardClient({ user }) {
                     <span className="portal-count-pill">Opsional</span>
                   )}
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
+                <p style={{ margin: 0, fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', lineHeight: 1.5 }}>
                   Bukti surat, sertifikat, akta, perjanjian, atau kwitansi yang memperkuat kronologi perkara (format PDF).
                 </p>
 
@@ -830,16 +830,16 @@ export default function WizardClient({ user }) {
                     {supportingFiles.map((f, i) => (
                       <div key={i} className="cust-file-chip">
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                             {f.name}
                           </div>
-                          <div style={{ fontSize: 11, color: 'var(--muted)' }}>{formatFileSize(f.size)}</div>
+                          <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>{formatFileSize(f.size)}</div>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-                          <button type="button" onClick={() => openLocalPreview(f)} className="portal-back-btn" style={{ padding: '4px 8px', fontSize: 11.5 }}>
+                          <button type="button" onClick={() => openLocalPreview(f)} className="portal-back-btn" style={{ padding: '4px 8px', fontSize: 'var(--fs-xs)' }}>
                             <Eye size={13} /> Preview
                           </button>
-                          <button type="button" onClick={() => removeSupportingFile(i)} aria-label="Hapus berkas" style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}>
+                          <button type="button" onClick={() => removeSupportingFile(i)} aria-label="Hapus berkas" style={{ background: 'none', border: 'none', color: 'var(--txt-danger)', cursor: 'pointer', padding: 4 }}>
                             <Trash2 size={14} />
                           </button>
                         </div>
@@ -854,7 +854,7 @@ export default function WizardClient({ user }) {
                       <UploadCloud size={19} strokeWidth={1.8} />
                     </span>
                     <span>Tambah Dokumen Pendukung (PDF)</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--muted)' }}>Bisa pilih lebih dari 1 file · Maks. {MAX_DOCUMENT_SIZE_MB} MB/file</span>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 400, color: 'var(--txt-muted)' }}>Bisa pilih lebih dari 1 file · Maks. {MAX_DOCUMENT_SIZE_MB} MB/file</span>
                   </button>
                 )}
                 <input id="supporting-input-file" type="file" multiple accept="application/pdf,.pdf" onChange={handleSupportingChange} style={{ display: 'none' }} />
@@ -876,10 +876,10 @@ export default function WizardClient({ user }) {
             {/* Header Strip */}
             <div className="ui-card" style={{ padding: '18px 22px' }}>
               <span className="cust-eyebrow" style={{ display: 'block' }}>Langkah 3 dari 3</span>
-              <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 20, fontWeight: 600, margin: '2px 0 4px', color: 'var(--ink)' }}>
+              <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, margin: '2px 0 4px', color: 'var(--txt-primary)' }}>
                 Periksa &amp; Kirim Permohonan
               </h2>
-              <p style={{ color: 'var(--muted)', fontSize: 13.5, margin: 0 }}>
+              <p style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)', margin: 0 }}>
                 Pastikan ringkasan perkara dan seluruh berkas persyaratan sudah sesuai. Anda dapat langsung meninjau file atau mengubah bagian mana pun sebelum dikirim.
               </p>
             </div>
@@ -899,8 +899,8 @@ export default function WizardClient({ user }) {
                         borderRadius: 999,
                         background: 'rgba(216,194,138,0.18)',
                         border: '1px solid rgba(216,194,138,0.45)',
-                        color: 'var(--cream-text)',
-                        fontSize: 12,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                       }}
                     >
@@ -916,17 +916,17 @@ export default function WizardClient({ user }) {
                   </div>
 
                   <div>
-                    <span style={{ fontSize: 11.5, color: 'var(--sage-muted)', display: 'block', marginBottom: 2 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', display: 'block', marginBottom: 2 }}>
                       Judul Perkara
                     </span>
-                    <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, lineHeight: 1.35, color: 'var(--cream-text)' }}>
+                    <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, lineHeight: 1.35, color: 'var(--txt-on-dark)' }}>
                       {title}
                     </h3>
                   </div>
                 </div>
 
                 <div style={{ padding: '18px 20px', flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                     Uraian Kronologi Kejadian
                   </span>
                   <div
@@ -935,8 +935,8 @@ export default function WizardClient({ user }) {
                       border: '1px solid var(--line)',
                       borderRadius: 10,
                       padding: '14px 16px',
-                      fontSize: 13.5,
-                      color: 'var(--ink-secondary)',
+                      fontSize: 'var(--fs-sm)',
+                      color: 'var(--txt-secondary)',
                       lineHeight: 1.7,
                       whiteSpace: 'pre-wrap',
                       flex: 1,
@@ -951,10 +951,10 @@ export default function WizardClient({ user }) {
               <div className="cust-confirm-files-card">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, paddingBottom: 12, borderBottom: '1px solid var(--line)' }}>
                   <div>
-                    <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 15.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                       Berkas Terlampir
                     </h3>
-                    <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       {3 + supportingFiles.length} dokumen siap dikirim
                     </span>
                   </div>
@@ -981,13 +981,13 @@ export default function WizardClient({ user }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                         <CheckCircle2 size={18} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--forest-deep)' }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-brand)' }}>
                             {item.label}
                           </div>
                           <div
                             style={{
-                              fontSize: 12.5,
-                              color: 'var(--ink-secondary)',
+                              fontSize: 'var(--fs-xs)',
+                              color: 'var(--txt-secondary)',
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
@@ -1002,7 +1002,7 @@ export default function WizardClient({ user }) {
                           type="button"
                           onClick={() => openLocalPreview(item.file)}
                           className="portal-back-btn"
-                          style={{ padding: '5px 9px', fontSize: 12, flexShrink: 0 }}
+                          style={{ padding: '5px 9px', fontSize: 'var(--fs-xs)', flexShrink: 0 }}
                         >
                           <Eye size={13} /> Preview
                         </button>
@@ -1018,10 +1018,10 @@ export default function WizardClient({ user }) {
               <div className="cust-next-step-item">
                 <span className="cust-next-step-num">1</span>
                 <div>
-                  <strong style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <strong style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     Validasi Berkas
                   </strong>
-                  <span style={{ fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.45, display: 'block', marginTop: 2 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.45, display: 'block', marginTop: 2 }}>
                     Sekretaris memeriksa kelengkapan dokumen persyaratan Anda.
                   </span>
                 </div>
@@ -1030,10 +1030,10 @@ export default function WizardClient({ user }) {
               <div className="cust-next-step-item">
                 <span className="cust-next-step-num">2</span>
                 <div>
-                  <strong style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <strong style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     Gelar Kasus &amp; Legal Opinion
                   </strong>
-                  <span style={{ fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.45, display: 'block', marginTop: 2 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.45, display: 'block', marginTop: 2 }}>
                     Tim LKBH STHM menelaah pokok perkara &amp; kelayakan bantuan.
                   </span>
                 </div>
@@ -1042,10 +1042,10 @@ export default function WizardClient({ user }) {
               <div className="cust-next-step-item">
                 <span className="cust-next-step-num">3</span>
                 <div>
-                  <strong style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <strong style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     Penunjukan Petugas
                   </strong>
-                  <span style={{ fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.45, display: 'block', marginTop: 2 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.45, display: 'block', marginTop: 2 }}>
                     Kepala LKBH menugaskan pendamping hukum untuk perkara Anda.
                   </span>
                 </div>
@@ -1061,7 +1061,7 @@ export default function WizardClient({ user }) {
           <button
             type="button"
             className="portal-back-btn"
-            style={{ height: 44, padding: '0 18px', fontSize: 14, fontWeight: 600 }}
+            style={{ height: 44, padding: '0 18px', fontSize: 'var(--fs-base)', fontWeight: 600 }}
             onClick={() => setStep((s) => s - 1)}
             disabled={submitting}
           >

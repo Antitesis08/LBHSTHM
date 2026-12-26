@@ -22,9 +22,9 @@ export default function KepatuhanClient({ cases }) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 5,
-            fontSize: 12,
+            fontSize: 'var(--fs-xs)',
             fontWeight: 600,
-            color: '#166534',
+            color: 'var(--txt-success)',
             background: '#ECFDF3',
             border: '1px solid #A7D7B8',
             padding: '3px 9px',
@@ -41,9 +41,9 @@ export default function KepatuhanClient({ cases }) {
           display: 'inline-flex',
           alignItems: 'center',
           gap: 5,
-          fontSize: 12,
+          fontSize: 'var(--fs-xs)',
           fontWeight: 600,
-          color: '#991B1B',
+          color: 'var(--txt-danger)',
           background: '#FEF2F2',
           border: '1px solid #FCA5A5',
           padding: '3px 9px',
@@ -171,14 +171,14 @@ export default function KepatuhanClient({ cases }) {
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                    <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                       Kepatuhan SOP: <strong style={{ fontVariantNumeric: 'tabular-nums' }}>{passedCount}/{checklist.length} ({pct}%)</strong>
                     </span>
                     <span
                       style={{
                         padding: '3px 10px',
                         borderRadius: 999,
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         background: pct === 100 ? '#ECFDF3' : '#FDF8EC',
                         color: pct === 100 ? '#166534' : '#7A5312',
@@ -213,10 +213,10 @@ export default function KepatuhanClient({ cases }) {
                           {item.code}
                         </span>
                         <div style={{ minWidth: 0 }}>
-                          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.3 }}>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', lineHeight: 1.3 }}>
                             {item.title}
                           </div>
-                          <div style={{ fontSize: 12.5, color: item.passed ? 'var(--muted)' : '#991B1B', marginTop: 2 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: item.passed ? 'var(--muted)' : '#991B1B', marginTop: 2 }}>
                             {item.value}
                           </div>
                         </div>

@@ -126,7 +126,7 @@ export default async function ConsultantCaseDetailPage({ params }) {
           backLabel="Kembali ke Daftar Kasus"
         />
         {practitionerList.length > 0 && (
-          <div style={{ marginBottom: 14, padding: '10px 14px', borderRadius: 10, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 13.5, color: '#0f766e', fontWeight: 600 }}>
+          <div style={{ marginBottom: 14, padding: '10px 14px', borderRadius: 10, background: '#f0fdfa', border: '1px solid #99f6e4', fontSize: 'var(--fs-sm)', color: 'var(--txt-brand)', fontWeight: 600 }}>
             Mahasiswa Praktikan Klinik Hukum yang Ditempatkan ({practitionerList.length}):{' '}
             <strong>{practitionerList.map((p) => p.name).join(', ')}</strong> — ditugaskan oleh Divisi Klinik Hukum.
           </div>
@@ -145,10 +145,10 @@ export default async function ConsultantCaseDetailPage({ params }) {
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
             <div>
-              <div style={{ fontSize: 11, fontWeight: 800, color: '#15803d', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+              <div style={{ fontSize: 'var(--fs-2xs)', fontWeight: 800, color: 'var(--txt-success)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                 Acuan Resmi Penugasan
               </div>
-              <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a', marginTop: 2 }}>
+              <div style={{ fontSize: 'var(--fs-md)', fontWeight: 800, color: 'var(--txt-primary)', marginTop: 2 }}>
                 Surat Perintah
               </div>
             </div>

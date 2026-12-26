@@ -62,7 +62,7 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
 
   if (!documents || documents.length === 0) {
     return (
-      <div style={{ padding: 16, borderRadius: 8, background: '#f8fafc', color: '#64748b', fontSize: 14 }}>
+      <div style={{ padding: 16, borderRadius: 8, background: '#f8fafc', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
         Belum ada berkas hasil anonimisasi pada dossier ini.
       </div>
     );
@@ -83,7 +83,7 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
           <Filter size={16} color="#1F4E42" />
           <label
             htmlFor={`dossier-filter-${caseId}`}
-            style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24' }}
+            style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}
           >
             Tampilkan Berkas:
           </label>
@@ -96,8 +96,8 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
               borderRadius: 8,
               border: '1.5px solid #B5CEC4',
               background: '#FFFFFF',
-              color: '#0F2A24',
-              fontSize: 13.5,
+              color: 'var(--txt-primary)',
+              fontSize: 'var(--fs-sm)',
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -110,7 +110,7 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
 
       {filterMode === 'ZIP' ? (
         zipDocs.length === 0 ? (
-          <div style={{ padding: 16, borderRadius: 8, background: '#fff', border: '1px dashed #cbd5e1', color: '#64748b', fontSize: 14 }}>
+          <div style={{ padding: 16, borderRadius: 8, background: '#fff', border: '1px dashed #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
             Tidak ada berkas berformat ZIP. Gunakan filter <strong>Isi File Zip</strong> untuk melihat dokumen satuan.
           </div>
         ) : (
@@ -133,8 +133,8 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
                   <FolderArchive size={18} color="#1F4E42" />
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>{doc.fileName}</div>
-                    <div style={{ fontSize: 12, color: '#4B5B53' }}>Arsip ZIP hasil anonimisasi</div>
+                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>{doc.fileName}</div>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Arsip ZIP hasil anonimisasi</div>
                   </div>
                 </div>
                 <FileActionButtons
@@ -148,21 +148,21 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
           </div>
         )
       ) : loadingEntries ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 16, borderRadius: 8, background: '#fff', border: '1px solid #cbd5e1', color: '#475569', fontSize: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 16, borderRadius: 8, background: '#fff', border: '1px solid #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
           <Loader2 size={16} /> Memuat daftar file di dalam ZIP...
         </div>
       ) : entriesError ? (
-        <div style={{ padding: 14, borderRadius: 8, background: '#fef2f2', border: '1px solid #fca5a5', color: '#991b1b', fontSize: 14 }}>
+        <div style={{ padding: 14, borderRadius: 8, background: '#fef2f2', border: '1px solid #fca5a5', color: 'var(--txt-danger)', fontSize: 'var(--fs-base)' }}>
           {entriesError}
         </div>
       ) : zipEntries.length === 0 && nonZipDocs.length === 0 ? (
-        <div style={{ padding: 16, borderRadius: 8, background: '#fff', border: '1px dashed #cbd5e1', color: '#64748b', fontSize: 14 }}>
+        <div style={{ padding: 16, borderRadius: 8, background: '#fff', border: '1px dashed #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
           Tidak ditemukan file di dalam arsip ZIP.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {zipEntries.length > 0 && zipEntries.every((entry) => entry.isDocument === false) && (
-            <div style={{ padding: '12px 14px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #fcd34d', color: '#92400e', fontSize: 13.5, fontWeight: 600, lineHeight: 1.5 }}>
+            <div style={{ padding: '12px 14px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #fcd34d', color: 'var(--txt-warning)', fontSize: 'var(--fs-sm)', fontWeight: 600, lineHeight: 1.5 }}>
               Arsip ZIP yang diunggah tidak berisi dokumen perkara (PDF/DOCX), melainkan file lain. Kembalikan ke Divisi Klinik Hukum agar mengganti dengan arsip ZIP yang berisi berkas PDF/DOCX hasil anonimisasi.
             </div>
           )}
@@ -186,10 +186,10 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
                   <FileText size={18} color="#1F4E42" />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24', wordBreak: 'break-word' }}>
+                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', wordBreak: 'break-word' }}>
                       {entry.fileName}
                     </div>
-                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       Dari: {entry.zipFileName}
                       {entry.size !== null ? ` · ${formatSize(entry.size)}` : ''}
                     </div>
@@ -221,7 +221,7 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
                 <FileText size={18} color="#1F4E42" />
-                <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>{doc.fileName}</div>
+                <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>{doc.fileName}</div>
               </div>
               <FileActionButtons
                 docId={doc.id}

@@ -97,7 +97,7 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
         className="upload-form"
         style={{ display: 'flex', gap: 10, alignItems: 'flex-end', marginBottom: 20, flexWrap: 'wrap' }}
       >
-        <label style={{ flex: 1, minWidth: 200, fontSize: 11, color: '#657068' }}>
+        <label style={{ flex: 1, minWidth: 200, fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
           Unggah dokumen (wajib PDF, maks. {MAX_DOCUMENT_SIZE_MB} MB)
           <input
             ref={fileInputRef}
@@ -107,17 +107,17 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
             required
             disabled={disabled || uploading}
             onChange={handleFileChange}
-            style={{ display: 'block', marginTop: 6, fontSize: 12 }}
+            style={{ display: 'block', marginTop: 6, fontSize: 'var(--fs-xs)' }}
             id="doc-file-input"
           />
         </label>
         {(role === 'CONSULTANT' || role === 'ADMIN' || isAdvocateRole(role) || isLeadershipRole(role)) && (
-          <label style={{ minWidth: 180, fontSize: 11, color: '#657068' }}>
+          <label style={{ minWidth: 180, fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
             Sumber
             <select
               name="source"
               disabled={disabled || uploading}
-              style={{ display: 'block', width: '100%', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', marginTop: 6, fontSize: 12 }}
+              style={{ display: 'block', width: '100%', border: '1px solid var(--line)', borderRadius: 6, padding: '8px 10px', marginTop: 6, fontSize: 'var(--fs-xs)' }}
               id="doc-source-select"
             >
               {(role === 'CONSULTANT' || isAdvocateRole(role)) && <option value="CONSULTANT_GENERATED">Dibuat Petugas</option>}

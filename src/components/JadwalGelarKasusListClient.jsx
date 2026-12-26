@@ -26,28 +26,28 @@ import SuratUndanganPreviewModal, { ATTENDANCE_NOTE } from './SuratUndanganPrevi
 
 function getStatusBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+    return { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
-    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
+    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
   }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Draf LO di Kepala LKBH', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
+    return { label: 'Draf LO di Kepala LKBH', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
   }
-  return { label: 'Terjadwal', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
+  return { label: 'Terjadwal', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
 }
 
 function getLoTabBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai & Disebarkan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+    return { label: 'Selesai & Disebarkan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
-    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
+    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
   }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Menunggu TTD & Unggah Kepala LKBH', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE' };
+    return { label: 'Menunggu TTD & Unggah Kepala LKBH', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
   }
-  return { label: 'Belum Ada Legal Opinion', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
+  return { label: 'Belum Ada Legal Opinion', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
 }
 
 function isPendingForLoTab(schedule, userRole) {
@@ -302,9 +302,9 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
         </div>
 
         {grouped.length === 0 ? (
-          <div className="ui-table-card" style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+          <div className="ui-table-card" style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
             <FolderOpen size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
-            <div style={{ fontSize: 14, fontWeight: 500 }}>
+            <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
               {activeTab === 'lo'
                 ? 'Belum ada dokumen Legal Opinion yang tersedia untuk ditampilkan.'
                 : 'Belum ada undangan Jadwal Gelar Kasus yang sesuai filter.'}
@@ -349,10 +349,10 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                         {initials || <User size={16} />}
                       </span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
-                        <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--forest-surface)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)', fontVariantNumeric: 'tabular-nums' }}>
                           #{groupIdx + 1}
                         </span>
-                        <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>
+                        <span style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           {group.name}
                         </span>
                       </div>
@@ -385,7 +385,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                           <table className="ui-table">
                             <thead>
                               <tr>
-                                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                                <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                                 <th style={{ minWidth: 280 }}>Kode &amp; Perkara</th>
                                 <th style={{ minWidth: 210 }}>Jadwal &amp; Lokasi</th>
                                 <th style={{ minWidth: 180 }}>Status</th>
@@ -405,24 +405,24 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
 
                                     <td style={{ maxWidth: 420 }}>
                                       <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
-                                        <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                                        <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                                           {s.caseCode}
                                         </span>
                                       </div>
-                                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
                                         {s.caseTitle}
                                       </div>
                                     </td>
 
                                     <td>
-                                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>
+                                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>
                                         {s.dayDateStr}
                                       </div>
-                                      <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
+                                      <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 3 }}>
                                         <Clock size={12} /> {s.timeStr} WIB
                                       </div>
                                       {s.location && (
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                                           <MapPin size={12} style={{ flexShrink: 0 }} />
                                           <span>{s.location}</span>
                                         </div>
@@ -433,7 +433,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                       <span
                                         style={{
                                           display: 'inline-block',
-                                          fontSize: 12,
+                                          fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
                                           padding: '4px 10px',
                                           borderRadius: 6,
@@ -517,14 +517,14 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span
                           style={{
-                            fontSize: 12.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             fontVariantNumeric: 'tabular-nums',
                             padding: '3px 10px',
                             borderRadius: 6,
                             background: 'rgba(216,194,138,0.2)',
                             border: '1px solid rgba(216,194,138,0.48)',
-                            color: 'var(--cream-text)',
+                            color: 'var(--txt-on-dark)',
                           }}
                         >
                           {selectedSchedule.caseCode}
@@ -537,7 +537,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                           return (
                             <span
                               style={{
-                                fontSize: 12,
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 600,
                                 padding: '3px 10px',
                                 borderRadius: 6,
@@ -564,11 +564,11 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                     </div>
 
                     <div>
-                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                         {selectedSchedule.caseTitle}
                       </h2>
-                      <div style={{ fontSize: 12.5, color: 'var(--sage-muted)', marginTop: 4 }}>
-                        Pemohon: <strong style={{ color: 'var(--cream-text)', fontWeight: 500 }}>{selectedSchedule.clientName}</strong>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
+                        Pemohon: <strong style={{ color: 'var(--txt-on-dark)', fontWeight: 500 }}>{selectedSchedule.clientName}</strong>
                       </div>
                     </div>
                   </div>
@@ -579,14 +579,14 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                       <>
                         {/* Baris Atas: Label + Tombol Lihat Surat Undangan di Kanan Atas */}
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                             Informasi Pelaksanaan Rapat
                           </span>
                           <button
                             type="button"
                             onClick={() => setPreviewSchedule(selectedSchedule)}
                             className="cust-primary-cta"
-                            style={{ height: 38, padding: '0 14px', fontSize: 13, cursor: 'pointer' }}
+                            style={{ height: 38, padding: '0 14px', fontSize: 'var(--fs-sm)', cursor: 'pointer' }}
                           >
                             <Eye size={15} /> {canPrintPhysical ? 'Preview & Cetak Surat Undangan' : 'Lihat Surat Undangan'}
                           </button>
@@ -611,8 +611,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                               <CalendarDays size={16} />
                             </span>
                             <div>
-                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Hari &amp; Tanggal</div>
-                              <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.3 }}>
+                              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Hari &amp; Tanggal</div>
+                              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, lineHeight: 1.3 }}>
                                 {selectedSchedule.dayDateStr}
                               </div>
                             </div>
@@ -623,8 +623,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                               <Clock size={16} />
                             </span>
                             <div>
-                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Waktu Pelaksanaan</div>
-                              <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Waktu Pelaksanaan</div>
+                              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                                 {selectedSchedule.timeStr} WIB
                               </div>
                             </div>
@@ -635,8 +635,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                               <MapPin size={16} />
                             </span>
                             <div>
-                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Lokasi / Ruang Rapat</div>
-                              <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.35 }}>
+                              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Lokasi / Ruang Rapat</div>
+                              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, lineHeight: 1.35 }}>
                                 {selectedSchedule.location || '-'}
                               </div>
                             </div>
@@ -647,8 +647,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                               <Shirt size={16} />
                             </span>
                             <div>
-                              <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Dresscode</div>
-                              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.35 }}>
+                              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Dresscode</div>
+                              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, lineHeight: 1.35 }}>
                                 {selectedSchedule.dresscode || 'Pakaian yang berlaku pada hari tersebut'}
                               </div>
                             </div>
@@ -665,10 +665,10 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                             boxShadow: 'var(--card-shadow)',
                           }}
                         >
-                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)', marginBottom: 4 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)', marginBottom: 4 }}>
                             Agenda Rapat
                           </div>
-                          <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)', lineHeight: 1.65 }}>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500, color: 'var(--txt-primary)', lineHeight: 1.65 }}>
                             {selectedSchedule.notes || '-'}
                           </div>
                         </div>
@@ -696,10 +696,10 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                   border: '1px solid var(--card-border)',
                                 }}
                               >
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>
                                   <Icon size={12} /> {meta.label}
                                 </div>
-                                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginTop: 4, lineHeight: 1.4, wordBreak: 'break-word' }}>
+                                <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginTop: 4, lineHeight: 1.4, wordBreak: 'break-word' }}>
                                   {meta.val}
                                 </div>
                               </div>
@@ -714,9 +714,9 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                             borderRadius: 10,
                             background: '#FDF8EC',
                             border: '1px solid #E5D2A3',
-                            fontSize: 12.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            color: '#7A5312',
+                            color: 'var(--txt-warning)',
                             lineHeight: 1.5,
                           }}
                         >
@@ -746,10 +746,10 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                                     <FileText size={15} />
                                   </div>
                                   <div style={{ minWidth: 0 }}>
-                                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                                       Legal Opinion Resmi
                                     </div>
-                                    <div style={{ fontSize: 12, color: '#4B5B53', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                                       {selectedSchedule.loFileName}
                                     </div>
                                   </div>

@@ -278,8 +278,8 @@ export default function SuratTugasClient({ cases = [] }) {
                 borderRadius: 999,
                 background: '#FEF2F2',
                 border: '1px solid #FCA5A5',
-                color: '#991B1B',
-                fontSize: 12.5,
+                color: 'var(--txt-danger)',
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
               }}
             >
@@ -355,7 +355,7 @@ export default function SuratTugasClient({ cases = [] }) {
 
       {/* Per-Client Collapsible Numbered Tables */}
       {groupedClients.length === 0 ? (
-        <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: '#4B5B53' }}>
+        <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
           Belum ada perkara terverifikasi yang membutuhkan Surat Perintah (SPRIN).
         </div>
       ) : (
@@ -391,7 +391,7 @@ export default function SuratTugasClient({ cases = [] }) {
                         border: '1px solid #D4CEC2',
                         display: 'grid',
                         placeItems: 'center',
-                        color: '#1F4E42',
+                        color: 'var(--txt-brand)',
                         flexShrink: 0,
                       }}
                     >
@@ -403,8 +403,8 @@ export default function SuratTugasClient({ cases = [] }) {
                         height: 34,
                         borderRadius: 9,
                         background: '#1F4E42',
-                        color: '#F2EEE3',
-                        fontSize: 12.5,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 800,
                         display: 'grid',
                         placeItems: 'center',
@@ -414,8 +414,8 @@ export default function SuratTugasClient({ cases = [] }) {
                       {getInitials(group.name)}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#1F4E42' }}>#{gIdx + 1}</span>
-                      <span style={{ fontSize: 15, fontWeight: 700, color: '#0F2A24', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-brand)' }}>#{gIdx + 1}</span>
+                      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {group.name}
                       </span>
                     </div>
@@ -430,12 +430,12 @@ export default function SuratTugasClient({ cases = [] }) {
                     )}
                     <span
                       style={{
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         padding: '4px 10px',
                         borderRadius: 7,
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
+                        color: 'var(--txt-on-dark)',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -462,23 +462,23 @@ export default function SuratTugasClient({ cases = [] }) {
                           const readyToUpload = !hasSprin && c.hasCompletedGelarKasus;
                           return (
                             <tr key={c.id}>
-                              <td style={{ textAlign: 'center', fontWeight: 700, color: '#4B5B53' }}>{cIdx + 1}</td>
+                              <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{cIdx + 1}</td>
                               <td>
                                 <span
                                   style={{
                                     display: 'inline-block',
-                                    fontSize: 11.5,
+                                    fontSize: 'var(--fs-xs)',
                                     fontWeight: 700,
                                     padding: '2px 8px',
                                     borderRadius: 6,
                                     background: '#F4EFE4',
-                                    color: '#5A4A2E',
+                                    color: 'var(--txt-warning)',
                                     marginBottom: 4,
                                   }}
                                 >
                                   {c.code}
                                 </span>
-                                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', lineHeight: 1.4 }}>
+                                <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.4 }}>
                                   {c.title}
                                 </div>
                               </td>
@@ -490,9 +490,9 @@ export default function SuratTugasClient({ cases = [] }) {
                                       padding: '4px 10px',
                                       borderRadius: 8,
                                       background: '#ECFDF3',
-                                      color: '#166534',
+                                      color: 'var(--txt-success)',
                                       border: '1px solid #A7D7B8',
-                                      fontSize: 12,
+                                      fontSize: 'var(--fs-xs)',
                                       fontWeight: 600,
                                     }}
                                   >
@@ -505,9 +505,9 @@ export default function SuratTugasClient({ cases = [] }) {
                                       padding: '4px 10px',
                                       borderRadius: 8,
                                       background: '#FDF8EC',
-                                      color: '#7A5312',
+                                      color: 'var(--txt-warning)',
                                       border: '1px solid #E5D2A3',
-                                      fontSize: 12,
+                                      fontSize: 'var(--fs-xs)',
                                       fontWeight: 600,
                                     }}
                                   >
@@ -524,10 +524,10 @@ export default function SuratTugasClient({ cases = [] }) {
                                       gap: 5,
                                       padding: '4px 10px',
                                       borderRadius: 999,
-                                      fontSize: 12,
+                                      fontSize: 'var(--fs-xs)',
                                       fontWeight: 700,
                                       background: '#ECFDF3',
-                                      color: '#166534',
+                                      color: 'var(--txt-success)',
                                       border: '1px solid #A7D7B8',
                                     }}
                                   >
@@ -541,10 +541,10 @@ export default function SuratTugasClient({ cases = [] }) {
                                       gap: 5,
                                       padding: '4px 10px',
                                       borderRadius: 999,
-                                      fontSize: 12,
+                                      fontSize: 'var(--fs-xs)',
                                       fontWeight: 700,
                                       background: '#F4F1E8',
-                                      color: '#4B5B53',
+                                      color: 'var(--txt-muted)',
                                       border: '1px solid #D4CEC2',
                                     }}
                                   >
@@ -558,10 +558,10 @@ export default function SuratTugasClient({ cases = [] }) {
                                       gap: 5,
                                       padding: '4px 10px',
                                       borderRadius: 999,
-                                      fontSize: 12,
+                                      fontSize: 'var(--fs-xs)',
                                       fontWeight: 700,
                                       background: '#FDF8EC',
-                                      color: '#7A5312',
+                                      color: 'var(--txt-warning)',
                                       border: '1px solid #E5D2A3',
                                     }}
                                   >
@@ -622,33 +622,33 @@ export default function SuratTugasClient({ cases = [] }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
                     <span
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         padding: '2px 9px',
                         borderRadius: 6,
                         background: 'rgba(242,238,227,0.16)',
-                        color: '#F2EEE3',
+                        color: 'var(--txt-on-dark)',
                       }}
                     >
                       {selectedCase.code}
                     </span>
                     <span
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         padding: '2px 9px',
                         borderRadius: 999,
                         background: 'rgba(242,238,227,0.16)',
-                        color: '#F2EEE3',
+                        color: 'var(--txt-on-dark)',
                       }}
                     >
                       {selectedCase.powerOfAttorneyUrl ? 'SPRIN Terkirim' : 'Menunggu Upload SPRIN'}
                     </span>
                   </div>
-                  <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700, color: '#F2EEE3', lineHeight: 1.35 }}>
+                  <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                     {selectedCase.title}
                   </h2>
-                  <div style={{ fontSize: 12.5, color: '#F2EEE3', opacity: 0.88, marginTop: 4 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.88, marginTop: 4 }}>
                     Pemohon: <strong>{selectedCase.client?.name || '-'}</strong> · Petugas: <strong>{selectedCase.consultant?.user?.name || 'Belum ditugaskan'}</strong>
                   </div>
                 </div>
@@ -682,10 +682,10 @@ export default function SuratTugasClient({ cases = [] }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <CheckCircle2 size={20} color="#15803D" />
                     <div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#166534' }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)' }}>
                         PDF Surat Perintah (SPRIN) Terkirim
                       </div>
-                      <div style={{ fontSize: 12, color: '#166534', opacity: 0.88 }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', opacity: 0.88 }}>
                         {selectedCase.sprinNumber || 'Dokumen SPRIN Resmi'}
                       </div>
                     </div>
@@ -706,8 +706,8 @@ export default function SuratTugasClient({ cases = [] }) {
                     borderRadius: 12,
                     background: '#FDF8EC',
                     border: '1.5px solid #E5D2A3',
-                    color: '#7A5312',
-                    fontSize: 13.5,
+                    color: 'var(--txt-warning)',
+                    fontSize: 'var(--fs-sm)',
                     lineHeight: 1.6,
                   }}
                 >
@@ -730,10 +730,10 @@ export default function SuratTugasClient({ cases = [] }) {
                             <UploadCloud size={15} />
                           </div>
                           <div>
-                            <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                            <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                               {previewUrl ? 'Perbarui PDF Surat Perintah (SPRIN)' : 'Unggah PDF Surat Perintah (SPRIN)'}
                             </div>
-                            <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                               Format PDF bertanda tangan Ketua STHM (maks. {MAX_DOCUMENT_SIZE_MB} MB)
                             </div>
                           </div>
@@ -782,7 +782,7 @@ export default function SuratTugasClient({ cases = [] }) {
                                 borderTop: '1px dashed #D4CEC2',
                               }}
                             >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 700, color: '#1F4E42', minWidth: 0 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)', minWidth: 0 }}>
                                 <FileText size={15} />
                                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {buildFinalFileName(pdfBaseName, pdfExt, pdfFile.name)} ({Math.max(1, Math.round(pdfFile.size / 1024))} KB)
@@ -811,8 +811,8 @@ export default function SuratTugasClient({ cases = [] }) {
                           borderRadius: 10,
                           border: 'none',
                           background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
-                          color: '#F2EEE3',
-                          fontSize: 13.5,
+                          color: 'var(--txt-on-dark)',
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 700,
                           cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
                         }}

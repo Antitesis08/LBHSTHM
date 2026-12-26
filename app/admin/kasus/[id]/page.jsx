@@ -25,23 +25,23 @@ async function getParalegals() {
 function getStatusBadge(status) {
   switch (status) {
     case 'DIAJUKAN':
-      return { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
+      return { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
     case 'DIVERIFIKASI':
-      return { label: 'Diverifikasi', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+      return { label: 'Diverifikasi', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
     case 'DITUGASKAN':
-      return { label: 'Ditugaskan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+      return { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
     case 'PROSES':
-      return { label: 'Sedang Diproses', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+      return { label: 'Sedang Diproses', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
     case 'MENUNGGU_DOKUMEN':
-      return { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' };
+      return { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
     case 'MENUNGGU_VERIFIKASI_SEKRETARIS':
-      return { label: 'Verifikasi Sekretariat', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
+      return { label: 'Verifikasi Sekretariat', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
     case 'SELESAI':
-      return { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+      return { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
     case 'DITOLAK':
-      return { label: 'Ditolak', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' };
+      return { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
     default:
-      return { label: status || '-', bg: '#FBF8F3', color: '#1B2E28', border: '#C8BBAE' };
+      return { label: status || '-', bg: '#FBF8F3', color: 'var(--txt-secondary)', border: '#C8BBAE' };
   }
 }
 
@@ -121,12 +121,12 @@ export default async function AdminCaseDetailPage({ params }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 14 }}>
           <div style={{ flex: '1 1 420px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
-              <span className="cust-case-code" style={{ fontSize: 13 }}>
+              <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
                 {caseData.code}
               </span>
               <span
                 style={{
-                  fontSize: 12,
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                   padding: '3px 10px',
                   borderRadius: 6,
@@ -140,12 +140,12 @@ export default async function AdminCaseDetailPage({ params }) {
               {caseData.sprinNumber && (
                 <span
                   style={{
-                    fontSize: 12,
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 600,
                     padding: '3px 10px',
                     borderRadius: 6,
                     background: '#FBF8F3',
-                    color: 'var(--ink-secondary)',
+                    color: 'var(--txt-secondary)',
                     border: '1px solid var(--card-border)',
                   }}
                 >
@@ -154,12 +154,12 @@ export default async function AdminCaseDetailPage({ params }) {
               )}
             </div>
 
-            <h1 style={{ fontSize: 21, fontWeight: 700, margin: '0 0 6px', color: 'var(--ink)', lineHeight: 1.35 }}>
+            <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, margin: '0 0 6px', color: 'var(--txt-primary)', lineHeight: 1.35 }}>
               {caseData.title}
             </h1>
 
-            <div style={{ fontSize: 13, color: 'var(--muted)' }}>
-              Pemohon: <strong style={{ color: 'var(--ink)' }}>{caseData.client?.name || '-'}</strong>
+            <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
+              Pemohon: <strong style={{ color: 'var(--txt-primary)' }}>{caseData.client?.name || '-'}</strong>
               {caseData.client?.email ? ` · ${caseData.client.email}` : ''}
               {caseData.client?.phone ? ` · ${caseData.client.phone}` : ''}
             </div>

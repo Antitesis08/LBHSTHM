@@ -29,9 +29,9 @@ export default async function KepalaLaporanPengawasPage() {
             borderRadius: 8,
             background: '#FFFFFF',
             border: '1.5px solid var(--card-border)',
-            fontSize: 12.5,
+            fontSize: 'var(--fs-xs)',
             fontWeight: 600,
-            color: 'var(--ink)',
+            color: 'var(--txt-primary)',
             fontVariantNumeric: 'tabular-nums',
           }}
         >
@@ -44,7 +44,7 @@ export default async function KepalaLaporanPengawasPage() {
           <table className="ui-table">
             <thead>
               <tr>
-                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                 <th style={{ minWidth: 280 }}>Judul Laporan &amp; Catatan</th>
                 <th style={{ minWidth: 200 }}>Pengirim (Dewan Pengawas)</th>
                 <th style={{ minWidth: 155 }}>Tanggal Diterima</th>
@@ -54,7 +54,7 @@ export default async function KepalaLaporanPengawasPage() {
             <tbody>
               {reports.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
+                  <td colSpan={5} style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
                     Belum ada file laporan pengawasan yang masuk.
                   </td>
                 </tr>
@@ -63,21 +63,21 @@ export default async function KepalaLaporanPengawasPage() {
                   <tr key={r.id}>
                     <td className="ui-table-num">{idx + 1}</td>
                     <td>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>{r.title}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{r.title}</div>
                       {r.fileName && (
-                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{r.fileName}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>{r.fileName}</div>
                       )}
                       {r.notes && (
-                        <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
                           {r.notes}
                         </div>
                       )}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>{r.sender?.name || '-'}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{r.sender?.email || '-'}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{r.sender?.name || '-'}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>{r.sender?.email || '-'}</div>
                     </td>
-                    <td style={{ color: 'var(--ink-secondary)', fontSize: 12.5, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    <td style={{ color: 'var(--txt-secondary)', fontSize: 'var(--fs-xs)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       {new Date(r.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
                     </td>
                     <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>

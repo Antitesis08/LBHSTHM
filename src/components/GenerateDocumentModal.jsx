@@ -85,7 +85,7 @@ export default function GenerateDocumentModal({ caseId, mode = 'ALL', onClose, o
           type="submit"
           disabled={loading}
           id="btn-submit-generate"
-          style={{ background: '#15803D', color: '#fff' }}
+          style={{ background: '#15803D', color: 'var(--txt-on-dark)' }}
         >
           {loading ? 'Membuat dokumen...' : 'Buat Dokumen PDF'}
           <ArrowUpRight size={16} />

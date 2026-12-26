@@ -90,10 +90,10 @@ export default function GlobalToast() {
               padding: '12px 16px',
               borderRadius: 10,
               background: palette.bg,
-              color: '#ffffff',
+              color: 'var(--txt-on-dark)',
               borderLeft: `4px solid ${palette.border}`,
               boxShadow: '0 10px 28px rgba(15, 23, 42, 0.25)',
-              fontSize: 13,
+              fontSize: 'var(--fs-sm)',
               fontWeight: 500,
               lineHeight: 1.45,
             }}
@@ -107,7 +107,7 @@ export default function GlobalToast() {
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: 'rgba(255,255,255,0.75)',
+                color: 'var(--txt-on-dark-muted)',
                 cursor: 'pointer',
                 padding: 0,
                 display: 'grid',

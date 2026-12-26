@@ -289,10 +289,10 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
     padding: '10px 12px',
     borderRadius: 8,
     border: '1.5px solid #cbd5e1',
-    fontSize: 14,
+    fontSize: 'var(--fs-base)',
     boxSizing: 'border-box',
     background: '#fff',
-    color: '#0f172a',
+    color: 'var(--txt-primary)',
   };
 
   const cardStyle = {
@@ -328,19 +328,19 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
         <div>
           <span
             style={{
-              fontSize: 12,
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
-              color: '#16a34a',
+              color: 'var(--txt-success)',
               textTransform: 'uppercase',
               letterSpacing: '0.05em',
             }}
           >
             Pengelolaan Halaman Utama LKBH STHM
           </span>
-          <h1 style={{ fontSize: 26, fontWeight: 800, color: '#0f172a', margin: '4px 0 6px' }}>
+          <h1 style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-primary)', margin: '4px 0 6px' }}>
             Edit Konten Landing Page
           </h1>
-          <p style={{ margin: 0, fontSize: 14.5, color: '#475569' }}>
+          <p style={{ margin: 0, fontSize: 'var(--fs-base)', color: 'var(--txt-muted)' }}>
             Atur gambar background halaman utama, Visi &amp; Misi, Riwayat Kegiatan LKBH, Profil &amp; Riwayat Pendidikan Petugas, serta informasi kontak publik.
           </p>
         </div>
@@ -357,8 +357,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
             borderRadius: 8,
             border: '1.5px solid #cbd5e1',
             background: '#fff',
-            color: '#0f172a',
-            fontSize: 13.5,
+            color: 'var(--txt-primary)',
+            fontSize: 'var(--fs-sm)',
             fontWeight: 700,
             textDecoration: 'none',
           }}
@@ -386,7 +386,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                 border: `1.5px solid ${active ? '#16a34a' : '#cbd5e1'}`,
                 background: active ? '#f0fdf4' : '#fff',
                 color: active ? '#166534' : '#334155',
-                fontSize: 13.5,
+                fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
@@ -401,7 +401,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
         {/* TAB 1: HERO & BACKGROUND */}
         {activeTab === 'HERO' && (
           <div style={cardStyle}>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
               1. Bagian Hero &amp; Gambar Background Halaman Utama
             </h2>
 
@@ -416,7 +416,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                 gap: 12,
               }}
             >
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, fontWeight: 700, color: '#0f172a' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                 <ImageIcon size={17} color="#16a34a" /> Gambar Background Beranda
               </div>
 
@@ -445,8 +445,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     padding: '9px 14px',
                     borderRadius: 8,
                     background: '#16a34a',
-                    color: '#fff',
-                    fontSize: 13.5,
+                    color: 'var(--txt-on-dark)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     cursor: uploadingTarget === 'hero-bg' ? 'wait' : 'pointer',
                   }}
@@ -476,8 +476,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     borderRadius: 8,
                     border: '1px solid #cbd5e1',
                     background: '#fff',
-                    color: '#334155',
-                    fontSize: 13,
+                    color: 'var(--txt-secondary)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
@@ -494,8 +494,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                       borderRadius: 8,
                       border: '1px solid #fecaca',
                       background: '#fef2f2',
-                      color: '#dc2626',
-                      fontSize: 13,
+                      color: 'var(--txt-danger)',
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -506,7 +506,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 12 }}>
-                <label style={{ fontSize: 13, fontWeight: 600, color: '#475569' }}>
+                <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                   Tautan / Path Gambar Background
                   <input
                     type="text"
@@ -517,7 +517,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   />
                 </label>
 
-                <label style={{ fontSize: 13, fontWeight: 600, color: '#475569' }}>
+                <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                   Posisi Fokus Gambar Background
                   <select
                     value={content.heroBackgroundPosition || 'center top'}
@@ -535,38 +535,38 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Label Atas (Eyebrow)
                 <input type="text" value={content.eyebrow} onChange={(e) => updateField('eyebrow', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Kata Sorotan
                 <input type="text" value={content.heroHighlight} onChange={(e) => updateField('heroHighlight', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
             </div>
 
-            <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+            <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
               Judul Utama Hero
               <input type="text" value={content.heroTitle} onChange={(e) => updateField('heroTitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
             </label>
 
-            <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+            <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
               Deskripsi Hero
               <textarea rows={3} value={content.heroText} onChange={(e) => updateField('heroText', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
             </label>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Judul Catatan Kanan Hero
                 <input type="text" value={content.heroNoteTitle} onChange={(e) => updateField('heroNoteTitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Subjudul Catatan Kanan Hero
                 <input type="text" value={content.heroNoteSubtitle} onChange={(e) => updateField('heroNoteSubtitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
             </div>
 
-            <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+            <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
               Banner Pengumuman (Opsional — kosongkan jika tidak menampilkan banner)
               <input
                 type="text"
@@ -583,40 +583,40 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
         {activeTab === 'VISION' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div style={cardStyle}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
                 Bagian Tentang Kami
               </h2>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Judul Tentang Kami
                 <input type="text" value={content.aboutTitle} onChange={(e) => updateField('aboutTitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Deskripsi Tentang Kami
                 <textarea rows={3} value={content.aboutText} onChange={(e) => updateField('aboutText', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
             </div>
 
             <div style={cardStyle}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
+              <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
                 Bagian Visi &amp; Misi LKBH STHM
               </h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-                <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+                <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                   Label Atas Visi &amp; Misi
                   <input type="text" value={content.visionEyebrow} onChange={(e) => updateField('visionEyebrow', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
                 </label>
-                <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+                <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                   Judul Bagian Visi &amp; Misi
                   <input type="text" value={content.visionTitle} onChange={(e) => updateField('visionTitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
                 </label>
               </div>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Rumusan Visi LKBH STHM
                 <textarea rows={3} value={content.visionText} onChange={(e) => updateField('visionText', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
 
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginTop: 4 }}>
-                <span style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+                <span style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                   Daftar Poin Misi ({(content.missionItems || []).length})
                 </span>
                 <button
@@ -630,8 +630,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     borderRadius: 8,
                     border: 'none',
                     background: '#16a34a',
-                    color: '#fff',
-                    fontSize: 13,
+                    color: 'var(--txt-on-dark)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
@@ -650,9 +650,9 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         borderRadius: '50%',
                         background: '#f0fdf4',
                         border: '1px solid #86efac',
-                        color: '#15803d',
+                        color: 'var(--txt-success)',
                         fontWeight: 800,
-                        fontSize: 13,
+                        fontSize: 'var(--fs-sm)',
                         display: 'grid',
                         placeItems: 'center',
                         flexShrink: 0,
@@ -676,7 +676,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         borderRadius: 8,
                         border: '1px solid #fecaca',
                         background: '#fef2f2',
-                        color: '#dc2626',
+                        color: 'var(--txt-danger)',
                         cursor: 'pointer',
                         flexShrink: 0,
                       }}
@@ -695,10 +695,10 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
           <div style={cardStyle}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
+                <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
                   Riwayat Kegiatan &amp; Info Terbaru LKBH
                 </h2>
-                <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#64748b' }}>
+                <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
                   Posting berita kegiatan, gelar kasus, penyuluhan hukum, atau informasi terbaru untuk tampil di halaman depan.
                 </p>
               </div>
@@ -713,8 +713,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   borderRadius: 8,
                   border: 'none',
                   background: '#16a34a',
-                  color: '#fff',
-                  fontSize: 13.5,
+                  color: 'var(--txt-on-dark)',
+                  fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                   cursor: 'pointer',
                 }}
@@ -724,11 +724,11 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Judul Bagian Kegiatan
                 <input type="text" value={content.activitiesTitle} onChange={(e) => updateField('activitiesTitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Keterangan Bagian Kegiatan
                 <input type="text" value={content.activitiesSubtitle} onChange={(e) => updateField('activitiesSubtitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
@@ -749,7 +749,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                    <strong style={{ fontSize: 15, color: '#0f172a' }}>
+                    <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
                       Kegiatan #{idx + 1}{act.title ? `: ${act.title}` : ''}
                     </strong>
                     <button
@@ -763,8 +763,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         borderRadius: 7,
                         border: '1px solid #fecaca',
                         background: '#fef2f2',
-                        color: '#dc2626',
-                        fontSize: 12.5,
+                        color: 'var(--txt-danger)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
@@ -774,7 +774,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
-                    <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                    <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                       Judul Kegiatan / Info
                       <input
                         type="text"
@@ -784,7 +784,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         style={{ ...inputStyle, marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                    <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                       Kategori
                       <input
                         type="text"
@@ -794,7 +794,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         style={{ ...inputStyle, marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                    <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                       Tanggal Kegiatan
                       <input
                         type="date"
@@ -805,7 +805,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     </label>
                   </div>
 
-                  <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                  <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                     Ringkasan / Deskripsi Kegiatan
                     <textarea
                       rows={3}
@@ -832,8 +832,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         padding: '8px 14px',
                         borderRadius: 7,
                         background: '#0f766e',
-                        color: '#fff',
-                        fontSize: 13,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-sm)',
                         fontWeight: 700,
                         cursor: uploadingTarget === `act-${idx}` ? 'wait' : 'pointer',
                       }}
@@ -863,8 +863,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           borderRadius: 7,
                           border: '1px solid #fecaca',
                           background: '#fff',
-                          color: '#dc2626',
-                          fontSize: 12.5,
+                          color: 'var(--txt-danger)',
+                          fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
                           cursor: 'pointer',
                         }}
@@ -884,10 +884,10 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
           <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
             <div style={cardStyle}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
+                <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
                   Pengaturan &amp; Profil Petugas Terdaftar (Akun Petugas)
                 </h2>
-                <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#64748b' }}>
+                <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
                   Setiap petugas dapat mengedit foto, riwayat pendidikan, dan pengalamannya sendiri melalui menu <strong>Profil Petugas</strong> di akun masing-masing. Pengelola juga dapat langsung meninjau dan memperbarui profil petugas di bawah ini.
                 </p>
               </div>
@@ -901,9 +901,9 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   borderRadius: 9,
                   background: content.useConsultantProfiles ? '#f0fdf4' : '#f8fafc',
                   border: `1.5px solid ${content.useConsultantProfiles ? '#86efac' : '#cbd5e1'}`,
-                  fontSize: 14,
+                  fontSize: 'var(--fs-base)',
                   fontWeight: 700,
-                  color: '#0f172a',
+                  color: 'var(--txt-primary)',
                   cursor: 'pointer',
                 }}
               >
@@ -917,18 +917,18 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               </label>
 
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-                <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+                <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                   Judul Bagian Petugas
                   <input type="text" value={content.officersTitle} onChange={(e) => updateField('officersTitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
                 </label>
-                <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+                <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                   Keterangan Bagian Petugas
                   <input type="text" value={content.officersSubtitle} onChange={(e) => updateField('officersSubtitle', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
                 </label>
               </div>
 
               {registeredOfficers.length === 0 ? (
-                <div style={{ padding: 16, borderRadius: 8, background: '#f8fafc', border: '1px dashed #cbd5e1', color: '#64748b', fontSize: 13.5 }}>
+                <div style={{ padding: 16, borderRadius: 8, background: '#f8fafc', border: '1px dashed #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
                   Belum ada akun petugas aktif terdaftar di sistem.
                 </div>
               ) : (
@@ -950,12 +950,12 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                       >
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                           <div>
-                            <strong style={{ fontSize: 16, color: '#0f172a' }}>{officer.name}</strong>
-                            <div style={{ fontSize: 12.5, color: '#0369a1', fontWeight: 700 }}>
+                            <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>{officer.name}</strong>
+                            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-info)', fontWeight: 700 }}>
                               Akun Petugas Terdaftar · {officer.division}
                             </div>
                           </div>
-                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13.5, fontWeight: 700, color: '#0f172a', cursor: 'pointer' }}>
+                          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', cursor: 'pointer' }}>
                             <input
                               type="checkbox"
                               checked={officer.showOnLanding !== false}
@@ -980,10 +980,10 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                                 height: 72,
                                 borderRadius: 12,
                                 background: '#22352b',
-                                color: '#e6c45c',
+                                color: 'var(--txt-gold-accent)',
                                 display: 'grid',
                                 placeItems: 'center',
-                                fontSize: 18,
+                                fontSize: 'var(--fs-lg)',
                                 fontWeight: 800,
                               }}
                             >
@@ -998,8 +998,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                               padding: '8px 14px',
                               borderRadius: 7,
                               background: '#1d4ed8',
-                              color: '#fff',
-                              fontSize: 13,
+                              color: 'var(--txt-on-dark)',
+                              fontSize: 'var(--fs-sm)',
                               fontWeight: 700,
                               cursor: uploadingTarget === `reg-off-${idx}` ? 'wait' : 'pointer',
                             }}
@@ -1029,8 +1029,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                                 borderRadius: 7,
                                 border: '1px solid #fecaca',
                                 background: '#fff',
-                                color: '#dc2626',
-                                fontSize: 12.5,
+                                color: 'var(--txt-danger)',
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 700,
                                 cursor: 'pointer',
                               }}
@@ -1040,7 +1040,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           )}
                         </div>
 
-                        <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                        <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                           Jabatan / Peran yang Ditampilkan
                           <input
                             type="text"
@@ -1053,7 +1053,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
 
                         <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                               <GraduationCap size={16} color="#16a34a" /> Riwayat Pendidikan (Dari Sebelumnya hingga Saat Ini)
                             </span>
                             <button
@@ -1067,8 +1067,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                                 borderRadius: 6,
                                 border: '1px solid #86efac',
                                 background: '#f0fdf4',
-                                color: '#166534',
-                                fontSize: 12.5,
+                                color: 'var(--txt-success)',
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 700,
                                 cursor: 'pointer',
                               }}
@@ -1112,7 +1112,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                                   borderRadius: 7,
                                   border: '1px solid #fecaca',
                                   background: '#fef2f2',
-                                  color: '#dc2626',
+                                  color: 'var(--txt-danger)',
                                   cursor: 'pointer',
                                 }}
                               >
@@ -1122,7 +1122,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           ))}
                         </div>
 
-                        <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                        <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                           Keterangan Pengalaman &amp; Kompetensi
                           <textarea
                             rows={3}
@@ -1146,8 +1146,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                               borderRadius: 8,
                               border: 'none',
                               background: '#0369a1',
-                              color: '#fff',
-                              fontSize: 13.5,
+                              color: 'var(--txt-on-dark)',
+                              fontSize: 'var(--fs-sm)',
                               fontWeight: 700,
                               cursor: isSavingThis ? 'wait' : 'pointer',
                             }}
@@ -1165,10 +1165,10 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
             <div style={cardStyle}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div>
-                  <h2 style={{ margin: 0, fontSize: 17, fontWeight: 800, color: '#0f172a' }}>
+                  <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
                     Profil Tambahan Manual (Opsional)
                   </h2>
-                  <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#64748b' }}>
+                  <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
                     Tambahkan profil pimpinan atau personel tambahan lain di luar akun petugas terdaftar jika diperlukan.
                   </p>
                 </div>
@@ -1183,8 +1183,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     borderRadius: 8,
                     border: 'none',
                     background: '#16a34a',
-                    color: '#fff',
-                    fontSize: 13.5,
+                    color: 'var(--txt-on-dark)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     cursor: 'pointer',
                   }}
@@ -1208,7 +1208,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   }}
                 >
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                    <strong style={{ fontSize: 15.5, color: '#0f172a' }}>
+                    <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
                       Petugas #{idx + 1}{officer.name ? `: ${officer.name}` : ''}
                     </strong>
                     <button
@@ -1222,8 +1222,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         borderRadius: 7,
                         border: '1px solid #fecaca',
                         background: '#fef2f2',
-                        color: '#dc2626',
-                        fontSize: 12.5,
+                        color: 'var(--txt-danger)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
@@ -1247,10 +1247,10 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           height: 72,
                           borderRadius: 12,
                           background: '#e2e8f0',
-                          color: '#475569',
+                          color: 'var(--txt-muted)',
                           display: 'grid',
                           placeItems: 'center',
-                          fontSize: 12,
+                          fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
                         }}
                       >
@@ -1265,8 +1265,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         padding: '8px 14px',
                         borderRadius: 7,
                         background: '#1d4ed8',
-                        color: '#fff',
-                        fontSize: 13,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-sm)',
                         fontWeight: 700,
                         cursor: uploadingTarget === `off-${idx}` ? 'wait' : 'pointer',
                       }}
@@ -1296,8 +1296,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           borderRadius: 7,
                           border: '1px solid #fecaca',
                           background: '#fff',
-                          color: '#dc2626',
-                          fontSize: 12.5,
+                          color: 'var(--txt-danger)',
+                          fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
                           cursor: 'pointer',
                         }}
@@ -1308,7 +1308,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 10 }}>
-                    <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                    <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                       Nama Lengkap &amp; Gelar
                       <input
                         type="text"
@@ -1318,7 +1318,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         style={{ ...inputStyle, marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                    <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                       Jabatan / Peran
                       <input
                         type="text"
@@ -1328,7 +1328,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         style={{ ...inputStyle, marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                    <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                       Divisi / Unit
                       <input
                         type="text"
@@ -1343,7 +1343,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   {/* Riwayat Pendidikan */}
                   <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
+                      <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                         <GraduationCap size={16} color="#16a34a" /> Riwayat Pendidikan (Dari Sebelumnya hingga Saat Ini)
                       </span>
                       <button
@@ -1357,8 +1357,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           borderRadius: 6,
                           border: '1px solid #86efac',
                           background: '#f0fdf4',
-                          color: '#166534',
-                          fontSize: 12.5,
+                          color: 'var(--txt-success)',
+                          fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
                           cursor: 'pointer',
                         }}
@@ -1402,7 +1402,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                             borderRadius: 7,
                             border: '1px solid #fecaca',
                             background: '#fef2f2',
-                            color: '#dc2626',
+                            color: 'var(--txt-danger)',
                             cursor: 'pointer',
                           }}
                         >
@@ -1412,7 +1412,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     ))}
                   </div>
 
-                  <label style={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>
+                  <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                     Keterangan Pengalaman &amp; Kompetensi
                     <textarea
                       rows={3}
@@ -1432,23 +1432,23 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
         {/* TAB 5: KONTAK */}
         {activeTab === 'CONTACT' && (
           <div style={cardStyle}>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: '#0f172a' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 800, color: 'var(--txt-primary)' }}>
               Informasi Kontak &amp; Jam Layanan
             </h2>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 12 }}>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Alamat Kantor
                 <input type="text" value={content.contactAddress} onChange={(e) => updateField('contactAddress', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Jam Operasional
                 <input type="text" value={content.contactHours} onChange={(e) => updateField('contactHours', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Email Resmi
                 <input type="email" value={content.contactEmail} onChange={(e) => updateField('contactEmail', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
-              <label style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+              <label style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
                 Telepon / Hotline
                 <input type="text" value={content.contactPhone} onChange={(e) => updateField('contactPhone', e.target.value)} style={{ ...inputStyle, marginTop: 5 }} />
               </label>
@@ -1468,8 +1468,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               borderRadius: 8,
               border: '1.5px solid #cbd5e1',
               background: '#fff',
-              color: '#475569',
-              fontSize: 14,
+              color: 'var(--txt-muted)',
+              fontSize: 'var(--fs-base)',
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -1487,8 +1487,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               borderRadius: 8,
               border: 'none',
               background: '#16a34a',
-              color: '#fff',
-              fontSize: 14.5,
+              color: 'var(--txt-on-dark)',
+              fontSize: 'var(--fs-base)',
               fontWeight: 700,
               cursor: saving ? 'wait' : 'pointer',
             }}

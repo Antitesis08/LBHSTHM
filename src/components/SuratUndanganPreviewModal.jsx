@@ -161,7 +161,7 @@ export default function SuratUndanganPreviewModal({
           style={{
             padding: '13px 18px',
             background: '#1F4E42',
-            color: '#F2EEE3',
+            color: 'var(--txt-on-dark)',
             borderBottom: '2px solid #D8C28A',
             display: 'flex',
             justifyContent: 'space-between',
@@ -171,10 +171,10 @@ export default function SuratUndanganPreviewModal({
           }}
         >
           <div style={{ minWidth: 0 }}>
-            <strong style={{ fontSize: 14.5, color: '#F2EEE3', display: 'block' }}>
+            <strong style={{ fontSize: 'var(--fs-base)', color: 'var(--txt-on-dark)', display: 'block' }}>
               Pratinjau Surat Undangan Rapat Gelar Kasus
             </strong>
-            <span style={{ fontSize: 11.5, color: '#F2EEE3', opacity: 0.8 }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.8 }}>
               {data.invitationNumber || 'Nomor surat belum ditetapkan'} · {data.bagkNumber || 'BAGK'}
             </span>
           </div>
@@ -199,7 +199,7 @@ export default function SuratUndanganPreviewModal({
                       border: 'none',
                       background: activeMode === 'daring' ? '#F2EEE3' : 'transparent',
                       color: activeMode === 'daring' ? '#1F4E42' : '#F2EEE3',
-                      fontSize: 12,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -215,7 +215,7 @@ export default function SuratUndanganPreviewModal({
                       border: 'none',
                       background: activeMode === 'cetak' ? '#F2EEE3' : 'transparent',
                       color: activeMode === 'cetak' ? '#1F4E42' : '#F2EEE3',
-                      fontSize: 12,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -235,8 +235,8 @@ export default function SuratUndanganPreviewModal({
                       borderRadius: 8,
                       border: 'none',
                       background: '#F2EEE3',
-                      color: '#1F4E42',
-                      fontSize: 12,
+                      color: 'var(--txt-brand)',
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       cursor: 'pointer',
                     }}
@@ -266,15 +266,15 @@ export default function SuratUndanganPreviewModal({
               boxShadow: '0 4px 16px rgba(15, 42, 36, 0.08)',
               padding: '28px 34px',
               fontFamily: "'Times New Roman', serif",
-              color: '#0f172a',
-              fontSize: 14,
+              color: 'var(--txt-primary)',
+              fontSize: 'var(--fs-base)',
               lineHeight: 1.6,
             }}
           >
           <div style={{ textAlign: 'center', borderBottom: '3px double #0f172a', paddingBottom: 10, marginBottom: 16 }}>
-            <div style={{ fontSize: 14, fontWeight: 700 }}>SEKOLAH TINGGI HUKUM MILITER (STHM) DITKUMAD</div>
-            <div style={{ fontSize: 16, fontWeight: 800 }}>LEMBAGA KONSULTASI DAN BANTUAN HUKUM (LKBH STHM)</div>
-            <div style={{ fontSize: 12, fontStyle: 'italic' }}>Jl. Matraman Raya No. 126, Jakarta Timur — &ldquo;Viyata Wira Casana&rdquo;</div>
+            <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700 }}>SEKOLAH TINGGI HUKUM MILITER (STHM) DITKUMAD</div>
+            <div style={{ fontSize: 'var(--fs-md)', fontWeight: 800 }}>LEMBAGA KONSULTASI DAN BANTUAN HUKUM (LKBH STHM)</div>
+            <div style={{ fontSize: 'var(--fs-xs)', fontStyle: 'italic' }}>Jl. Matraman Raya No. 126, Jakarta Timur — &ldquo;Viyata Wira Casana&rdquo;</div>
           </div>
 
           <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', rowGap: 4, marginBottom: 14 }}>

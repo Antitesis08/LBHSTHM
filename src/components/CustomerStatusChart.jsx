@@ -120,7 +120,7 @@ export default function CustomerStatusChart({
               <span
                 style={{
                   fontFamily: 'Poppins, sans-serif',
-                  fontSize: 24,
+                  fontSize: 'var(--fs-xl)',
                   fontWeight: 700,
                   lineHeight: 1,
                   color: 'var(--ink)',
@@ -129,7 +129,7 @@ export default function CustomerStatusChart({
               >
                 {total}
               </span>
-              <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--muted)', marginTop: 3 }}>
+              <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 600, color: 'var(--muted)', marginTop: 3 }}>
                 Perkara
               </span>
             </div>
@@ -150,7 +150,7 @@ export default function CustomerStatusChart({
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 5,
-                  fontSize: 11.5,
+                  fontSize: 'var(--fs-xs)',
                   color: 'var(--ink-secondary)',
                 }}
               >

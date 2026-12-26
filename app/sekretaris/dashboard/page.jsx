@@ -97,10 +97,10 @@ export default async function SekretarisDashboardPage() {
           }}
         >
           <div>
-            <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#0F2A24' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
               Daftar Nomor Registrasi Perkara Masuk ({totalRegistered})
             </h2>
-            <p style={{ margin: '3px 0 0', fontSize: 13, color: '#4B5B53' }}>
+            <p style={{ margin: '3px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
               Urutan kronologis pendaftaran pemohon bantuan hukum LKBH STHM
             </p>
           </div>

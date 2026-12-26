@@ -20,18 +20,18 @@ import {
 import DrawerQuickNav from './DrawerQuickNav';
 
 const STATUS_META = {
-  DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
-  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
-  DIVERIFIKASI: { label: 'Diverifikasi', bg: '#F0F6FC', color: '#1E3A5F', border: '#C5DAF0' },
-  DITUGASKAN: { label: 'Ditugaskan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
-  PROSES: { label: 'Sedang Diproses', bg: '#F0F6FC', color: '#1E3A5F', border: '#C5DAF0' },
-  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
-  SELESAI: { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
-  DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
+  DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
+  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
+  DIVERIFIKASI: { label: 'Diverifikasi', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#C5DAF0' },
+  DITUGASKAN: { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
+  PROSES: { label: 'Sedang Diproses', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#C5DAF0' },
+  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
+  SELESAI: { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
+  DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
 };
 
 function getStatusBadge(status) {
-  return STATUS_META[status] || { label: status || '-', bg: '#FAF6F0', color: '#1B2E28', border: '#CFC4B2' };
+  return STATUS_META[status] || { label: status || '-', bg: '#FAF6F0', color: 'var(--txt-secondary)', border: '#CFC4B2' };
 }
 
 function getUserName(item) {
@@ -246,7 +246,7 @@ export default function GroupedCaseAccordion({
       <table className="ui-table">
         <thead>
           <tr>
-            <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+            <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
             <th style={{ minWidth: 300 }}>Kode &amp; Perkara</th>
             <th style={{ minWidth: 185 }}>Petugas</th>
             <th style={{ minWidth: 165 }}>Status</th>
@@ -265,16 +265,16 @@ export default function GroupedCaseAccordion({
 
                 <td style={{ maxWidth: 460 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
-                    <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                    <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                       {item.code}
                     </span>
                     {item.createdAt && (
-                      <span style={{ fontSize: 11.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                         {formatDate(item.createdAt)}
                       </span>
                     )}
                   </div>
-                  <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                  <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
                     {item.title}
                   </div>
                 </td>
@@ -290,7 +290,7 @@ export default function GroupedCaseAccordion({
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 6,
-                            fontSize: 12,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             padding: '4px 10px',
                             borderRadius: 6,
@@ -312,7 +312,7 @@ export default function GroupedCaseAccordion({
                           {consultantLabel}
                         </span>
                         {item.sprinNumber && (
-                          <span style={{ fontSize: 11.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                             {item.sprinNumber}
                           </span>
                         )}
@@ -325,7 +325,7 @@ export default function GroupedCaseAccordion({
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5 }}>
                     <span
                       style={{
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         padding: '4px 10px',
                         borderRadius: 6,
@@ -338,7 +338,7 @@ export default function GroupedCaseAccordion({
                       {badge.label}
                     </span>
                     {rightSummary && (
-                      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
                         {rightSummary}
                       </span>
                     )}
@@ -443,9 +443,9 @@ export default function GroupedCaseAccordion({
 
       {/* Empty State */}
       {filteredCases.length === 0 ? (
-        <div className="ui-table-card" style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+        <div className="ui-table-card" style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
           <FolderOpen size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
-          <div style={{ fontSize: 14, fontWeight: 500 }}>
+          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
             {hasActiveFilters ? 'Tidak ada perkara yang cocok dengan filter.' : emptyMessage}
           </div>
           {hasActiveFilters && (
@@ -492,10 +492,10 @@ export default function GroupedCaseAccordion({
                       {initials || <User size={16} />}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', minWidth: 0 }}>
-                      <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--forest-surface)', fontVariantNumeric: 'tabular-nums' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)', fontVariantNumeric: 'tabular-nums' }}>
                         #{groupIdx + 1}
                       </span>
-                      <span style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>
+                      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                         {group.name}
                       </span>
                     </div>
@@ -576,14 +576,14 @@ export default function GroupedCaseAccordion({
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                         <span
                           style={{
-                            fontSize: 12.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             fontVariantNumeric: 'tabular-nums',
                             padding: '3px 10px',
                             borderRadius: 6,
                             background: 'rgba(216,194,138,0.2)',
                             border: '1px solid rgba(216,194,138,0.48)',
-                            color: 'var(--cream-text)',
+                            color: 'var(--txt-on-dark)',
                           }}
                         >
                           {selectedCase.code}
@@ -593,7 +593,7 @@ export default function GroupedCaseAccordion({
                           return (
                             <span
                               style={{
-                                fontSize: 12,
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 600,
                                 padding: '3px 10px',
                                 borderRadius: 6,
@@ -620,11 +620,11 @@ export default function GroupedCaseAccordion({
                     </div>
 
                     <div>
-                      <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                      <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                         {selectedCase.title}
                       </h3>
-                      <div style={{ fontSize: 12.5, color: 'var(--sage-muted)', marginTop: 4 }}>
-                        Pemohon: <strong style={{ color: 'var(--cream-text)', fontWeight: 500 }}>{getUserName(selectedCase)}</strong>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
+                        Pemohon: <strong style={{ color: 'var(--txt-on-dark)', fontWeight: 500 }}>{getUserName(selectedCase)}</strong>
                         {getUserEmail(selectedCase) ? ` · ${getUserEmail(selectedCase)}` : ''}
                       </div>
                     </div>
@@ -639,7 +639,7 @@ export default function GroupedCaseAccordion({
                         {/* Top Action Bar (Primary Action right-aligned at top of Drawer) */}
                         {selectedCase.actionHref && (
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                            <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                               Ringkasan &amp; Informasi Perkara
                             </span>
                             <Link
@@ -651,9 +651,9 @@ export default function GroupedCaseAccordion({
                                 padding: '8px 15px',
                                 borderRadius: 8,
                                 background: '#1F4E42',
-                                color: '#F2EEE3',
+                                color: 'var(--txt-on-dark)',
                                 border: '1px solid #1F4E42',
-                                fontSize: 13,
+                                fontSize: 'var(--fs-sm)',
                                 fontWeight: 600,
                                 textDecoration: 'none',
                                 whiteSpace: 'nowrap',
@@ -688,21 +688,21 @@ export default function GroupedCaseAccordion({
                               }}
                             >
                               <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                                   <User size={13} /> Pemohon (Klien)
                                 </div>
-                                <div style={{ fontWeight: 700, color: 'var(--ink)', marginTop: 5, fontSize: 14 }}>
+                                <div style={{ fontWeight: 700, color: 'var(--txt-primary)', marginTop: 5, fontSize: 'var(--fs-base)' }}>
                                   {getUserName(selectedCase)}
                                 </div>
                                 {getUserEmail(selectedCase) && (
-                                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                                     {getUserEmail(selectedCase)}
                                   </div>
                                 )}
                               </div>
 
                               <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                                   <Briefcase size={13} /> Petugas Penanggung Jawab
                                 </div>
                                 <div style={{ marginTop: 6 }}>
@@ -711,7 +711,7 @@ export default function GroupedCaseAccordion({
                                       display: 'inline-flex',
                                       alignItems: 'center',
                                       gap: 6,
-                                      fontSize: 12.5,
+                                      fontSize: 'var(--fs-xs)',
                                       fontWeight: 600,
                                       padding: '4px 10px',
                                       borderRadius: 6,
@@ -734,44 +734,44 @@ export default function GroupedCaseAccordion({
                                   </span>
                                 </div>
                                 {selectedCase.sprinNumber && (
-                                  <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4, fontWeight: 500 }}>
-                                    SPRIN: <strong style={{ color: 'var(--ink)' }}>{selectedCase.sprinNumber}</strong>
+                                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4, fontWeight: 500 }}>
+                                    SPRIN: <strong style={{ color: 'var(--txt-primary)' }}>{selectedCase.sprinNumber}</strong>
                                   </div>
                                 )}
                               </div>
 
                               <div>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                                   <Calendar size={13} /> Tanggal Masuk
                                 </div>
-                                <div style={{ fontWeight: 700, color: 'var(--ink)', marginTop: 5, fontSize: 14, fontVariantNumeric: 'tabular-nums' }}>
+                                <div style={{ fontWeight: 700, color: 'var(--txt-primary)', marginTop: 5, fontSize: 'var(--fs-base)', fontVariantNumeric: 'tabular-nums' }}>
                                   {formatDate(selectedCase.createdAt)}
                                 </div>
                               </div>
 
                               {hasAdminMeta && (
                                 <div>
-                                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                                     <FileText size={13} /> Administrasi &amp; Berkas
                                   </div>
-                                  <div style={{ fontSize: 13, color: 'var(--ink)', marginTop: 5, lineHeight: 1.55 }}>
+                                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)', marginTop: 5, lineHeight: 1.55 }}>
                                     {(selectedCase.documentsCount ?? selectedCase.documents?.length) != null && (
                                       <div style={{ fontWeight: 700 }}>
                                         {selectedCase.documentsCount ?? selectedCase.documents?.length} Berkas Terlampir
                                       </div>
                                     )}
                                     {selectedCase.registrationNumber && (
-                                      <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)' }}>
                                         No. Reg: <strong>{selectedCase.registrationNumber}</strong>
                                       </div>
                                     )}
                                     {selectedCase.bagkNumber && (
-                                      <div style={{ fontSize: 12, color: 'var(--ink-secondary)' }}>
+                                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)' }}>
                                         BAGK: <strong>{selectedCase.bagkNumber}</strong>
                                       </div>
                                     )}
                                     {selectedCase.isArchived && (
-                                      <div style={{ fontSize: 12, color: '#166534', fontWeight: 600 }}>
+                                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', fontWeight: 600 }}>
                                         Dossier: {selectedCase.dossierNumber || selectedCase.dossierCode || 'Terarsip'}
                                       </div>
                                     )}
@@ -785,10 +785,10 @@ export default function GroupedCaseAccordion({
                         {/* Case Description */}
                         {selectedCase.description && (
                           <div className="ui-card" style={{ padding: '14px 16px' }}>
-                            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+                            <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 6 }}>
                               Uraian Pokok Perkara
                             </div>
-                            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.68, whiteSpace: 'pre-wrap' }}>
+                            <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.68, whiteSpace: 'pre-wrap' }}>
                               {selectedCase.description}
                             </p>
                           </div>

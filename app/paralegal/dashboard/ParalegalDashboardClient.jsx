@@ -43,9 +43,9 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
               padding: '7px 12px',
               borderRadius: 8,
               background: 'var(--success-bg, #ECFDF3)',
-              color: 'var(--success-text, #166534)',
+              color: 'var(--txt-success)',
               border: '1px solid var(--success-border, #A7D7B8)',
-              fontSize: 12.5,
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
               whiteSpace: 'nowrap',
             }}
@@ -86,10 +86,10 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
       <section style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
           <div>
-            <h2 style={{ fontSize: 17, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+            <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 700, margin: 0, color: 'var(--txt-primary)' }}>
               Daftar Perkara yang Ditugaskan
             </h2>
-            <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--muted)' }}>
+            <p style={{ margin: '2px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
               Klik tombol Detail pada perkara untuk menelaah kronologi, Surat Perintah, dan seluruh alat bukti.
             </p>
           </div>
@@ -114,7 +114,7 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
               <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                 {/* Top Action Bar */}
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                     Ringkasan &amp; Telaah Berkas Perkara
                   </span>
                   <Link
@@ -127,8 +127,8 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
                       padding: '8px 14px',
                       borderRadius: 8,
                       background: 'var(--forest-deep)',
-                      color: 'var(--cream-text)',
-                      fontSize: 13,
+                      color: 'var(--txt-on-dark)',
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 600,
                     }}
                   >
@@ -147,38 +147,38 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
                   }}
                 >
                   <div>
-                    <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                       <User size={13} /> Pemohon
                     </div>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                       {c.client?.name || '-'}
                     </div>
                     {c.client?.phone && (
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                         {c.client.phone}
                       </div>
                     )}
                   </div>
 
                   <div>
-                    <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                       <UserCheck size={13} /> Petugas Pembimbing
                     </div>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                       {c.consultant?.user?.name || 'Belum ditugaskan'}
                     </div>
                     {c.sprinNumber && (
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                         {c.sprinNumber}
                       </div>
                     )}
                   </div>
 
                   <div>
-                    <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                       <FolderOpen size={13} /> Dokumen &amp; Agenda
                     </div>
-                    <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                       {docsCount} Berkas · {hearingsCount} Agenda
                     </div>
                   </div>
@@ -187,10 +187,10 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
                 {/* Uraian / Kronologi Kasus */}
                 {c.description && (
                   <div className="ui-card" style={{ padding: '14px 16px' }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 6 }}>
                       Uraian / Kronologi Kasus
                     </div>
-                    <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+                    <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
                       {c.description}
                     </p>
                   </div>
@@ -210,9 +210,9 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
                       <summary
                         style={{
                           cursor: 'pointer',
-                          fontSize: 13,
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
-                          color: 'var(--success-text, #166534)',
+                          color: 'var(--txt-success)',
                           display: 'flex',
                           justifyContent: 'space-between',
                           alignItems: 'center',
@@ -250,7 +250,7 @@ export default function ParalegalDashboardClient({ cases = [], user }) {
                 {/* Telaah Berkas & Alat Bukti Langsung di Drawer */}
                 <div className="ui-card" style={{ padding: '14px 16px' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12, gap: 8 }}>
-                    <h4 style={{ margin: 0, fontSize: 14, fontWeight: 700, color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                    <h4 style={{ margin: 0, fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
                       <FileText size={16} color="var(--forest-deep)" />
                       Telaah Berkas &amp; Alat Bukti ({docsCount})
                     </h4>

@@ -127,7 +127,7 @@ export default function UserActions({ user }) {
     <div style={{ display: 'flex', gap: 8 }}>
       <button 
         onClick={() => { setEditRole(user.role); setEditModal(true); }} 
-        style={{ padding: '6px 12px', borderRadius: 6, background: '#f3f4f6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 500, color: '#374151' }}
+        style={{ padding: '6px 12px', borderRadius: 6, background: '#f3f4f6', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 500, color: 'var(--txt-secondary)' }}
       >
         <Pencil size={14} /> Edit
       </button>
@@ -135,7 +135,7 @@ export default function UserActions({ user }) {
       <button 
         onClick={() => setDeleteModal(true)}
         disabled={user.isActive === false} // Optional: disable delete if already soft-deleted? No, user requested soft-delete on related cases, meaning they might already be soft deleted. Let's disable if already soft deleted.
-        style={{ padding: '6px 12px', borderRadius: 6, background: user.isActive === false ? '#f3f4f6' : '#fee2e2', border: 'none', cursor: user.isActive === false ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 500, color: user.isActive === false ? '#9ca3af' : '#991b1b' }}
+        style={{ padding: '6px 12px', borderRadius: 6, background: user.isActive === false ? '#f3f4f6' : '#fee2e2', border: 'none', cursor: user.isActive === false ? 'not-allowed' : 'pointer', display: 'flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 500, color: user.isActive === false ? '#9ca3af' : '#991b1b' }}
       >
         {isSoftDelete ? <UserX size={14} /> : <Trash2 size={14} />} 
         {isSoftDelete ? 'Nonaktifkan' : 'Hapus User'}
@@ -146,29 +146,29 @@ export default function UserActions({ user }) {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onMouseDown={() => setEditModal(false)}>
           <div style={{ background: '#fff', padding: 24, borderRadius: 12, width: '100%', maxWidth: 500, maxHeight: '90vh', overflowY: 'auto' }} onMouseDown={e => e.stopPropagation()}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-              <h2 style={{ fontSize: 18, fontWeight: 600 }}>Edit User: {user.name}</h2>
+              <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600 }}>Edit User: {user.name}</h2>
               <button onClick={() => setEditModal(false)} style={{ background: 'none', border: 'none', cursor: 'pointer' }}><X size={20} color="#657068" /></button>
             </div>
             
-            {error && <div style={{ padding: 12, background: '#fee2e2', color: '#991b1b', borderRadius: 8, marginBottom: 16, fontSize: 14 }}>{error}</div>}
+            {error && <div style={{ padding: 12, background: '#fee2e2', color: 'var(--txt-danger)', borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)' }}>{error}</div>}
 
             <form onSubmit={handleEdit} noValidate style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Nama Lengkap
                 <input name="name" defaultValue={user.name} onInput={(e) => { e.target.value = filterSafeTextInput(e.target.value, setError); }} required style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
               </label>
               
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Email Baru
                 <input name="email" type="email" defaultValue={user.email} onInput={(e) => { e.target.value = filterSafeEmailInput(e.target.value, setError); }} required style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Reset Password (opsional, biarkan kosong jika tidak diubah)
                 <input name="newPassword" type="password" minLength={8} placeholder="Masukkan password baru (minimal 8 karakter)..." style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Jabatan / Peran
                 <select name="role" value={editRole} onChange={(e) => setEditRole(e.target.value)} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }}>
                   {ALL_ROLES.map((r) => (
@@ -177,7 +177,7 @@ export default function UserActions({ user }) {
                 </select>
               </label>
 
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Nomor Telepon
                 <input name="phone" defaultValue={user.phone || ''} onInput={(e) => { e.target.value = filterSafePhoneInput(e.target.value, setError); }} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
               </label>
@@ -185,9 +185,9 @@ export default function UserActions({ user }) {
               {isAdvocateRole(editRole) && (
                 <>
                   <div style={{ height: 1, background: '#e5e7eb', margin: '8px 0' }} />
-                  <p style={{ fontWeight: 600, fontSize: 14 }}>Profil Petugas</p>
+                  <p style={{ fontWeight: 600, fontSize: 'var(--fs-base)' }}>Profil Petugas</p>
 
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                     Kategori Divisi Petugas
                     <select name="division" defaultValue={user.consultantProfile?.division || 'NON_LITIGASI'} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }}>
                       {CONSULTANT_DIVISIONS.map((div) => (
@@ -196,17 +196,17 @@ export default function UserActions({ user }) {
                     </select>
                   </label>
                   
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                     Spesialisasi (pisahkan dengan koma)
                     <input name="specialization" defaultValue={(user.consultantProfile?.specialization || []).join(', ')} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }} />
                   </label>
                   
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                     Bio
                     <textarea name="bio" defaultValue={user.consultantProfile?.bio || ''} onInput={(e) => { e.target.value = filterSafeTextInput(e.target.value, setError); }} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db', minHeight: 80 }} />
                   </label>
 
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 14, fontWeight: 500 }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                     Status Ketersediaan
                     <select name="isAvailable" defaultValue={user.consultantProfile?.isAvailable ? 'true' : 'false'} style={{ padding: 10, borderRadius: 6, border: '1px solid #d1d5db' }}>
                       <option value="true">Tersedia (Bisa ditugaskan kasus baru)</option>
@@ -218,7 +218,7 @@ export default function UserActions({ user }) {
 
               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12, marginTop: 16 }}>
                 <button type="button" onClick={() => setEditModal(false)} style={{ padding: '10px 16px', background: '#f3f4f6', border: 'none', borderRadius: 8, fontWeight: 500, cursor: 'pointer' }}>Batal</button>
-                <button type="submit" disabled={loading} style={{ padding: '10px 16px', background: 'var(--primary, #3b4a2e)', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}>
+                <button type="submit" disabled={loading} style={{ padding: '10px 16px', background: 'var(--primary, #3b4a2e)', color: 'var(--txt-on-dark)', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}>
                   {loading ? 'Menyimpan...' : 'Simpan Perubahan'}
                 </button>
               </div>
@@ -232,28 +232,28 @@ export default function UserActions({ user }) {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onMouseDown={() => setDeleteModal(false)}>
           <div style={{ background: '#fff', padding: 24, borderRadius: 12, width: '100%', maxWidth: 400 }} onMouseDown={e => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-              <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#fee2e2', color: '#dc2626', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#fee2e2', color: 'var(--txt-danger)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <AlertTriangle size={24} />
               </div>
-              <h2 style={{ fontSize: 18, fontWeight: 600 }}>Konfirmasi {isSoftDelete ? 'Penonaktifan' : 'Penghapusan'}</h2>
+              <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600 }}>Konfirmasi {isSoftDelete ? 'Penonaktifan' : 'Penghapusan'}</h2>
             </div>
             
-            {error && <div style={{ padding: 12, background: '#fee2e2', color: '#991b1b', borderRadius: 8, marginBottom: 16, fontSize: 14 }}>{error}</div>}
+            {error && <div style={{ padding: 12, background: '#fee2e2', color: 'var(--txt-danger)', borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)' }}>{error}</div>}
 
             {isSoftDelete ? (
-              <p style={{ color: '#4b5563', fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>
+              <p style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-base)', marginBottom: 24, lineHeight: 1.5 }}>
                 Pengguna <strong>{user.name}</strong> memiliki data riwayat kasus di dalam sistem. Data pengguna ini <strong>tidak dapat dihapus secara permanen</strong> demi menjaga integritas data kasus.<br/><br/>
                 Tindakan ini akan <strong>menonaktifkan</strong> akun tersebut, sehingga pengguna tidak dapat lagi login atau menggunakan aplikasi. Anda yakin?
               </p>
             ) : (
-              <p style={{ color: '#4b5563', fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>
+              <p style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-base)', marginBottom: 24, lineHeight: 1.5 }}>
                 Pengguna <strong>{user.name}</strong> belum memiliki kasus apapun. Anda yakin ingin <strong>menghapus user</strong> ini beserta profilnya? Tindakan ini tidak dapat dibatalkan.
               </p>
             )}
 
             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 12 }}>
               <button onClick={() => setDeleteModal(false)} style={{ padding: '10px 16px', background: '#f3f4f6', border: 'none', borderRadius: 8, fontWeight: 500, cursor: 'pointer' }}>Batal</button>
-              <button onClick={handleDelete} disabled={loading} style={{ padding: '10px 16px', background: '#dc2626', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}>
+              <button onClick={handleDelete} disabled={loading} style={{ padding: '10px 16px', background: '#dc2626', color: 'var(--txt-on-dark)', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}>
                 {loading ? 'Memproses...' : isSoftDelete ? 'Ya, Nonaktifkan' : 'Ya, Hapus User'}
               </button>
             </div>
@@ -266,13 +266,13 @@ export default function UserActions({ user }) {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center' }} onMouseDown={() => setGoogleEmailWarningModal(false)}>
           <div style={{ background: '#fff', padding: 24, borderRadius: 12, width: '100%', maxWidth: 450 }} onMouseDown={e => e.stopPropagation()}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-              <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#fef3c7', color: '#d97706', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+              <div style={{ width: 48, height: 48, borderRadius: '50%', background: '#fef3c7', color: 'var(--txt-warning)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <AlertTriangle size={24} />
               </div>
-              <h2 style={{ fontSize: 18, fontWeight: 600 }}>Peringatan Perubahan Email</h2>
+              <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600 }}>Peringatan Perubahan Email</h2>
             </div>
             
-            <p style={{ color: '#4b5563', fontSize: 14, marginBottom: 24, lineHeight: 1.5 }}>
+            <p style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-base)', marginBottom: 24, lineHeight: 1.5 }}>
               Mengubah email akun yang terhubung dengan Google dapat menyebabkan duplikat akun saat user tersebut login kembali menggunakan Google. Anda yakin ingin melanjutkan perubahan email ini?
             </p>
 
@@ -284,7 +284,7 @@ export default function UserActions({ user }) {
                   executeUpdate(pendingGoogleUpdatePayload);
                 }} 
                 disabled={loading} 
-                style={{ padding: '10px 16px', background: '#d97706', color: '#fff', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}
+                style={{ padding: '10px 16px', background: '#d97706', color: 'var(--txt-on-dark)', border: 'none', borderRadius: 8, fontWeight: 500, cursor: loading ? 'wait' : 'pointer' }}
               >
                 {loading ? 'Memproses...' : 'Ya, Ubah Email'}
               </button>

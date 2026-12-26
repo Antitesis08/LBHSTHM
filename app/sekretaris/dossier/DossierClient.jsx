@@ -122,8 +122,8 @@ export default function DossierClient({ cases }) {
               borderRadius: 999,
               background: '#FEF2F2',
               border: '1px solid #FCA5A5',
-              color: '#991B1B',
-              fontSize: 12.5,
+              color: 'var(--txt-danger)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
             }}
           >
@@ -138,8 +138,8 @@ export default function DossierClient({ cases }) {
               borderRadius: 999,
               background: '#ECFDF3',
               border: '1px solid #A7D7B8',
-              color: '#166534',
-              fontSize: 12.5,
+              color: 'var(--txt-success)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
             }}
           >
@@ -161,10 +161,10 @@ export default function DossierClient({ cases }) {
             gap: 10,
           }}
         >
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0F2A24' }}>
+          <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
             Daftar Perkara Penyelesaian &amp; Dossier ({cases.length})
           </h2>
-          <span style={{ fontSize: 12.5, color: '#4B5B53' }}>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
             Klik nama pemohon lalu buka Detail untuk menerbitkan Nomor Dossier
           </span>
         </div>
@@ -201,20 +201,20 @@ export default function DossierClient({ cases }) {
                     }}
                   >
                     <div>
-                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Pemohon</div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginTop: 2 }}>{c.client?.name || '-'}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Pemohon</div>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2 }}>{c.client?.name || '-'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Petugas</div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginTop: 2 }}>{c.consultant?.user?.name || '-'}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Petugas</div>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2 }}>{c.consultant?.user?.name || '-'}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Kategori</div>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginTop: 2 }}>{c.categoryLabel}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Kategori</div>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2 }}>{c.categoryLabel}</div>
                     </div>
                     <div>
-                      <div style={{ fontSize: 11.5, fontWeight: 600, color: '#64746C', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Kelengkapan Berkas</div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: '#364942', marginTop: 2 }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>Kelengkapan Berkas</div>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-muted)', marginTop: 2 }}>
                         {c.anonymizedDocuments?.length || 0} Anonim · {c.documents?.length || 0} Asli
                       </div>
                     </div>
@@ -238,10 +238,10 @@ export default function DossierClient({ cases }) {
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <CheckCircle2 size={20} color="#15803D" />
                         <div>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: '#166534' }}>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-success)' }}>
                             Dossier Resmi Terarsip
                           </div>
-                          <div style={{ fontSize: 12.5, color: '#166534', opacity: 0.9 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', opacity: 0.9 }}>
                             Nomor Dossier: <strong>{c.dossierNumber}</strong>
                           </div>
                         </div>
@@ -253,9 +253,9 @@ export default function DossierClient({ cases }) {
                         style={{
                           padding: '9px 15px',
                           borderRadius: 9,
-                          fontSize: 13,
+                          fontSize: 'var(--fs-sm)',
                           background: '#1F4E42',
-                          color: '#F2EEE3',
+                          color: 'var(--txt-on-dark)',
                         }}
                       />
                     </div>
@@ -276,10 +276,10 @@ export default function DossierClient({ cases }) {
                                 <FolderArchive size={16} />
                               </div>
                               <div>
-                                <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                                <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                                   ACC Akhir &amp; Penomoran Dossier
                                 </div>
-                                <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                                   Contoh format: <strong>{`DOSSIER/001/X/${new Date().getFullYear()}/LKBH-STHM`}</strong>
                                 </div>
                               </div>
@@ -299,11 +299,11 @@ export default function DossierClient({ cases }) {
                                 padding: '10px 14px',
                                 borderRadius: 9,
                                 border: '1.5px solid #B5CEC4',
-                                fontSize: 13.5,
+                                fontSize: 'var(--fs-sm)',
                                 minWidth: 240,
                                 flex: 1,
                                 background: '#FFFFFF',
-                                color: '#0F2A24',
+                                color: 'var(--txt-primary)',
                               }}
                             />
                             <button
@@ -315,10 +315,10 @@ export default function DossierClient({ cases }) {
                                 alignItems: 'center',
                                 gap: 7,
                                 background: '#1F4E42',
-                                color: '#F2EEE3',
+                                color: 'var(--txt-on-dark)',
                                 padding: '10px 16px',
                                 borderRadius: 9,
-                                fontSize: 13.5,
+                                fontSize: 'var(--fs-sm)',
                                 fontWeight: 700,
                                 border: 'none',
                                 cursor: archivingId === c.id ? 'wait' : 'pointer',
@@ -334,10 +334,10 @@ export default function DossierClient({ cases }) {
                                 alignItems: 'center',
                                 gap: 6,
                                 background: '#FEF2F2',
-                                color: '#991B1B',
+                                color: 'var(--txt-danger)',
                                 padding: '10px 14px',
                                 borderRadius: 9,
-                                fontSize: 13.5,
+                                fontSize: 'var(--fs-sm)',
                                 fontWeight: 700,
                                 border: '1.5px solid #FCA5A5',
                                 cursor: 'pointer',
@@ -359,7 +359,7 @@ export default function DossierClient({ cases }) {
                                   padding: 11,
                                   borderRadius: 9,
                                   border: '1.5px solid #FCA5A5',
-                                  fontSize: 13.5,
+                                  fontSize: 'var(--fs-sm)',
                                   boxSizing: 'border-box',
                                   background: '#FFFFFF',
                                 }}
@@ -377,8 +377,8 @@ export default function DossierClient({ cases }) {
                                     borderRadius: 8,
                                     border: 'none',
                                     background: '#991B1B',
-                                    color: '#F2EEE3',
-                                    fontSize: 13,
+                                    color: 'var(--txt-on-dark)',
+                                    fontSize: 'var(--fs-sm)',
                                     fontWeight: 700,
                                     cursor: 'pointer',
                                   }}
@@ -397,8 +397,8 @@ export default function DossierClient({ cases }) {
                                     borderRadius: 8,
                                     border: 'none',
                                     background: '#7A5312',
-                                    color: '#F2EEE3',
-                                    fontSize: 13,
+                                    color: 'var(--txt-on-dark)',
+                                    fontSize: 'var(--fs-sm)',
                                     fontWeight: 700,
                                     cursor: 'pointer',
                                   }}
@@ -428,12 +428,12 @@ export default function DossierClient({ cases }) {
                         borderRadius: 11,
                         background: '#FAF8F2',
                         border: '1px solid #E2DDD1',
-                        fontSize: 13.5,
-                        color: '#25332C',
+                        fontSize: 'var(--fs-sm)',
+                        color: 'var(--txt-primary)',
                         lineHeight: 1.6,
                       }}
                     >
-                      <div style={{ fontSize: 12, fontWeight: 700, color: '#4B5B53', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 5, textTransform: 'uppercase', letterSpacing: '0.03em' }}>
                         Ringkasan Laporan Akhir dari Petugas
                       </div>
                       {c.closingNotes}
@@ -450,13 +450,13 @@ export default function DossierClient({ cases }) {
                         border: '1.5px solid #B5CEC4',
                       }}
                     >
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#1F4E42', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-brand)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 7 }}>
                         <ShieldCheck size={17} /> Paket Anonimisasi &amp; Data LPPM ({c.lppmReport.anonymizedCode})
                       </div>
-                      <div style={{ fontSize: 13.5, color: '#0F2A24', marginBottom: 4 }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)', marginBottom: 4 }}>
                         <strong>Judul Kajian:</strong> {c.lppmReport.policyBriefTitle}
                       </div>
-                      <div style={{ fontSize: 13, color: '#364942', marginBottom: 12, lineHeight: 1.55 }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', marginBottom: 12, lineHeight: 1.55 }}>
                         <strong>Ringkasan Anonim:</strong> {c.lppmReport.researchSummary}
                       </div>
                       <DossierFilesFilterPanel caseId={c.id} documents={c.anonymizedDocuments || []} />
@@ -466,7 +466,7 @@ export default function DossierClient({ cases }) {
                   {/* Berkas Perkara Asli */}
                   {c.documents?.length > 0 && (
                     <div style={{ background: '#FFFFFF', border: '1px solid #DFDAD0', borderRadius: 11, padding: 14 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
                         <FileText size={15} color="#1F4E42" /> Berkas Perkara Asli ({c.documents.length})
                       </div>
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -483,10 +483,10 @@ export default function DossierClient({ cases }) {
                               borderRadius: 8,
                               background: '#FAF8F2',
                               border: '1px solid #ECE7DC',
-                              fontSize: 13,
+                              fontSize: 'var(--fs-sm)',
                             }}
                           >
-                            <span style={{ color: '#0F2A24', fontWeight: 600 }}>{d.fileName}</span>
+                            <span style={{ color: 'var(--txt-primary)', fontWeight: 600 }}>{d.fileName}</span>
                             <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
                           </div>
                         ))}

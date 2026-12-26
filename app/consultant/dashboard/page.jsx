@@ -85,10 +85,10 @@ export default async function ConsultantDashboardPage() {
           }}
         >
           <div>
-            <h2 style={{ fontSize: 16.5, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+            <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 700, margin: 0, color: 'var(--txt-primary)' }}>
               Kasus Ditugaskan (Per Klien)
             </h2>
-            <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+            <p style={{ margin: '2px 0 0', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
               Klik Detail pada perkara untuk melihat ringkasan atau membuka workspace penanganan.
             </p>
           </div>
@@ -98,9 +98,9 @@ export default async function ConsultantDashboardPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
-              fontSize: 13,
+              fontSize: 'var(--fs-sm)',
               fontWeight: 600,
-              color: 'var(--forest-deep)',
+              color: 'var(--txt-brand)',
               textDecoration: 'none',
             }}
           >

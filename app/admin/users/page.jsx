@@ -7,17 +7,17 @@ import Link from 'next/link';
 import UserActions from '../../../src/components/UserActions';
 
 const ROLE_COLORS = {
-  SUPER_ADMIN: { color: '#22352b', bg: '#eef3ec' },
-  PEMBINA: { color: '#1e3a5f', bg: '#f0f6fc' },
-  PENGAWAS: { color: '#334155', bg: '#f1f5f9' },
-  PENASIHAT: { color: '#0f766e', bg: '#f0fdfa' },
-  KEPALA_LKBH: { color: '#854d0e', bg: '#fdfbf3' },
-  SEKRETARIS: { color: '#1e3a5f', bg: '#f0f6fc' },
-  BENDAHARA: { color: '#991b1b', bg: '#fef2f2' },
-  CONSULTANT: { color: '#22352b', bg: '#eef3ec' },
-  DIVISI_KLINIK_HUKUM: { color: '#0f766e', bg: '#f0fdfa' },
-  PARALEGAL: { color: '#3b4a2e', bg: '#f5f9f4' },
-  CUSTOMER: { color: '#334155', bg: '#f8fafc' },
+  SUPER_ADMIN: { color: 'var(--txt-primary)', bg: '#eef3ec' },
+  PEMBINA: { color: 'var(--txt-info)', bg: '#f0f6fc' },
+  PENGAWAS: { color: 'var(--txt-secondary)', bg: '#f1f5f9' },
+  PENASIHAT: { color: 'var(--txt-brand)', bg: '#f0fdfa' },
+  KEPALA_LKBH: { color: 'var(--txt-warning)', bg: '#fdfbf3' },
+  SEKRETARIS: { color: 'var(--txt-info)', bg: '#f0f6fc' },
+  BENDAHARA: { color: 'var(--txt-danger)', bg: '#fef2f2' },
+  CONSULTANT: { color: 'var(--txt-primary)', bg: '#eef3ec' },
+  DIVISI_KLINIK_HUKUM: { color: 'var(--txt-brand)', bg: '#f0fdfa' },
+  PARALEGAL: { color: 'var(--txt-brand)', bg: '#f5f9f4' },
+  CUSTOMER: { color: 'var(--txt-secondary)', bg: '#f8fafc' },
 };
 
 export default async function AdminUsersPage({ searchParams }) {
@@ -64,15 +64,15 @@ export default async function AdminUsersPage({ searchParams }) {
     <div style={{ maxWidth: 1200, margin: '0 auto', padding: 24 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20, flexWrap: 'wrap', gap: 12 }}>
         <div>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-brand)' }}>
             Manajemen akun &amp; RBAC · TIM IT STHM
           </span>
-          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>Manajemen User</h1>
-          <p style={{ color: 'var(--muted)', fontSize: 14, margin: 0 }}>Kelola akun pengguna dan kategorisasi Petugas (Litigasi / Non-Litigasi) oleh TIM IT STHM.</p>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 'var(--fs-2xl)', fontWeight: 600, margin: '6px 0 4px', color: 'var(--txt-primary)', letterSpacing: '-0.02em' }}>Manajemen User</h1>
+          <p style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-base)', margin: 0 }}>Kelola akun pengguna dan kategorisasi Petugas (Litigasi / Non-Litigasi) oleh TIM IT STHM.</p>
         </div>
         <Link
           href="/admin/users/tambah"
-          style={{ padding: '10px 16px', background: 'var(--olive-deep)', color: '#fff', borderRadius: 8, textDecoration: 'none', fontSize: 13, fontWeight: 600 }}
+          style={{ padding: '10px 16px', background: 'var(--olive-deep)', color: 'var(--txt-on-dark)', borderRadius: 8, textDecoration: 'none', fontSize: 'var(--fs-sm)', fontWeight: 600 }}
         >
           + Tambah User
         </Link>
@@ -81,7 +81,7 @@ export default async function AdminUsersPage({ searchParams }) {
       <div style={{ marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         <Link
           href="/admin/users"
-          style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, textDecoration: 'none', background: roleFilter === '' ? 'var(--primary, #3b4a2e)' : '#f3f4f6', color: roleFilter === '' ? '#fff' : '#374151', fontWeight: 600 }}
+          style={{ padding: '6px 12px', borderRadius: 999, fontSize: 'var(--fs-xs)', textDecoration: 'none', background: roleFilter === '' ? 'var(--primary, #3b4a2e)' : '#f3f4f6', color: roleFilter === '' ? '#fff' : '#374151', fontWeight: 600 }}
         >
           Semua
         </Link>
@@ -89,7 +89,7 @@ export default async function AdminUsersPage({ searchParams }) {
           <Link
             key={r}
             href={`/admin/users?role=${r}`}
-            style={{ padding: '6px 12px', borderRadius: 999, fontSize: 12, textDecoration: 'none', background: roleFilter === r ? 'var(--primary, #3b4a2e)' : '#f3f4f6', color: roleFilter === r ? '#fff' : '#374151', fontWeight: 600 }}
+            style={{ padding: '6px 12px', borderRadius: 999, fontSize: 'var(--fs-xs)', textDecoration: 'none', background: roleFilter === r ? 'var(--primary, #3b4a2e)' : '#f3f4f6', color: roleFilter === r ? '#fff' : '#374151', fontWeight: 600 }}
           >
             {ROLE_LABELS[r]}
           </Link>
@@ -110,11 +110,11 @@ export default async function AdminUsersPage({ searchParams }) {
           <tbody>
             {users.length === 0 ? (
               <tr>
-                <td colSpan="5" style={{ padding: 24, textAlign: 'center', color: '#657068' }}>Tidak ada user ditemukan.</td>
+                <td colSpan="5" style={{ padding: 24, textAlign: 'center', color: 'var(--txt-muted)' }}>Tidak ada user ditemukan.</td>
               </tr>
             ) : (
               users.map((item) => {
-                const colors = ROLE_COLORS[item.role] || { color: '#374151', bg: '#f3f4f6' };
+                const colors = ROLE_COLORS[item.role] || { color: 'var(--txt-secondary)', bg: '#f3f4f6' };
                 const session = getUserSessionStatus(item.id);
                 const isOnline = item.isActive !== false && session.isOnline;
                 return (
@@ -123,24 +123,24 @@ export default async function AdminUsersPage({ searchParams }) {
                       <div style={{ fontWeight: 600 }}>
                         {item.name}
                         {item.isActive === false && (
-                          <span style={{ marginLeft: 8, padding: '2px 6px', background: '#f3f4f6', color: '#4b5563', fontSize: 10, borderRadius: 4, fontWeight: 700 }}>NONAKTIF</span>
+                          <span style={{ marginLeft: 8, padding: '2px 6px', background: '#f3f4f6', color: 'var(--txt-muted)', fontSize: 'var(--fs-2xs)', borderRadius: 4, fontWeight: 700 }}>NONAKTIF</span>
                         )}
                       </div>
-                      <div style={{ fontSize: 12, color: '#657068' }}>{item.email}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>{item.email}</div>
                     </td>
                     <td style={{ padding: 12 }}>
                       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
-                        <span style={{ padding: '4px 8px', borderRadius: 999, background: colors.bg, color: colors.color, fontSize: 12, fontWeight: 600 }}>
+                        <span style={{ padding: '4px 8px', borderRadius: 999, background: colors.bg, color: colors.color, fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                           {ROLE_LABELS[item.role] || item.role}
                         </span>
                         {item.role === 'CONSULTANT' && item.consultantProfile?.division && (
-                          <span style={{ padding: '3px 8px', borderRadius: 999, background: item.consultantProfile.division === 'LITIGASI' ? '#fef3c7' : '#ccfbf1', color: item.consultantProfile.division === 'LITIGASI' ? '#92400e' : '#115e59', fontSize: 11, fontWeight: 700 }}>
+                          <span style={{ padding: '3px 8px', borderRadius: 999, background: item.consultantProfile.division === 'LITIGASI' ? '#fef3c7' : '#ccfbf1', color: item.consultantProfile.division === 'LITIGASI' ? '#92400e' : '#115e59', fontSize: 'var(--fs-2xs)', fontWeight: 700 }}>
                             {CONSULTANT_DIVISION_LABELS[item.consultantProfile.division] || item.consultantProfile.division}
                           </span>
                         )}
                       </div>
                     </td>
-                    <td style={{ padding: 12, fontSize: 14, color: '#657068' }}>
+                    <td style={{ padding: 12, fontSize: 'var(--fs-base)', color: 'var(--txt-muted)' }}>
                       {new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })}
                     </td>
                     <td style={{ padding: 12 }}>
@@ -155,14 +155,14 @@ export default async function AdminUsersPage({ searchParams }) {
                             borderRadius: 999,
                             background: isOnline ? '#dcfce7' : '#f1f5f9',
                             color: isOnline ? '#166534' : '#475569',
-                            fontSize: 11.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
                           }}
                         >
                           <span style={{ width: 7, height: 7, borderRadius: '50%', background: isOnline ? '#16a34a' : '#94a3b8' }} />
                           {isOnline ? 'Sedang Aktif (Online)' : 'Tidak Aktif'}
                         </span>
-                        <span style={{ fontSize: 11, color: '#64748b' }}>
+                        <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
                           {isOnline
                             ? 'Sesi aktif saat ini'
                             : `Terakhir dilihat: ${new Intl.DateTimeFormat('id-ID', {

@@ -80,8 +80,8 @@ export default function AdminConsultantCreateForm() {
 
   return (
     <div style={{ maxWidth: 900, margin: '0 auto', padding: 24 }}>
-      <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 8 }}>Tambah Petugas Baru</h1>
-      <p style={{ color: '#657068', marginBottom: 20 }}>Buat akun petugas dan profil terkait dalam satu proses.</p>
+      <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, marginBottom: 8 }}>Tambah Petugas Baru</h1>
+      <p style={{ color: 'var(--txt-muted)', marginBottom: 20 }}>Buat akun petugas dan profil terkait dalam satu proses.</p>
       <form onSubmit={handleSubmit} noValidate style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #e5e7eb' }}>
         <label style={{ display: 'block', marginBottom: 12 }}>
           <div style={{ fontWeight: 600, marginBottom: 6 }}>Nama</div>
@@ -126,7 +126,7 @@ export default function AdminConsultantCreateForm() {
         </label>
         {message && (
           <div style={{
-            marginBottom: 12, padding: '10px 12px', borderRadius: 8, fontSize: 13, fontWeight: 600,
+            marginBottom: 12, padding: '10px 12px', borderRadius: 8, fontSize: 'var(--fs-sm)', fontWeight: 600,
             background: /berhasil/i.test(message) ? '#dcfce7' : '#fee2e2',
             border: `1px solid ${/berhasil/i.test(message) ? '#86efac' : '#f87171'}`,
             color: /berhasil/i.test(message) ? '#166534' : '#991b1b',
@@ -134,7 +134,7 @@ export default function AdminConsultantCreateForm() {
             {message}
           </div>
         )}
-        <button type="submit" disabled={saving} style={{ background: '#3b4a2e', color: '#fff', border: 'none', borderRadius: 10, padding: '10px 16px', cursor: 'pointer' }}>
+        <button type="submit" disabled={saving} style={{ background: '#3b4a2e', color: 'var(--txt-on-dark)', border: 'none', borderRadius: 10, padding: '10px 16px', cursor: 'pointer' }}>
           {saving ? 'Menyimpan...' : 'Simpan Petugas'}
         </button>
       </form>

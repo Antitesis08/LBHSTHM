@@ -46,7 +46,7 @@ export default async function MasukanPenasihatPage() {
             Daftar masukan, arahan strategis, dan dokumen pendukung resmi dari Dewan Penasihat LKBH STHM untuk Anda.
           </p>
         </div>
-        <span className="cust-case-code" style={{ fontSize: 13 }}>
+        <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
           Total: {visibleOpinions.length} Masukan
         </span>
       </div>
@@ -56,7 +56,7 @@ export default async function MasukanPenasihatPage() {
           <table className="ui-table">
             <thead>
               <tr>
-                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                 <th style={{ minWidth: 320 }}>Perihal &amp; Isi Masukan</th>
                 <th style={{ minWidth: 210 }}>Pengirim &amp; Tanggal</th>
                 <th style={{ textAlign: 'center', minWidth: 170 }}>Lampiran PDF</th>
@@ -65,7 +65,7 @@ export default async function MasukanPenasihatPage() {
             <tbody>
               {visibleOpinions.length === 0 ? (
                 <tr>
-                  <td colSpan={4} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                  <td colSpan={4} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                     <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
                     Belum ada masukan atau nasihat dari Dewan Penasihat LKBH untuk Anda.
                   </td>
@@ -75,20 +75,20 @@ export default async function MasukanPenasihatPage() {
                   <tr key={op.id}>
                     <td className="ui-table-num">{idx + 1}</td>
                     <td style={{ maxWidth: 460 }}>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14, lineHeight: 1.4 }}>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-base)', lineHeight: 1.4 }}>
                         {op.title}
                       </div>
                       {op.notes && (
-                        <div style={{ fontSize: 13, color: 'var(--ink-secondary)', marginTop: 6, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                        <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', marginTop: 6, lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
                           {op.notes}
                         </div>
                       )}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>
                         {op.sender?.name || 'Dewan Penasihat'}
                       </div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 3, fontVariantNumeric: 'tabular-nums' }}>
                         {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
                           new Date(op.createdAt)
                         )}
@@ -110,8 +110,8 @@ export default async function MasukanPenasihatPage() {
                             padding: '4px 10px',
                             borderRadius: 6,
                             background: 'var(--surface-warm)',
-                            color: 'var(--ink-secondary)',
-                            fontSize: 12,
+                            color: 'var(--txt-secondary)',
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 500,
                           }}
                         >

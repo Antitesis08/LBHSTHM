@@ -62,7 +62,7 @@ export default function AdminCaseTabsClient({
       {activeTab === 'dokumen' && (
         <section className="ui-card">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
-            <h2 style={{ fontSize: 15.5, fontWeight: 700, margin: 0, color: 'var(--ink)', display: 'flex', alignItems: 'center', gap: 7 }}>
+            <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 700, margin: 0, color: 'var(--txt-primary)', display: 'flex', alignItems: 'center', gap: 7 }}>
               <FileText size={16} color="var(--forest-deep)" /> Berkas &amp; Dokumen Perkara ({documents.length})
             </h2>
           </div>
@@ -85,18 +85,18 @@ export default function AdminCaseTabsClient({
             }}
           >
             <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
-              <div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600 }}>Bentuk Layanan</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)', marginTop: 4 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Bentuk Layanan</div>
+              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 4 }}>
                 {caseData.serviceType ? caseData.serviceType.replaceAll('_', ' ') : 'Menunggu Penetapan Rapat'}
               </div>
             </div>
 
             <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
-              <div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600 }}>Kategori &amp; Bidang</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Kategori &amp; Bidang</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 5 }}>
                 <span
                   style={{
-                    fontSize: 12,
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 600,
                     padding: '3px 9px',
                     borderRadius: 6,
@@ -110,12 +110,12 @@ export default function AdminCaseTabsClient({
                 {caseData.caseCategory && (
                   <span
                     style={{
-                      fontSize: 12,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 600,
                       padding: '3px 9px',
                       borderRadius: 6,
                       background: '#EFF6FF',
-                      color: '#1D4ED8',
+                      color: 'var(--txt-info)',
                       border: '1px solid #BFDBFE',
                     }}
                   >
@@ -125,12 +125,12 @@ export default function AdminCaseTabsClient({
                 {caseData.lawField && (
                   <span
                     style={{
-                      fontSize: 12,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 600,
                       padding: '3px 9px',
                       borderRadius: 6,
                       background: '#FFFFFF',
-                      color: 'var(--ink-secondary)',
+                      color: 'var(--txt-secondary)',
                       border: '1px solid var(--card-border)',
                     }}
                   >
@@ -145,14 +145,14 @@ export default function AdminCaseTabsClient({
             </div>
 
             <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
-              <div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600 }}>Tim Advokat / Petugas</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Tim Advokat / Petugas</div>
               <div style={{ marginTop: 5 }}>
                 <span
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 6,
-                    fontSize: 12.5,
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 600,
                     padding: '3px 10px',
                     borderRadius: 6,
@@ -176,15 +176,15 @@ export default function AdminCaseTabsClient({
             </div>
 
             <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
-              <div style={{ fontSize: 11.5, color: 'var(--muted)', fontWeight: 600 }}>Tahapan Progres</div>
-              <div style={{ fontSize: 13.5, fontWeight: 700, color: caseData.litigationStage ? '#1F4E42' : 'var(--muted)', marginTop: 5 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Tahapan Progres</div>
+              <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: caseData.litigationStage ? '#1F4E42' : 'var(--muted)', marginTop: 5 }}>
                 {caseData.litigationStage || 'Belum memasuki tahapan persidangan'}
               </div>
             </div>
           </div>
 
           <div>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+            <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 6 }}>
               Uraian Kronologi Pemohon
             </div>
             <div
@@ -193,9 +193,9 @@ export default function AdminCaseTabsClient({
                 padding: '14px 16px',
                 borderRadius: 9,
                 border: '1px solid var(--card-border)',
-                fontSize: 13.5,
+                fontSize: 'var(--fs-sm)',
                 lineHeight: 1.7,
-                color: 'var(--ink-secondary)',
+                color: 'var(--txt-secondary)',
                 whiteSpace: 'pre-wrap',
               }}
             >
@@ -210,8 +210,8 @@ export default function AdminCaseTabsClient({
                 border: '1px solid #FCA5A5',
                 padding: '12px 14px',
                 borderRadius: 9,
-                color: '#991B1B',
-                fontSize: 13,
+                color: 'var(--txt-danger)',
+                fontSize: 'var(--fs-sm)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 8,
@@ -231,7 +231,7 @@ export default function AdminCaseTabsClient({
         <section className="ui-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           {caseData.consultationNotes && (
             <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 6 }}>
                 Catatan &amp; Arahan Yuridis Petugas
               </div>
               <div
@@ -240,9 +240,9 @@ export default function AdminCaseTabsClient({
                   padding: '12px 14px',
                   borderRadius: 9,
                   border: '1px solid var(--card-border)',
-                  fontSize: 13.5,
+                  fontSize: 'var(--fs-sm)',
                   lineHeight: 1.65,
-                  color: 'var(--ink-secondary)',
+                  color: 'var(--txt-secondary)',
                   whiteSpace: 'pre-wrap',
                 }}
               >
@@ -253,7 +253,7 @@ export default function AdminCaseTabsClient({
 
           {hearings.length > 0 && (
             <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 5 }}>
                 <Calendar size={14} /> Agenda Sidang &amp; Pemeriksaan ({hearings.length})
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -270,18 +270,18 @@ export default function AdminCaseTabsClient({
                       padding: '11px 14px',
                       borderRadius: 9,
                       border: '1px solid var(--card-border)',
-                      fontSize: 13,
+                      fontSize: 'var(--fs-sm)',
                     }}
                   >
                     <div>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{h.title}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)' }}>{h.title}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                         {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(h.date))} ·{' '}
                         {h.location || 'Pengadilan'} {h.stage ? `· (${h.stage})` : ''}
                       </div>
                     </div>
                     {h.notes && (
-                      <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)', fontStyle: 'italic', maxWidth: '45%' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', fontStyle: 'italic', maxWidth: '45%' }}>
                         {h.notes}
                       </span>
                     )}

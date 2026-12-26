@@ -37,9 +37,9 @@ export default async function SaranPenasihatPage() {
             borderRadius: 8,
             background: '#FFFFFF',
             border: '1.5px solid var(--card-border)',
-            fontSize: 12.5,
+            fontSize: 'var(--fs-xs)',
             fontWeight: 600,
-            color: 'var(--ink)',
+            color: 'var(--txt-primary)',
             fontVariantNumeric: 'tabular-nums',
           }}
         >
@@ -52,7 +52,7 @@ export default async function SaranPenasihatPage() {
           <table className="ui-table">
             <thead>
               <tr>
-                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                 <th style={{ minWidth: 290 }}>Judul &amp; Isi Masukan / Nasihat</th>
                 <th style={{ minWidth: 195 }}>Pengirim (Penasihat LKBH)</th>
                 <th style={{ minWidth: 155 }}>Tanggal Diterima</th>
@@ -62,7 +62,7 @@ export default async function SaranPenasihatPage() {
             <tbody>
               {opinions.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
+                  <td colSpan={5} style={{ padding: '36px 16px', textAlign: 'center', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
                     Belum ada masukan atau Legal Opinion masuk dari Penasihat LKBH.
                   </td>
                 </tr>
@@ -71,21 +71,21 @@ export default async function SaranPenasihatPage() {
                   <tr key={op.id}>
                     <td className="ui-table-num">{idx + 1}</td>
                     <td>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>{op.title}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{op.title}</div>
                       {op.fileName && (
-                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{op.fileName}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>{op.fileName}</div>
                       )}
                       {op.notes && (
-                        <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 5, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
                           {op.notes}
                         </div>
                       )}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>{op.sender?.name || '-'}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{op.sender?.email || '-'}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{op.sender?.name || '-'}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>{op.sender?.email || '-'}</div>
                     </td>
-                    <td style={{ color: 'var(--ink-secondary)', fontSize: 12.5, fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    <td style={{ color: 'var(--txt-secondary)', fontSize: 'var(--fs-xs)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       {new Date(op.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
                     </td>
                     <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
@@ -107,9 +107,9 @@ export default async function SaranPenasihatPage() {
                             borderRadius: 6,
                             background: '#FBF8F3',
                             border: '1px solid var(--card-border)',
-                            fontSize: 12,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 500,
-                            color: 'var(--muted)',
+                            color: 'var(--txt-muted)',
                           }}
                         >
                           Masukan tertulis

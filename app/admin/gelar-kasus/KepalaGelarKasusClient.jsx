@@ -264,9 +264,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
     padding: '9px 11px',
     borderRadius: 8,
     border: '1.5px solid #C8BBAE',
-    fontSize: 13,
+    fontSize: 'var(--fs-sm)',
     background: '#FFFFFF',
-    color: '#0F2A24',
+    color: 'var(--txt-primary)',
     boxSizing: 'border-box',
   };
 
@@ -291,8 +291,8 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
               borderRadius: 8,
               background: '#FFFFFF',
               border: '1.5px solid var(--card-border)',
-              color: 'var(--ink)',
-              fontSize: 12.5,
+              color: 'var(--txt-primary)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
               fontVariantNumeric: 'tabular-nums',
             }}
@@ -302,7 +302,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
           </span>
 
           {totalPending > 0 ? (
-            <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 12.5 }}>
+            <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 'var(--fs-xs)' }}>
               <span className="portal-action-pill-dot" aria-hidden="true" />
               {totalPending} Belum Dijadwalkan
             </span>
@@ -315,9 +315,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                 padding: '6px 12px',
                 borderRadius: 8,
                 background: '#ECFDF3',
-                color: '#166534',
+                color: 'var(--txt-success)',
                 border: '1px solid #A7D7B8',
-                fontSize: 12.5,
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 600,
               }}
             >
@@ -388,9 +388,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
 
       {/* Per-Client Collapsible Numbered Tables */}
       {groupedClients.length === 0 ? (
-        <div className="ui-card" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--muted)' }}>
+        <div className="ui-card" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
           <CalendarDays size={30} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
-          <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>
+          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)' }}>
             Belum ada berkas tervalidasi yang sesuai filter
           </div>
         </div>
@@ -428,7 +428,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: 'var(--ink-secondary)',
+                        color: 'var(--txt-secondary)',
                         flexShrink: 0,
                       }}
                     >
@@ -440,8 +440,8 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                         height: 34,
                         borderRadius: 9,
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
-                        fontSize: 12.5,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -453,15 +453,15 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                     </span>
                     <div
                       style={{
-                        fontSize: 14.5,
+                        fontSize: 'var(--fs-base)',
                         fontWeight: 700,
-                        color: 'var(--ink)',
+                        color: 'var(--txt-primary)',
                         whiteSpace: 'nowrap',
                         overflow: 'hidden',
                         textOverflow: 'ellipsis',
                       }}
                     >
-                      <span style={{ color: 'var(--muted)', fontWeight: 600, marginRight: 6 }}>
+                      <span style={{ color: 'var(--txt-muted)', fontWeight: 600, marginRight: 6 }}>
                         #{gIdx + 1}
                       </span>
                       {group.name}
@@ -477,12 +477,12 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                     )}
                     <span
                       style={{
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         padding: '4px 10px',
                         borderRadius: 7,
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
+                        color: 'var(--txt-on-dark)',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -505,7 +505,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                         <table className="ui-table">
                           <thead>
                             <tr>
-                              <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                              <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                               <th style={{ minWidth: 280 }}>Kode &amp; Perkara</th>
                               <th style={{ minWidth: 200 }}>No. Undangan</th>
                               <th style={{ minWidth: 165 }}>Status</th>
@@ -521,11 +521,11 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
 
                                   <td style={{ maxWidth: 420 }}>
                                     <div style={{ marginBottom: 5 }}>
-                                      <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                                      <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                                         {c.code}
                                       </span>
                                     </div>
-                                    <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                                    <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
                                       {c.title}
                                     </div>
                                   </td>
@@ -535,12 +535,12 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                       <span
                                         style={{
                                           display: 'inline-block',
-                                          fontSize: 12,
+                                          fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
                                           padding: '4px 10px',
                                           borderRadius: 6,
                                           background: '#ECFDF3',
-                                          color: '#166534',
+                                          color: 'var(--txt-success)',
                                           border: '1px solid #A7D7B8',
                                         }}
                                       >
@@ -550,12 +550,12 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                       <span
                                         style={{
                                           display: 'inline-block',
-                                          fontSize: 12,
+                                          fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
                                           padding: '4px 10px',
                                           borderRadius: 6,
                                           background: '#FEF2F2',
-                                          color: '#991B1B',
+                                          color: 'var(--txt-danger)',
                                           border: '1px solid #FCA5A5',
                                         }}
                                       >
@@ -568,7 +568,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                     <span
                                       style={{
                                         display: 'inline-block',
-                                        fontSize: 12,
+                                        fontSize: 'var(--fs-xs)',
                                         fontWeight: 600,
                                         padding: '4px 10px',
                                         borderRadius: 6,
@@ -652,12 +652,12 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 7 }}>
                           <span
                             style={{
-                              fontSize: 11.5,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 700,
                               padding: '3px 9px',
                               borderRadius: 6,
                               background: 'rgba(216,194,138,0.18)',
-                              color: 'var(--cream-text)',
+                              color: 'var(--txt-on-dark)',
                               border: '1px solid rgba(216,194,138,0.4)',
                             }}
                           >
@@ -665,21 +665,21 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                           </span>
                           <span
                             style={{
-                              fontSize: 11.5,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               padding: '3px 9px',
                               borderRadius: 6,
                               background: 'rgba(255,255,255,0.14)',
-                              color: 'var(--cream-text)',
+                              color: 'var(--txt-on-dark)',
                             }}
                           >
                             {selectedCase.bagkNumber ? 'Sudah Dijadwalkan' : 'Penjadwalan Baru'}
                           </span>
                         </div>
-                        <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                        <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                           {selectedCase.title}
                         </h2>
-                        <div style={{ marginTop: 5, fontSize: 12.5, color: 'rgba(242,238,227,0.82)' }}>
+                        <div style={{ marginTop: 5, fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark-muted)' }}>
                           Pemohon: <strong>{selectedCase.client?.name || '-'}</strong>
                         </div>
                       </div>
@@ -699,14 +699,14 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                   <div className="ui-case-drawer-body">
                     {/* Top Action Bar inside Drawer */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                      <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                         Formulir Penjadwalan &amp; Undangan Resmi
                       </span>
                       <button
                         type="button"
                         onClick={() => setPreviewOpen(true)}
                         className="ui-preview-btn"
-                        style={{ padding: '8px 14px', fontSize: 12.5, borderRadius: 8 }}
+                        style={{ padding: '8px 14px', fontSize: 'var(--fs-xs)', borderRadius: 8 }}
                       >
                         <Eye size={14} /> Preview Surat Undangan
                       </button>
@@ -714,7 +714,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
 
                     <form onSubmit={handleSubmitSchedule} noValidate className="ui-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'start' }}>
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Nomor Surat Undangan</span>
                           <input
                             value={selectedCase.invitationNumber || ''}
@@ -730,13 +730,13 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                             }}
                           />
                           {!selectedCase.invitationNumber && (
-                            <span style={{ fontSize: 11.5, color: '#991B1B', fontWeight: 600 }}>
+                            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-danger)', fontWeight: 600 }}>
                               Sekretaris wajib mengisi Nomor Surat Undangan terlebih dahulu.
                             </span>
                           )}
                         </label>
 
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Nomor Agenda BAGK</span>
                           <input
                             value={bagkNumber}
@@ -749,7 +749,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                       </div>
 
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, alignItems: 'start' }}>
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 20 }}><CalendarDays size={13} color="#1F4E42" /> Hari</span>
                           <input
                             value={dayName}
@@ -760,7 +760,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                           />
                         </label>
 
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Tanggal</span>
                           <input
                             type="date"
@@ -772,7 +772,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                           />
                         </label>
 
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 20 }}><Clock size={13} color="#1F4E42" /> Jam (WIB)</span>
                           <input
                             type="time"
@@ -785,7 +785,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                       </div>
 
                       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12, alignItems: 'start' }}>
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, minHeight: 20 }}><MapPin size={13} color="#1F4E42" /> Lokasi Gelar Kasus</span>
                           <input
                             value={location}
@@ -796,7 +796,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                           />
                         </label>
 
-                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                        <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           <span style={{ display: 'inline-flex', alignItems: 'center', minHeight: 20 }}>Pakaian / Dresscode</span>
                           <select
                             value={dresscode}
@@ -810,7 +810,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                         </label>
                       </div>
 
-                      <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                      <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                         Agenda / Keterangan Gelar Kasus
                         <textarea
                           rows={3}
@@ -824,7 +824,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                       {/* Penerima Email Pejabat Internal (Sage Header Strip Style) */}
                       <div className="ui-task-card" style={{ borderColor: '#B5CEC4', boxShadow: 'none' }}>
                         <div className="ui-task-card-head" style={{ padding: '10px 13px' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 12.5, fontWeight: 700, color: '#0F2A24' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                             <Users size={15} color="#1F4E42" /> Pejabat Internal Penerima Undangan ({selectedIds.length}/{internalOfficials.length})
                           </div>
                           <button
@@ -838,10 +838,10 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                               borderRadius: 7,
                               border: '1px solid #8EB1A3',
                               background: '#FFFFFF',
-                              fontSize: 11.5,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               cursor: 'pointer',
-                              color: '#1F4E42',
+                              color: 'var(--txt-brand)',
                             }}
                           >
                             {allSelected ? <CheckSquare size={13} /> : <Square size={13} />}
@@ -873,8 +873,8 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                   style={{ width: 15, height: 15, accentColor: '#1F4E42' }}
                                 />
                                 <div style={{ minWidth: 0 }}>
-                                  <div style={{ fontWeight: 600, color: '#0F2A24', fontSize: 13 }}>{official.name}</div>
-                                  <div style={{ fontSize: 11.5, color: '#364942', display: 'flex', alignItems: 'center', gap: 4 }}>
+                                  <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{official.name}</div>
+                                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 4 }}>
                                     <Mail size={11} /> {official.email}
                                   </div>
                                 </div>
@@ -902,7 +902,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                           border: `1px solid ${!selectedCase.invitationNumber || selectedIds.length === 0 ? '#C8BBAE' : '#1F4E42'}`,
                           background: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#E8E2D7' : '#1F4E42',
                           color: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#64746E' : '#F2EEE3',
-                          fontSize: 13.5,
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                           cursor: loading ? 'wait' : !selectedCase.invitationNumber || selectedIds.length === 0 ? 'not-allowed' : 'pointer',
                         }}

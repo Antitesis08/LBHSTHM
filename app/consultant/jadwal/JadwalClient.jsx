@@ -16,15 +16,15 @@ const SERVICE_LABELS = {
 
 function statusBadge(status) {
   const map = {
-    DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
-    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
-    DITUGASKAN: { label: 'Ditugaskan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
-    PROSES: { label: 'Sedang Diproses', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' },
-    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' },
-    SELESAI: { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' },
-    DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' },
+    DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
+    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' },
+    DITUGASKAN: { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
+    PROSES: { label: 'Sedang Diproses', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' },
+    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
+    SELESAI: { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
+    DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
   };
-  return map[status] || { label: status, bg: '#F3F4F6', color: '#374151', border: '#D1D5DB' };
+  return map[status] || { label: status, bg: '#F3F4F6', color: 'var(--txt-secondary)', border: '#D1D5DB' };
 }
 
 export default function JadwalClient({ initialSchedules = [], initialIsAvailable }) {
@@ -113,12 +113,12 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
           }}
         >
           <div>
-            <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)' }}>
+            <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
               Status Ketersediaan
             </div>
             <div
               style={{
-                fontSize: 13.5,
+                fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
                 color: isAvailable ? '#166534' : '#991B1B',
                 marginTop: 1,
@@ -169,14 +169,14 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
         <div
           style={{
             background: '#FEF2F2',
-            color: '#991B1B',
+            color: 'var(--txt-danger)',
             border: '1px solid #FCA5A5',
             padding: '12px 16px',
             borderRadius: 10,
             display: 'flex',
             alignItems: 'center',
             gap: 8,
-            fontSize: 13.5,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
           }}
         >
@@ -200,16 +200,16 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <Calendar size={17} color="var(--forest-deep)" />
-            <h2 style={{ fontSize: 15.5, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+            <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 700, margin: 0, color: 'var(--txt-primary)' }}>
               Daftar Jadwal Konsultasi ({schedules.length})
             </h2>
           </div>
         </div>
 
         {schedules.length === 0 ? (
-          <div style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+          <div style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
             <Calendar size={28} style={{ margin: '0 auto 8px', opacity: 0.45 }} />
-            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>
+            <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)' }}>
               Belum ada jadwal konsultasi saat ini.
             </div>
           </div>
@@ -218,7 +218,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
             <table className="ui-table">
               <thead>
                 <tr>
-                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                   <th style={{ minWidth: 165 }}>Tanggal &amp; Waktu</th>
                   <th style={{ minWidth: 180 }}>Pemohon &amp; Kode</th>
                   <th style={{ minWidth: 170 }}>Layanan &amp; Mode</th>
@@ -238,24 +238,24 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
                       <td className="ui-table-num">{idx + 1}</td>
 
                       <td>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13 }}>
+                        <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>
                           {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(dt)}
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--muted)', fontSize: 12, marginTop: 3 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--txt-muted)', fontSize: 'var(--fs-xs)', marginTop: 3 }}>
                           <Clock size={12} />
                           {dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB
                         </div>
                       </td>
 
                       <td>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>
+                        <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>
                           {item.client?.name || '-'}
                         </div>
                         <div style={{ marginTop: 4 }}>
                           <Link
                             href={`/consultant/kasus/${item.id}`}
                             className="cust-case-code"
-                            style={{ fontSize: 11.5, padding: '2px 8px', textDecoration: 'none' }}
+                            style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px', textDecoration: 'none' }}
                           >
                             {item.code}
                           </Link>
@@ -263,7 +263,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
                       </td>
 
                       <td>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+                        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-secondary)' }}>
                           {SERVICE_LABELS[item.serviceType] || item.serviceType}
                         </div>
                         <span
@@ -272,7 +272,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
                             marginTop: 4,
                             padding: '2px 8px',
                             borderRadius: 6,
-                            fontSize: 11.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             background: schedule.mode === 'online' ? '#EFF6FF' : '#FBF8F3',
                             color: schedule.mode === 'online' ? '#1D4ED8' : 'var(--ink-secondary)',
@@ -292,7 +292,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
                             background: badge.bg,
                             color: badge.color,
                             border: `1px solid ${badge.border}`,
-                            fontSize: 12,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             whiteSpace: 'nowrap',
                           }}

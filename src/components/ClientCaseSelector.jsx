@@ -80,7 +80,7 @@ export default function ClientCaseSelector({
     <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: large ? 24 : 18 }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
-        <h3 style={{ margin: 0, fontFamily: 'Space Grotesk, sans-serif', fontSize: large ? 18 : 16, fontWeight: 600, color: 'var(--ink)' }}>
+        <h3 style={{ margin: 0, fontFamily: 'Space Grotesk, sans-serif', fontSize: large ? 18 : 16, fontWeight: 600, color: 'var(--txt-primary)' }}>
           {title} ({groupedClients.length} Klien)
         </h3>
         {totalPendingClients > 0 && (
@@ -143,7 +143,7 @@ export default function ClientCaseSelector({
 
       {/* Client Accordion List */}
       {groupedClients.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '32px 12px', color: '#94a3b8' }}>
+        <div style={{ textAlign: 'center', padding: '32px 12px', color: 'var(--txt-muted)' }}>
           <Clock size={large ? 30 : 26} style={{ margin: '0 auto 8px' }} />
           <div style={{ fontSize: large ? 15 : 13 }}>{emptyText}</div>
         </div>
@@ -197,7 +197,7 @@ export default function ClientCaseSelector({
                         height: large ? 36 : 28,
                         borderRadius: '50%',
                         background: '#e2e8f0',
-                        color: '#1e293b',
+                        color: 'var(--txt-primary)',
                         display: 'grid',
                         placeItems: 'center',
                         flexShrink: 0,
@@ -206,10 +206,10 @@ export default function ClientCaseSelector({
                       <User size={large ? 18 : 14} />
                     </div>
                     <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: large ? 16.5 : 13, fontWeight: 700, color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <div style={{ fontSize: large ? 16.5 : 13, fontWeight: 700, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {client.name}
                       </div>
-                      <div style={{ fontSize: large ? 14 : 11, color: '#475569', marginTop: 2 }}>
+                      <div style={{ fontSize: large ? 14 : 11, color: 'var(--txt-muted)', marginTop: 2 }}>
                         {client.cases.length} Perkara
                       </div>
                     </div>
@@ -221,7 +221,7 @@ export default function ClientCaseSelector({
                       {client.pendingCount} Perlu Aksi
                     </span>
                   ) : (
-                    <span style={{ fontSize: 12, fontWeight: 600, padding: '4px 10px', borderRadius: 6, background: '#f5f9f4', color: 'var(--olive-deep)', border: '1px solid #c6dfc4', flexShrink: 0 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '4px 10px', borderRadius: 6, background: '#f5f9f4', color: 'var(--txt-brand)', border: '1px solid #c6dfc4', flexShrink: 0 }}>
                       Selesai
                     </span>
                   )}
@@ -245,14 +245,14 @@ export default function ClientCaseSelector({
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                            <strong style={{ fontSize: large ? 14.5 : 12, color: '#0f172a' }}>{c.code}</strong>
+                            <strong style={{ fontSize: large ? 14.5 : 12, color: 'var(--txt-primary)' }}>{c.code}</strong>
                             {renderCaseBadge ? renderCaseBadge(c) : null}
                           </div>
-                          <div style={{ fontSize: large ? 16 : 12.5, fontWeight: 700, color: '#1e293b', marginTop: 6 }}>
+                          <div style={{ fontSize: large ? 16 : 12.5, fontWeight: 700, color: 'var(--txt-primary)', marginTop: 6 }}>
                             {c.title}
                           </div>
                           {renderCaseMeta ? (
-                            <div style={{ fontSize: large ? 13.5 : 11, color: '#475569', marginTop: 4 }}>
+                            <div style={{ fontSize: large ? 13.5 : 11, color: 'var(--txt-muted)', marginTop: 4 }}>
                               {renderCaseMeta(c)}
                             </div>
                           ) : null}

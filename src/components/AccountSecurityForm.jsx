@@ -141,33 +141,33 @@ export default function AccountSecurityForm({ user }) {
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       {/* UBAH EMAIL SECTION */}
       <div className="ui-card">
-        <h3 style={{ fontSize: 17, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)', margin: '0 0 14px' }}>
+        <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--txt-primary)', margin: '0 0 14px' }}>
           Ubah Alamat Email
         </h3>
         
         {isGoogleNoPassword && (
-          <div style={{ display: 'flex', gap: 12, padding: 16, background: '#fef3c7', color: '#92400e', borderRadius: 8, marginBottom: 16 }}>
+          <div style={{ display: 'flex', gap: 12, padding: 16, background: '#fef3c7', color: 'var(--txt-warning)', borderRadius: 8, marginBottom: 16 }}>
             <AlertTriangle size={24} style={{ flexShrink: 0 }} />
-            <p style={{ fontSize: 14, margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 'var(--fs-base)', margin: 0, lineHeight: 1.5 }}>
               <strong>PERHATIAN:</strong> Akun Anda saat ini login via Google. Mengubah email akan <strong>memutus tautan dengan akun Google Anda</strong>. Anda perlu login manual dengan email baru dan password setelah ini. Oleh karena itu, Anda <strong>WAJIB mengatur password baru</strong> sekarang.
             </p>
           </div>
         )}
 
         {emailMessage.text && (
-          <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: emailMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: emailMessage.type === 'error' ? '#991b1b' : '#166534' }}>
+          <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)', background: emailMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: emailMessage.type === 'error' ? '#991b1b' : '#166534' }}>
             {emailMessage.text}
           </div>
         )}
 
         <form onSubmit={handleEmailSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 500 }}>
-          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
             Email Baru
             <input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
           </label>
           
           {!isGoogleNoPassword && (
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
               Password Saat Ini (untuk konfirmasi)
               <input type="password" value={emailCurrentPassword} onChange={e => setEmailCurrentPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
             </label>
@@ -175,11 +175,11 @@ export default function AccountSecurityForm({ user }) {
 
           {isGoogleNoPassword && (
             <>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Password Baru
                 <input type="password" value={emailNewPassword} onChange={e => setEmailNewPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
               </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Konfirmasi Password Baru
                 <input type="password" value={emailConfirmPassword} onChange={e => setEmailConfirmPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
               </label>
@@ -199,30 +199,30 @@ export default function AccountSecurityForm({ user }) {
 
       {/* UBAH PASSWORD SECTION */}
       <div className="ui-card">
-        <h3 style={{ fontSize: 17, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)', margin: '0 0 14px' }}>
+        <h3 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--txt-primary)', margin: '0 0 14px' }}>
           Ubah Kata Sandi
         </h3>
         
         {isGoogleNoPassword ? (
-          <p style={{ fontSize: 14, color: '#657068', margin: 0 }}>Akun ini login via Google, tidak memiliki password terpisah.</p>
+          <p style={{ fontSize: 'var(--fs-base)', color: 'var(--txt-muted)', margin: 0 }}>Akun ini login via Google, tidak memiliki password terpisah.</p>
         ) : (
           <>
             {passwordMessage.text && (
-              <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 14, background: passwordMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: passwordMessage.type === 'error' ? '#991b1b' : '#166534' }}>
+              <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)', background: passwordMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: passwordMessage.type === 'error' ? '#991b1b' : '#166534' }}>
                 {passwordMessage.text}
               </div>
             )}
 
             <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 500 }}>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Password Saat Ini
                 <input type="password" value={passwordCurrent} onChange={e => setPasswordCurrent(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
               </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Password Baru
                 <input type="password" value={passwordNew} onChange={e => setPasswordNew(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
               </label>
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 500 }}>
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Konfirmasi Password Baru
                 <input type="password" value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
               </label>

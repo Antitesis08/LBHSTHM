@@ -182,17 +182,17 @@ export default function MonthlyFinanceChart({ records = [], selectedMonth = 'ALL
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <CalendarDays size={18} color="#1d4ed8" />
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#0f172a' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: '#0f172a' }}>
               Tren Arus Kas Per Bulan (Time-Series {selectedYear})
             </h2>
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: 12, color: '#64748b' }}>
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-xs)', color: '#64748b' }}>
             Perbandingan dana masuk & keluar tiap bulan. Klik bulan di tabel bawah untuk memfilter rincian transaksi.
           </p>
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 12, color: '#64748b', fontWeight: 600 }}>Tahun:</span>
+          <span style={{ fontSize: 'var(--fs-xs)', color: '#64748b', fontWeight: 600 }}>Tahun:</span>
           {availableYears.map((yr) => (
             <button
               key={yr}
@@ -205,7 +205,7 @@ export default function MonthlyFinanceChart({ records = [], selectedMonth = 'ALL
                 borderColor: selectedYear === yr ? '#0f172a' : '#cbd5e1',
                 background: selectedYear === yr ? '#0f172a' : '#fff',
                 color: selectedYear === yr ? '#fff' : '#334155',
-                fontSize: 12,
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
                 cursor: 'pointer',
               }}
@@ -217,7 +217,7 @@ export default function MonthlyFinanceChart({ records = [], selectedMonth = 'ALL
       </div>
 
       {/* Ringkasan 1 baris tahun terpilih */}
-      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 12, color: '#475569', marginBottom: 12 }}>
+      <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 'var(--fs-xs)', color: '#475569', marginBottom: 12 }}>
         <span>Masuk {selectedYear}: <strong style={{ color: '#15803D' }}>{formatRupiah(yearIncome)}</strong></span>
         <span>Keluar {selectedYear}: <strong style={{ color: '#dc2626' }}>{formatRupiah(yearExpense)}</strong></span>
         <span>Selisih {selectedYear}: <strong style={{ color: yearIncome - yearExpense >= 0 ? '#15803d' : '#b91c1c' }}>{formatRupiah(yearIncome - yearExpense)}</strong></span>
@@ -231,11 +231,11 @@ export default function MonthlyFinanceChart({ records = [], selectedMonth = 'ALL
       {/* Rekap Ringkas Per Bulan */}
       <div style={{ marginTop: 16, overflowX: 'auto' }}>
         {activeMonthRows.length === 0 ? (
-          <div style={{ padding: 14, textAlign: 'center', fontSize: 12, color: '#64748b', background: '#f8fafc', borderRadius: 8 }}>
+          <div style={{ padding: 14, textAlign: 'center', fontSize: 'var(--fs-xs)', color: '#64748b', background: '#f8fafc', borderRadius: 8 }}>
             Belum ada transaksi tercatat pada tahun {selectedYear}.
           </div>
         ) : (
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
             <thead>
               <tr style={{ background: '#f8fafc', borderBottom: '1px solid #e2e8f0', color: '#475569' }}>
                 <th style={{ padding: '9px 12px', textAlign: 'left' }}>Bulan</th>
@@ -257,7 +257,7 @@ export default function MonthlyFinanceChart({ records = [], selectedMonth = 'ALL
                     }}
                   >
                     <td style={{ padding: '9px 12px', fontWeight: 700, color: '#0f172a' }}>
-                      {row.label} <span style={{ fontSize: 11, fontWeight: 500, color: '#64748b' }}>({row.count} trx)</span>
+                      {row.label} <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 500, color: '#64748b' }}>({row.count} trx)</span>
                     </td>
                     <td style={{ padding: '9px 12px', textAlign: 'right', fontWeight: 600, color: '#15803D' }}>
                       {formatRupiah(row.income)}
@@ -280,7 +280,7 @@ export default function MonthlyFinanceChart({ records = [], selectedMonth = 'ALL
                             borderColor: isSelected ? '#1d4ed8' : '#cbd5e1',
                             background: isSelected ? '#1d4ed8' : '#fff',
                             color: isSelected ? '#fff' : '#0f172a',
-                            fontSize: 11,
+                            fontSize: 'var(--fs-2xs)',
                             fontWeight: 700,
                             cursor: 'pointer',
                           }}

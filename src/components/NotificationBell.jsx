@@ -282,7 +282,7 @@ export default function NotificationBell() {
                   flexShrink: 0,
                   padding: '16px 20px',
                   background: '#1F4E42',
-                  color: '#ffffff',
+                  color: 'var(--txt-on-dark)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -304,10 +304,10 @@ export default function NotificationBell() {
                     <Bell size={18} />
                   </div>
                   <div>
-                    <div style={{ fontSize: 16, fontWeight: 800, lineHeight: 1.2 }}>
+                    <div style={{ fontSize: 'var(--fs-md)', fontWeight: 800, lineHeight: 1.2 }}>
                       Pusat Notifikasi LKBH STHM
                     </div>
-                    <div style={{ fontSize: 11.5, color: '#d8e3d6', marginTop: 2 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark-muted)', marginTop: 2 }}>
                       Dikelompokkan berdasarkan role pengirim · Klik notifikasi untuk membaca detail
                     </div>
                   </div>
@@ -323,8 +323,8 @@ export default function NotificationBell() {
                         borderRadius: 7,
                         border: '1px solid rgba(255,255,255,0.3)',
                         background: 'rgba(255,255,255,0.12)',
-                        color: '#fff',
-                        fontSize: 11,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-2xs)',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
@@ -342,7 +342,7 @@ export default function NotificationBell() {
                       borderRadius: 8,
                       border: 'none',
                       background: 'rgba(255,255,255,0.14)',
-                      color: '#fff',
+                      color: 'var(--txt-on-dark)',
                       display: 'grid',
                       placeItems: 'center',
                       cursor: 'pointer',
@@ -374,7 +374,7 @@ export default function NotificationBell() {
                     style={{
                       padding: '6px 12px',
                       borderRadius: 999,
-                      fontSize: 12,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       border: `1px solid ${filterTab === 'ALL' ? '#1F4E42' : '#cbd5e1'}`,
                       background: filterTab === 'ALL' ? '#1F4E42' : '#fff',
@@ -390,7 +390,7 @@ export default function NotificationBell() {
                     style={{
                       padding: '6px 12px',
                       borderRadius: 999,
-                      fontSize: 12,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       border: `1px solid ${filterTab === 'UNREAD' ? '#dc2626' : '#cbd5e1'}`,
                       background: filterTab === 'UNREAD' ? '#dc2626' : '#fff',
@@ -416,8 +416,8 @@ export default function NotificationBell() {
                         borderRadius: 7,
                         border: '1px solid #86efac',
                         background: '#f0fdf4',
-                        color: '#15803d',
-                        fontSize: 12,
+                        color: 'var(--txt-success)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
@@ -438,8 +438,8 @@ export default function NotificationBell() {
                         borderRadius: 7,
                         border: '1px solid #fecaca',
                         background: '#fef2f2',
-                        color: '#dc2626',
-                        fontSize: 12,
+                        color: 'var(--txt-danger)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
@@ -463,7 +463,7 @@ export default function NotificationBell() {
                 }}
               >
                 {groupedByRole.length === 0 ? (
-                  <div style={{ padding: '44px 16px', textAlign: 'center', color: '#64748b', fontSize: 13 }}>
+                  <div style={{ padding: '44px 16px', textAlign: 'center', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
                     <Bell size={30} color="#cbd5e1" style={{ margin: '0 auto 10px', display: 'block' }} />
                     {filterTab === 'UNREAD' ? 'Tidak ada notifikasi yang belum dibaca.' : 'Belum ada notifikasi masuk.'}
                   </div>
@@ -497,7 +497,7 @@ export default function NotificationBell() {
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                             {isRoleOpen ? <ChevronDown size={16} color="#334155" /> : <ChevronRight size={16} color="#64748b" />}
                             <UserCheck size={15} color="#1F4E42" />
-                            <span style={{ fontSize: 13.5, fontWeight: 700, color: '#0f172a' }}>
+                            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                               Dari: {group.roleName}
                             </span>
                           </div>
@@ -506,12 +506,12 @@ export default function NotificationBell() {
                             {group.unread > 0 && (
                               <span
                                 style={{
-                                  fontSize: 11,
+                                  fontSize: 'var(--fs-2xs)',
                                   fontWeight: 800,
                                   padding: '2px 8px',
                                   borderRadius: 999,
                                   background: '#dc2626',
-                                  color: '#fff',
+                                  color: 'var(--txt-on-dark)',
                                 }}
                               >
                                 {group.unread} Baru
@@ -519,12 +519,12 @@ export default function NotificationBell() {
                             )}
                             <span
                               style={{
-                                fontSize: 11,
+                                fontSize: 'var(--fs-2xs)',
                                 fontWeight: 700,
                                 padding: '2px 8px',
                                 borderRadius: 999,
                                 background: '#f1f5f9',
-                                color: '#334155',
+                                color: 'var(--txt-secondary)',
                               }}
                             >
                               {group.items.length} Notif
@@ -545,7 +545,7 @@ export default function NotificationBell() {
                                 borderRadius: 6,
                                 border: '1px solid #fecaca',
                                 background: '#fef2f2',
-                                color: '#dc2626',
+                                color: 'var(--txt-danger)',
                                 cursor: 'pointer',
                               }}
                             >
@@ -595,9 +595,9 @@ export default function NotificationBell() {
                                       <div style={{ minWidth: 0, flex: 1 }}>
                                         <div
                                           style={{
-                                            fontSize: 13,
+                                            fontSize: 'var(--fs-sm)',
                                             fontWeight: !n.isRead ? 800 : 600,
-                                            color: '#0f172a',
+                                            color: 'var(--txt-primary)',
                                             whiteSpace: isExpanded ? 'normal' : 'nowrap',
                                             overflow: 'hidden',
                                             textOverflow: 'ellipsis',
@@ -605,7 +605,7 @@ export default function NotificationBell() {
                                         >
                                           {n.title}
                                         </div>
-                                        <div style={{ fontSize: 11, color: '#64748b', marginTop: 2 }}>
+                                        <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                                           {new Date(n.createdAt).toLocaleString('id-ID')} · {!n.isRead ? 'Belum dibaca' : 'Sudah dibaca'}
                                         </div>
                                       </div>
@@ -628,7 +628,7 @@ export default function NotificationBell() {
                                           borderRadius: 6,
                                           border: 'none',
                                           background: 'transparent',
-                                          color: '#5A6B64',
+                                          color: 'var(--txt-muted)',
                                           cursor: 'pointer',
                                         }}
                                       >
@@ -645,8 +645,8 @@ export default function NotificationBell() {
                                         padding: '10px 14px 12px',
                                         borderTop: '1px solid #e2e8f0',
                                         background: '#ffffff',
-                                        fontSize: 13,
-                                        color: '#334155',
+                                        fontSize: 'var(--fs-sm)',
+                                        color: 'var(--txt-secondary)',
                                         lineHeight: 1.6,
                                       }}
                                     >
@@ -663,8 +663,8 @@ export default function NotificationBell() {
                                             borderRadius: 6,
                                             border: '1px solid #fecaca',
                                             background: '#fef2f2',
-                                            color: '#dc2626',
-                                            fontSize: 11.5,
+                                            color: 'var(--txt-danger)',
+                                            fontSize: 'var(--fs-xs)',
                                             fontWeight: 700,
                                             cursor: 'pointer',
                                           }}
@@ -714,7 +714,7 @@ export default function NotificationBell() {
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          color: '#0f172a',
+          color: 'var(--txt-primary)',
           flexShrink: 0,
         }}
       >
@@ -730,8 +730,8 @@ export default function NotificationBell() {
               padding: '0 4px',
               borderRadius: 999,
               background: '#dc2626',
-              color: '#fff',
-              fontSize: 11,
+              color: 'var(--txt-on-dark)',
+              fontSize: 'var(--fs-2xs)',
               fontWeight: 600,
               fontVariantNumeric: 'tabular-nums',
               display: 'flex',

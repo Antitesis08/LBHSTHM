@@ -11,7 +11,7 @@ export default function UploadFileNameInput({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: compact ? 4 : 6, width: '100%' }}>
       {!compact && label && (
-        <span style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-secondary)' }}>
           {label}
         </span>
       )}
@@ -29,7 +29,7 @@ export default function UploadFileNameInput({
             padding: compact ? '7px 10px' : '9px 12px',
             fontSize: compact ? 13 : 14,
             fontWeight: 600,
-            color: '#0f172a',
+            color: 'var(--txt-primary)',
             border: '1.5px solid #cbd5e1',
             borderRight: ext ? 'none' : '1.5px solid #cbd5e1',
             borderRadius: ext ? '7px 0 0 7px' : 7,
@@ -48,7 +48,7 @@ export default function UploadFileNameInput({
               borderRadius: '0 7px 7px 0',
               fontSize: compact ? 12.5 : 13.5,
               fontWeight: 700,
-              color: '#334155',
+              color: 'var(--txt-secondary)',
               userSelect: 'none',
             }}
           >

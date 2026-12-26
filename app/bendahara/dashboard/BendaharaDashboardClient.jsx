@@ -225,8 +225,8 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
               borderRadius: 999,
               background: '#EDF5F0',
               border: '1px solid #9CC5AE',
-              color: '#0F2A24',
-              fontSize: 12.5,
+              color: 'var(--txt-primary)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
               whiteSpace: 'nowrap',
             }}
@@ -271,7 +271,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 <div className="cust-mini-stat-label">{item.label}</div>
                 <div
                   className="cust-mini-stat-value"
-                  style={{ fontSize: 21, color: item.valueColor }}
+                  style={{ fontSize: 'var(--fs-xl)', color: item.valueColor }}
                 >
                   {item.value}
                 </div>
@@ -294,10 +294,10 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
           }}
         >
           <div>
-            <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 16.5, fontWeight: 600, color: 'var(--ink)' }}>
+            <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)' }}>
               Grafik Arus Kas Lembaga
             </h2>
-            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
               Pilih tab untuk melihat perbandingan total atau tren pemasukan &amp; pengeluaran per bulan
             </span>
           </div>
@@ -316,7 +316,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                   aria-selected={active}
                   onClick={() => setChartTab(tab.key)}
                   className={`cust-tab-btn${active ? ' is-active' : ''}`}
-                  style={{ padding: '8px 14px', fontSize: 13 }}
+                  style={{ padding: '8px 14px', fontSize: 'var(--fs-sm)' }}
                 >
                   {active && (
                     <motion.span
@@ -381,14 +381,14 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
         <section className="ui-card" style={{ padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-              <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 16.5, fontWeight: 600, color: 'var(--ink)' }}>
+              <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                 Rincian Pembukuan Kas ({visibleRecords.length})
               </h2>
               {selectedMonth !== 'ALL' && (
-                <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)' }}>
                   Periode <strong>{formatMonthKeyLabel(selectedMonth)}</strong> · Masuk:{' '}
-                  <strong style={{ color: '#1F4E42' }}>{formatRupiah(visibleIncome)}</strong> · Keluar:{' '}
-                  <strong style={{ color: '#991B1B' }}>{formatRupiah(visibleExpense)}</strong>
+                  <strong style={{ color: 'var(--txt-brand)' }}>{formatRupiah(visibleIncome)}</strong> · Keluar:{' '}
+                  <strong style={{ color: 'var(--txt-danger)' }}>{formatRupiah(visibleExpense)}</strong>
                 </span>
               )}
             </div>
@@ -397,7 +397,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 type="button"
                 onClick={() => setIsTxModalOpen(true)}
                 className="btn-primary"
-                style={{ height: 38, padding: '0 14px', fontSize: 13 }}
+                style={{ height: 38, padding: '0 14px', fontSize: 'var(--fs-sm)' }}
               >
                 <Plus size={15} /> Catat Transaksi
               </button>
@@ -458,7 +458,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
               <table className="ui-table">
                 <thead>
                   <tr>
-                    <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                    <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                     <th style={{ minWidth: 120 }}>Tanggal</th>
                     <th style={{ textAlign: 'center', width: 120 }}>Tipe</th>
                     <th style={{ minWidth: 260 }}>Kategori &amp; Uraian</th>
@@ -468,9 +468,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 <tbody>
                   {visibleRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                      <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                         <ReceiptText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
-                        <div style={{ fontSize: 14, fontWeight: 500 }}>
+                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                           Tidak ada transaksi pada filter atau periode ini.
                         </div>
                         {hasActiveFilters && (
@@ -486,7 +486,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       return (
                         <tr key={r.id}>
                           <td className="ui-table-num">{idx + 1}</td>
-                          <td style={{ whiteSpace: 'nowrap', fontSize: 12.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                          <td style={{ whiteSpace: 'nowrap', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                             {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(r.date))}
                           </td>
                           <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
@@ -495,7 +495,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 5,
-                                fontSize: 12,
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 600,
                                 padding: '3px 10px',
                                 borderRadius: 6,
@@ -508,8 +508,8 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                             </span>
                           </td>
                           <td>
-                            <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>{r.category}</div>
-                            <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 2, lineHeight: 1.5 }}>
+                            <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{r.category}</div>
+                            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 2, lineHeight: 1.5 }}>
                               {r.description}
                             </div>
                           </td>
@@ -520,7 +520,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                               fontVariantNumeric: 'tabular-nums',
                               color: isIncome ? '#166534' : '#991B1B',
                               whiteSpace: 'nowrap',
-                              fontSize: 13.5,
+                              fontSize: 'var(--fs-sm)',
                             }}
                           >
                             {isIncome ? '+ ' : '- '}
@@ -574,7 +574,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
               <div
                 style={{
                   background: '#1F4E42',
-                  color: '#F2EEE3',
+                  color: 'var(--txt-on-dark)',
                   padding: '16px 20px',
                   borderBottom: '2px solid #D8C28A',
                   display: 'flex',
@@ -584,10 +584,10 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 }}
               >
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#F2EEE3', display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-on-dark)', display: 'flex', alignItems: 'center', gap: 7 }}>
                     <Plus size={17} /> Catat Transaksi Keuangan
                   </h3>
-                  <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.8)', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark-muted)', marginTop: 2 }}>
                     Transaksi langsung dicatat ke Buku Kas Umum LKBH STHM
                   </div>
                 </div>
@@ -603,7 +603,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
 
               <form onSubmit={handleSubmit} noValidate style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 <div>
-                  <span style={{ display: 'block', fontSize: 12.5, fontWeight: 600, color: '#0F2A24', marginBottom: 6 }}>
+                  <span style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
                     Tipe Transaksi
                   </span>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
@@ -616,7 +616,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       style={{
                         padding: '9px 12px',
                         borderRadius: 8,
-                        fontSize: 13,
+                        fontSize: 'var(--fs-sm)',
                         fontWeight: 600,
                         border: `1.5px solid ${type === 'INCOME' ? '#15803D' : '#C8BBAE'}`,
                         background: type === 'INCOME' ? '#ECFDF3' : '#FFFFFF',
@@ -635,7 +635,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       style={{
                         padding: '9px 12px',
                         borderRadius: 8,
-                        fontSize: 13,
+                        fontSize: 'var(--fs-sm)',
                         fontWeight: 600,
                         border: `1.5px solid ${type === 'EXPENSE' ? '#DC2626' : '#C8BBAE'}`,
                         background: type === 'EXPENSE' ? '#FEF2F2' : '#FFFFFF',
@@ -649,18 +649,18 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 </div>
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 12 }}>
-                  <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', display: 'flex', flexDirection: 'column', gap: 5 }}>
                     Tanggal Transaksi
                     <input
                       type="date"
                       required
                       value={txDate}
                       onChange={(e) => setTxDate(e.target.value)}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
                     />
                   </label>
 
-                  <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                  <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', display: 'flex', flexDirection: 'column', gap: 5 }}>
                     Jumlah Nominal (Rp)
                     <input
                       type="text"
@@ -669,17 +669,17 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       placeholder="Contoh: 2.500.000"
                       value={String(amount || '').replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
                       onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', fontVariantNumeric: 'tabular-nums', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums', boxSizing: 'border-box' }}
                     />
                   </label>
                 </div>
 
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', display: 'flex', flexDirection: 'column', gap: 5 }}>
                   Kategori Alokasi
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24' }}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)' }}
                   >
                     {(type === 'INCOME' ? CATEGORIES_INCOME : CATEGORIES_EXPENSE).map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -687,7 +687,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                   </select>
                 </label>
 
-                <label style={{ fontSize: 12.5, fontWeight: 600, color: '#0F2A24', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', display: 'flex', flexDirection: 'column', gap: 5 }}>
                   Uraian / Keterangan Transaksi
                   <textarea
                     rows={3}
@@ -695,9 +695,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                     placeholder="Misal: Biaya transportasi pendampingan sidang ke Pengadilan Negeri Jakarta Timur."
                     value={description}
                     onChange={(e) => setDescription(filterSafeTextInput(e.target.value, notify))}
-                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 13, background: '#FFFFFF', color: '#0F2A24', lineHeight: 1.55, boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', lineHeight: 1.55, boxSizing: 'border-box' }}
                   />
-                  <span style={{ fontSize: 11.5, fontWeight: 600, color: description.trim().length < 10 ? '#991B1B' : '#166534' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: description.trim().length < 10 ? '#991B1B' : '#166534' }}>
                     Minimal 10 karakter ({description.trim().length} karakter) · Huruf, angka, titik (.), dan koma (,).
                   </span>
                 </label>
@@ -722,8 +722,8 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       borderRadius: 8,
                       border: '1px solid #C8BBAE',
                       background: '#FFFFFF',
-                      color: '#1B2E28',
-                      fontSize: 13,
+                      color: 'var(--txt-secondary)',
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -741,8 +741,8 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       borderRadius: 8,
                       border: '1px solid #1F4E42',
                       background: '#1F4E42',
-                      color: '#F2EEE3',
-                      fontSize: 13,
+                      color: 'var(--txt-on-dark)',
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 600,
                       opacity: loading ? 0.65 : 1,
                       cursor: loading ? 'wait' : 'pointer',

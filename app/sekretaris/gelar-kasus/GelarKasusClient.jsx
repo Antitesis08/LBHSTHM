@@ -42,12 +42,12 @@ function getInitials(name = '') {
 
 function getStatusPill(status) {
   if (status === 'DIAJUKAN') {
-    return { label: 'Baru Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
+    return { label: 'Baru Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
   }
   if (status === 'MENUNGGU_DOKUMEN') {
-    return { label: 'Menunggu Perbaikan', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' };
+    return { label: 'Menunggu Perbaikan', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
   }
-  return { label: 'Sudah Divalidasi', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+  return { label: 'Sudah Divalidasi', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
 }
 
 export default function GelarKasusClient({ cases = [] }) {
@@ -301,8 +301,8 @@ export default function GelarKasusClient({ cases = [] }) {
               borderRadius: 999,
               background: '#FEF2F2',
               border: '1px solid #FCA5A5',
-              color: '#991B1B',
-              fontSize: 12.5,
+              color: 'var(--txt-danger)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
             }}
           >
@@ -370,7 +370,7 @@ export default function GelarKasusClient({ cases = [] }) {
 
       {/* Per-Client Collapsible Numbered Tables */}
       {groupedClients.length === 0 ? (
-        <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: '#4B5B53' }}>
+        <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
           Tidak ada permohonan yang sesuai dengan filter saat ini.
         </div>
       ) : (
@@ -406,7 +406,7 @@ export default function GelarKasusClient({ cases = [] }) {
                         border: '1px solid #D4CEC2',
                         display: 'grid',
                         placeItems: 'center',
-                        color: '#1F4E42',
+                        color: 'var(--txt-brand)',
                         flexShrink: 0,
                       }}
                     >
@@ -418,8 +418,8 @@ export default function GelarKasusClient({ cases = [] }) {
                         height: 34,
                         borderRadius: 9,
                         background: '#1F4E42',
-                        color: '#F2EEE3',
-                        fontSize: 12.5,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 800,
                         display: 'grid',
                         placeItems: 'center',
@@ -429,8 +429,8 @@ export default function GelarKasusClient({ cases = [] }) {
                       {getInitials(group.name)}
                     </span>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: '#1F4E42' }}>#{gIdx + 1}</span>
-                      <span style={{ fontSize: 15, fontWeight: 700, color: '#0F2A24', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-brand)' }}>#{gIdx + 1}</span>
+                      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                         {group.name}
                       </span>
                     </div>
@@ -445,12 +445,12 @@ export default function GelarKasusClient({ cases = [] }) {
                     )}
                     <span
                       style={{
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         padding: '4px 10px',
                         borderRadius: 7,
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
+                        color: 'var(--txt-on-dark)',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -478,38 +478,38 @@ export default function GelarKasusClient({ cases = [] }) {
                           const needsAction = c.status === 'DIAJUKAN';
                           return (
                             <tr key={c.id}>
-                              <td style={{ textAlign: 'center', fontWeight: 700, color: '#4B5B53' }}>{cIdx + 1}</td>
+                              <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{cIdx + 1}</td>
                               <td>
                                 <span
                                   style={{
                                     display: 'inline-block',
-                                    fontSize: 11.5,
+                                    fontSize: 'var(--fs-xs)',
                                     fontWeight: 700,
                                     padding: '2px 8px',
                                     borderRadius: 6,
                                     background: '#F4EFE4',
-                                    color: '#5A4A2E',
+                                    color: 'var(--txt-warning)',
                                     marginBottom: 4,
                                   }}
                                 >
                                   {c.code}
                                 </span>
-                                <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', lineHeight: 1.4 }}>
+                                <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.4 }}>
                                   {c.title}
                                 </div>
                               </td>
                               <td>
-                                <span style={{ fontSize: 13, fontWeight: 600, color: '#364942' }}>
+                                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                                   {c.documents?.length || 0} dokumen
                                 </span>
                               </td>
                               <td>
                                 {c.invitationNumber ? (
-                                  <span style={{ fontSize: 12.5, fontWeight: 700, color: '#166534' }}>
+                                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-success)' }}>
                                     {c.invitationNumber}
                                   </span>
                                 ) : (
-                                  <span style={{ fontSize: 12.5, color: '#7A5312', fontStyle: 'italic' }}>
+                                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-warning)', fontStyle: 'italic' }}>
                                     Belum diisi
                                   </span>
                                 )}
@@ -521,7 +521,7 @@ export default function GelarKasusClient({ cases = [] }) {
                                     alignItems: 'center',
                                     padding: '4px 10px',
                                     borderRadius: 999,
-                                    fontSize: 12,
+                                    fontSize: 'var(--fs-xs)',
                                     fontWeight: 700,
                                     background: pill.bg,
                                     color: pill.color,
@@ -585,33 +585,33 @@ export default function GelarKasusClient({ cases = [] }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
                     <span
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         padding: '2px 9px',
                         borderRadius: 6,
                         background: 'rgba(242,238,227,0.16)',
-                        color: '#F2EEE3',
+                        color: 'var(--txt-on-dark)',
                       }}
                     >
                       {selectedCase.code}
                     </span>
                     <span
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         padding: '2px 9px',
                         borderRadius: 999,
                         background: 'rgba(242,238,227,0.16)',
-                        color: '#F2EEE3',
+                        color: 'var(--txt-on-dark)',
                       }}
                     >
                       {getStatusPill(selectedCase.status).label}
                     </span>
                   </div>
-                  <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700, color: '#F2EEE3', lineHeight: 1.35 }}>
+                  <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                     {selectedCase.title}
                   </h2>
-                  <div style={{ fontSize: 12.5, color: '#F2EEE3', opacity: 0.88, marginTop: 4 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.88, marginTop: 4 }}>
                     Pemohon: <strong>{selectedCase.client?.name || '-'}</strong>
                   </div>
                 </div>
@@ -635,12 +635,12 @@ export default function GelarKasusClient({ cases = [] }) {
                   borderRadius: 11,
                   background: '#FAF8F2',
                   border: '1px solid #E2DDD1',
-                  fontSize: 13.5,
-                  color: '#25332C',
+                  fontSize: 'var(--fs-sm)',
+                  color: 'var(--txt-primary)',
                   lineHeight: 1.6,
                 }}
               >
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#64746C', textTransform: 'uppercase', marginBottom: 4 }}>
+                <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', textTransform: 'uppercase', marginBottom: 4 }}>
                   Uraian Singkat Perkara
                 </div>
                 {selectedCase.description || '-'}
@@ -661,11 +661,11 @@ export default function GelarKasusClient({ cases = [] }) {
                         <FileText size={15} />
                       </div>
                       <div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                           1. Dokumen Lampiran Pemohon ({selectedCase.documents?.length || 0})
                         </div>
                         {!isAlreadySentToKepala && (
-                          <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                             Periksa setiap berkas. Centang jika tidak sesuai / perlu direvisi oleh klien.
                           </div>
                         )}
@@ -674,7 +674,7 @@ export default function GelarKasusClient({ cases = [] }) {
                   </div>
                   <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                     {selectedCase.documents?.length === 0 ? (
-                      <div style={{ fontSize: 13.5, color: '#991B1B', fontWeight: 600 }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-danger)', fontWeight: 600 }}>
                         Belum ada dokumen yang diunggah klien.
                       </div>
                     ) : (
@@ -705,11 +705,11 @@ export default function GelarKasusClient({ cases = [] }) {
                                     style={{ accentColor: '#991B1B', width: 17, height: 17, flexShrink: 0 }}
                                   />
                                 )}
-                                <span style={{ fontSize: 13, fontWeight: 600, color: isFlagged ? '#991B1B' : '#0F2A24', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: isFlagged ? '#991B1B' : '#0F2A24', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {d.fileName}
                                 </span>
                                 {isFlagged && (
-                                  <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#991B1B', color: '#F2EEE3', flexShrink: 0 }}>
+                                  <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#991B1B', color: 'var(--txt-on-dark)', flexShrink: 0 }}>
                                     Perlu Revisi
                                   </span>
                                 )}
@@ -724,7 +724,7 @@ export default function GelarKasusClient({ cases = [] }) {
                     {/* Berkas Wajib yang Belum Dilampirkan */}
                     {!isAlreadySentToKepala && (
                       <div style={{ marginTop: 6, paddingTop: 12, borderTop: '1px dashed #D4CEC2' }}>
-                        <div style={{ fontSize: 12.5, fontWeight: 700, color: '#364942', marginBottom: 8 }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 8 }}>
                           Tandai jika ada berkas wajib yang kurang:
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 7 }}>
@@ -737,7 +737,7 @@ export default function GelarKasusClient({ cases = [] }) {
                                   display: 'inline-flex',
                                   alignItems: 'center',
                                   gap: 7,
-                                  fontSize: 12.5,
+                                  fontSize: 'var(--fs-xs)',
                                   fontWeight: 600,
                                   padding: '6px 10px',
                                   borderRadius: 8,
@@ -772,10 +772,10 @@ export default function GelarKasusClient({ cases = [] }) {
                           <Hash size={15} />
                         </div>
                         <div>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                             2. Nomor Surat Undangan Gelar Kasus
                           </div>
-                          <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                             Wajib diisi sebelum ACC. Contoh: <strong>012/LKBH-STHM/XII/2026</strong>
                           </div>
                         </div>
@@ -796,9 +796,9 @@ export default function GelarKasusClient({ cases = [] }) {
                           padding: '10px 13px',
                           borderRadius: 9,
                           border: '1.5px solid #B5CEC4',
-                          fontSize: 13.5,
+                          fontSize: 'var(--fs-sm)',
                           background: '#FFFFFF',
-                          color: '#0F2A24',
+                          color: 'var(--txt-primary)',
                         }}
                       />
                       <button
@@ -810,8 +810,8 @@ export default function GelarKasusClient({ cases = [] }) {
                           borderRadius: 9,
                           border: 'none',
                           background: '#1F4E42',
-                          color: '#F2EEE3',
-                          fontSize: 13,
+                          color: 'var(--txt-on-dark)',
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 700,
                           cursor: savingInvNo ? 'wait' : 'pointer',
                         }}
@@ -832,10 +832,10 @@ export default function GelarKasusClient({ cases = [] }) {
                           <ClipboardCheck size={15} />
                         </div>
                         <div>
-                          <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                             3. Keputusan Validasi Berkas
                           </div>
-                          <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                             Pilih tindakan: kembalikan ke pemohon untuk revisi atau teruskan ke Kepala LKBH.
                           </div>
                         </div>
@@ -853,8 +853,8 @@ export default function GelarKasusClient({ cases = [] }) {
                           borderRadius: 10,
                           background: '#ECFDF3',
                           border: '1.5px solid #A7D7B8',
-                          color: '#166534',
-                          fontSize: 13.5,
+                          color: 'var(--txt-success)',
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 700,
                           display: 'flex',
                           alignItems: 'center',
@@ -890,7 +890,7 @@ export default function GelarKasusClient({ cases = [] }) {
                               border: decisionMode === 'REVISI' ? '1.5px solid #FCA5A5' : '1.5px solid transparent',
                               background: decisionMode === 'REVISI' ? '#FEF2F2' : 'transparent',
                               color: decisionMode === 'REVISI' ? '#991B1B' : '#4B5B53',
-                              fontSize: 13,
+                              fontSize: 'var(--fs-sm)',
                               fontWeight: 700,
                               cursor: 'pointer',
                             }}
@@ -910,7 +910,7 @@ export default function GelarKasusClient({ cases = [] }) {
                               border: decisionMode === 'ACC' ? '1.5px solid #1F4E42' : '1.5px solid transparent',
                               background: decisionMode === 'ACC' ? '#1F4E42' : 'transparent',
                               color: decisionMode === 'ACC' ? '#F2EEE3' : '#4B5B53',
-                              fontSize: 13,
+                              fontSize: 'var(--fs-sm)',
                               fontWeight: 700,
                               cursor: 'pointer',
                             }}
@@ -921,7 +921,7 @@ export default function GelarKasusClient({ cases = [] }) {
 
                         {decisionMode === 'REVISI' ? (
                           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                            <div style={{ fontSize: 13, fontWeight: 700, color: '#991B1B' }}>
+                            <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-danger)' }}>
                               Pesan Pengembalian / Catatan Revisi ke Klien:
                             </div>
                             <textarea
@@ -934,16 +934,16 @@ export default function GelarKasusClient({ cases = [] }) {
                                 padding: '10px 12px',
                                 borderRadius: 9,
                                 border: '1.5px solid #FCA5A5',
-                                fontSize: 13.5,
+                                fontSize: 'var(--fs-sm)',
                                 fontWeight: 400,
                                 lineHeight: 1.55,
-                                color: '#0F2A24',
+                                color: 'var(--txt-primary)',
                                 fontFamily: 'inherit',
                                 background: '#FFFFFF',
                                 boxSizing: 'border-box',
                               }}
                             />
-                            <div style={{ fontSize: 11.5, color: returnNotes.trim().length < 10 ? '#991B1B' : '#15803D' }}>
+                            <div style={{ fontSize: 'var(--fs-xs)', color: returnNotes.trim().length < 10 ? '#991B1B' : '#15803D' }}>
                               Minimal 10 karakter ({returnNotes.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
                             </div>
                             <button
@@ -959,8 +959,8 @@ export default function GelarKasusClient({ cases = [] }) {
                                 borderRadius: 10,
                                 border: 'none',
                                 background: '#991B1B',
-                                color: '#F2EEE3',
-                                fontSize: 13.5,
+                                color: 'var(--txt-on-dark)',
+                                fontSize: 'var(--fs-sm)',
                                 fontWeight: 700,
                                 cursor: loading ? 'wait' : 'pointer',
                               }}
@@ -980,7 +980,7 @@ export default function GelarKasusClient({ cases = [] }) {
                                 borderRadius: 9,
                                 background: '#FAF8F2',
                                 border: '1px solid #DFDAD0',
-                                fontSize: 12.5,
+                                fontSize: 'var(--fs-xs)',
                               }}
                             >
                               <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: selectedCase.invitationNumber ? '#166534' : '#7A5312', fontWeight: 600 }}>
@@ -1010,8 +1010,8 @@ export default function GelarKasusClient({ cases = [] }) {
                                 borderRadius: 10,
                                 border: 'none',
                                 background: !selectedCase.invitationNumber || flaggedFiles.length > 0 ? '#9CA8A2' : '#1F4E42',
-                                color: '#F2EEE3',
-                                fontSize: 14,
+                                color: 'var(--txt-on-dark)',
+                                fontSize: 'var(--fs-base)',
                                 fontWeight: 700,
                                 cursor: loading ? 'wait' : !selectedCase.invitationNumber || flaggedFiles.length > 0 ? 'not-allowed' : 'pointer',
                               }}

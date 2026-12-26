@@ -168,13 +168,13 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12, marginBottom: 24 }}>
         <div>
-          <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
+          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-brand)' }}>
             Pemeliharaan basis data · Super Admin TI
           </span>
-          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 26, fontWeight: 600, margin: '6px 0 4px', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
+          <h1 style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: 'var(--fs-2xl)', fontWeight: 600, margin: '6px 0 4px', color: 'var(--txt-primary)', letterSpacing: '-0.02em' }}>
             Backup &amp; Restore Data Sistem
           </h1>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+          <p style={{ margin: 0, fontSize: 'var(--fs-base)', color: 'var(--txt-muted)' }}>
             Kelola backup otomatis berkala setiap 14 hari serta backup dan restore data secara manual khusus Super Admin TI.
           </p>
         </div>
@@ -190,8 +190,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
             borderRadius: 8,
             border: 'none',
             background: 'var(--primary, #3b4a2e)',
-            color: '#fff',
-            fontSize: 13,
+            color: 'var(--txt-on-dark)',
+            fontSize: 'var(--fs-sm)',
             fontWeight: 700,
             cursor: loading ? 'wait' : 'pointer',
           }}
@@ -206,7 +206,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
             padding: '12px 16px',
             borderRadius: 8,
             marginBottom: 18,
-            fontSize: 13,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
             background: msg.type === 'error' ? '#fee2e2' : '#dcfce7',
             color: msg.type === 'error' ? '#991b1b' : '#166534',
@@ -220,14 +220,14 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 16, marginBottom: 22 }}>
         <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-md)', fontWeight: 700 }}>
               <Clock size={18} color="#1d4ed8" /> Backup Otomatis Berkala (2 Minggu)
             </div>
             <span
               style={{
                 padding: '3px 10px',
                 borderRadius: 999,
-                fontSize: 11,
+                fontSize: 'var(--fs-2xs)',
                 fontWeight: 700,
                 background: schedule.enabled ? '#dcfce7' : '#f1f5f9',
                 color: schedule.enabled ? '#166534' : '#64748b',
@@ -237,7 +237,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
             </span>
           </div>
 
-          <div style={{ fontSize: 13, color: '#475569', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
+          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 14 }}>
             <div>Backup Otomatis Terakhir: <strong>{formatDate(schedule.lastAutoBackupAt)}</strong></div>
             <div>Jadwal Otomatis Berikutnya: <strong>{schedule.enabled ? formatDate(schedule.nextAutoBackupAt) : '-'}</strong></div>
           </div>
@@ -252,7 +252,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
               border: '1px solid #cbd5e1',
               background: schedule.enabled ? '#fef2f2' : '#f0fdf4',
               color: schedule.enabled ? '#991b1b' : '#166534',
-              fontSize: 12,
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
               cursor: 'pointer',
             }}
@@ -262,10 +262,10 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
         </div>
 
         <form onSubmit={handleRestoreUpload} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 700, marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-md)', fontWeight: 700, marginBottom: 8 }}>
             <UploadCloud size={18} color="#b45309" /> Restore Manual dari File Backup (.json)
           </div>
-          <p style={{ margin: '0 0 12px', fontSize: 12, color: '#64748b', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 0 12px', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.5 }}>
             Unggah file backup JSON untuk memulihkan seluruh data sistem. Sebelum menimpa database, sistem otomatis membuat safety backup terlebih dahulu.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center' }}>
@@ -273,7 +273,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
               type="file"
               accept="application/json,.json"
               onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
-              style={{ fontSize: 12 }}
+              style={{ fontSize: 'var(--fs-xs)' }}
             />
             <button
               type="submit"
@@ -286,8 +286,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                 borderRadius: 8,
                 border: 'none',
                 background: '#b45309',
-                color: '#fff',
-                fontSize: 12,
+                color: 'var(--txt-on-dark)',
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
                 cursor: loading || !uploadFile ? 'not-allowed' : 'pointer',
               }}
@@ -300,12 +300,12 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
 
       {/* Daftar Riwayat Backup */}
       <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, overflow: 'hidden' }}>
-        <div style={{ padding: '14px 18px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 700, fontSize: 15 }}>
+        <div style={{ padding: '14px 18px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', fontWeight: 700, fontSize: 'var(--fs-md)' }}>
           Riwayat File Backup Tersimpan ({backups.length})
         </div>
-        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-sm)' }}>
           <thead>
-            <tr style={{ background: '#fafafa', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: '#475569' }}>
+            <tr style={{ background: '#fafafa', borderBottom: '1px solid #e2e8f0', textAlign: 'left', color: 'var(--txt-muted)' }}>
               <th style={{ padding: '10px 14px' }}>Nama File & Ringkasan</th>
               <th style={{ padding: '10px 14px' }}>Tipe</th>
               <th style={{ padding: '10px 14px' }}>Waktu Dibuat</th>
@@ -316,7 +316,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
           <tbody>
             {backups.length === 0 ? (
               <tr>
-                <td colSpan="5" style={{ padding: 28, textAlign: 'center', color: '#64748b' }}>
+                <td colSpan="5" style={{ padding: 28, textAlign: 'center', color: 'var(--txt-muted)' }}>
                   Belum ada file backup. Klik "Backup Data Manual Sekarang" untuk membuat snapshot pertama.
                 </td>
               </tr>
@@ -324,8 +324,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
               backups.map((b) => (
                 <tr key={b.fileName} style={{ borderBottom: '1px solid #f1f5f9' }}>
                   <td style={{ padding: '12px 14px' }}>
-                    <div style={{ fontWeight: 700, color: '#0f172a' }}>{b.fileName}</div>
-                    <div style={{ fontSize: 11, color: '#64748b' }}>
+                    <div style={{ fontWeight: 700, color: 'var(--txt-primary)' }}>{b.fileName}</div>
+                    <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
                       Oleh: {b.createdBy}
                       {b.counts ? ` • ${b.counts.users} user, ${b.counts.cases} kasus, ${b.counts.documents} dok` : ''}
                     </div>
@@ -335,7 +335,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                       style={{
                         padding: '3px 8px',
                         borderRadius: 999,
-                        fontSize: 11,
+                        fontSize: 'var(--fs-2xs)',
                         fontWeight: 700,
                         background: b.trigger === 'AUTO' ? '#dbeafe' : '#f1f5f9',
                         color: b.trigger === 'AUTO' ? '#1e40af' : '#334155',
@@ -344,10 +344,10 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                       {b.trigger === 'AUTO' ? 'Otomatis (2 Minggu)' : 'Manual'}
                     </span>
                   </td>
-                  <td style={{ padding: '12px 14px', fontSize: 12, color: '#475569' }}>
+                  <td style={{ padding: '12px 14px', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                     {formatDate(b.createdAt)}
                   </td>
-                  <td style={{ padding: '12px 14px', fontSize: 12, color: '#475569' }}>
+                  <td style={{ padding: '12px 14px', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                     {formatBytes(b.sizeBytes)}
                   </td>
                   <td style={{ padding: '12px 14px', textAlign: 'right' }}>
@@ -359,7 +359,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 4,
                           padding: '6px 10px', borderRadius: 6, border: '1px solid #bfdbfe',
-                          background: '#eff6ff', color: '#1d4ed8', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                          background: '#eff6ff', color: 'var(--txt-info)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
                         }}
                       >
                         <Eye size={13} /> Lihat Isi
@@ -369,7 +369,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 4,
                           padding: '6px 10px', borderRadius: 6, border: '1px solid #cbd5e1',
-                          background: '#fff', color: '#0f172a', textDecoration: 'none', fontSize: 12, fontWeight: 600,
+                          background: '#fff', color: 'var(--txt-primary)', textDecoration: 'none', fontSize: 'var(--fs-xs)', fontWeight: 600,
                         }}
                       >
                         <Download size={13} /> Unduh
@@ -381,7 +381,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 4,
                           padding: '6px 10px', borderRadius: 6, border: 'none',
-                          background: '#b45309', color: '#fff', fontSize: 12, fontWeight: 600, cursor: 'pointer',
+                          background: '#b45309', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
                         }}
                       >
                         <RotateCcw size={13} /> Restore
@@ -393,7 +393,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 4,
                           padding: '6px 8px', borderRadius: 6, border: '1px solid #fecaca',
-                          background: '#fef2f2', color: '#b91c1c', fontSize: 12, cursor: 'pointer',
+                          background: '#fef2f2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', cursor: 'pointer',
                         }}
                         title="Hapus file backup"
                       >
@@ -425,14 +425,14 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ padding: '14px 18px', background: '#0f172a', color: '#fff', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ padding: '14px 18px', background: '#0f172a', color: 'var(--txt-on-dark)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <strong style={{ fontSize: 14 }}>Isi Data Backup: {inspectData.fileName}</strong>
+                <strong style={{ fontSize: 'var(--fs-base)' }}>Isi Data Backup: {inspectData.fileName}</strong>
                 {inspectData.meta?.createdAt && (
-                  <div style={{ fontSize: 11, color: '#cbd5e1' }}>Dibuat: {formatDate(inspectData.meta.createdAt)}</div>
+                  <div style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-on-dark-muted)' }}>Dibuat: {formatDate(inspectData.meta.createdAt)}</div>
                 )}
               </div>
-              <button type="button" onClick={() => setInspectData(null)} style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer' }}>
+              <button type="button" onClick={() => setInspectData(null)} style={{ background: 'transparent', border: 'none', color: 'var(--txt-on-dark)', cursor: 'pointer' }}>
                 <X size={18} />
               </button>
             </div>
@@ -443,7 +443,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                   type="button"
                   onClick={() => setInspectTab(t.name)}
                   style={{
-                    padding: '5px 10px', borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: 'pointer',
+                    padding: '5px 10px', borderRadius: 6, fontSize: 'var(--fs-xs)', fontWeight: 700, cursor: 'pointer',
                     border: `1px solid ${inspectTab === t.name ? '#1d4ed8' : '#cbd5e1'}`,
                     background: inspectTab === t.name ? '#eff6ff' : '#fff',
                     color: inspectTab === t.name ? '#1d4ed8' : '#475569',
@@ -457,11 +457,11 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
               {(() => {
                 const active = (inspectData.tables || []).find((t) => t.name === inspectTab);
                 if (!active || active.sample.length === 0) {
-                  return <div style={{ textAlign: 'center', padding: 24, color: '#64748b', fontSize: 13 }}>Tidak ada data pada tabel ini.</div>;
+                  return <div style={{ textAlign: 'center', padding: 24, color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>Tidak ada data pada tabel ini.</div>;
                 }
                 return (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    <div style={{ fontSize: 12, color: '#64748b' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       Menampilkan {active.sample.length} dari {active.count} baris data pada tabel <strong>{active.name}</strong>:
                     </div>
                     {active.sample.map((row, idx) => (
@@ -469,7 +469,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                         key={idx}
                         style={{
                           margin: 0, padding: 10, borderRadius: 8, background: '#f8fafc',
-                          border: '1px solid #e2e8f0', fontSize: 11.5, overflowX: 'auto', color: '#0f172a',
+                          border: '1px solid #e2e8f0', fontSize: 'var(--fs-xs)', overflowX: 'auto', color: 'var(--txt-primary)',
                         }}
                       >
                         {JSON.stringify(row, null, 2)}

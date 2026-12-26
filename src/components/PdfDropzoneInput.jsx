@@ -100,7 +100,7 @@ export default function PdfDropzoneInput({
               height: 38,
               borderRadius: 10,
               background: '#15803D',
-              color: '#F2EEE3',
+              color: 'var(--txt-on-dark)',
               display: 'grid',
               placeItems: 'center',
               flexShrink: 0,
@@ -111,9 +111,9 @@ export default function PdfDropzoneInput({
           <div style={{ minWidth: 0 }}>
             <div
               style={{
-                fontSize: 13.5,
+                fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
-                color: '#166534',
+                color: 'var(--txt-success)',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
@@ -121,7 +121,7 @@ export default function PdfDropzoneInput({
             >
               {file.name}
             </div>
-            <div style={{ fontSize: 12, color: '#166534', opacity: 0.9, marginTop: 2 }}>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', opacity: 0.9, marginTop: 2 }}>
               PDF siap diunggah ({sizeKb} KB)
             </div>
           </div>
@@ -139,7 +139,7 @@ export default function PdfDropzoneInput({
             borderRadius: 8,
             border: '1.5px solid #FCA5A5',
             background: '#FEF2F2',
-            color: '#991B1B',
+            color: 'var(--txt-danger)',
             display: 'grid',
             placeItems: 'center',
             cursor: disabled ? 'not-allowed' : 'pointer',
@@ -199,8 +199,8 @@ export default function PdfDropzoneInput({
           padding: '8px 20px',
           borderRadius: 999,
           background: '#1F4E42',
-          color: '#F2EEE3',
-          fontSize: 13,
+          color: 'var(--txt-on-dark)',
+          fontSize: 'var(--fs-sm)',
           fontWeight: 700,
           boxShadow: '0 2px 6px rgba(15, 42, 36, 0.16)',
         }}
@@ -208,8 +208,8 @@ export default function PdfDropzoneInput({
         Jelajah
       </span>
 
-      <span style={{ fontSize: 12.5, color: '#4B5B53', lineHeight: 1.4 }}>
-        atau tarik file <strong style={{ color: '#0F2A24' }}>PDF</strong> ke sini untuk diunggah
+      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.4 }}>
+        atau tarik file <strong style={{ color: 'var(--txt-primary)' }}>PDF</strong> ke sini untuk diunggah
       </span>
 
       {hiddenInput}

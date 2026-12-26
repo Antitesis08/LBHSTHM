@@ -75,7 +75,7 @@ export default function FileActionButtons({
     gap: 5,
     padding: '6px 11px',
     borderRadius: 6,
-    fontSize: 12,
+    fontSize: 'var(--fs-xs)',
     fontWeight: 600,
     cursor: 'pointer',
     textDecoration: 'none',

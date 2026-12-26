@@ -10,7 +10,7 @@ export const DOCUMENT_CATEGORIES = [
     key: 'CLIENT',
     label: 'Berkas Permohonan & Bukti Klien',
     badge: 'Berkas Klien',
-    color: '#475569',
+    color: 'var(--txt-muted)',
     bg: '#f1f5f9',
     border: '#cbd5e1',
   },
@@ -18,7 +18,7 @@ export const DOCUMENT_CATEGORIES = [
     key: 'LO_GELAR_KASUS',
     label: 'Legal Opinion (Gelar Kasus)',
     badge: 'LO Gelar Kasus',
-    color: '#1d4ed8',
+    color: 'var(--txt-info)',
     bg: '#eff6ff',
     border: '#bfdbfe',
   },
@@ -26,7 +26,7 @@ export const DOCUMENT_CATEGORIES = [
     key: 'SPRIN',
     label: 'Surat Perintah (SPRIN) & Surat Kuasa',
     badge: 'SPRIN / Surat Kuasa',
-    color: '#b45309',
+    color: 'var(--txt-warning)',
     bg: '#fffbeb',
     border: '#fde68a',
   },
@@ -34,7 +34,7 @@ export const DOCUMENT_CATEGORIES = [
     key: 'PENANGANAN',
     label: 'Dokumen Penanganan & Hasil Petugas',
     badge: 'Dokumen Penanganan',
-    color: '#15803d',
+    color: 'var(--txt-success)',
     bg: '#f0fdf4',
     border: '#bbf7d0',
   },
@@ -98,7 +98,7 @@ export default function DocumentList({
 
   if (!categorizedDocs || categorizedDocs.length === 0) {
     return (
-      <div style={{ textAlign: 'center', color: '#9aa39b', padding: '40px 0', fontSize: 14 }}>
+      <div style={{ textAlign: 'center', color: 'var(--txt-muted)', padding: '40px 0', fontSize: 'var(--fs-base)' }}>
         <FileText size={28} style={{ marginBottom: 8, opacity: 0.5 }} />
         <p style={{ margin: 0 }}>Belum ada dokumen untuk kasus ini.</p>
       </div>
@@ -180,7 +180,7 @@ export default function DocumentList({
               style={{
                 padding: '7px 13px',
                 borderRadius: 7,
-                fontSize: 13,
+                fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
                 cursor: 'pointer',
                 border: `1.5px solid ${filterTab === tab.key ? '#15803D' : '#cbd5e1'}`,
@@ -197,7 +197,7 @@ export default function DocumentList({
       {/* Dropdown Filter Kategori & Sumber Dokumen */}
       <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16, flexWrap: 'wrap' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-          <label htmlFor="doc-category-filter" style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+          <label htmlFor="doc-category-filter" style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
             Kategori Dokumen:
           </label>
           <select
@@ -209,8 +209,8 @@ export default function DocumentList({
               borderRadius: 8,
               border: '1.5px solid #cbd5e1',
               background: '#fff',
-              color: '#0f172a',
-              fontSize: 14.5,
+              color: 'var(--txt-primary)',
+              fontSize: 'var(--fs-base)',
               fontWeight: 700,
               minWidth: 280,
               cursor: 'pointer',
@@ -227,7 +227,7 @@ export default function DocumentList({
 
         {categoryTab === 'PENANGANAN' && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <label htmlFor="doc-source-filter" style={{ fontSize: 14, fontWeight: 700, color: '#0f172a' }}>
+            <label htmlFor="doc-source-filter" style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
               Sumber:
             </label>
             <select
@@ -239,8 +239,8 @@ export default function DocumentList({
                 borderRadius: 8,
                 border: '1.5px solid #cbd5e1',
                 background: '#fff',
-                color: '#0f172a',
-                fontSize: 14.5,
+                color: 'var(--txt-primary)',
+                fontSize: 'var(--fs-base)',
                 fontWeight: 700,
                 minWidth: 230,
                 cursor: 'pointer',
@@ -255,7 +255,7 @@ export default function DocumentList({
       </div>
 
       {visibleDocs.length === 0 ? (
-        <div style={{ textAlign: 'center', color: '#64748b', padding: '32px 0', fontSize: 14, background: '#f8fafc', borderRadius: 10, border: '1px dashed #cbd5e1' }}>
+        <div style={{ textAlign: 'center', color: 'var(--txt-muted)', padding: '32px 0', fontSize: 'var(--fs-base)', background: '#f8fafc', borderRadius: 10, border: '1px dashed #cbd5e1' }}>
           <FileText size={26} style={{ marginBottom: 6, opacity: 0.5 }} />
           <p style={{ margin: 0, fontWeight: 600 }}>
             {categoryTab !== 'ALL'
@@ -294,12 +294,12 @@ export default function DocumentList({
                 </div>
                 <div style={{ minWidth: 0, flex: '1 1 200px', overflow: 'hidden' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 3 }}>
-                    <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: isFlagged ? '#991b1b' : '#0f172a', fontSize: 14 }}>
+                    <strong style={{ display: 'block', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: isFlagged ? '#991b1b' : '#0f172a', fontSize: 'var(--fs-base)' }}>
                       {doc.fileName}
                     </strong>
                     <span
                       style={{
-                        fontSize: 11,
+                        fontSize: 'var(--fs-2xs)',
                         fontWeight: 700,
                         padding: '2px 8px',
                         borderRadius: 999,
@@ -312,22 +312,22 @@ export default function DocumentList({
                       {cat.badge}
                     </span>
                     {isFlagged && (
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#dc2626', color: '#fff' }}>
+                      <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#dc2626', color: 'var(--txt-on-dark)' }}>
                         Perlu Revisi
                       </span>
                     )}
                     {doc.isArchived && (
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#e2e8f0', color: '#334155' }}>
+                      <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 7px', borderRadius: 999, background: '#e2e8f0', color: 'var(--txt-secondary)' }}>
                         Diarsipkan
                       </span>
                     )}
                   </div>
-                  <span style={{ fontSize: 12.5, color: '#475569' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                     {doc.fileType?.split('/').pop()?.toUpperCase() || 'PDF'}
                     {sourceLabel ? ` · ${sourceLabel}` : ''}
                     {doc.uploader ? ` · ${doc.uploader.name}` : ''}
                   </span>
-                  <span style={{ fontSize: 12, color: '#64748b' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                     {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(doc.createdAt))}
                   </span>
                 </div>
@@ -351,7 +351,7 @@ export default function DocumentList({
                         border: '1px solid #cbd5e1',
                         background: doc.isArchived ? '#eff6ff' : '#fff',
                         color: doc.isArchived ? '#1d4ed8' : '#334155',
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: togglingId === doc.id ? 'wait' : 'pointer',
                       }}

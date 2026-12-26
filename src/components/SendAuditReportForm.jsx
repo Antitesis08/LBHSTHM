@@ -72,10 +72,10 @@ export default function SendAuditReportForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="ui-card ui-card-accent-forest" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div>
-        <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 17, fontWeight: 600, color: 'var(--ink)' }}>
+        <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, color: 'var(--txt-primary)' }}>
           Kirim File Cetakan Hasil Pengawasan
         </h2>
-        <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--muted)' }}>
+        <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
           Lampirkan laporan PDF resmi dan pilih pimpinan tujuan pengiriman.
         </p>
       </div>
@@ -85,7 +85,7 @@ export default function SendAuditReportForm() {
           style={{
             padding: '11px 14px',
             borderRadius: 10,
-            fontSize: 13.5,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
             background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
             color: msg.type === 'error' ? '#991B1B' : '#166534',
@@ -96,37 +96,37 @@ export default function SendAuditReportForm() {
         </div>
       )}
 
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
         Judul Laporan Pengawasan
         <input
           value={title}
           onChange={(e) => setTitle(filterSafeTextInput(e.target.value, (m) => setMsg({ type: 'error', text: m })))}
           required
           placeholder="Misal: Laporan Hasil Audit Kepatuhan SOP Triwulan II 2026"
-          style={{ padding: '11px 14px', borderRadius: 10, border: '1.5px solid var(--card-border)', fontSize: 14 }}
+          style={{ padding: '11px 14px', borderRadius: 10, border: '1.5px solid var(--card-border)', fontSize: 'var(--fs-base)' }}
         />
       </label>
 
-      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+      <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
         Catatan / Ringkasan Temuan (Opsional)
         <textarea
           value={notes}
           onChange={(e) => setNotes(filterSafeTextInput(e.target.value, (m) => setMsg({ type: 'error', text: m })))}
           rows={3}
           placeholder="Ringkasan temuan pengawasan atau rekomendasi tindak lanjut..."
-          style={{ padding: '11px 14px', borderRadius: 10, border: '1.5px solid var(--card-border)', fontSize: 14, lineHeight: 1.55 }}
+          style={{ padding: '11px 14px', borderRadius: 10, border: '1.5px solid var(--card-border)', fontSize: 'var(--fs-base)', lineHeight: 1.55 }}
         />
       </label>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-        <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
           File Cetakan Laporan (Wajib PDF)
         </span>
         {file ? (
           <div className="cust-file-chip">
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
               <CheckCircle2 size={18} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
-              <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {file.name}
               </span>
             </div>
@@ -137,7 +137,7 @@ export default function SendAuditReportForm() {
                 setFileKey((k) => k + 1);
               }}
               aria-label="Hapus file laporan"
-              style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}
+              style={{ background: 'none', border: 'none', color: 'var(--txt-danger)', cursor: 'pointer', padding: 4 }}
             >
               <Trash2 size={15} />
             </button>
@@ -163,7 +163,7 @@ export default function SendAuditReportForm() {
         />
       </div>
 
-      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 13.5, fontWeight: 500, color: 'var(--ink-secondary)' }}>
+      <div style={{ display: 'flex', gap: 20, flexWrap: 'wrap', fontSize: 'var(--fs-sm)', fontWeight: 500, color: 'var(--txt-secondary)' }}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer' }}>
           <input type="checkbox" checked={sentToPembina} onChange={(e) => setSentToPembina(e.target.checked)} style={{ accentColor: 'var(--forest-deep)', width: 16, height: 16 }} />
           Kirim ke Ketua Pembina (Ketua STHM)

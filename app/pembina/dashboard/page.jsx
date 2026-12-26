@@ -90,10 +90,10 @@ export default async function PembinaDashboardPage() {
       {/* Daftar Pengawasan Progres Perkara */}
       <section className="ui-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-          <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 17, fontWeight: 600, margin: 0, color: 'var(--ink)' }}>
+          <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, margin: 0, color: 'var(--txt-primary)' }}>
             Pengawasan Progres Perkara ({totalCases})
           </h2>
-          <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
             Klik tombol Detail pada baris perkara untuk melihat rincian lengkap
           </span>
         </div>

@@ -20,7 +20,7 @@ export default function PengawasLaporanClient({ reports = [] }) {
             Unggah file cetakan hasil pengawasan atau aduan audit untuk dikirimkan ke Ketua Pembina dan/atau Kepala LKBH STHM.
           </p>
         </div>
-        <span className="cust-case-code" style={{ fontSize: 13 }}>
+        <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
           {reports.length} Laporan Terkirim
         </span>
       </div>
@@ -67,7 +67,7 @@ export default function PengawasLaporanClient({ reports = [] }) {
             <table className="ui-table">
               <thead>
                 <tr>
-                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                   <th style={{ minWidth: 280 }}>Judul &amp; Catatan Laporan</th>
                   <th style={{ minWidth: 210 }}>Tujuan Pengiriman</th>
                   <th style={{ minWidth: 160 }}>Tanggal Kirim</th>
@@ -77,7 +77,7 @@ export default function PengawasLaporanClient({ reports = [] }) {
               <tbody>
                 {reports.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                    <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                       <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
                       Belum ada file laporan hasil pengawasan yang dikirim.
                     </td>
@@ -87,14 +87,14 @@ export default function PengawasLaporanClient({ reports = [] }) {
                     <tr key={r.id}>
                       <td className="ui-table-num">{idx + 1}</td>
                       <td style={{ maxWidth: 420 }}>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14 }}>{r.title}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-base)' }}>{r.title}</div>
                         {r.fileName && (
-                          <div style={{ fontSize: 12, color: 'var(--forest-surface)', marginTop: 2, fontWeight: 500 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-brand)', marginTop: 2, fontWeight: 500 }}>
                             {r.fileName}
                           </div>
                         )}
                         {r.notes && (
-                          <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 5, lineHeight: 1.55 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 5, lineHeight: 1.55 }}>
                             {r.notes}
                           </div>
                         )}
@@ -102,18 +102,18 @@ export default function PengawasLaporanClient({ reports = [] }) {
                       <td>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {r.sentToPembina && (
-                            <span style={{ padding: '3px 9px', borderRadius: 6, background: '#EDF5F0', border: '1px solid #B8D4C4', color: '#0F2A24', fontSize: 11.5, fontWeight: 600 }}>
+                            <span style={{ padding: '3px 9px', borderRadius: 6, background: '#EDF5F0', border: '1px solid #B8D4C4', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                               Ketua Pembina STHM
                             </span>
                           )}
                           {r.sentToKepala && (
-                            <span style={{ padding: '3px 9px', borderRadius: 6, background: '#FDF8EC', border: '1px solid #E5D2A3', color: '#7A5312', fontSize: 11.5, fontWeight: 600 }}>
+                            <span style={{ padding: '3px 9px', borderRadius: 6, background: '#FDF8EC', border: '1px solid #E5D2A3', color: 'var(--txt-warning)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                               Kepala LKBH STHM
                             </span>
                           )}
                         </div>
                       </td>
-                      <td style={{ color: 'var(--muted)', fontSize: 12.5, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-xs)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                         {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
                           new Date(r.createdAt)
                         )}
@@ -128,7 +128,7 @@ export default function PengawasLaporanClient({ reports = [] }) {
                             variant="green"
                           />
                         ) : (
-                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Tanpa PDF</span>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Tanpa PDF</span>
                         )}
                       </td>
                     </tr>

@@ -44,11 +44,11 @@ export default async function CustomerProfilePage() {
                 height: 56,
                 borderRadius: 14,
                 background: 'var(--forest-deep)',
-                color: 'var(--cream-text)',
+                color: 'var(--txt-on-dark)',
                 display: 'grid',
                 placeItems: 'center',
                 fontFamily: 'Poppins, sans-serif',
-                fontSize: 20,
+                fontSize: 'var(--fs-lg)',
                 fontWeight: 700,
                 flexShrink: 0,
               }}
@@ -59,10 +59,10 @@ export default async function CustomerProfilePage() {
               <h2
                 style={{
                   margin: 0,
-                  fontSize: 18,
+                  fontSize: 'var(--fs-lg)',
                   fontWeight: 600,
                   fontFamily: 'Poppins, sans-serif',
-                  color: 'var(--ink)',
+                  color: 'var(--txt-primary)',
                   wordBreak: 'break-word',
                 }}
               >
@@ -78,8 +78,8 @@ export default async function CustomerProfilePage() {
                   borderRadius: 999,
                   background: '#EDF5F0',
                   border: '1px solid #B8D4C4',
-                  color: 'var(--forest-deep)',
-                  fontSize: 12,
+                  color: 'var(--txt-brand)',
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                 }}
               >
@@ -98,19 +98,19 @@ export default async function CustomerProfilePage() {
             }}
           >
             <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Mail size={13} /> Alamat Email
               </div>
-              <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)', wordBreak: 'break-word' }}>
+              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500, color: 'var(--txt-primary)', wordBreak: 'break-word' }}>
                 {dbUser.email}
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Phone size={13} /> Nomor Telepon
               </div>
-              <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)' }}>
+              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500, color: 'var(--txt-primary)' }}>
                 {dbUser.phone || 'Belum diisi'}
               </div>
             </div>

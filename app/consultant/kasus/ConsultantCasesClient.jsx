@@ -93,7 +93,7 @@ export default function ConsultantCasesClient({ cases = [] }) {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <FileText size={18} color="#15803D" style={{ flexShrink: 0 }} />
-          <div style={{ fontSize: 13, color: 'var(--success-text, #166534)', lineHeight: 1.45 }}>
+          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-success)', lineHeight: 1.45 }}>
             <strong>Template Surat Kuasa Khusus (SKK) — Lampiran E:</strong> Unduh format baku (.docx) untuk pendampingan Perdata maupun Pidana/Militer.
           </div>
         </div>
@@ -102,7 +102,7 @@ export default function ConsultantCasesClient({ cases = [] }) {
             href="/templates/Template_Surat_Kuasa_Khusus_Perdata_LKBH_STHM.docx"
             download
             className="btn-primary"
-            style={{ height: 34, padding: '0 12px', fontSize: 12, borderRadius: 8 }}
+            style={{ height: 34, padding: '0 12px', fontSize: 'var(--fs-xs)', borderRadius: 8 }}
           >
             <Download size={13} /> SKK Perdata (.docx)
           </a>
@@ -118,8 +118,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
               borderRadius: 8,
               background: '#FFFFFF',
               border: '1px solid #1F4E42',
-              color: '#1F4E42',
-              fontSize: 12,
+              color: 'var(--txt-brand)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
               textDecoration: 'none',
               whiteSpace: 'nowrap',
@@ -176,7 +176,7 @@ export default function ConsultantCasesClient({ cases = [] }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Top Action Bar inside Drawer */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                   Ringkasan Perkara &amp; Akses Workspace
                 </span>
                 <button
@@ -190,8 +190,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
                     borderRadius: 8,
                     border: '1px solid #1F4E42',
                     background: '#1F4E42',
-                    color: '#F2EEE3',
-                    fontSize: 13,
+                    color: 'var(--txt-on-dark)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -211,28 +211,28 @@ export default function ConsultantCasesClient({ cases = [] }) {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                     <Scale size={13} /> Kategori &amp; Layanan
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     {isLitigasi ? 'Litigasi' : 'Non-Litigasi'} · Pro Bono
                   </div>
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                     <Calendar size={13} /> Tanggal Pengajuan
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(item.createdAt))}
                   </div>
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                     <FolderOpen size={13} /> SPRIN &amp; Berkas
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     {item.sprinNumber || 'SPRIN Terbit'} · {item.documents?.length || 0} Berkas
                   </div>
                 </div>
@@ -245,8 +245,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
                     background: '#FEF2F2',
                     border: '1px solid #FCA5A5',
                     borderRadius: 8,
-                    fontSize: 13,
-                    color: '#991B1B',
+                    fontSize: 'var(--fs-sm)',
+                    color: 'var(--txt-danger)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: 8,
@@ -266,8 +266,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
                     background: '#FDF8EC',
                     border: '1px solid #E5D2A3',
                     borderRadius: 8,
-                    fontSize: 13,
-                    color: '#7A5312',
+                    fontSize: 'var(--fs-sm)',
+                    color: 'var(--txt-warning)',
                   }}
                 >
                   Dokumen hasil <strong>&ldquo;{item.closingDocName || 'Dokumen Hasil'}&rdquo;</strong> sedang ditelaah oleh Sekretariat.
@@ -276,10 +276,10 @@ export default function ConsultantCasesClient({ cases = [] }) {
 
               {item.description && (
                 <div className="ui-card" style={{ padding: '14px 16px' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)', marginBottom: 6 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 6 }}>
                     Uraian / Kronologi Perkara
                   </div>
-                  <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+                  <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
                     {item.description}
                   </p>
                 </div>

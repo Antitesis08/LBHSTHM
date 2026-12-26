@@ -208,33 +208,33 @@ export default function AnggaranClient({ initialCases = [] }) {
         }}
       >
         <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             <span>Total Realisasi Biaya Kasus</span>
             <DollarSign size={15} color="#B6914B" />
           </div>
-          <div style={{ fontSize: 21, fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatRupiah(totalOperationalCost)}
           </div>
         </div>
 
         <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             <span>Jumlah Perkara Terdaftar</span>
             <FileText size={15} color="var(--forest-deep)" />
           </div>
-          <div style={{ fontSize: 21, fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
             {cases.length} Perkara
           </div>
         </div>
 
         <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             <span>Belum Ada Alokasi Biaya</span>
             <Receipt size={15} color={unbudgetedCount > 0 ? '#991B1B' : '#15803D'} />
           </div>
           <div
             style={{
-              fontSize: 21,
+              fontSize: 'var(--fs-xl)',
               fontWeight: 700,
               color: unbudgetedCount > 0 ? '#991B1B' : '#166534',
               fontVariantNumeric: 'tabular-nums',
@@ -265,7 +265,7 @@ export default function AnggaranClient({ initialCases = [] }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {/* Top Action Bar inside Drawer */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                   Rincian Realisasi Biaya Operasional Perkara
                 </span>
                 <button
@@ -277,7 +277,7 @@ export default function AnggaranClient({ initialCases = [] }) {
                     gap: 6,
                     padding: '8px 14px',
                     borderRadius: 8,
-                    fontSize: 12.5,
+                    fontSize: 'var(--fs-xs)',
                     fontWeight: 600,
                     cursor: 'pointer',
                     background: isInlineOpen ? '#FFFFFF' : 'var(--forest-deep)',
@@ -301,19 +301,19 @@ export default function AnggaranClient({ initialCases = [] }) {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                     <UserCheck size={13} /> Petugas Pembimbing
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     {c.consultant?.user?.name || 'Belum ditugaskan'}
                   </div>
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)', display: 'flex', alignItems: 'center', gap: 5, marginBottom: 4 }}>
                     <DollarSign size={13} /> Total Alokasi Biaya
                   </div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: caseTotal > 0 ? '#991B1B' : 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: caseTotal > 0 ? '#991B1B' : 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
                     {formatRupiah(caseTotal)}
                   </div>
                 </div>
@@ -334,12 +334,12 @@ export default function AnggaranClient({ initialCases = [] }) {
                     gap: 12,
                   }}
                 >
-                  <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--forest-deep)', display: 'flex', alignItems: 'center', gap: 7 }}>
+                  <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-brand)', display: 'flex', alignItems: 'center', gap: 7 }}>
                     <Plus size={16} /> Catat Biaya Operasional — {c.code}
                   </div>
 
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                    <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                       Kategori Pengeluaran
                       <select
                         value={formData.category}
@@ -349,9 +349,9 @@ export default function AnggaranClient({ initialCases = [] }) {
                           padding: '9px 11px',
                           borderRadius: 8,
                           border: '1.5px solid var(--card-border)',
-                          fontSize: 13,
+                          fontSize: 'var(--fs-sm)',
                           background: '#FFFFFF',
-                          color: 'var(--ink)',
+                          color: 'var(--txt-primary)',
                         }}
                       >
                         {EXPENSE_CATEGORIES.map((cat) => (
@@ -362,7 +362,7 @@ export default function AnggaranClient({ initialCases = [] }) {
                       </select>
                     </label>
 
-                    <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                    <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                       Nominal Biaya (Rp) — cth: 150.000
                       <input
                         type="text"
@@ -375,16 +375,16 @@ export default function AnggaranClient({ initialCases = [] }) {
                           padding: '9px 11px',
                           borderRadius: 8,
                           border: '1.5px solid var(--card-border)',
-                          fontSize: 13,
+                          fontSize: 'var(--fs-sm)',
                           background: '#FFFFFF',
-                          color: 'var(--ink)',
+                          color: 'var(--txt-primary)',
                           fontVariantNumeric: 'tabular-nums',
                         }}
                       />
                     </label>
                   </div>
 
-                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                  <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     Uraian Keperluan Operasional
                     <textarea
                       rows={3}
@@ -401,16 +401,16 @@ export default function AnggaranClient({ initialCases = [] }) {
                         padding: '9px 11px',
                         borderRadius: 8,
                         border: '1.5px solid var(--card-border)',
-                        fontSize: 13,
+                        fontSize: 'var(--fs-sm)',
                         background: '#FFFFFF',
-                        color: 'var(--ink)',
+                        color: 'var(--txt-primary)',
                         lineHeight: 1.5,
                         resize: 'vertical',
                       }}
                     />
                     <span
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         color: formData.description.trim().length < 10 ? '#991B1B' : '#166534',
                       }}
@@ -428,8 +428,8 @@ export default function AnggaranClient({ initialCases = [] }) {
                         borderRadius: 7,
                         border: '1px solid var(--card-border)',
                         background: '#FFFFFF',
-                        color: 'var(--ink-secondary)',
-                        fontSize: 12.5,
+                        color: 'var(--txt-secondary)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         cursor: 'pointer',
                       }}
@@ -447,8 +447,8 @@ export default function AnggaranClient({ initialCases = [] }) {
                         borderRadius: 7,
                         border: '1px solid var(--forest-deep)',
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
-                        fontSize: 12.5,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         opacity: submitting ? 0.65 : 1,
                         cursor: submitting ? 'not-allowed' : 'pointer',
@@ -464,13 +464,13 @@ export default function AnggaranClient({ initialCases = [] }) {
               {/* Numbered Expense History Table */}
               <div className="ui-card" style={{ overflow: 'hidden' }}>
                 <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--card-border)', background: '#FBF8F3', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <h4 style={{ margin: 0, fontSize: 13.5, fontWeight: 700, color: 'var(--ink)' }}>
+                  <h4 style={{ margin: 0, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                     Riwayat Pengeluaran Operasional ({caseExpenses.length})
                   </h4>
                 </div>
 
                 {caseExpenses.length === 0 ? (
-                  <div style={{ padding: '24px 16px', textAlign: 'center', fontSize: 13, color: 'var(--muted)' }}>
+                  <div style={{ padding: '24px 16px', textAlign: 'center', fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>
                     Belum ada catatan pengeluaran operasional untuk perkara ini.
                   </div>
                 ) : (
@@ -478,7 +478,7 @@ export default function AnggaranClient({ initialCases = [] }) {
                     <table className="ui-table">
                       <thead>
                         <tr>
-                          <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                          <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                           <th>Kategori</th>
                           <th>Uraian</th>
                           <th style={{ textAlign: 'right' }}>Nominal</th>
@@ -489,12 +489,12 @@ export default function AnggaranClient({ initialCases = [] }) {
                         {caseExpenses.map((exp, idx) => (
                           <tr key={exp.id}>
                             <td className="ui-table-num">{idx + 1}</td>
-                            <td style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 12.5 }}>{exp.category}</td>
-                            <td style={{ color: 'var(--ink-secondary)', fontSize: 12.5 }}>{exp.description}</td>
-                            <td style={{ fontWeight: 700, color: '#991B1B', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                            <td style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)' }}>{exp.category}</td>
+                            <td style={{ color: 'var(--txt-secondary)', fontSize: 'var(--fs-xs)' }}>{exp.description}</td>
+                            <td style={{ fontWeight: 700, color: 'var(--txt-danger)', textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                               {formatRupiah(exp.amount)}
                             </td>
-                            <td style={{ color: 'var(--muted)', textAlign: 'right', whiteSpace: 'nowrap', fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                            <td style={{ color: 'var(--txt-muted)', textAlign: 'right', whiteSpace: 'nowrap', fontSize: 'var(--fs-xs)', fontVariantNumeric: 'tabular-nums' }}>
                               {new Date(exp.createdAt).toLocaleDateString('id-ID')}
                             </td>
                           </tr>
@@ -545,7 +545,7 @@ export default function AnggaranClient({ initialCases = [] }) {
               <div
                 style={{
                   background: '#1F4E42',
-                  color: '#F2EEE3',
+                  color: 'var(--txt-on-dark)',
                   padding: '16px 20px',
                   borderBottom: '2px solid #D8C28A',
                   display: 'flex',
@@ -555,10 +555,10 @@ export default function AnggaranClient({ initialCases = [] }) {
                 }}
               >
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: '#F2EEE3' }}>
+                  <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>
                     Catat Biaya Operasional Perkara
                   </h3>
-                  <div style={{ fontSize: 12, color: 'rgba(242,238,227,0.8)', marginTop: 2 }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark-muted)', marginTop: 2 }}>
                     Biaya langsung disinkronkan ke Buku Kas Umum LKBH
                   </div>
                 </div>
@@ -573,7 +573,7 @@ export default function AnggaranClient({ initialCases = [] }) {
               </div>
 
               <form onSubmit={(e) => handleAddExpense(e)} noValidate style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                   Perkara Terkait
                   <select
                     value={formData.caseId}
@@ -584,9 +584,9 @@ export default function AnggaranClient({ initialCases = [] }) {
                       padding: '9px 11px',
                       borderRadius: 8,
                       border: '1.5px solid #C8BBAE',
-                      fontSize: 13,
+                      fontSize: 'var(--fs-sm)',
                       background: '#FFFFFF',
-                      color: '#0F2A24',
+                      color: 'var(--txt-primary)',
                     }}
                   >
                     <option value="">-- Pilih Perkara --</option>
@@ -598,7 +598,7 @@ export default function AnggaranClient({ initialCases = [] }) {
                   </select>
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                   Kategori Pengeluaran
                   <select
                     value={formData.category}
@@ -609,9 +609,9 @@ export default function AnggaranClient({ initialCases = [] }) {
                       padding: '9px 11px',
                       borderRadius: 8,
                       border: '1.5px solid #C8BBAE',
-                      fontSize: 13,
+                      fontSize: 'var(--fs-sm)',
                       background: '#FFFFFF',
-                      color: '#0F2A24',
+                      color: 'var(--txt-primary)',
                     }}
                   >
                     {EXPENSE_CATEGORIES.map((cat) => (
@@ -622,9 +622,9 @@ export default function AnggaranClient({ initialCases = [] }) {
                   </select>
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                   Nominal Biaya (Rp)
-                  <span style={{ fontSize: 11.5, fontWeight: 400, color: '#364942' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 400, color: 'var(--txt-muted)' }}>
                     Contoh: <strong>150.000</strong>
                   </span>
                   <input
@@ -639,15 +639,15 @@ export default function AnggaranClient({ initialCases = [] }) {
                       padding: '9px 11px',
                       borderRadius: 8,
                       border: '1.5px solid #C8BBAE',
-                      fontSize: 13.5,
+                      fontSize: 'var(--fs-sm)',
                       background: '#FFFFFF',
-                      color: '#0F2A24',
+                      color: 'var(--txt-primary)',
                       fontVariantNumeric: 'tabular-nums',
                     }}
                   />
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: '#0F2A24' }}>
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                   Uraian Keperluan Operasional
                   <textarea
                     rows={3}
@@ -665,16 +665,16 @@ export default function AnggaranClient({ initialCases = [] }) {
                       padding: '9px 11px',
                       borderRadius: 8,
                       border: '1.5px solid #C8BBAE',
-                      fontSize: 13,
+                      fontSize: 'var(--fs-sm)',
                       background: '#FFFFFF',
-                      color: '#0F2A24',
+                      color: 'var(--txt-primary)',
                       lineHeight: 1.5,
                       resize: 'vertical',
                     }}
                   />
                   <span
                     style={{
-                      fontSize: 11.5,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 600,
                       color: formData.description.trim().length < 10 ? '#991B1B' : '#166534',
                     }}
@@ -692,8 +692,8 @@ export default function AnggaranClient({ initialCases = [] }) {
                       borderRadius: 8,
                       border: '1px solid #C8BBAE',
                       background: '#FFFFFF',
-                      color: '#1B2E28',
-                      fontSize: 13,
+                      color: 'var(--txt-secondary)',
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 600,
                       cursor: 'pointer',
                     }}
@@ -711,8 +711,8 @@ export default function AnggaranClient({ initialCases = [] }) {
                       borderRadius: 8,
                       border: '1px solid #1F4E42',
                       background: '#1F4E42',
-                      color: '#F2EEE3',
-                      fontSize: 13,
+                      color: 'var(--txt-on-dark)',
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 600,
                       opacity: submitting ? 0.65 : 1,
                       cursor: submitting ? 'not-allowed' : 'pointer',

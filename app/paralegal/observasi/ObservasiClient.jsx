@@ -41,17 +41,17 @@ function getInitials(name) {
 function getStatusBadge(status) {
   switch (status) {
     case 'DIPROSES':
-      return { label: 'Sedang Diproses', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+      return { label: 'Sedang Diproses', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
     case 'SELESAI':
-      return { label: 'Selesai', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+      return { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
     case 'DITUGASKAN':
-      return { label: 'Ditugaskan', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8' };
+      return { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
     case 'DIVERIFIKASI':
-      return { label: 'Diverifikasi', bg: '#EFF6FF', color: '#1D4ED8', border: '#BFDBFE' };
+      return { label: 'Diverifikasi', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
     case 'PERLU_REVISI':
-      return { label: 'Perlu Revisi', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5' };
+      return { label: 'Perlu Revisi', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
     default:
-      return { label: status || '-', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3' };
+      return { label: status || '-', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
   }
 }
 
@@ -360,8 +360,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
               borderRadius: 8,
               background: '#FFFFFF',
               border: '1.5px solid var(--card-border)',
-              color: 'var(--ink)',
-              fontSize: 12.5,
+              color: 'var(--txt-primary)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
               fontVariantNumeric: 'tabular-nums',
             }}
@@ -371,7 +371,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
           </span>
 
           {totalPendingCases > 0 ? (
-            <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 12.5 }}>
+            <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 'var(--fs-xs)' }}>
               <span className="portal-action-pill-dot" aria-hidden="true" />
               {totalPendingCases} Perlu Observasi
             </span>
@@ -384,9 +384,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                 padding: '6px 12px',
                 borderRadius: 8,
                 background: 'var(--success-bg, #ECFDF3)',
-                color: 'var(--success-text, #166534)',
+                color: 'var(--txt-success)',
                 border: '1px solid var(--success-border, #A7D7B8)',
-                fontSize: 12.5,
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 600,
               }}
             >
@@ -408,7 +408,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
             backgroundColor: feedback.type === 'error' ? '#FEF2F2' : '#ECFDF3',
             color: feedback.type === 'error' ? '#991B1B' : '#166534',
             border: `1.5px solid ${feedback.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
-            fontSize: 13.5,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
           }}
         >
@@ -486,12 +486,12 @@ export default function ObservasiClient({ initialCases = [], user }) {
 
       {/* Per-Client Collapsible Numbered Tables */}
       {groupedClients.length === 0 ? (
-        <div className="ui-card" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--muted)' }}>
+        <div className="ui-card" style={{ padding: '40px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
           <Calendar size={30} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
-          <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>
+          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)' }}>
             Belum ada perkara yang sesuai
           </div>
-          <p style={{ margin: '4px 0 0', fontSize: 13 }}>
+          <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-sm)' }}>
             {onlyPending
               ? 'Seluruh agenda sidang pada perkara yang ditugaskan sudah memiliki catatan observasi.'
               : 'Belum ada perkara aktif yang ditugaskan untuk observasi kasus.'}
@@ -531,7 +531,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: 'var(--ink-secondary)',
+                        color: 'var(--txt-secondary)',
                         flexShrink: 0,
                       }}
                     >
@@ -543,8 +543,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         height: 34,
                         borderRadius: 9,
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
-                        fontSize: 12.5,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         display: 'inline-flex',
                         alignItems: 'center',
@@ -557,15 +557,15 @@ export default function ObservasiClient({ initialCases = [], user }) {
                     <div style={{ minWidth: 0 }}>
                       <div
                         style={{
-                          fontSize: 14.5,
+                          fontSize: 'var(--fs-base)',
                           fontWeight: 700,
-                          color: 'var(--ink)',
+                          color: 'var(--txt-primary)',
                           whiteSpace: 'nowrap',
                           overflow: 'hidden',
                           textOverflow: 'ellipsis',
                         }}
                       >
-                        <span style={{ color: 'var(--muted)', fontWeight: 600, marginRight: 6 }}>
+                        <span style={{ color: 'var(--txt-muted)', fontWeight: 600, marginRight: 6 }}>
                           #{gIdx + 1}
                         </span>
                         {group.name}
@@ -582,12 +582,12 @@ export default function ObservasiClient({ initialCases = [], user }) {
                     )}
                     <span
                       style={{
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         padding: '4px 10px',
                         borderRadius: 7,
                         background: 'var(--forest-deep)',
-                        color: 'var(--cream-text)',
+                        color: 'var(--txt-on-dark)',
                         fontVariantNumeric: 'tabular-nums',
                       }}
                     >
@@ -610,7 +610,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         <table className="ui-table">
                           <thead>
                             <tr>
-                              <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                              <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                               <th style={{ minWidth: 280 }}>Kode &amp; Perkara</th>
                               <th style={{ minWidth: 200 }}>Tim Advokat &amp; Kategori</th>
                               <th style={{ minWidth: 170 }}>Dokumen &amp; Agenda</th>
@@ -629,12 +629,12 @@ export default function ObservasiClient({ initialCases = [], user }) {
 
                                   <td style={{ maxWidth: 420 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
-                                      <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                                      <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                                         {c.code}
                                       </span>
                                       <span
                                         style={{
-                                          fontSize: 11.5,
+                                          fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
                                           padding: '2px 8px',
                                           borderRadius: 6,
@@ -646,7 +646,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                         {badge.label}
                                       </span>
                                     </div>
-                                    <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                                    <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
                                       {c.title}
                                     </div>
                                   </td>
@@ -658,12 +658,12 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                           display: 'inline-flex',
                                           alignItems: 'center',
                                           gap: 6,
-                                          fontSize: 12,
+                                          fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
                                           padding: '4px 10px',
                                           borderRadius: 6,
                                           background: '#ECFDF3',
-                                          color: '#166534',
+                                          color: 'var(--txt-success)',
                                           border: '1px solid #A7D7B8',
                                           lineHeight: 1.35,
                                         }}
@@ -679,23 +679,23 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                         />
                                         {c.advocateNames || 'Tim Advokat'}
                                       </span>
-                                      <span style={{ fontSize: 11.5, color: 'var(--muted)' }}>
+                                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                                         {c.caseCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
                                       </span>
                                     </div>
                                   </td>
 
                                   <td>
-                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 12.5 }}>
-                                      <span style={{ fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 'var(--fs-xs)' }}>
+                                      <span style={{ fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
                                         {(c.documents || []).length} Dokumen · {(c.hearings || []).length} Agenda
                                       </span>
                                       {unnotedCount > 0 ? (
-                                        <span style={{ fontSize: 11.5, fontWeight: 600, color: '#991B1B' }}>
+                                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-danger)' }}>
                                           {unnotedCount} agenda belum dicatat
                                         </span>
                                       ) : (
-                                        <span style={{ fontSize: 11.5, fontWeight: 600, color: '#166534' }}>
+                                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-success)' }}>
                                           Observasi lengkap
                                         </span>
                                       )}
@@ -774,12 +774,12 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 8 }}>
                           <span
                             style={{
-                              fontSize: 11.5,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 700,
                               padding: '3px 9px',
                               borderRadius: 6,
                               background: 'rgba(216,194,138,0.18)',
-                              color: 'var(--cream-text)',
+                              color: 'var(--txt-on-dark)',
                               border: '1px solid rgba(216,194,138,0.4)',
                             }}
                           >
@@ -787,12 +787,12 @@ export default function ObservasiClient({ initialCases = [], user }) {
                           </span>
                           <span
                             style={{
-                              fontSize: 11.5,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               padding: '3px 9px',
                               borderRadius: 6,
                               background: 'rgba(255,255,255,0.14)',
-                              color: 'var(--cream-text)',
+                              color: 'var(--txt-on-dark)',
                             }}
                           >
                             {getStatusBadge(selectedCase.status).label}
@@ -801,9 +801,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         <h2
                           style={{
                             margin: 0,
-                            fontSize: 17.5,
+                            fontSize: 'var(--fs-lg)',
                             fontWeight: 700,
-                            color: 'var(--cream-text)',
+                            color: 'var(--txt-on-dark)',
                             lineHeight: 1.35,
                           }}
                         >
@@ -812,8 +812,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         <div
                           style={{
                             marginTop: 6,
-                            fontSize: 12.5,
-                            color: 'rgba(242,238,227,0.84)',
+                            fontSize: 'var(--fs-xs)',
+                            color: 'var(--txt-on-dark-muted)',
                             display: 'flex',
                             flexWrap: 'wrap',
                             gap: 8,
@@ -855,7 +855,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                           backgroundColor: feedback.type === 'error' ? '#FEF2F2' : '#ECFDF3',
                           color: feedback.type === 'error' ? '#991B1B' : '#166534',
                           border: `1px solid ${feedback.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
-                          fontSize: 13,
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                         }}
                       >
@@ -908,22 +908,22 @@ export default function ObservasiClient({ initialCases = [], user }) {
                       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
                         {selectedCase.description && (
                           <div className="ui-card" style={{ padding: '12px 15px' }}>
-                            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--muted)', marginBottom: 4 }}>
+                            <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 4 }}>
                               Ringkasan Kronologi Perkara
                             </div>
-                            <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-secondary)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
+                            <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.6, whiteSpace: 'pre-wrap' }}>
                               {selectedCase.description}
                             </p>
                           </div>
                         )}
 
                         {(selectedCase.hearings || []).length === 0 ? (
-                          <div className="ui-card" style={{ padding: '28px 18px', textAlign: 'center', color: 'var(--muted)' }}>
+                          <div className="ui-card" style={{ padding: '28px 18px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                             <Calendar size={26} style={{ margin: '0 auto 8px', opacity: 0.45 }} />
-                            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                            <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                               Belum ada agenda pendampingan/sidang
                             </div>
-                            <p style={{ margin: '4px 0 0', fontSize: 12.5 }}>
+                            <p style={{ margin: '4px 0 0', fontSize: 'var(--fs-xs)' }}>
                               Advokat belum menjadwalkan agenda persidangan atau pendampingan pada perkara ini.
                             </p>
                           </div>
@@ -944,32 +944,32 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
                                   <div style={{ minWidth: 0, flex: 1 }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 7, flexWrap: 'wrap', marginBottom: 4 }}>
-                                      <span style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)' }}>
+                                      <span style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                                         {h.title}
                                       </span>
                                       {hasNotes ? (
                                         <span
                                           style={{
-                                            fontSize: 11,
+                                            fontSize: 'var(--fs-2xs)',
                                             fontWeight: 600,
                                             padding: '2px 8px',
                                             borderRadius: 6,
                                             background: '#ECFDF3',
-                                            color: '#166534',
+                                            color: 'var(--txt-success)',
                                             border: '1px solid #A7D7B8',
                                           }}
                                         >
                                           Sudah Dicatat
                                         </span>
                                       ) : (
-                                        <span className="portal-action-pill" style={{ padding: '2px 8px', fontSize: 11 }}>
+                                        <span className="portal-action-pill" style={{ padding: '2px 8px', fontSize: 'var(--fs-2xs)' }}>
                                           <span className="portal-action-pill-dot" aria-hidden="true" />
                                           Belum Dicatat
                                         </span>
                                       )}
                                     </div>
 
-                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 12.5, color: 'var(--muted)' }}>
+                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                                         <Calendar size={13} />
                                         {new Date(h.date).toLocaleDateString('id-ID', { dateStyle: 'long' })}
@@ -997,7 +997,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                         gap: 6,
                                         padding: '7px 12px',
                                         borderRadius: 7,
-                                        fontSize: 12.5,
+                                        fontSize: 'var(--fs-xs)',
                                         fontWeight: 600,
                                         cursor: 'pointer',
                                         background: hasNotes ? '#ECFDF3' : 'var(--forest-deep)',
@@ -1019,8 +1019,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                       borderLeft: '3px solid var(--forest-deep)',
                                       padding: '10px 13px',
                                       borderRadius: '0 8px 8px 0',
-                                      fontSize: 13.5,
-                                      color: 'var(--ink-secondary)',
+                                      fontSize: 'var(--fs-sm)',
+                                      color: 'var(--txt-secondary)',
                                       lineHeight: 1.6,
                                       whiteSpace: 'pre-line',
                                     }}
@@ -1040,7 +1040,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                       gap: 10,
                                     }}
                                   >
-                                    <label style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink)' }}>
+                                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                                       Catatan Observasi, Fakta Penanganan, dan Pembelajaran Yuridis
                                     </label>
                                     <textarea
@@ -1057,17 +1057,17 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                         padding: '10px 12px',
                                         borderRadius: 8,
                                         border: '1.5px solid var(--card-border)',
-                                        fontSize: 13.5,
+                                        fontSize: 'var(--fs-sm)',
                                         lineHeight: 1.55,
                                         background: '#FFFFFF',
-                                        color: 'var(--ink)',
+                                        color: 'var(--txt-primary)',
                                         resize: 'vertical',
                                       }}
                                     />
                                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                                       <span
                                         style={{
-                                          fontSize: 11.5,
+                                          fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
                                           color: notesInput.trim().length < 15 ? '#991B1B' : '#166534',
                                         }}
@@ -1086,8 +1086,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                             borderRadius: 7,
                                             border: '1px solid var(--card-border)',
                                             background: '#FFFFFF',
-                                            color: 'var(--ink-secondary)',
-                                            fontSize: 12.5,
+                                            color: 'var(--txt-secondary)',
+                                            fontSize: 'var(--fs-xs)',
                                             fontWeight: 600,
                                             cursor: 'pointer',
                                           }}
@@ -1106,8 +1106,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                             borderRadius: 7,
                                             border: '1px solid var(--forest-deep)',
                                             background: 'var(--forest-deep)',
-                                            color: 'var(--cream-text)',
-                                            fontSize: 12.5,
+                                            color: 'var(--txt-on-dark)',
+                                            fontSize: 'var(--fs-xs)',
                                             fontWeight: 600,
                                             opacity: savingNotes ? 0.65 : 1,
                                             cursor: savingNotes ? 'not-allowed' : 'pointer',
@@ -1142,15 +1142,15 @@ export default function ObservasiClient({ initialCases = [], user }) {
                               gap: 12,
                             }}
                           >
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14.5, fontWeight: 700, color: 'var(--forest-deep)' }}>
+                            <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-brand)' }}>
                               <UploadCloud size={18} /> Kirim / Unggah Dokumen Kasus (Paralegal)
                             </div>
-                            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.55 }}>
+                            <p style={{ margin: 0, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.55 }}>
                               Unggah berkas hasil telaah, catatan lapangan, atau dokumen pendukung perkara (PDF, maks. {MAX_DOCUMENT_SIZE_MB} MB). Dokumen langsung masuk ke berkas perkara dan ternotifikasi ke tim Advokat.
                             </p>
 
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                                 Sumber Dokumen
                                 <select
                                   value={docSource}
@@ -1159,9 +1159,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                     padding: '9px 11px',
                                     borderRadius: 8,
                                     border: '1.5px solid var(--card-border)',
-                                    fontSize: 13,
+                                    fontSize: 'var(--fs-sm)',
                                     background: '#FFFFFF',
-                                    color: 'var(--ink)',
+                                    color: 'var(--txt-primary)',
                                   }}
                                 >
                                   <option value="CONSULTANT_GENERATED">Dokumen Penanganan &amp; Asistensi</option>
@@ -1169,7 +1169,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                 </select>
                               </label>
 
-                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                                 Pilih File PDF
                                 <input
                                   key={uploadInputKey}
@@ -1177,7 +1177,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                   accept="application/pdf,.pdf"
                                   onChange={handleFileChange}
                                   style={{
-                                    fontSize: 12.5,
+                                    fontSize: 'var(--fs-xs)',
                                     padding: '7px 10px',
                                     borderRadius: 8,
                                     border: '1.5px dashed var(--card-border)',
@@ -1209,8 +1209,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                     borderRadius: 8,
                                     border: '1.5px solid var(--forest-deep)',
                                     background: '#FFFFFF',
-                                    color: 'var(--forest-deep)',
-                                    fontSize: 12.5,
+                                    color: 'var(--txt-brand)',
+                                    fontSize: 'var(--fs-xs)',
                                     fontWeight: 600,
                                     cursor: 'pointer',
                                   }}
@@ -1230,7 +1230,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                   gap: 7,
                                   padding: '9px 16px',
                                   borderRadius: 8,
-                                  fontSize: 13,
+                                  fontSize: 'var(--fs-sm)',
                                   fontWeight: 600,
                                   background: uploading || !uploadFile ? '#E8E2D7' : 'var(--forest-deep)',
                                   color: uploading || !uploadFile ? '#64746E' : 'var(--cream-text)',
@@ -1247,11 +1247,11 @@ export default function ObservasiClient({ initialCases = [], user }) {
 
                         <div className="ui-card" style={{ padding: '16px 18px' }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
-                            <h3 style={{ margin: 0, fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
+                            <h3 style={{ margin: 0, fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', display: 'inline-flex', alignItems: 'center', gap: 7 }}>
                               <FileText size={16} color="var(--forest-deep)" />
                               Seluruh Dokumen Kasus ({(selectedCase.documents || []).length})
                             </h3>
-                            <span style={{ fontSize: 12, color: 'var(--muted)' }}>
+                            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                               Dokumen klien, LO, SPRIN &amp; penanganan
                             </span>
                           </div>

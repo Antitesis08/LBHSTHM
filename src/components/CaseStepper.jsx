@@ -115,7 +115,7 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
               </div>
               <span
                 style={{
-                  fontSize: 12,
+                  fontSize: 'var(--fs-xs)',
                   lineHeight: 1.35,
                   marginTop: 8,
                   padding: '0 4px',
@@ -148,8 +148,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             border: '1px solid #fca5a5',
             borderRadius: 8,
             padding: '12px 16px',
-            color: '#991b1b',
-            fontSize: 13,
+            color: 'var(--txt-danger)',
+            fontSize: 'var(--fs-sm)',
           }}
         >
           <AlertCircle size={18} strokeWidth={1.75} style={{ flexShrink: 0 }} />
@@ -170,8 +170,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             border: '1px solid #ead9a2',
             borderRadius: 8,
             padding: '12px 16px',
-            color: '#854d0e',
-            fontSize: 13,
+            color: 'var(--txt-warning)',
+            fontSize: 'var(--fs-sm)',
           }}
         >
           <Clock3 size={18} strokeWidth={1.75} style={{ flexShrink: 0 }} />
@@ -190,8 +190,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             border: '1px solid #c5daf0',
             borderRadius: 8,
             padding: '12px 16px',
-            color: '#1e3a5f',
-            fontSize: 13,
+            color: 'var(--txt-info)',
+            fontSize: 'var(--fs-sm)',
           }}
         >
           <CheckCircle2 size={18} strokeWidth={1.75} style={{ flexShrink: 0 }} />
@@ -212,8 +212,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             border: '1px solid #ead9a2',
             borderRadius: 8,
             padding: '12px 16px',
-            color: '#854d0e',
-            fontSize: 13,
+            color: 'var(--txt-warning)',
+            fontSize: 'var(--fs-sm)',
           }}
         >
           <Clock3 size={18} strokeWidth={1.75} style={{ flexShrink: 0 }} />
@@ -232,8 +232,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             border: '1px solid #fca5a5',
             borderRadius: 8,
             padding: '12px 16px',
-            color: '#991b1b',
-            fontSize: 13,
+            color: 'var(--txt-danger)',
+            fontSize: 'var(--fs-sm)',
             fontWeight: 500,
           }}
         >
@@ -257,8 +257,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             border: '1px solid #ead9a2',
             borderRadius: 8,
             padding: '12px 16px',
-            color: '#854d0e',
-            fontSize: 13,
+            color: 'var(--txt-warning)',
+            fontSize: 'var(--fs-sm)',
           }}
         >
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
@@ -273,8 +273,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
               padding: '8px 12px',
               borderRadius: 8,
               background: 'var(--olive-deep)',
-              color: '#ffffff',
-              fontSize: 13,
+              color: 'var(--txt-on-dark)',
+              fontSize: 'var(--fs-sm)',
               fontWeight: 600,
               textDecoration: 'none',
               whiteSpace: 'nowrap',
@@ -296,8 +296,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             border: '1px solid #c6dfc4',
             borderRadius: 8,
             padding: '12px 16px',
-            color: 'var(--olive-deep)',
-            fontSize: 13,
+            color: 'var(--txt-brand)',
+            fontSize: 'var(--fs-sm)',
             fontWeight: 500,
           }}
         >
@@ -325,12 +325,12 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
               height: 36,
               borderRadius: '50%',
               background: 'var(--olive-deep)',
-              color: '#ffffff',
+              color: 'var(--txt-on-dark)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 600,
-              fontSize: 13,
+              fontSize: 'var(--fs-sm)',
               flexShrink: 0,
             }}
           >
@@ -339,8 +339,8 @@ export default function CaseStepper({ status, consultant, hasRating = false, sho
             )}
           </div>
           <div>
-            <strong style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{consultant.name}</strong>
-            <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)' }}>
+            <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)' }}>{consultant.name}</strong>
+            <span style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
               Penasihat Hukum / Petugas
             </span>
           </div>

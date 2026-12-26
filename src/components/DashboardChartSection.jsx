@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   Chart as ChartJS,
@@ -12,7 +13,39 @@ import {
 } from 'chart.js';
 import { Bar, Doughnut } from 'react-chartjs-2';
 
-ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+const CHART_FONT_SIZES = {
+  sm: { tick: 10, barVal: 10, totalLabel: 10, totalVal: 18 },
+  md: { tick: 11, barVal: 11, totalLabel: 11, totalVal: 20 },
+  lg: { tick: 12.5, barVal: 12.5, totalLabel: 12.5, totalVal: 22 },
+};
+
+const doughnutCenterTotalPlugin = {
+  id: 'doughnutCenterTotal',
+  afterDraw(chart) {
+    const cfg = chart.options?.plugins?.doughnutCenterTotal;
+    if (!cfg || !cfg.enabled) return;
+    const meta = chart.getDatasetMeta(0);
+    const firstArc = meta?.data?.[0];
+    if (!firstArc) return;
+    const { ctx } = chart;
+    const cx = firstArc.x;
+    const cy = firstArc.y;
+    const labelSz = cfg.labelSize || 11;
+    const valSz = cfg.valueSize || 20;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = `600 ${labelSz}px Poppins, sans-serif`;
+    ctx.fillStyle = '#4B5B53';
+    ctx.fillText('Total', cx, cy - 10);
+    ctx.font = `700 ${valSz}px Poppins, sans-serif`;
+    ctx.fillStyle = '#0F2A24';
+    ctx.fillText(String(cfg.value ?? '0'), cx, cy + 10);
+    ctx.restore();
+  },
+};
+
+ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend, doughnutCenterTotalPlugin);
 
 const DEFAULT_COLORS = [
   '#1F4E42',
@@ -44,7 +77,7 @@ function formatCompactValue(raw) {
   return `${sign}${Math.round(abs)}`;
 }
 
-function createBarValuePlugin(horizontal) {
+function createBarValuePlugin(horizontal, fontSize = 11) {
   return {
     id: 'barValueLabels',
     afterDatasetsDraw(chart) {
@@ -55,7 +88,7 @@ function createBarValuePlugin(horizontal) {
       if (!meta || !meta.data) return;
 
       ctx.save();
-      ctx.font = '600 11px Poppins, sans-serif';
+      ctx.font = `600 ${fontSize}px Poppins, sans-serif`;
       ctx.fillStyle = '#0F2A24';
 
       meta.data.forEach((barElement, index) => {
@@ -79,7 +112,7 @@ function createBarValuePlugin(horizontal) {
   };
 }
 
-function SingleChartCard({ chart }) {
+function SingleChartCard({ chart, fontScale = 'md' }) {
   const {
     title,
     type = 'bar',
@@ -88,6 +121,7 @@ function SingleChartCard({ chart }) {
     colors,
     horizontal = false,
   } = chart;
+  const fs = CHART_FONT_SIZES[fontScale] || CHART_FONT_SIZES.md;
 
   const palette =
     colors && colors.length > 0
@@ -119,6 +153,12 @@ function SingleChartCard({ chart }) {
       maintainAspectRatio: false,
       cutout: '66%',
       plugins: {
+        doughnutCenterTotal: {
+          enabled: true,
+          value: formatCompactValue(total),
+          labelSize: fs.totalLabel,
+          valueSize: fs.totalVal,
+        },
         legend: { display: false },
         tooltip: {
           enabled: !isAllZero,
@@ -144,7 +184,7 @@ function SingleChartCard({ chart }) {
           flexDirection: 'column',
         }}
       >
-        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 12 }}>
+        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 12 }}>
           {title}
         </div>
 
@@ -154,56 +194,29 @@ function SingleChartCard({ chart }) {
             alignItems: 'center',
             justifyContent: 'center',
             flexWrap: 'wrap',
-            gap: 18,
+            gap: 14,
             flex: 1,
           }}
         >
-          {/* Doughnut with Center Total */}
-          <div style={{ position: 'relative', width: 176, height: 176, flexShrink: 0 }}>
+          {/* Doughnut with Center Total drawn directly on canvas (immune to CSS zoom) */}
+          <div style={{ position: 'relative', width: 152, height: 152, flexShrink: 0 }}>
             <Doughnut data={doughnutData} options={doughnutOptions} />
-            <div
-              style={{
-                position: 'absolute',
-                inset: 0,
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                pointerEvents: 'none',
-              }}
-            >
-              <span style={{ fontSize: 10.5, fontWeight: 600, color: 'var(--muted)', lineHeight: 1.2 }}>
-                Total
-              </span>
-              <span
-                style={{
-                  fontSize: 20,
-                  fontWeight: 700,
-                  color: 'var(--ink)',
-                  fontVariantNumeric: 'tabular-nums',
-                  lineHeight: 1.2,
-                  marginTop: 2,
-                }}
-              >
-                {formatCompactValue(total)}
-              </span>
-            </div>
           </div>
 
           {/* Right-Side Legend with Compact Numbers (Collision-Free) */}
           <div
             style={{
-              flex: '1 1 150px',
-              minWidth: 145,
-              maxHeight: 196,
+              flex: '1 1 120px',
+              minWidth: 118,
+              maxHeight: 186,
               overflowY: 'auto',
               display: 'flex',
               flexDirection: 'column',
-              gap: 7,
+              gap: 6,
             }}
           >
             {isAllZero ? (
-              <div style={{ fontSize: 12, color: 'var(--muted)' }}>Belum ada data tercatat</div>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Belum ada data tercatat</div>
             ) : (
               labels.map((lbl, idx) => {
                 const val = Number(values[idx] || 0);
@@ -229,9 +242,9 @@ function SingleChartCard({ chart }) {
                         alignItems: 'center',
                         gap: 7,
                         minWidth: 0,
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 500,
-                        color: 'var(--ink-secondary)',
+                        color: 'var(--txt-secondary)',
                       }}
                     >
                       <span
@@ -255,9 +268,9 @@ function SingleChartCard({ chart }) {
                     </span>
                     <strong
                       style={{
-                        fontSize: 12.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
-                        color: 'var(--ink)',
+                        color: 'var(--txt-primary)',
                         fontVariantNumeric: 'tabular-nums',
                         flexShrink: 0,
                       }}
@@ -307,16 +320,16 @@ function SingleChartCard({ chart }) {
     },
     scales: horizontal
       ? {
-          x: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: '#EFE7DA' } },
-          y: { ticks: { font: { size: 11 } }, grid: { display: false } },
+          x: { beginAtZero: true, ticks: { precision: 0, font: { size: fs.tick } }, grid: { color: '#EFE7DA' } },
+          y: { ticks: { font: { size: fs.tick } }, grid: { display: false } },
         }
       : {
-          y: { beginAtZero: true, ticks: { precision: 0, font: { size: 11 } }, grid: { color: '#EFE7DA' } },
-          x: { ticks: { font: { size: 11 } }, grid: { display: false } },
+          y: { beginAtZero: true, ticks: { precision: 0, font: { size: fs.tick } }, grid: { color: '#EFE7DA' } },
+          x: { ticks: { font: { size: fs.tick } }, grid: { display: false } },
         },
   };
 
-  const barPlugin = createBarValuePlugin(horizontal);
+  const barPlugin = createBarValuePlugin(horizontal, fs.barVal);
 
   return (
     <div
@@ -327,7 +340,7 @@ function SingleChartCard({ chart }) {
         padding: 16,
       }}
     >
-      <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 12 }}>
+      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 12 }}>
         {title}
       </div>
       <div style={{ position: 'relative', height: 220, width: '100%' }}>
@@ -338,15 +351,31 @@ function SingleChartCard({ chart }) {
 }
 
 export default function DashboardChartSection({ title, charts = [], highlights = [], children, style }) {
+  const [fontScale, setFontScale] = useState('md');
+
+  useEffect(() => {
+    const syncScale = () => {
+      const attr = document.documentElement.getAttribute('data-font-scale');
+      setFontScale(attr === 'sm' || attr === 'lg' ? attr : 'md');
+    };
+    syncScale();
+    const handler = (e) => {
+      const next = e?.detail;
+      setFontScale(next === 'sm' || next === 'lg' ? next : 'md');
+    };
+    window.addEventListener('lbh-font-scale-change', handler);
+    return () => window.removeEventListener('lbh-font-scale-change', handler);
+  }, []);
+
   return (
     <section className="ui-card" style={{ marginBottom: 24, ...style }}>
       {title && (
         <h2
           style={{
             fontFamily: 'Poppins, sans-serif',
-            fontSize: 16,
+            fontSize: 'var(--fs-md)',
             fontWeight: 600,
-            color: 'var(--ink)',
+            color: 'var(--txt-primary)',
             margin: '0 0 16px',
           }}
         >
@@ -366,7 +395,7 @@ export default function DashboardChartSection({ title, charts = [], highlights =
         }}
       >
         {charts.map((chart) => (
-          <SingleChartCard key={chart.title} chart={chart} />
+          <SingleChartCard key={`${chart.title}-${fontScale}`} chart={chart} fontScale={fontScale} />
         ))}
 
         {highlights.length > 0 && (
@@ -382,7 +411,7 @@ export default function DashboardChartSection({ title, charts = [], highlights =
               padding: 16,
             }}
           >
-            <div style={{ fontSize: 12, fontWeight: 500, color: 'var(--muted)', marginBottom: 4 }}>
+            <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)', marginBottom: 4 }}>
               Ringkasan singkat
             </div>
             {highlights.map((item) => (
@@ -400,15 +429,15 @@ export default function DashboardChartSection({ title, charts = [], highlights =
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 13, color: 'var(--ink-secondary)', fontWeight: 500 }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', fontWeight: 500 }}>
                     {item.label}
                   </div>
                   {item.href && (
                     <Link
                       href={item.href}
                       style={{
-                        fontSize: 12,
-                        color: 'var(--olive)',
+                        fontSize: 'var(--fs-xs)',
+                        color: 'var(--txt-brand)',
                         fontWeight: 600,
                         textDecoration: 'none',
                       }}
@@ -420,7 +449,7 @@ export default function DashboardChartSection({ title, charts = [], highlights =
                 <strong
                   style={{
                     fontFamily: 'Poppins, sans-serif',
-                    fontSize: 18,
+                    fontSize: 'var(--fs-lg)',
                     fontWeight: 600,
                     fontVariantNumeric: 'tabular-nums',
                     color: item.accent || 'var(--ink)',

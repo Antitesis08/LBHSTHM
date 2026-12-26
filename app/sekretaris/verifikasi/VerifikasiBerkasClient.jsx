@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'framer-motion';
 import FileActionButtons from '../../../src/components/FileActionButtons';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import {
@@ -30,6 +31,7 @@ const SERVICE_LABELS = {
 
 export default function VerifikasiBerkasClient({ pendingCases = [], historyCases = [] }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [activeTab, setActiveTab] = useState('PENDING'); // 'PENDING' | 'HISTORY'
   const [mounted, setMounted] = useState(false);
 
@@ -154,25 +156,25 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
       {/* KPI Strip */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
         <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid #991B1B' }}>
-          <div style={{ fontSize: 12.5, fontWeight: 600, color: '#4B5B53' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             Menunggu Verifikasi Sekretaris
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#991B1B', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-danger)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {pendingCases.length}
           </div>
-          <div style={{ fontSize: 12, color: '#64746C', marginTop: 2 }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
             Berkas perlu ditelaah &amp; diputuskan
           </div>
         </div>
 
         <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid #15803D' }}>
-          <div style={{ fontSize: 12.5, fontWeight: 600, color: '#4B5B53' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             Perkara Telah Disetujui (Selesai)
           </div>
-          <div style={{ fontSize: 28, fontWeight: 800, color: '#15803D', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-success)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
             {historyCases.length}
           </div>
-          <div style={{ fontSize: 12, color: '#64746C', marginTop: 2 }}>
+          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
             Telah diteruskan ke Buku Induk Dossier
           </div>
         </div>
@@ -182,17 +184,41 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
       <div className="cust-tabs-bar">
         <button
           type="button"
-          className={`cust-tab-btn${activeTab === 'PENDING' ? ' active' : ''}`}
+          className={`cust-tab-btn${activeTab === 'PENDING' ? ' is-active' : ''}`}
           onClick={() => setActiveTab('PENDING')}
         >
-          <Clock size={15} /> Menunggu Verifikasi ({pendingCases.length})
+          {activeTab === 'PENDING' && (
+            <motion.span
+              layoutId="sekretaris-verifikasi-active-tab"
+              className="cust-tab-pill-bg"
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 420, damping: 32 }
+              }
+            />
+          )}
+          <Clock size={15} />
+          <span>Menunggu Verifikasi ({pendingCases.length})</span>
         </button>
         <button
           type="button"
-          className={`cust-tab-btn${activeTab === 'HISTORY' ? ' active' : ''}`}
+          className={`cust-tab-btn${activeTab === 'HISTORY' ? ' is-active' : ''}`}
           onClick={() => setActiveTab('HISTORY')}
         >
-          <CheckCircle2 size={15} /> Riwayat Telah di-ACC ({historyCases.length})
+          {activeTab === 'HISTORY' && (
+            <motion.span
+              layoutId="sekretaris-verifikasi-active-tab"
+              className="cust-tab-pill-bg"
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 420, damping: 32 }
+              }
+            />
+          )}
+          <CheckCircle2 size={15} />
+          <span>Riwayat Telah di-ACC ({historyCases.length})</span>
         </button>
       </div>
 
@@ -223,18 +249,18 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                   }}
                 >
                   <div>
-                    <span style={{ color: '#64746C', display: 'block', fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase' }}>Petugas Bertugas</span>
-                    <strong style={{ fontSize: 13.5, color: '#0F2A24' }}>{item.consultant?.user?.name || '-'}</strong>
+                    <span style={{ color: 'var(--txt-muted)', display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 600, textTransform: 'uppercase' }}>Petugas Bertugas</span>
+                    <strong style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>{item.consultant?.user?.name || '-'}</strong>
                   </div>
                   <div>
-                    <span style={{ color: '#64746C', display: 'block', fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase' }}>Layanan &amp; SPRIN</span>
-                    <strong style={{ fontSize: 13.5, color: '#0F2A24' }}>{SERVICE_LABELS[item.serviceType] || item.serviceType || '-'}</strong>
-                    {item.sprinNumber && <span style={{ display: 'block', fontSize: 12, color: '#4B5B53' }}>{item.sprinNumber}</span>}
+                    <span style={{ color: 'var(--txt-muted)', display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 600, textTransform: 'uppercase' }}>Layanan &amp; SPRIN</span>
+                    <strong style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>{SERVICE_LABELS[item.serviceType] || item.serviceType || '-'}</strong>
+                    {item.sprinNumber && <span style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>{item.sprinNumber}</span>}
                   </div>
                   {item.closingSubmittedAt && (
                     <div>
-                      <span style={{ color: '#64746C', display: 'block', fontSize: 11.5, fontWeight: 600, textTransform: 'uppercase' }}>Diajukan Petugas</span>
-                      <strong style={{ fontSize: 13, color: '#0F2A24' }}>
+                      <span style={{ color: 'var(--txt-muted)', display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 600, textTransform: 'uppercase' }}>Diajukan Petugas</span>
+                      <strong style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>
                         {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.closingSubmittedAt))}
                       </strong>
                     </div>
@@ -256,10 +282,10 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                               <ShieldCheck size={16} />
                             </div>
                             <div>
-                              <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                                 Telaah &amp; Putuskan Penyelesaian Perkara
                               </div>
-                              <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                                 Pastikan berkas laporan akhir &amp; bukti penyelesaian di bawah telah sesuai SOP.
                               </div>
                             </div>
@@ -280,10 +306,10 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                             gap: 6,
                             padding: '9px 15px',
                             background: '#FEF2F2',
-                            color: '#991B1B',
+                            color: 'var(--txt-danger)',
                             border: '1.5px solid #FCA5A5',
                             borderRadius: 9,
-                            fontSize: 13,
+                            fontSize: 'var(--fs-sm)',
                             fontWeight: 700,
                             cursor: 'pointer',
                           }}
@@ -299,10 +325,10 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                             gap: 6,
                             padding: '9px 18px',
                             background: '#1F4E42',
-                            color: '#F2EEE3',
+                            color: 'var(--txt-on-dark)',
                             border: 'none',
                             borderRadius: 9,
-                            fontSize: 13,
+                            fontSize: 'var(--fs-sm)',
                             fontWeight: 700,
                             cursor: 'pointer',
                           }}
@@ -326,7 +352,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                       border: '1.5px solid #A7D7B8',
                     }}
                   >
-                    <span style={{ fontSize: 13, color: '#166534', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-success)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
                       <CheckCircle2 size={16} /> Telah di-ACC:{' '}
                       {item.closingApprovedAt
                         ? new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.closingApprovedAt))
@@ -341,10 +367,10 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                         gap: 6,
                         padding: '7px 13px',
                         background: '#1F4E42',
-                        color: '#F2EEE3',
+                        color: 'var(--txt-on-dark)',
                         border: 'none',
                         borderRadius: 8,
-                        fontSize: 12.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: 'pointer',
                       }}
@@ -356,10 +382,10 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
 
                 {item.closingNotes && (
                   <div style={{ background: '#FDF8EC', borderRadius: 10, padding: 14, border: '1px solid #E5D2A3' }}>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: '#7A5312', marginBottom: 4, textTransform: 'uppercase' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-warning)', marginBottom: 4, textTransform: 'uppercase' }}>
                       Ringkasan Petugas
                     </div>
-                    <p style={{ margin: 0, fontSize: 13, color: '#5A3E0C', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                    <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-warning)', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
                       {item.closingNotes}
                     </p>
                   </div>
@@ -367,7 +393,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
 
                 {item.documents?.length > 0 && (
                   <div style={{ background: '#FFFFFF', borderRadius: 11, padding: 14, border: '1px solid #DFDAD0' }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
                       <FileText size={15} color="#1F4E42" /> Berkas Perkara Terlampir ({item.documents.length})
                     </div>
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -384,10 +410,10 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                             borderRadius: 8,
                             background: '#FAF8F2',
                             border: '1px solid #ECE7DC',
-                            fontSize: 13,
+                            fontSize: 'var(--fs-sm)',
                           }}
                         >
-                          <span style={{ color: '#0F2A24', fontWeight: 600 }}>{d.fileName}</span>
+                          <span style={{ color: 'var(--txt-primary)', fontWeight: 600 }}>{d.fileName}</span>
                           <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
                         </div>
                       ))}
@@ -430,7 +456,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
             <div
               style={{
                 background: '#1F4E42',
-                color: '#F2EEE3',
+                color: 'var(--txt-on-dark)',
                 padding: '16px 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -440,23 +466,23 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <CheckCircle2 size={20} color="#F2EEE3" />
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#F2EEE3' }}>
+                  <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>
                     Konfirmasi ACC Penyelesaian Perkara
                   </h3>
-                  <span style={{ fontSize: 12, color: '#F2EEE3', opacity: 0.85 }}>Kode Perkara: {accCase.code}</span>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.85 }}>Kode Perkara: {accCase.code}</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => !submittingAcc && setAccCase(null)}
-                style={{ background: 'rgba(242,238,227,0.14)', border: 'none', color: '#F2EEE3', borderRadius: 8, width: 32, height: 32, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+                style={{ background: 'rgba(242,238,227,0.14)', border: 'none', color: 'var(--txt-on-dark)', borderRadius: 8, width: 32, height: 32, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
               >
                 <X size={16} />
               </button>
             </div>
 
             <div style={{ padding: '20px 22px' }}>
-              <p style={{ fontSize: 13.5, color: '#364942', lineHeight: 1.6, margin: '0 0 20px' }}>
+              <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.6, margin: '0 0 20px' }}>
                 Apakah Anda yakin telah menelaah dan menyetujui dokumen hasil <strong>&ldquo;{accCase.closingDocName || 'Dokumen Hasil'}&rdquo;</strong> untuk perkara ini? Status perkara akan resmi berubah menjadi <strong>SELESAI</strong> dan berkas akan siap untuk diarsipkan ke Buku Induk Dossier.
               </p>
 
@@ -470,8 +496,8 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                     border: '1.5px solid #C8BBAE',
                     padding: '9px 16px',
                     borderRadius: 9,
-                    fontSize: 13,
-                    color: '#364942',
+                    fontSize: 'var(--fs-sm)',
+                    color: 'var(--txt-muted)',
                     cursor: 'pointer',
                     fontWeight: 600,
                   }}
@@ -484,11 +510,11 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                   disabled={submittingAcc}
                   style={{
                     background: '#1F4E42',
-                    color: '#F2EEE3',
+                    color: 'var(--txt-on-dark)',
                     border: 'none',
                     padding: '9px 18px',
                     borderRadius: 9,
-                    fontSize: 13,
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
                     cursor: submittingAcc ? 'wait' : 'pointer',
                     display: 'inline-flex',
@@ -536,7 +562,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
             <div
               style={{
                 background: '#991B1B',
-                color: '#F2EEE3',
+                color: 'var(--txt-on-dark)',
                 padding: '16px 20px',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -546,29 +572,29 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <XCircle size={20} color="#F2EEE3" />
                 <div>
-                  <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700, color: '#F2EEE3' }}>
+                  <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>
                     Minta Perbaikan Berkas Akhir
                   </h3>
-                  <span style={{ fontSize: 12, color: '#F2EEE3', opacity: 0.85 }}>Kode Perkara: {rejectCase.code}</span>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.85 }}>Kode Perkara: {rejectCase.code}</span>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => !submittingReject && setRejectCase(null)}
-                style={{ background: 'rgba(242,238,227,0.14)', border: 'none', color: '#F2EEE3', borderRadius: 8, width: 32, height: 32, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+                style={{ background: 'rgba(242,238,227,0.14)', border: 'none', color: 'var(--txt-on-dark)', borderRadius: 8, width: 32, height: 32, display: 'grid', placeItems: 'center', cursor: 'pointer' }}
               >
                 <X size={16} />
               </button>
             </div>
 
             <div style={{ padding: '20px 22px' }}>
-              <p style={{ fontSize: 13.5, color: '#364942', lineHeight: 1.55, margin: '0 0 16px' }}>
+              <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.55, margin: '0 0 16px' }}>
                 Status perkara akan dikembalikan ke <strong>PROSES</strong> pada workspace petugas ({rejectCase.consultant?.user?.name || 'Petugas'}). Petugas akan menerima notifikasi beserta catatan alasan perbaikan di bawah ini.
               </p>
 
               <form onSubmit={handleConfirmReject} noValidate>
                 <div style={{ marginBottom: 20 }}>
-                  <label style={{ display: 'block', fontSize: 12.5, fontWeight: 700, color: '#0F2A24', marginBottom: 6 }}>
+                  <label style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 6 }}>
                     Catatan Alasan Penolakan / Poin Revisi:
                   </label>
                   <textarea
@@ -582,13 +608,13 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                       padding: '10px 13px',
                       borderRadius: 9,
                       border: '1.5px solid #C8BBAE',
-                      fontSize: 13.5,
+                      fontSize: 'var(--fs-sm)',
                       lineHeight: 1.5,
                       fontFamily: 'inherit',
                       boxSizing: 'border-box',
                     }}
                   />
-                  <span style={{ fontSize: 11.5, color: rejectionReason.trim().length < 10 ? '#991B1B' : '#15803D', display: 'block', marginTop: 4 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: rejectionReason.trim().length < 10 ? '#991B1B' : '#15803D', display: 'block', marginTop: 4 }}>
                     Minimal 10 karakter ({rejectionReason.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
                   </span>
                 </div>
@@ -603,8 +629,8 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                       border: '1.5px solid #C8BBAE',
                       padding: '9px 16px',
                       borderRadius: 9,
-                      fontSize: 13,
-                      color: '#364942',
+                      fontSize: 'var(--fs-sm)',
+                      color: 'var(--txt-muted)',
                       cursor: 'pointer',
                       fontWeight: 600,
                     }}
@@ -616,11 +642,11 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                     disabled={submittingReject}
                     style={{
                       background: '#991B1B',
-                      color: '#F2EEE3',
+                      color: 'var(--txt-on-dark)',
                       border: 'none',
                       padding: '9px 18px',
                       borderRadius: 9,
-                      fontSize: 13,
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 700,
                       cursor: submittingReject ? 'wait' : 'pointer',
                       display: 'inline-flex',

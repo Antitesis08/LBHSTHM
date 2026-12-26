@@ -34,7 +34,7 @@ export default async function PembinaLaporanPage() {
               Dokumen hasil pengawasan mutu layanan dan laporan resmi yang dikirimkan kepada Ketua STHM.
             </p>
           </div>
-          <span className="cust-case-code" style={{ fontSize: 13 }}>
+          <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
             Total: {reports.length} Laporan
           </span>
         </div>
@@ -45,7 +45,7 @@ export default async function PembinaLaporanPage() {
           <table className="ui-table">
             <thead>
               <tr>
-                <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                 <th style={{ minWidth: 320 }}>Judul Laporan &amp; Catatan</th>
                 <th style={{ minWidth: 210 }}>Pengirim (Dewan Pengawas)</th>
                 <th style={{ minWidth: 165 }}>Tanggal Diterima</th>
@@ -55,7 +55,7 @@ export default async function PembinaLaporanPage() {
             <tbody>
               {reports.length === 0 ? (
                 <tr>
-                  <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                  <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                     <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.5 }} />
                     Belum ada file laporan pengawasan yang masuk.
                   </td>
@@ -65,21 +65,21 @@ export default async function PembinaLaporanPage() {
                   <tr key={r.id}>
                     <td className="ui-table-num">{idx + 1}</td>
                     <td style={{ maxWidth: 440 }}>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14, lineHeight: 1.4 }}>{r.title}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-base)', lineHeight: 1.4 }}>{r.title}</div>
                       {r.fileName && (
-                        <div style={{ fontSize: 12, color: 'var(--forest-surface)', marginTop: 3, fontWeight: 500 }}>{r.fileName}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-brand)', marginTop: 3, fontWeight: 500 }}>{r.fileName}</div>
                       )}
                       {r.notes && (
-                        <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 6, lineHeight: 1.55 }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 6, lineHeight: 1.55 }}>
                           {r.notes}
                         </div>
                       )}
                     </td>
                     <td>
-                      <div style={{ fontWeight: 600, color: 'var(--ink)' }}>{r.sender?.name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>{r.sender?.email}</div>
+                      <div style={{ fontWeight: 600, color: 'var(--txt-primary)' }}>{r.sender?.name}</div>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>{r.sender?.email}</div>
                     </td>
-                    <td style={{ fontSize: 12.5, color: 'var(--muted)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                    <td style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                       {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
                         new Date(r.createdAt)
                       )}
@@ -100,8 +100,8 @@ export default async function PembinaLaporanPage() {
                             padding: '4px 10px',
                             borderRadius: 6,
                             background: 'var(--surface-warm)',
-                            color: 'var(--ink-secondary)',
-                            fontSize: 12,
+                            color: 'var(--txt-secondary)',
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 500,
                           }}
                         >

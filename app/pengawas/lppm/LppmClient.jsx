@@ -79,7 +79,7 @@ export default function LppmClient({ cases }) {
       {/* Numbered Table of Disseminated Cases */}
       <section className="ui-card" style={{ padding: 20 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-          <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 16.5, fontWeight: 600, color: 'var(--ink)' }}>
+          <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)' }}>
             Daftar Rekapitulasi Perkara untuk Lembar Pengabdian LPPM ({cases.length})
           </h2>
         </div>
@@ -89,7 +89,7 @@ export default function LppmClient({ cases }) {
             <table className="ui-table">
               <thead>
                 <tr>
-                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                   <th style={{ minWidth: 165 }}>No. Registrasi</th>
                   <th style={{ minWidth: 260 }}>Judul Perkara &amp; Kategori</th>
                   <th style={{ minWidth: 180 }}>Petugas Pembimbing</th>
@@ -100,7 +100,7 @@ export default function LppmClient({ cases }) {
               <tbody>
                 {cases.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                    <td colSpan={6} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                       <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
                       Belum ada perkara yang tercatat untuk rekapitulasi LPPM.
                     </td>
@@ -110,33 +110,33 @@ export default function LppmClient({ cases }) {
                     <tr key={c.id}>
                       <td className="ui-table-num">{idx + 1}</td>
                       <td>
-                        <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                        <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                           {c.registrationNumber || c.code}
                         </span>
                       </td>
                       <td>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.4 }}>
+                        <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.4 }}>
                           {c.title}
                         </div>
-                        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                           Kategori: {c.categoryLabel || 'Non-Litigasi'}
                         </div>
                       </td>
-                      <td style={{ color: 'var(--ink-secondary)', fontSize: 13 }}>
+                      <td style={{ color: 'var(--txt-secondary)', fontSize: 'var(--fs-sm)' }}>
                         {c.consultant ? c.consultant.user.name : '-'}
                       </td>
-                      <td style={{ color: 'var(--ink-secondary)', fontSize: 13 }}>
+                      <td style={{ color: 'var(--txt-secondary)', fontSize: 'var(--fs-sm)' }}>
                         {c.paralegal ? c.paralegal.name : '-'}
                       </td>
                       <td style={{ textAlign: 'center', fontVariantNumeric: 'tabular-nums' }}>
-                        <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink)' }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                           {c.dossierNumber || (c.isArchived ? 'DOSSIER-READY' : '-')}
                         </div>
                         {c.isArchived && (
                           <a
                             href={`/api/cases/${c.id}/dossier/download`}
                             className="ui-table-detail-btn"
-                            style={{ textDecoration: 'none', marginTop: 6, height: 30, fontSize: 11.5 }}
+                            style={{ textDecoration: 'none', marginTop: 6, height: 30, fontSize: 'var(--fs-xs)' }}
                           >
                             <FolderArchive size={13} /> Unduh ZIP
                           </a>

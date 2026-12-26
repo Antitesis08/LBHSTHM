@@ -162,7 +162,7 @@ export default function NeracaClient({ records = [] }) {
         }}
       >
         <ShieldCheck size={18} color="#15803D" style={{ flexShrink: 0 }} />
-        <div style={{ fontSize: 12.5, color: 'var(--success-text, #166534)', lineHeight: 1.5 }}>
+        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', lineHeight: 1.5 }}>
           <strong>Kepatuhan Bab VII AD/ART (Zero Fee):</strong> Seluruh layanan pendampingan hukum pro bono bebas biaya; pendanaan bersumber sepenuhnya dari DIPA, anggaran institusi, dan donasi sah non-komersial.
         </div>
       </div>
@@ -176,31 +176,31 @@ export default function NeracaClient({ records = [] }) {
         }}
       >
         <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             <span>Total Penerimaan (Kas Masuk)</span>
             <TrendingUp size={15} color="#15803D" />
           </div>
-          <div style={{ fontSize: 21, fontWeight: 700, color: '#166534', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--txt-success)', fontVariantNumeric: 'tabular-nums' }}>
             {formatRupiah(totalIncome)}
           </div>
         </div>
 
         <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             <span>Total Pengeluaran (Kas Keluar)</span>
             <TrendingDown size={15} color="#991B1B" />
           </div>
-          <div style={{ fontSize: 21, fontWeight: 700, color: '#991B1B', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--txt-danger)', fontVariantNumeric: 'tabular-nums' }}>
             {formatRupiah(totalExpense)}
           </div>
         </div>
 
         <div className="ui-card" style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 12, fontWeight: 600, color: 'var(--muted)' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             <span>Saldo Akhir Kas LKBH</span>
             <Building size={15} color="var(--forest-deep)" />
           </div>
-          <div style={{ fontSize: 21, fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+          <div style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
             {formatRupiah(netBalance)}
           </div>
         </div>
@@ -254,7 +254,7 @@ export default function NeracaClient({ records = [] }) {
             style={{
               padding: '14px 20px',
               background: '#1F4E42',
-              color: '#F2EEE3',
+              color: 'var(--txt-on-dark)',
               borderBottom: '2px solid #D8C28A',
               display: 'flex',
               justifyContent: 'space-between',
@@ -263,17 +263,17 @@ export default function NeracaClient({ records = [] }) {
               gap: 8,
             }}
           >
-            <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#F2EEE3' }}>
+            <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>
               Rekapitulasi Kategori Keuangan (Lampiran F)
             </h3>
             <span
               style={{
-                fontSize: 12,
+                fontSize: 'var(--fs-xs)',
                 fontWeight: 600,
                 padding: '3px 10px',
                 borderRadius: 6,
                 background: 'rgba(216,194,138,0.18)',
-                color: '#F2EEE3',
+                color: 'var(--txt-on-dark)',
               }}
             >
               {formatMonthKeyLabel(filterMonth)}
@@ -290,11 +290,11 @@ export default function NeracaClient({ records = [] }) {
             {/* Penerimaan */}
             <div style={{ padding: 20, borderRight: '1px solid var(--card-border)', minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
-                <h4 style={{ margin: '0 0 12px', fontSize: 13.5, fontWeight: 700, color: '#166534' }}>
+                <h4 style={{ margin: '0 0 12px', fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)' }}>
                   I. PENERIMAAN / ALOKASI ANGGARAN
                 </h4>
                 {incomeCategories.length === 0 ? (
-                  <div style={{ fontSize: 13, color: 'var(--muted)', padding: '12px 0' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', padding: '12px 0' }}>
                     Belum ada catatan penerimaan pada periode ini.
                   </div>
                 ) : (
@@ -310,13 +310,13 @@ export default function NeracaClient({ records = [] }) {
                           padding: '9px 6px',
                           borderBottom: '1px solid #EFE7DA',
                           background: idx % 2 === 1 ? '#FAF6EF' : 'transparent',
-                          fontSize: 13,
+                          fontSize: 'var(--fs-sm)',
                         }}
                       >
-                        <span style={{ color: 'var(--ink-secondary)', minWidth: 0, wordBreak: 'break-word' }}>
+                        <span style={{ color: 'var(--txt-secondary)', minWidth: 0, wordBreak: 'break-word' }}>
                           {c.name}
                         </span>
-                        <span style={{ fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                        <span style={{ fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>
                           {formatRupiah(c.amount)}
                         </span>
                       </div>
@@ -334,11 +334,11 @@ export default function NeracaClient({ records = [] }) {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: 12,
-                  fontSize: 13.5,
+                  fontSize: 'var(--fs-sm)',
                 }}
               >
-                <span style={{ fontWeight: 700, color: 'var(--ink)' }}>Total Penerimaan</span>
-                <span style={{ fontWeight: 700, color: '#166534', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <span style={{ fontWeight: 700, color: 'var(--txt-primary)' }}>Total Penerimaan</span>
+                <span style={{ fontWeight: 700, color: 'var(--txt-success)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                   {formatRupiah(totalIncome)}
                 </span>
               </div>
@@ -347,11 +347,11 @@ export default function NeracaClient({ records = [] }) {
             {/* Pengeluaran */}
             <div style={{ padding: 20, minWidth: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
               <div>
-                <h4 style={{ margin: '0 0 12px', fontSize: 13.5, fontWeight: 700, color: '#991B1B' }}>
+                <h4 style={{ margin: '0 0 12px', fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-danger)' }}>
                   II. PENGELUARAN / REALISASI OPERASIONAL
                 </h4>
                 {expenseCategories.length === 0 ? (
-                  <div style={{ fontSize: 13, color: 'var(--muted)', padding: '12px 0' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', padding: '12px 0' }}>
                     Belum ada catatan pengeluaran pada periode ini.
                   </div>
                 ) : (
@@ -367,13 +367,13 @@ export default function NeracaClient({ records = [] }) {
                           padding: '9px 6px',
                           borderBottom: '1px solid #EFE7DA',
                           background: idx % 2 === 1 ? '#FAF6EF' : 'transparent',
-                          fontSize: 13,
+                          fontSize: 'var(--fs-sm)',
                         }}
                       >
-                        <span style={{ color: 'var(--ink-secondary)', minWidth: 0, wordBreak: 'break-word' }}>
+                        <span style={{ color: 'var(--txt-secondary)', minWidth: 0, wordBreak: 'break-word' }}>
                           {c.name}
                         </span>
-                        <span style={{ fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>
+                        <span style={{ fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', flexShrink: 0 }}>
                           {formatRupiah(c.amount)}
                         </span>
                       </div>
@@ -391,11 +391,11 @@ export default function NeracaClient({ records = [] }) {
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: 12,
-                  fontSize: 13.5,
+                  fontSize: 'var(--fs-sm)',
                 }}
               >
-                <span style={{ fontWeight: 700, color: 'var(--ink)' }}>Total Pengeluaran</span>
-                <span style={{ fontWeight: 700, color: '#991B1B', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                <span style={{ fontWeight: 700, color: 'var(--txt-primary)' }}>Total Pengeluaran</span>
+                <span style={{ fontWeight: 700, color: 'var(--txt-danger)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                   {formatRupiah(totalExpense)}
                 </span>
               </div>
@@ -414,12 +414,12 @@ export default function NeracaClient({ records = [] }) {
               gap: 10,
             }}
           >
-            <span style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--ink)' }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
               POSISI SALDO KAS AKHIR (SURPLUS / DEFISIT)
             </span>
             <span
               style={{
-                fontSize: 18,
+                fontSize: 'var(--fs-lg)',
                 fontWeight: 700,
                 color: netBalance >= 0 ? '#166534' : '#991B1B',
                 fontVariantNumeric: 'tabular-nums',
@@ -450,10 +450,10 @@ export default function NeracaClient({ records = [] }) {
             }}
           >
             <div>
-              <h3 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
+              <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                 Tabel Neraca Keuangan Harian (30 Hari)
               </h3>
-              <div style={{ fontSize: 12.5, color: 'var(--muted)', marginTop: 2 }}>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                 Periode: <strong>{monthLabel}</strong> · Mata Uang: Rupiah (Rp) · Format Lampiran (F) AD/ART
               </div>
             </div>
@@ -463,7 +463,7 @@ export default function NeracaClient({ records = [] }) {
             <table className="ui-table">
               <thead style={{ position: 'sticky', top: 0, zIndex: 1 }}>
                 <tr>
-                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                   <th>Hari / Tgl</th>
                   <th style={{ textAlign: 'right' }}>Total Aset</th>
                   <th style={{ textAlign: 'right' }}>Liabilitas</th>
@@ -476,13 +476,13 @@ export default function NeracaClient({ records = [] }) {
                 {dailyRows.map((row) => (
                   <tr key={row.dayNum}>
                     <td className="ui-table-num">{row.dayNum}</td>
-                    <td style={{ fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>
+                    <td style={{ fontWeight: 600, color: 'var(--txt-primary)', whiteSpace: 'nowrap' }}>
                       Hari {row.dayNum}
                     </td>
                     <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       {formatRupiah(row.aset)}
                     </td>
-                    <td style={{ textAlign: 'right', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    <td style={{ textAlign: 'right', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       {formatRupiah(row.liabilitas)}
                     </td>
                     <td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
@@ -499,7 +499,7 @@ export default function NeracaClient({ records = [] }) {
                     >
                       {row.jumlah > 0 ? `+${formatRupiah(row.jumlah)}` : formatRupiah(row.jumlah)}
                     </td>
-                    <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
+                    <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap' }}>
                       {formatRupiah(row.sisaSaldo)}
                     </td>
                   </tr>
@@ -517,20 +517,20 @@ export default function NeracaClient({ records = [] }) {
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
               gap: 24,
-              fontSize: 13,
-              color: 'var(--ink-secondary)',
+              fontSize: 'var(--fs-sm)',
+              color: 'var(--txt-secondary)',
             }}
           >
             <div>
               <div>Mengetahui,</div>
-              <div style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 48 }}>
+              <div style={{ fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 48 }}>
                 Direktur / Kepala LKBH STHM
               </div>
               <div style={{ fontWeight: 600 }}>(....................................................)</div>
             </div>
             <div style={{ textAlign: 'right' }}>
               <div>Jakarta, {new Date().toLocaleDateString('id-ID', { dateStyle: 'long' })}</div>
-              <div style={{ fontWeight: 700, color: 'var(--ink)', marginBottom: 48 }}>
+              <div style={{ fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 48 }}>
                 Bendahara LKBH STHM,
               </div>
               <div style={{ fontWeight: 600 }}>(....................................................)</div>

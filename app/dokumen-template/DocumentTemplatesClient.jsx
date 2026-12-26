@@ -118,10 +118,10 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
     padding: '10px 12px',
     borderRadius: 9,
     border: '1.5px solid #C8BBAE',
-    fontSize: 13.5,
+    fontSize: 'var(--fs-sm)',
     boxSizing: 'border-box',
     background: '#FFFFFF',
-    color: '#0F2A24',
+    color: 'var(--txt-primary)',
     fontFamily: 'inherit',
   };
 
@@ -183,7 +183,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
       {/* Numbered Table */}
       <div className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
         {filteredTemplates.length === 0 ? (
-          <div style={{ padding: '44px 24px', textAlign: 'center', color: '#4B5B53' }}>
+          <div style={{ padding: '44px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
             Tidak ada template dokumen yang sesuai pencarian.
           </div>
         ) : (
@@ -201,27 +201,27 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
               <tbody>
                 {filteredTemplates.map((t, idx) => (
                   <tr key={t.key}>
-                    <td style={{ textAlign: 'center', fontWeight: 700, color: '#4B5B53' }}>{idx + 1}</td>
+                    <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{idx + 1}</td>
                     <td>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
                         <span
                           style={{
-                            fontSize: 11,
+                            fontSize: 'var(--fs-2xs)',
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: 999,
                             background: '#F2F7F5',
-                            color: '#1F4E42',
+                            color: 'var(--txt-brand)',
                             border: '1px solid #C3D6CE',
                           }}
                         >
                           {t.category}
                         </span>
                       </div>
-                      <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>{t.name}</div>
+                      <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>{t.name}</div>
                     </td>
                     <td>
-                      <div style={{ fontSize: 13, color: '#364942', lineHeight: 1.45 }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.45 }}>
                         {t.headerTitle || '-'}
                       </div>
                     </td>
@@ -234,10 +234,10 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                             gap: 5,
                             padding: '4px 10px',
                             borderRadius: 999,
-                            fontSize: 12,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
                             background: '#ECFDF3',
-                            color: '#166534',
+                            color: 'var(--txt-success)',
                             border: '1px solid #A7D7B8',
                           }}
                         >
@@ -250,10 +250,10 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                             alignItems: 'center',
                             padding: '4px 10px',
                             borderRadius: 999,
-                            fontSize: 12,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             background: '#FAF8F2',
-                            color: '#64746C',
+                            color: 'var(--txt-muted)',
                             border: '1px solid #DFDAD0',
                           }}
                         >
@@ -306,18 +306,18 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                     <span
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         padding: '2px 9px',
                         borderRadius: 999,
                         background: 'rgba(242,238,227,0.16)',
-                        color: '#F2EEE3',
+                        color: 'var(--txt-on-dark)',
                       }}
                     >
                       {selected.category}
                     </span>
                   </div>
-                  <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700, color: '#F2EEE3', lineHeight: 1.35 }}>
+                  <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                     Edit Format: {selected.name}
                   </h2>
                 </div>
@@ -348,17 +348,17 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         <FileCode2 size={15} />
                       </div>
                       <div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                           Struktur Kop &amp; Klausul Standar
                         </div>
-                        <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                           Perubahan langsung diterapkan pada dokumen yang dicetak dari aplikasi.
                         </div>
                       </div>
                     </div>
                   </div>
                   <form onSubmit={handleSaveFormat} className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <label style={{ fontSize: 12.5, fontWeight: 700, color: '#0F2A24' }}>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       Nama Template Dokumen
                       <input
                         type="text"
@@ -367,7 +367,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         style={{ ...inputStyle, marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 12.5, fontWeight: 700, color: '#0F2A24' }}>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       Judul Kop / Header Dokumen
                       <input
                         type="text"
@@ -376,7 +376,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         style={{ ...inputStyle, marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 12.5, fontWeight: 700, color: '#0F2A24' }}>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       Subjudul Kop Dokumen
                       <input
                         type="text"
@@ -385,7 +385,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         style={{ ...inputStyle, marginTop: 4 }}
                       />
                     </label>
-                    <label style={{ fontSize: 12.5, fontWeight: 700, color: '#0F2A24' }}>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       Isi / Klausul Standar Format Dokumen
                       <textarea
                         rows={6}
@@ -394,7 +394,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         style={{ ...inputStyle, marginTop: 4, lineHeight: 1.55 }}
                       />
                     </label>
-                    <label style={{ fontSize: 12.5, fontWeight: 700, color: '#0F2A24' }}>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       Catatan Kaki / Penandatangan
                       <input
                         type="text"
@@ -416,8 +416,8 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                           borderRadius: 9,
                           border: 'none',
                           background: '#1F4E42',
-                          color: '#F2EEE3',
-                          fontSize: 13.5,
+                          color: 'var(--txt-on-dark)',
+                          fontSize: 'var(--fs-sm)',
                           fontWeight: 700,
                           cursor: saving ? 'wait' : 'pointer',
                         }}
@@ -436,10 +436,10 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         <FileText size={15} />
                       </div>
                       <div>
-                        <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                           File Template Microsoft Word (.docx)
                         </div>
-                        <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                           Unduh template aktif, unggah file `.docx` pengganti, atau konversi ke `.pdf`.
                         </div>
                       </div>
@@ -464,8 +464,8 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         padding: '8px 14px',
                         borderRadius: 8,
                         background: '#1F4E42',
-                        color: '#F2EEE3',
-                        fontSize: 12.5,
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
                         cursor: uploading ? 'wait' : 'pointer',
                       }}

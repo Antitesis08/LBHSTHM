@@ -120,7 +120,7 @@ export default async function JadwalGelarKasusPage() {
             Pantau undangan rapat gelar kasus, agenda persidangan internal, dan distribusi dokumen Legal Opinion (LO).
           </p>
         </div>
-        <span className="cust-case-code" style={{ fontSize: 13 }}>
+        <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
           {serializedSchedules.length} Agenda Terdaftar
         </span>
       </div>

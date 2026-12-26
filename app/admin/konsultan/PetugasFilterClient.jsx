@@ -104,7 +104,7 @@ export default function PetugasFilterClient({ consultants = [], isSuperAdmin }) 
             <table className="ui-table">
               <thead>
                 <tr>
-                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                   <th>Nama Petugas</th>
                   <th style={{ width: 180 }}>Bidang</th>
                   <th style={{ width: 160, textAlign: 'center' }}>Status Ketersediaan</th>
@@ -113,7 +113,7 @@ export default function PetugasFilterClient({ consultants = [], isSuperAdmin }) 
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={4} style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--muted)', fontSize: 13.5 }}>
+                    <td colSpan={4} style={{ padding: '32px 16px', textAlign: 'center', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
                       Tidak ada petugas pada kategori yang dipilih.
                     </td>
                   </tr>
@@ -123,7 +123,7 @@ export default function PetugasFilterClient({ consultants = [], isSuperAdmin }) 
                     return (
                       <tr key={c.id}>
                         <td className="ui-table-num">{idx + 1}</td>
-                        <td style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5 }}>{c.name}</td>
+                        <td style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>{c.name}</td>
                         <td>
                           <span
                             style={{
@@ -133,7 +133,7 @@ export default function PetugasFilterClient({ consultants = [], isSuperAdmin }) 
                               background: isLit ? '#EFF6FF' : '#FDF8EC',
                               color: isLit ? '#1D4ED8' : '#7A5312',
                               border: `1px solid ${isLit ? '#BFDBFE' : '#E5D2A3'}`,
-                              fontSize: 12,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               whiteSpace: 'nowrap',
                             }}
@@ -152,7 +152,7 @@ export default function PetugasFilterClient({ consultants = [], isSuperAdmin }) 
                               background: c.isAvailable ? '#ECFDF3' : '#FEF2F2',
                               color: c.isAvailable ? '#166534' : '#991B1B',
                               border: `1px solid ${c.isAvailable ? '#A7D7B8' : '#FCA5A5'}`,
-                              fontSize: 12,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               whiteSpace: 'nowrap',
                             }}

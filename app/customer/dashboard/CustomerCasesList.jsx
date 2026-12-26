@@ -16,19 +16,19 @@ import CaseStepper from '../../../src/components/CaseStepper';
 
 function statusBadge(status, hasRating = false) {
   if (status === 'SELESAI' && hasRating) {
-    return { label: 'Selesai ✓', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8', accent: 'ui-card-accent-forest' };
+    return { label: 'Selesai ✓', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8', accent: 'ui-card-accent-forest' };
   }
   const map = {
-    DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3', accent: 'ui-card-accent-gold' },
-    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE', accent: 'ui-card-accent-forest' },
-    DITUGASKAN: { label: 'Petugas Ditunjuk', bg: '#ECFDF3', color: '#166534', border: '#A7D7B8', accent: 'ui-card-accent-forest' },
-    PROSES: { label: 'Sedang Diproses', bg: '#F0F6FC', color: '#1E3A5F', border: '#BDD6EE', accent: 'ui-card-accent-forest' },
-    MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5', accent: 'ui-card-accent-danger' },
-    MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: '#7A5312', border: '#E5D2A3', accent: 'ui-card-accent-gold' },
-    SELESAI: { label: 'Selesai · Isi Rating', bg: '#FDF8EC', color: '#7A5312', border: '#D8C28A', accent: 'ui-card-accent-gold' },
-    DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: '#991B1B', border: '#FCA5A5', accent: 'ui-card-accent-danger' },
+    DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3', accent: 'ui-card-accent-gold' },
+    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE', accent: 'ui-card-accent-forest' },
+    DITUGASKAN: { label: 'Petugas Ditunjuk', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8', accent: 'ui-card-accent-forest' },
+    PROSES: { label: 'Sedang Diproses', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE', accent: 'ui-card-accent-forest' },
+    MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5', accent: 'ui-card-accent-danger' },
+    MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3', accent: 'ui-card-accent-gold' },
+    SELESAI: { label: 'Selesai · Isi Rating', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#D8C28A', accent: 'ui-card-accent-gold' },
+    DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5', accent: 'ui-card-accent-danger' },
   };
-  return map[status] || { label: status, bg: '#FAF6F0', color: '#2D403A', border: '#CFC4B2', accent: 'ui-card-accent-forest' };
+  return map[status] || { label: status, bg: '#FAF6F0', color: 'var(--txt-primary)', border: '#CFC4B2', accent: 'ui-card-accent-forest' };
 }
 
 export default function CustomerCasesList({ cases = [] }) {
@@ -83,7 +83,7 @@ export default function CustomerCasesList({ cases = [] }) {
             border: 'none',
             padding: '4px 6px 4px 0',
             cursor: 'pointer',
-            color: 'var(--ink)',
+            color: 'var(--txt-primary)',
           }}
         >
           <span
@@ -95,7 +95,7 @@ export default function CustomerCasesList({ cases = [] }) {
               border: '1.5px solid var(--card-border)',
               display: 'grid',
               placeItems: 'center',
-              color: 'var(--forest-deep)',
+              color: 'var(--txt-brand)',
               boxShadow: 'var(--card-shadow)',
               transition: 'transform 180ms var(--ease-out)',
               transform: sectionOpen ? 'rotate(0deg)' : 'rotate(-90deg)',
@@ -103,7 +103,7 @@ export default function CustomerCasesList({ cases = [] }) {
           >
             <ChevronDown size={16} strokeWidth={2.2} />
           </span>
-          <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, margin: 0, color: 'var(--ink)' }}>
+          <h2 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, margin: 0, color: 'var(--txt-primary)' }}>
             Daftar Perkara ({filteredCases.length}{statusFilter !== 'ALL' ? ` dari ${cases.length}` : ''})
           </h2>
         </button>
@@ -135,9 +135,9 @@ export default function CustomerCasesList({ cases = [] }) {
                 style={{
                   border: 'none',
                   background: 'transparent',
-                  fontSize: 13,
+                  fontSize: 'var(--fs-sm)',
                   fontWeight: 500,
-                  color: 'var(--ink)',
+                  color: 'var(--txt-primary)',
                   outline: 'none',
                   cursor: 'pointer',
                   paddingRight: 4,
@@ -175,7 +175,7 @@ export default function CustomerCasesList({ cases = [] }) {
                     height: 48,
                     borderRadius: 12,
                     background: 'var(--surface-warm)',
-                    color: 'var(--forest-deep)',
+                    color: 'var(--txt-brand)',
                     display: 'grid',
                     placeItems: 'center',
                     margin: '0 auto 12px',
@@ -183,10 +183,10 @@ export default function CustomerCasesList({ cases = [] }) {
                 >
                   <FolderOpen size={22} strokeWidth={1.75} />
                 </div>
-                <h3 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, margin: '0 0 8px', color: 'var(--ink)' }}>
+                <h3 style={{ fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, margin: '0 0 8px', color: 'var(--txt-primary)' }}>
                   Belum ada pengajuan perkara
                 </h3>
-                <p style={{ margin: '0 auto 20px', maxWidth: 420, fontSize: 14, color: 'var(--muted)', lineHeight: 1.55 }}>
+                <p style={{ margin: '0 auto 20px', maxWidth: 420, fontSize: 'var(--fs-base)', color: 'var(--txt-muted)', lineHeight: 1.55 }}>
                   Layanan bantuan hukum LKBH STHM sepenuhnya gratis (Pro Bono). Mulai ajukan permohonan pertama Anda sekarang.
                 </p>
                 <Link href="/customer/pengajuan" className="cust-primary-cta">
@@ -195,7 +195,7 @@ export default function CustomerCasesList({ cases = [] }) {
               </div>
             ) : filteredCases.length === 0 ? (
               <div className="ui-card" style={{ textAlign: 'center', padding: '32px 24px' }}>
-                <p style={{ margin: '0 0 12px', fontSize: 14, color: 'var(--muted)' }}>
+                <p style={{ margin: '0 0 12px', fontSize: 'var(--fs-base)', color: 'var(--txt-muted)' }}>
                   Tidak ada perkara pada kategori filter yang dipilih.
                 </p>
                 <button
@@ -206,8 +206,8 @@ export default function CustomerCasesList({ cases = [] }) {
                     borderRadius: 8,
                     border: '1.5px solid var(--card-border)',
                     background: 'var(--surface-subtle)',
-                    color: 'var(--ink)',
-                    fontSize: 13,
+                    color: 'var(--txt-primary)',
+                    fontSize: 'var(--fs-sm)',
                     fontWeight: 600,
                     cursor: 'pointer',
                   }}
@@ -235,7 +235,7 @@ export default function CustomerCasesList({ cases = [] }) {
                           <span className="cust-case-code">{c.code}</span>
                           <span
                             style={{
-                              fontSize: 12,
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               padding: '4px 10px',
                               borderRadius: 6,
@@ -246,7 +246,7 @@ export default function CustomerCasesList({ cases = [] }) {
                           >
                             {badge.label}
                           </span>
-                          <span style={{ fontSize: 12.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                             Diajukan {c.createdLabel}
                           </span>
                         </div>
@@ -273,7 +273,7 @@ export default function CustomerCasesList({ cases = [] }) {
                             borderRadius: 8,
                             border: '1.5px solid var(--card-border)',
                             background: 'var(--surface-subtle)',
-                            color: 'var(--ink-secondary)',
+                            color: 'var(--txt-secondary)',
                             display: 'grid',
                             placeItems: 'center',
                             cursor: 'pointer',

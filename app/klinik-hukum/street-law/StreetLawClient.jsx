@@ -1,11 +1,15 @@
 'use client';
 
-import { useState } from 'react';
-import { BookOpen, MapPin, Calendar, Users, Plus } from 'lucide-react';
-import InlineNotice from '../../../src/components/InlineNotice';
+import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import { BookOpen, MapPin, Calendar, Users, Plus, Search, X, RotateCcw } from 'lucide-react';
+import { showToast } from '../../../src/components/GlobalToast';
 
-export default function StreetLawClient({ initialActivities, canCreate }) {
-  const [activities, setActivities] = useState(initialActivities || []);
+export default function StreetLawClient({ initialActivities = [], canCreate = false }) {
+  const [mounted, setMounted] = useState(false);
+  const [activities, setActivities] = useState(initialActivities);
+  const [search, setSearch] = useState('');
+  const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState({
     title: '',
     targetCommunity: '',
@@ -17,17 +21,36 @@ export default function StreetLawClient({ initialActivities, canCreate }) {
     summary: '',
   });
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState('');
 
-  const showMsg = (text) => {
-    setMsg(text);
-    if (text) setTimeout(() => setMsg(''), 5000);
-  };
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!createOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !saving) setCreateOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [createOpen, saving]);
+
+  const filteredActivities = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return activities;
+    return activities.filter((a) =>
+      `${a.title || ''} ${a.targetCommunity || ''} ${a.location || ''} ${a.moduleTitle || ''} ${a.summary || ''}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [activities, search]);
+
+  const totalParticipants = activities.reduce((s, a) => s + Number(a.participantCount || 0), 0);
+  const totalIntakes = activities.reduce((s, a) => s + Number(a.intakeCount || 0), 0);
 
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    setMsg('');
     try {
       const res = await fetch('/api/klinik-hukum/street-law', {
         method: 'POST',
@@ -47,77 +70,204 @@ export default function StreetLawClient({ initialActivities, canCreate }) {
         moduleTitle: '',
         summary: '',
       });
-      showMsg('Laporan kegiatan Street Law & Penyuluhan Hukum berhasil disimpan.');
+      setCreateOpen(false);
+      showToast('Laporan kegiatan Street Law & Penyuluhan Hukum berhasil disimpan.', 'success');
     } catch (err) {
-      showMsg(`Gagal: ${err.message}`);
+      showToast(`Gagal: ${err.message}`, 'error');
     } finally {
       setSaving(false);
     }
   }
 
+  const inputStyle = {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: 9,
+    border: '1.5px solid #C8BBAE',
+    fontSize: 'var(--fs-sm)',
+    background: '#FFFFFF',
+    color: 'var(--txt-primary)',
+    boxSizing: 'border-box',
+    fontFamily: 'inherit',
+  };
+
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '16px 0 64px' }}>
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          SOP-KH-06 · Community Legal Education (Street Law)
-        </span>
-        <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
-          Street Law, Penyuluhan Hukum &amp; Intake Lapangan
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-          Pengelolaan modul Street Law, edukasi kesadaran hukum masyarakat / Keluarga Besar TNI / Satuan TNI, rekap daftar hadir peserta, dan intake konsultasi hukum di lapangan.
-        </p>
-      </div>
-
-      {canCreate && (
-        <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 18, marginBottom: 22 }}>
-          <h3 style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-            <Plus size={16} /> Catat Kegiatan Penyuluhan / Street Law
-          </h3>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10, marginBottom: 10 }}>
-            <input required placeholder="Judul Kegiatan Penyuluhan" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
-            <input required placeholder="Komunitas / Kelurahan / Satuan TNI" value={form.targetCommunity} onChange={(e) => setForm({ ...form, targetCommunity: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
-            <input required placeholder="Lokasi Pelaksanaan" value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
-            <input required type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
-            <input type="number" min="0" placeholder="Jumlah Peserta Hadir" value={form.participantCount} onChange={(e) => setForm({ ...form, participantCount: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
-            <input type="number" min="0" placeholder="Jumlah Intake Konsultasi Lapangan" value={form.intakeCount} onChange={(e) => setForm({ ...form, intakeCount: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
-            <input placeholder="Judul Modul Street Law" value={form.moduleTitle} onChange={(e) => setForm({ ...form, moduleTitle: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
-          </div>
-          <textarea rows={3} placeholder="Ringkasan materi penyuluhan, antusiasme peserta, dan temuan intake hukum di lapangan..." value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} style={{ width: '100%', padding: 10, borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box', marginBottom: 10 }} />
-          <button type="submit" disabled={saving} className="button primary">
-            {saving ? 'Menyimpan...' : 'Simpan Laporan Street Law'}
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Street Law &amp; Penyuluhan Hukum</h1>
+          <p className="cust-page-sub">
+            Pengelolaan modul edukasi kesadaran hukum masyarakat, Keluarga Besar TNI / Satuan TNI, rekap daftar hadir peserta, dan intake konsultasi lapangan (SOP-KH-06).
+          </p>
+        </div>
+        {canCreate && (
+          <button type="button" className="btn-primary" onClick={() => setCreateOpen(true)}>
+            <Plus size={16} /> Catat Kegiatan Street Law
           </button>
-          <InlineNotice notice={msg} />
-        </form>
-      )}
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
-        {activities.length === 0 ? (
-          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 32, textAlign: 'center', color: '#64748b', fontSize: 13, gridColumn: '1 / -1' }}>
-            Belum ada laporan kegiatan Street Law yang tercatat.
-          </div>
-        ) : (
-          activities.map((a) => (
-            <div key={a.id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#fffbeb', color: '#b45309' }}>
-                  {a.targetCommunity}
-                </span>
-                <span style={{ fontSize: 11.5, color: '#64748b', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                  <Calendar size={12} /> {new Date(a.eventDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
-                </span>
-              </div>
-              <h4 style={{ margin: '0 0 6px', fontSize: 15, fontWeight: 700, color: '#0f172a' }}>{a.title}</h4>
-              <div style={{ fontSize: 12, color: '#475569', display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 8 }}>
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><MapPin size={13} /> {a.location}</span>
-                {a.moduleTitle && <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><BookOpen size={13} /> Modul: {a.moduleTitle}</span>}
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}><Users size={13} /> {a.participantCount} Peserta · {a.intakeCount} Intake Konsultasi</span>
-              </div>
-              {a.summary && <p style={{ margin: 0, fontSize: 12.5, color: '#64748b', lineHeight: 1.5 }}>{a.summary}</p>}
-            </div>
-          ))
         )}
       </div>
+
+      {/* 3 KPI Summary Cards */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
+        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid #1F4E42' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>Total Kegiatan</div>
+          <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-primary)', marginTop: 4 }}>{activities.length}</div>
+        </div>
+        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid #15803D' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-success)' }}>Total Peserta Hadir</div>
+          <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-success)', marginTop: 4 }}>{totalParticipants}</div>
+        </div>
+        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid #B6914B' }}>
+          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-warning)' }}>Total Intake Lapangan</div>
+          <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-warning)', marginTop: 4 }}>{totalIntakes}</div>
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="ui-filter-bar">
+        <div className="ui-filter-search">
+          <Search
+            size={16}
+            color="#64746C"
+            style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari judul kegiatan, komunitas, lokasi, atau modul..."
+          />
+        </div>
+        {search.trim() && (
+          <button type="button" className="ui-filter-toggle" onClick={() => setSearch('')}>
+            <RotateCcw size={14} /> Reset
+          </button>
+        )}
+      </div>
+
+      {/* Activity Cards Grid */}
+      {filteredActivities.length === 0 ? (
+        <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+          Belum ada laporan kegiatan Street Law yang tercatat.
+        </div>
+      ) : (
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 14 }}>
+          {filteredActivities.map((a, idx) => (
+            <div key={a.id} className="ui-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#FDF8EC', color: 'var(--txt-warning)', border: '1px solid #E5D2A3' }}>
+                  #{idx + 1} · {a.targetCommunity}
+                </span>
+                <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
+                  <Calendar size={13} color="#1F4E42" /> {new Date(a.eventDate).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
+                </span>
+              </div>
+              <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.4 }}>{a.title}</h3>
+              <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', display: 'flex', flexDirection: 'column', gap: 5 }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <MapPin size={13} color="#1F4E42" /> {a.location}
+                </span>
+                {a.moduleTitle && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                    <BookOpen size={13} color="#1F4E42" /> Modul: {a.moduleTitle}
+                  </span>
+                )}
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600, color: 'var(--txt-success)' }}>
+                  <Users size={13} /> {a.participantCount} Peserta · {a.intakeCount} Intake Konsultasi
+                </span>
+              </div>
+              {a.summary && (
+                <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.55, paddingTop: 8, borderTop: '1px solid #ECE7DC' }}>
+                  {a.summary}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+
+      {/* Create Activity Modal (Portaled) */}
+      {mounted && createOpen && createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 42, 36, 0.58)',
+            backdropFilter: 'blur(3px)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+            zIndex: 10050,
+          }}
+          onClick={() => !saving && setCreateOpen(false)}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 16,
+              width: '100%',
+              maxWidth: 640,
+              overflow: 'hidden',
+              border: '1.5px solid #B5CEC4',
+              boxShadow: '0 24px 50px rgba(15, 42, 36, 0.28)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid #D8C28A', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>Catat Kegiatan Penyuluhan / Street Law</strong>
+              <button type="button" onClick={() => !saving && setCreateOpen(false)} className="ui-case-drawer-close">
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Judul Kegiatan
+                  <input required placeholder="Judul kegiatan penyuluhan..." value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+                </label>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Komunitas / Satuan TNI
+                  <input required placeholder="Kelurahan / Komunitas / Satuan..." value={form.targetCommunity} onChange={(e) => setForm({ ...form, targetCommunity: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+                </label>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Lokasi Pelaksanaan
+                  <input required placeholder="Lokasi..." value={form.location} onChange={(e) => setForm({ ...form, location: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+                </label>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Tanggal Kegiatan
+                  <input required type="date" value={form.eventDate} onChange={(e) => setForm({ ...form, eventDate: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+                </label>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Jumlah Peserta Hadir
+                  <input type="number" min="0" placeholder="0" value={form.participantCount} onChange={(e) => setForm({ ...form, participantCount: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+                </label>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Jumlah Intake Lapangan
+                  <input type="number" min="0" placeholder="0" value={form.intakeCount} onChange={(e) => setForm({ ...form, intakeCount: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+                </label>
+              </div>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                Judul Modul Street Law (Opsional)
+                <input placeholder="Judul modul..." value={form.moduleTitle} onChange={(e) => setForm({ ...form, moduleTitle: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+              </label>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                Ringkasan Materi &amp; Temuan Lapangan
+                <textarea rows={3} placeholder="Ringkasan materi penyuluhan, antusiasme peserta, dan temuan intake hukum..." value={form.summary} onChange={(e) => setForm({ ...form, summary: e.target.value })} style={{ ...inputStyle, marginTop: 4, lineHeight: 1.5 }} />
+              </label>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 4 }}>
+                <button type="button" onClick={() => setCreateOpen(false)} disabled={saving} className="btn-secondary">
+                  Batal
+                </button>
+                <button type="submit" disabled={saving} className="btn-primary">
+                  {saving ? 'Menyimpan...' : 'Simpan Laporan Street Law'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }

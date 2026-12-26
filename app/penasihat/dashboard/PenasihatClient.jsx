@@ -213,7 +213,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
             Sampaikan arahan strategis serta dokumen Legal Opinion kepada pejabat maupun petugas LKBH STHM.
           </p>
         </div>
-        <span className="cust-case-code" style={{ fontSize: 13 }}>
+        <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
           {opinions.length} Masukan Terkirim
         </span>
       </div>
@@ -230,7 +230,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
               style={{
                 padding: '16px 18px',
                 textDecoration: 'none',
-                color: 'var(--ink)',
+                color: 'var(--txt-primary)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 12,
@@ -242,10 +242,10 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
               </span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-                  <strong style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>{item.title}</strong>
+                  <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)' }}>{item.title}</strong>
                   <ArrowUpRight size={15} color="var(--muted)" />
                 </div>
-                <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--muted)', lineHeight: 1.45 }}>
+                <p style={{ margin: '3px 0 0', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.45 }}>
                   {item.desc}
                 </p>
               </div>
@@ -297,7 +297,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                 padding: '12px 14px',
                 borderRadius: 10,
                 marginBottom: 18,
-                fontSize: 13.5,
+                fontSize: 'var(--fs-sm)',
                 fontWeight: 600,
                 background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
                 border: `1.5px solid ${msg.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
@@ -316,10 +316,10 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
             {/* Left Column: Title, Notes, PDF Attachment */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               <div>
-                <label htmlFor="penasihat-title" style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 4 }}>
-                  Judul / Perihal Masukan &amp; Nasihat <span style={{ color: '#DC2626' }}>*</span>
+                <label htmlFor="penasihat-title" style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 4 }}>
+                  Judul / Perihal Masukan &amp; Nasihat <span style={{ color: 'var(--txt-danger)' }}>*</span>
                 </label>
-                <span style={{ display: 'block', fontSize: 12, color: 'var(--muted)', marginBottom: 6 }}>
+                <span style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginBottom: 6 }}>
                   Contoh: <strong>Masukan Penanganan Perkara &amp; Evaluasi Prosedur</strong>
                 </span>
                 <input
@@ -332,14 +332,14 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                     padding: '11px 14px',
                     borderRadius: 10,
                     border: '1.5px solid var(--card-border)',
-                    fontSize: 14,
+                    fontSize: 'var(--fs-base)',
                     boxSizing: 'border-box',
                   }}
                 />
               </div>
 
               <div>
-                <label htmlFor="penasihat-notes" style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+                <label htmlFor="penasihat-notes" style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
                   Isi Masukan &amp; Nasihat Hukum
                 </label>
                 <textarea
@@ -353,7 +353,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                     padding: '12px 14px',
                     borderRadius: 10,
                     border: '1.5px solid var(--card-border)',
-                    fontSize: 14,
+                    fontSize: 'var(--fs-base)',
                     lineHeight: 1.6,
                     resize: 'vertical',
                     boxSizing: 'border-box',
@@ -363,7 +363,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
 
               {/* PDF Dropzone */}
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <span style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                   Lampiran Dokumen PDF (Opsional · Maks. {MAX_DOCUMENT_SIZE_MB} MB)
                 </span>
                 {file ? (
@@ -371,7 +371,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                     <div className="cust-file-chip">
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
                         <CheckCircle2 size={18} color="var(--forest-surface)" style={{ flexShrink: 0 }} />
-                        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                           {file.name}
                         </span>
                       </div>
@@ -379,7 +379,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                         <button type="button" onClick={openLocalPreview} className="ui-preview-btn" style={{ padding: '5px 10px' }}>
                           <Eye size={13} /> Preview
                         </button>
-                        <button type="button" onClick={clearSelectedFile} aria-label="Hapus lampiran" style={{ background: 'none', border: 'none', color: '#991B1B', cursor: 'pointer', padding: 4 }}>
+                        <button type="button" onClick={clearSelectedFile} aria-label="Hapus lampiran" style={{ background: 'none', border: 'none', color: 'var(--txt-danger)', cursor: 'pointer', padding: 4 }}>
                           <Trash2 size={15} />
                         </button>
                       </div>
@@ -402,7 +402,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                       <UploadCloud size={18} />
                     </span>
                     <span>Pilih Lampiran Dokumen PDF</span>
-                    <span style={{ fontSize: 11.5, fontWeight: 400, color: 'var(--muted)' }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 400, color: 'var(--txt-muted)' }}>
                       Format .pdf · Maks. {MAX_DOCUMENT_SIZE_MB} MB
                     </span>
                   </button>
@@ -443,10 +443,10 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                 <div>
-                  <strong style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', display: 'block' }}>
+                  <strong style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', display: 'block' }}>
                     Penerima Masukan &amp; Nasihat
                   </strong>
-                  <span style={{ fontSize: 12, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                     {selectedIds.length} dari {recipients.length} pejabat/petugas dipilih
                   </span>
                 </div>
@@ -454,7 +454,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                   type="button"
                   onClick={toggleAll}
                   className="ui-filter-toggle"
-                  style={{ height: 34, padding: '0 10px', fontSize: 12 }}
+                  style={{ height: 34, padding: '0 10px', fontSize: 'var(--fs-xs)' }}
                 >
                   {allSelected ? <CheckSquare size={14} /> : <Square size={14} />}
                   {allSelected ? 'Hapus Semua' : 'Pilih Semua'}
@@ -477,7 +477,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                         border: `1px solid ${allIn ? 'var(--forest-deep)' : 'var(--card-border)'}`,
                         background: allIn ? 'var(--forest-deep)' : 'var(--paper)',
                         color: allIn ? 'var(--cream-text)' : 'var(--ink-secondary)',
-                        fontSize: 11.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         cursor: 'pointer',
                       }}
@@ -527,8 +527,8 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                         style={{ width: 16, height: 16, accentColor: 'var(--forest-deep)' }}
                       />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{u.name}</div>
-                        <div style={{ fontSize: 11.5, color: 'var(--forest-surface)', fontWeight: 500 }}>{u.roleLabel}</div>
+                        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>{u.name}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-brand)', fontWeight: 500 }}>{u.roleLabel}</div>
                       </div>
                     </label>
                   );
@@ -546,7 +546,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
             <table className="ui-table">
               <thead>
                 <tr>
-                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                   <th style={{ minWidth: 280 }}>Perihal &amp; Isi Masukan</th>
                   <th style={{ minWidth: 220 }}>Penerima</th>
                   <th style={{ minWidth: 160 }}>Tanggal Kirim</th>
@@ -556,7 +556,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
               <tbody>
                 {opinions.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                    <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                       <FileText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
                       Belum ada masukan atau nasihat yang dikirimkan.
                     </td>
@@ -566,9 +566,9 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                     <tr key={op.id}>
                       <td className="ui-table-num">{idx + 1}</td>
                       <td style={{ maxWidth: 420 }}>
-                        <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 14 }}>{op.title}</div>
+                        <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-base)' }}>{op.title}</div>
                         {op.notes && (
-                          <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)', marginTop: 4, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 4, lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
                             {op.notes}
                           </div>
                         )}
@@ -584,8 +584,8 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                                   borderRadius: 6,
                                   background: '#EDF5F0',
                                   border: '1px solid #B8D4C4',
-                                  color: '#0F2A24',
-                                  fontSize: 11.5,
+                                  color: 'var(--txt-primary)',
+                                  fontSize: 'var(--fs-xs)',
                                   fontWeight: 600,
                                 }}
                               >
@@ -600,8 +600,8 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                               borderRadius: 6,
                               background: '#FDF8EC',
                               border: '1px solid #E5D2A3',
-                              color: '#7A5312',
-                              fontSize: 11.5,
+                              color: 'var(--txt-warning)',
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                             }}
                           >
@@ -609,7 +609,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                           </span>
                         )}
                       </td>
-                      <td style={{ color: 'var(--muted)', fontSize: 12.5, whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
+                      <td style={{ color: 'var(--txt-muted)', fontSize: 'var(--fs-xs)', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums' }}>
                         {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium', timeStyle: 'short' }).format(
                           new Date(op.createdAt)
                         )}
@@ -624,7 +624,7 @@ export default function PenasihatClient({ initialOpinions = [], recipients = [] 
                             variant="green"
                           />
                         ) : (
-                          <span style={{ fontSize: 12, color: 'var(--muted)' }}>Tanpa PDF</span>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Tanpa PDF</span>
                         )}
                       </td>
                     </tr>

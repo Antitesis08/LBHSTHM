@@ -173,7 +173,7 @@ export default function Home() {
             color: '#fff',
             textAlign: 'center',
             padding: '8px 16px',
-            fontSize: 13,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
           }}
         >

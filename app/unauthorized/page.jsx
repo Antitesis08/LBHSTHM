@@ -19,16 +19,16 @@ export default function UnauthorizedPage() {
       }}>
         <div style={{
           width: 64, height: 64, borderRadius: '50%',
-          background: '#fef2f2', color: '#dc2626',
+          background: '#fef2f2', color: 'var(--txt-danger)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
-          margin: '0 auto 20px', fontSize: 28,
+          margin: '0 auto 20px', fontSize: 'var(--fs-2xl)',
         }}>
           🚫
         </div>
-        <h1 style={{ fontSize: 22, fontWeight: 700, marginBottom: 8, color: '#1a1f1b' }}>
+        <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, marginBottom: 8, color: 'var(--txt-primary)' }}>
           Akses Ditolak
         </h1>
-        <p style={{ fontSize: 14, color: '#657068', lineHeight: 1.6, marginBottom: 24 }}>
+        <p style={{ fontSize: 'var(--fs-base)', color: 'var(--txt-muted)', lineHeight: 1.6, marginBottom: 24 }}>
           Anda tidak memiliki izin untuk mengakses halaman ini.
           Silakan kembali ke halaman utama atau hubungi admin jika ini adalah kesalahan.
         </p>
@@ -38,10 +38,10 @@ export default function UnauthorizedPage() {
             display: 'inline-block',
             padding: '10px 24px',
             background: 'var(--primary, #16a34a)',
-            color: '#fff',
+            color: 'var(--txt-on-dark)',
             borderRadius: 8,
             fontWeight: 600,
-            fontSize: 14,
+            fontSize: 'var(--fs-base)',
             textDecoration: 'none',
           }}
         >

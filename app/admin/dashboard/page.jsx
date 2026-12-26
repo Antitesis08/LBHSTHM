@@ -100,10 +100,10 @@ export default async function AdminDashboardPage() {
           }}
         >
           <div>
-            <h2 style={{ fontSize: 16.5, fontWeight: 700, margin: 0, color: 'var(--ink)' }}>
+            <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 700, margin: 0, color: 'var(--txt-primary)' }}>
               Daftar Perkara Terbaru (Per Pemohon)
             </h2>
-            <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--muted)' }}>
+            <p style={{ margin: '2px 0 0', fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
               Klik Detail pada perkara untuk melihat ringkasan atau membuka halaman penugasan tim.
             </p>
           </div>
@@ -113,8 +113,8 @@ export default async function AdminDashboardPage() {
               display: 'inline-flex',
               alignItems: 'center',
               gap: 5,
-              fontSize: 13,
-              color: 'var(--forest-deep)',
+              fontSize: 'var(--fs-sm)',
+              color: 'var(--txt-brand)',
               fontWeight: 600,
               textDecoration: 'none',
             }}

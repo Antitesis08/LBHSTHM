@@ -132,7 +132,7 @@ export default function RatingsBoardClient({
                 : 'Ringkasan indeks kepuasan serta testimoni pemohon atas pendampingan hukum LKBH STHM.'}
             </p>
           </div>
-          <span className="cust-case-code" style={{ fontSize: 13 }}>
+          <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
             {count} Ulasan Terverifikasi
           </span>
         </div>
@@ -143,16 +143,16 @@ export default function RatingsBoardClient({
         <div className="ui-rating-summary">
           {/* Col 1: Total Penilaian */}
           <div className="ui-rating-col">
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-secondary)' }}>
               Total Penilaian
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <span
                 style={{
                   fontFamily: 'Poppins, sans-serif',
-                  fontSize: 34,
+                  fontSize: 'var(--fs-2xl)',
                   fontWeight: 700,
-                  color: 'var(--ink)',
+                  color: 'var(--txt-primary)',
                   lineHeight: 1.1,
                   fontVariantNumeric: 'tabular-nums',
                 }}
@@ -161,35 +161,35 @@ export default function RatingsBoardClient({
               </span>
               <span
                 style={{
-                  fontSize: 11.5,
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                   padding: '3px 9px',
                   borderRadius: 999,
                   background: '#EDF5F0',
-                  color: '#0F2A24',
+                  color: 'var(--txt-primary)',
                   border: '1px solid #9CC5AE',
                 }}
               >
                 Pro Bono
               </span>
             </div>
-            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
               Penilaian dari perkara selesai
             </span>
           </div>
 
           {/* Col 2: Rata-rata Kepuasan */}
           <div className="ui-rating-col">
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+            <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-secondary)' }}>
               Rata-rata Kepuasan
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
               <span
                 style={{
                   fontFamily: 'Poppins, sans-serif',
-                  fontSize: 34,
+                  fontSize: 'var(--fs-2xl)',
                   fontWeight: 700,
-                  color: 'var(--ink)',
+                  color: 'var(--txt-primary)',
                   lineHeight: 1.1,
                   fontVariantNumeric: 'tabular-nums',
                 }}
@@ -198,7 +198,7 @@ export default function RatingsBoardClient({
               </span>
               {renderStars(avg, 18)}
             </div>
-            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
               Skala 1.0 hingga 5.0 bintang
             </span>
           </div>
@@ -215,7 +215,7 @@ export default function RatingsBoardClient({
                   className={`ui-rating-bar-btn${isSelected ? ' is-active' : ''}`}
                   title={`Filter ulasan ${row.star} bintang`}
                 >
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
                     <Star size={12} fill="#D8A93A" color="#C08E1E" /> {row.star}
                   </span>
                   <span className="ui-rating-track">
@@ -228,7 +228,7 @@ export default function RatingsBoardClient({
                       }}
                     />
                   </span>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-secondary)', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-secondary)', textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
                     {row.total}
                   </span>
                 </button>
@@ -290,9 +290,9 @@ export default function RatingsBoardClient({
 
         <div className="ui-table-card">
           {filteredRatings.length === 0 ? (
-            <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+            <div style={{ padding: '48px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
               <MessageSquareQuote size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
-              <div style={{ fontSize: 14, fontWeight: 500 }}>
+              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 {ratings.length === 0
                   ? 'Belum ada rating kepuasan klien yang masuk.'
                   : 'Tidak ada ulasan yang sesuai dengan filter.'}
@@ -324,10 +324,10 @@ export default function RatingsBoardClient({
                           height: 44,
                           borderRadius: 11,
                           background: 'var(--forest-deep)',
-                          color: 'var(--cream-text)',
+                          color: 'var(--txt-on-dark)',
                           display: 'grid',
                           placeItems: 'center',
-                          fontSize: 14,
+                          fontSize: 'var(--fs-base)',
                           fontWeight: 700,
                           flexShrink: 0,
                         }}
@@ -336,14 +336,14 @@ export default function RatingsBoardClient({
                       </div>
 
                       <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                        <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.3 }}>
+                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', lineHeight: 1.3 }}>
                           {r.clientName}
                         </div>
-                        <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px', alignSelf: 'flex-start' }}>
+                        <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px', alignSelf: 'flex-start' }}>
                           {r.caseCode}
                         </span>
                         {r.consultantName && r.consultantName !== '-' && (
-                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, color: 'var(--muted)', marginTop: 2 }}>
+                          <div style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
                             <Briefcase size={12} style={{ flexShrink: 0 }} />
                             <span>{r.consultantName}</span>
                           </div>
@@ -356,10 +356,10 @@ export default function RatingsBoardClient({
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                           {renderStars(r.rating, 16)}
-                          <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ink)', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
                             {r.rating}.0
                           </span>
-                          <span style={{ fontSize: 12.5, color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                             · {new Date(r.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
                           </span>
                         </div>
@@ -377,8 +377,8 @@ export default function RatingsBoardClient({
                               borderRadius: 7,
                               border: '1px solid #FCA5A5',
                               background: '#FEF2F2',
-                              color: '#991B1B',
-                              fontSize: 12,
+                              color: 'var(--txt-danger)',
+                              fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               cursor: deletingId === r.id ? 'wait' : 'pointer',
                             }}
@@ -388,14 +388,14 @@ export default function RatingsBoardClient({
                         )}
                       </div>
 
-                      <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.4 }}>
+                      <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', lineHeight: 1.4 }}>
                         {r.caseTitle}
                       </div>
 
                       <p
                         style={{
                           margin: 0,
-                          fontSize: 13.5,
+                          fontSize: 'var(--fs-sm)',
                           color: r.comment ? 'var(--ink-secondary)' : 'var(--muted)',
                           lineHeight: 1.65,
                           fontStyle: r.comment ? 'normal' : 'italic',

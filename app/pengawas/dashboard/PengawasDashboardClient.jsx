@@ -174,8 +174,8 @@ export default function PengawasDashboardClient({ metrics, cases }) {
               borderRadius: 999,
               background: '#ECFDF3',
               border: '1px solid #A7D7B8',
-              color: '#166534',
-              fontSize: 12.5,
+              color: 'var(--txt-success)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
               whiteSpace: 'nowrap',
             }}
@@ -231,10 +231,10 @@ export default function PengawasDashboardClient({ metrics, cases }) {
       <section className="ui-card">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 16 }}>
           <div>
-            <h2 style={{ fontSize: 17, fontWeight: 600, margin: 0, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+            <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600, margin: 0, fontFamily: 'Poppins, sans-serif', color: 'var(--txt-primary)' }}>
               Matriks Supervisi 4 SOP Utama
             </h2>
-            <span style={{ fontSize: 12.5, color: 'var(--muted)' }}>
+            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
               Klik kartu SOP untuk meninjau daftar temuan dan mengirim PDF hasil audit ke pimpinan
             </span>
           </div>
@@ -269,7 +269,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                   </span>
                   <span
                     style={{
-                      fontSize: 11.5,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 600,
                       padding: '3px 9px',
                       borderRadius: 6,
@@ -283,15 +283,15 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                 </div>
 
                 <div>
-                  <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.35 }}>
+                  <div style={{ fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)', lineHeight: 1.35 }}>
                     {item.title}
                   </div>
-                  <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--forest-deep)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
+                  <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-brand)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
                     {item.summary}
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--line)', fontSize: 12.5, fontWeight: 600, color: 'var(--forest-deep)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 10, borderTop: '1px solid var(--line)', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-brand)' }}>
                   <span>Periksa &amp; Kirim Audit</span>
                   <ArrowRight size={14} />
                 </div>
@@ -351,7 +351,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                               style={{
                                 padding: '4px 10px',
                                 borderRadius: 7,
-                                fontSize: 12,
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 600,
                                 cursor: 'pointer',
                                 border: `1px solid ${isCurrent ? 'var(--gold-cream)' : 'rgba(242,238,227,0.22)'}`,
@@ -377,11 +377,11 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                     </div>
 
                     <div>
-                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                         {activeMatrix.key} · {activeMatrix.title}
                       </h2>
-                      <div style={{ fontSize: 12.5, color: 'var(--sage-muted)', marginTop: 4 }}>
-                        Capaian: <strong style={{ color: 'var(--cream-text)' }}>{activeMatrix.summary}</strong> ·{' '}
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
+                        Capaian: <strong style={{ color: 'var(--txt-on-dark)' }}>{activeMatrix.summary}</strong> ·{' '}
                         {activeMatrix.nonCompliant.length === 0
                           ? '100% Patuh (0 Temuan)'
                           : `${activeMatrix.nonCompliant.length} Perkara Belum Patuh`}
@@ -405,7 +405,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                         gap: 10,
                       }}
                     >
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>
+                      <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                         Generate PDF &amp; Kirim Hasil Audit {activeMatrix.key}
                       </div>
 
@@ -414,7 +414,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                           style={{
                             padding: '10px 12px',
                             borderRadius: 8,
-                            fontSize: 12.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             background: sendResult.type === 'error' ? '#FEF2F2' : '#ECFDF3',
                             color: sendResult.type === 'error' ? '#991B1B' : '#166534',
@@ -455,13 +455,13 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                           padding: '10px 12px',
                           borderRadius: 8,
                           border: '1.5px solid var(--card-border)',
-                          fontSize: 13.5,
+                          fontSize: 'var(--fs-sm)',
                           boxSizing: 'border-box',
                         }}
                       />
 
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-                        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 12.5, fontWeight: 600, color: 'var(--ink-secondary)' }}>
+                        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-secondary)' }}>
                           <label style={{ display: 'flex', alignItems: 'center', gap: 6, cursor: 'pointer' }}>
                             <input type="checkbox" checked={sendToPembina} onChange={(e) => setSendToPembina(e.target.checked)} style={{ accentColor: 'var(--forest-deep)' }} />
                             Ketua Pembina
@@ -477,7 +477,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                           disabled={sending}
                           onClick={handleSendAuditPdf}
                           className="cust-primary-cta"
-                          style={{ height: 38, padding: '0 14px', fontSize: 13, cursor: sending ? 'wait' : 'pointer' }}
+                          style={{ height: 38, padding: '0 14px', fontSize: 'var(--fs-sm)', cursor: sending ? 'wait' : 'pointer' }}
                         >
                           <Send size={14} /> {sending ? 'Mengirim...' : 'Generate PDF & Kirim'}
                         </button>
@@ -486,7 +486,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
 
                     {/* 2. Daftar Temuan Ketidaksesuaian */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                      <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                      <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                         Daftar Temuan ({activeMatrix.nonCompliant.length})
                       </div>
 
@@ -497,8 +497,8 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                             borderRadius: 12,
                             background: '#ECFDF3',
                             border: '1px solid #A7D7B8',
-                            color: '#166534',
-                            fontSize: 13.5,
+                            color: 'var(--txt-success)',
+                            fontSize: 'var(--fs-sm)',
                             fontWeight: 600,
                             display: 'flex',
                             alignItems: 'center',
@@ -522,18 +522,18 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                             }}
                           >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                              <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>{c.code}</span>
-                              <span style={{ fontSize: 11, fontWeight: 600, padding: '2px 8px', borderRadius: 6, background: '#FDF8EC', color: '#7A5312', border: '1px solid #E5D2A3' }}>
+                              <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>{c.code}</span>
+                              <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 600, padding: '2px 8px', borderRadius: 6, background: '#FDF8EC', color: 'var(--txt-warning)', border: '1px solid #E5D2A3' }}>
                                 {c.status.replaceAll('_', ' ')}
                               </span>
                             </div>
-                            <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginTop: 6, lineHeight: 1.4 }}>
+                            <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginTop: 6, lineHeight: 1.4 }}>
                               {c.title}
                             </div>
-                            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
+                            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 3 }}>
                               Pemohon: {c.client?.name || '-'} · Petugas: {c.consultant?.user?.name || 'Belum ditugaskan'}
                             </div>
-                            <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 7, background: '#FEF2F2', color: '#991B1B', fontSize: 12, fontWeight: 600 }}>
+                            <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 7, background: '#FEF2F2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                               <AlertTriangle size={12} style={{ display: 'inline', marginRight: 5, verticalAlign: 'middle' }} />
                               {c.issue}
                             </div>

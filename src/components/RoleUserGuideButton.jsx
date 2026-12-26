@@ -105,7 +105,7 @@ export default function RoleUserGuideButton({ role }) {
               </div>
 
               <section className="role-guide-section">
-                <div className="role-guide-card-title" style={{ color: '#14532d' }}>
+                <div className="role-guide-card-title" style={{ color: 'var(--txt-success)' }}>
                   <ListChecks size={20} />
                   <h3>Alur Kerja di Aplikasi</h3>
                 </div>

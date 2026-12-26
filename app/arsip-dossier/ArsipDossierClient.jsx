@@ -212,7 +212,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
             <table className="ui-table">
               <thead>
                 <tr>
-                  <th className="ui-table-num" style={{ color: 'var(--cream-text)' }}>No</th>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                   <th style={{ minWidth: 310 }}>No. Dossier &amp; Perkara</th>
                   <th style={{ minWidth: 165 }}>Kategori &amp; Bidang</th>
                   <th style={{ minWidth: 170 }}>Tanggal Arsip &amp; Berkas</th>
@@ -222,9 +222,9 @@ export default function ArsipDossierClient({ dossiers = [] }) {
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--muted)' }}>
+                    <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                       <FolderOpen size={28} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
-                      <div style={{ fontSize: 14, fontWeight: 500 }}>
+                      <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                         {dossiers.length === 0
                           ? 'Belum ada dossier perkara selesai yang tersimpan.'
                           : 'Tidak ada dossier yang sesuai dengan pencarian.'}
@@ -256,30 +256,30 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 5,
-                                fontSize: 11.5,
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 600,
                                 padding: '3px 9px',
                                 borderRadius: 6,
                                 background: '#ECFDF3',
-                                color: '#166534',
+                                color: 'var(--txt-success)',
                                 border: '1px solid #A7D7B8',
                                 fontVariantNumeric: 'tabular-nums',
                               }}
                             >
                               <CheckCircle2 size={12} /> {d.dossierNumber}
                             </span>
-                            <span className="cust-case-code" style={{ fontSize: 11.5, padding: '2px 8px' }}>
+                            <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
                               {d.code}
                             </span>
                           </div>
 
-                          <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13.5, lineHeight: 1.45 }}>
+                          <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
                             {d.title}
                           </div>
 
                           {d.anonymizedCode && d.anonymizedCode !== '-' && (
-                            <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
-                              Kode Anonim: <strong style={{ color: 'var(--ink-secondary)' }}>{d.anonymizedCode}</strong>
+                            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
+                              Kode Anonim: <strong style={{ color: 'var(--txt-secondary)' }}>{d.anonymizedCode}</strong>
                             </div>
                           )}
                         </td>
@@ -288,7 +288,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5 }}>
                             <span
                               style={{
-                                fontSize: 12,
+                                fontSize: 'var(--fs-xs)',
                                 fontWeight: 600,
                                 padding: '4px 10px',
                                 borderRadius: 6,
@@ -300,17 +300,17 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                             >
                               {d.categoryLabel}
                             </span>
-                            <span style={{ fontSize: 12, color: 'var(--muted)' }}>
-                              Bidang: <strong style={{ color: 'var(--ink-secondary)' }}>{d.lawField}</strong>
+                            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                              Bidang: <strong style={{ color: 'var(--txt-secondary)' }}>{d.lawField}</strong>
                             </span>
                           </div>
                         </td>
 
                         <td>
-                          <div style={{ fontWeight: 600, color: 'var(--ink)', fontSize: 13, fontVariantNumeric: 'tabular-nums' }}>
+                          <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', fontVariantNumeric: 'tabular-nums' }}>
                             {formatTanggal(d.archivedAt)}
                           </div>
-                          <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 3 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 3 }}>
                             {d.documents.length} berkas terlampir
                           </div>
                         </td>
@@ -385,32 +385,32 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                             display: 'inline-flex',
                             alignItems: 'center',
                             gap: 5,
-                            fontSize: 12.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             fontVariantNumeric: 'tabular-nums',
                             padding: '3px 10px',
                             borderRadius: 6,
                             background: 'rgba(216,194,138,0.2)',
                             border: '1px solid rgba(216,194,138,0.48)',
-                            color: 'var(--cream-text)',
+                            color: 'var(--txt-on-dark)',
                           }}
                         >
                           <CheckCircle2 size={13} /> {selected.dossierNumber}
                         </span>
                         <span
                           style={{
-                            fontSize: 12,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             padding: '3px 10px',
                             borderRadius: 6,
                             background: 'rgba(255,255,255,0.12)',
-                            color: 'var(--cream-text)',
+                            color: 'var(--txt-on-dark)',
                             border: '1px solid rgba(255,255,255,0.2)',
                           }}
                         >
                           {selected.categoryLabel}
                         </span>
-                        <span style={{ fontSize: 12, color: 'var(--sage-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
                           {selected.code}
                         </span>
                       </div>
@@ -427,7 +427,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                     </div>
 
                     <div>
-                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 18, fontWeight: 600, color: 'var(--cream-text)', lineHeight: 1.35 }}>
+                      <h2 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                         {selected.title}
                       </h2>
                     </div>
@@ -437,7 +437,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                   <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {/* Baris Atas: Label + Tombol Unduh ZIP di Kanan Atas */}
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-                      <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--muted)' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
                         Informasi Arsip Dossier
                       </span>
                       <ZipDownloadButton
@@ -466,8 +466,8 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                           <ShieldCheck size={16} />
                         </span>
                         <div>
-                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Kode Anonim</div>
-                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.3 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Kode Anonim</div>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, lineHeight: 1.3 }}>
                             {selected.anonymizedCode}
                           </div>
                         </div>
@@ -478,8 +478,8 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                           <Scale size={16} />
                         </span>
                         <div>
-                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Bidang Hukum</div>
-                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.3 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Bidang Hukum</div>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, lineHeight: 1.3 }}>
                             {selected.lawField}
                           </div>
                         </div>
@@ -490,8 +490,8 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                           <UserCheck size={16} />
                         </span>
                         <div>
-                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Petugas Penanggung Jawab</div>
-                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, lineHeight: 1.35 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Petugas Penanggung Jawab</div>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, lineHeight: 1.35 }}>
                             {selected.consultantName}
                           </div>
                         </div>
@@ -502,8 +502,8 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                           <Calendar size={16} />
                         </span>
                         <div>
-                          <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)' }}>Tanggal Diarsipkan</div>
-                          <div style={{ fontSize: 14.5, fontWeight: 700, color: 'var(--ink)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>Tanggal Diarsipkan</div>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 2, fontVariantNumeric: 'tabular-nums' }}>
                             {formatTanggal(selected.archivedAt)}
                           </div>
                         </div>
@@ -525,22 +525,22 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                           gap: 8,
                         }}
                       >
-                        <div style={{ fontSize: 12, fontWeight: 600, color: '#166534', display: 'flex', alignItems: 'center', gap: 6 }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-success)', display: 'flex', alignItems: 'center', gap: 6 }}>
                           <ShieldCheck size={14} /> Ringkasan Riset &amp; Policy Brief LPPM
                         </div>
                         {selected.policyBriefTitle && (
-                          <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)', lineHeight: 1.4 }}>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', lineHeight: 1.4 }}>
                             {selected.policyBriefTitle}
                           </div>
                         )}
                         {selected.researchSummary && (
-                          <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+                          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.6 }}>
                             {selected.researchSummary}
                           </div>
                         )}
                         {selected.policyBriefDraft && (
-                          <div style={{ fontSize: 13, color: 'var(--muted)', lineHeight: 1.6, paddingTop: 6, borderTop: '1px solid var(--line)' }}>
-                            <strong style={{ color: 'var(--ink-secondary)' }}>Catatan / Draf:</strong> {selected.policyBriefDraft}
+                          <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.6, paddingTop: 6, borderTop: '1px solid var(--line)' }}>
+                            <strong style={{ color: 'var(--txt-secondary)' }}>Catatan / Draf:</strong> {selected.policyBriefDraft}
                           </div>
                         )}
                       </div>
@@ -558,10 +558,10 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                           boxShadow: 'var(--card-shadow)',
                         }}
                       >
-                        <div style={{ fontSize: 11.5, fontWeight: 500, color: 'var(--muted)', marginBottom: 4 }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 500, color: 'var(--txt-muted)', marginBottom: 4 }}>
                           Ringkasan Penyelesaian Perkara
                         </div>
-                        <div style={{ fontSize: 14, fontWeight: 500, color: 'var(--ink)', lineHeight: 1.65 }}>
+                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500, color: 'var(--txt-primary)', lineHeight: 1.65 }}>
                           {selected.closingNotes}
                         </div>
                       </div>
@@ -577,7 +577,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                         boxShadow: 'var(--card-shadow)',
                       }}
                     >
-                      <h3 style={{ margin: '0 0 12px', fontFamily: 'Poppins, sans-serif', fontSize: 15, fontWeight: 600, color: 'var(--ink)' }}>
+                      <h3 style={{ margin: '0 0 12px', fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-md)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                         Berkas di Dalam Dossier ({selected.documents.length})
                       </h3>
                       <DossierFilesFilterPanel caseId={selected.id} documents={selected.documents} />

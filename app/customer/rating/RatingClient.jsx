@@ -98,10 +98,10 @@ export default function RatingClient({ initialCases }) {
           <div className="cust-kpi-icon" style={{ width: 48, height: 48 }}>
             <MessageSquareHeart size={22} />
           </div>
-          <h2 style={{ margin: '4px 0 0', fontSize: 17, fontWeight: 600, color: 'var(--ink)' }}>
+          <h2 style={{ margin: '4px 0 0', fontSize: 'var(--fs-lg)', fontWeight: 600, color: 'var(--txt-primary)' }}>
             Belum Ada Perkara yang Selesai
           </h2>
-          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', maxWidth: 420, lineHeight: 1.6 }}>
+          <p style={{ margin: 0, fontSize: 'var(--fs-base)', color: 'var(--txt-muted)', maxWidth: 420, lineHeight: 1.6 }}>
             Penilaian dapat diberikan setelah seluruh tahapan perkara Anda dinyatakan selesai oleh LKBH STHM.
           </p>
         </div>
@@ -110,11 +110,11 @@ export default function RatingClient({ initialCases }) {
           {/* Form hanya tampil jika masih ada perkara selesai yang belum dinilai */}
           {unratedCases.length > 0 && (
             <form onSubmit={handleSubmit} className="ui-card ui-card-accent-gold">
-              <h2 style={{ margin: '0 0 18px', fontSize: 18, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+              <h2 style={{ margin: '0 0 18px', fontSize: 'var(--fs-lg)', fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--txt-primary)' }}>
                 Beri Penilaian Perkara Selesai
               </h2>
 
-              <label style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
                 Pilih Perkara
               </label>
               <select
@@ -125,9 +125,9 @@ export default function RatingClient({ initialCases }) {
                   padding: '11px 14px',
                   borderRadius: 10,
                   border: '1.5px solid var(--card-border)',
-                  fontSize: 14,
+                  fontSize: 'var(--fs-base)',
                   background: '#fff',
-                  color: 'var(--ink)',
+                  color: 'var(--txt-primary)',
                   marginBottom: 20,
                 }}
               >
@@ -138,7 +138,7 @@ export default function RatingClient({ initialCases }) {
                 ))}
               </select>
 
-              <label style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 10 }}>
+              <label style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 10 }}>
                 Seberapa puas Anda dengan layanan kami?
               </label>
               <div className="cust-star-grid">
@@ -159,10 +159,10 @@ export default function RatingClient({ initialCases }) {
                         fill={isFilled ? '#D8A93A' : 'none'}
                         color={isFilled ? '#B4831D' : '#9E907F'}
                       />
-                      <span style={{ fontSize: 16, fontWeight: 700, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+                      <span style={{ fontSize: 'var(--fs-md)', fontWeight: 700, fontFamily: 'Poppins, sans-serif', color: 'var(--txt-primary)' }}>
                         {item.value}
                       </span>
-                      <span style={{ fontSize: 11.5, fontWeight: 600, color: isSelected ? 'var(--forest-deep)' : 'var(--muted)', textAlign: 'center' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: isSelected ? 'var(--forest-deep)' : 'var(--muted)', textAlign: 'center' }}>
                         {item.label}
                       </span>
                     </motion.button>
@@ -170,7 +170,7 @@ export default function RatingClient({ initialCases }) {
                 })}
               </div>
 
-              <label style={{ display: 'block', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+              <label style={{ display: 'block', fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
                 Ulasan atau Saran (Opsional)
               </label>
               <textarea
@@ -183,12 +183,12 @@ export default function RatingClient({ initialCases }) {
                   padding: '12px 14px',
                   borderRadius: 10,
                   border: '1.5px solid var(--card-border)',
-                  fontSize: 14,
+                  fontSize: 'var(--fs-base)',
                   lineHeight: 1.6,
                   boxSizing: 'border-box',
                   marginBottom: 18,
                   background: '#fff',
-                  color: 'var(--ink)',
+                  color: 'var(--txt-primary)',
                 }}
               />
 
@@ -199,7 +199,7 @@ export default function RatingClient({ initialCases }) {
           )}
 
           <div className="ui-card">
-            <h3 style={{ margin: '0 0 16px', fontSize: 16, fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--ink)' }}>
+            <h3 style={{ margin: '0 0 16px', fontSize: 'var(--fs-md)', fontWeight: 600, fontFamily: 'Poppins, sans-serif', color: 'var(--txt-primary)' }}>
               Riwayat Penilaian Anda
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -220,12 +220,12 @@ export default function RatingClient({ initialCases }) {
                 >
                   <div style={{ minWidth: 0, flex: '1 1 260px' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                      <span className="cust-case-code" style={{ fontSize: 12 }}>{c.code}</span>
-                      <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ink)' }}>{c.title}</span>
+                      <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)' }}>{c.code}</span>
+                      <span style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)' }}>{c.title}</span>
                     </div>
-                    <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>Petugas: {c.petugasName}</div>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Petugas: {c.petugasName}</div>
                     {c.comment && (
-                      <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', margin: '8px 0 0', lineHeight: 1.5 }}>
+                      <p style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', margin: '8px 0 0', lineHeight: 1.5 }}>
                         &ldquo;{c.comment}&rdquo;
                       </p>
                     )}
@@ -236,12 +236,12 @@ export default function RatingClient({ initialCases }) {
                         display: 'inline-flex',
                         alignItems: 'center',
                         gap: 6,
-                        fontSize: 12.5,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         padding: '6px 12px',
                         borderRadius: 999,
                         background: '#ECFDF3',
-                        color: '#166534',
+                        color: 'var(--txt-success)',
                         border: '1px solid #A7D7B8',
                         whiteSpace: 'nowrap',
                       }}
@@ -251,12 +251,12 @@ export default function RatingClient({ initialCases }) {
                   ) : (
                     <span
                       style={{
-                        fontSize: 12,
+                        fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                         padding: '5px 10px',
                         borderRadius: 999,
                         background: '#FDF8EC',
-                        color: '#7A5312',
+                        color: 'var(--txt-warning)',
                         border: '1px solid #D8C28A',
                       }}
                     >

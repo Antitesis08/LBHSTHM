@@ -1,14 +1,32 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, FileText, Eye, Send, AlertTriangle } from 'lucide-react';
-import InlineNotice from '../../../src/components/InlineNotice';
+import { motion, useReducedMotion } from 'framer-motion';
+import {
+  FileText,
+  Eye,
+  Send,
+  AlertTriangle,
+  Search,
+  ChevronDown,
+  ChevronRight,
+  RotateCcw,
+  X,
+  UploadCloud,
+  CheckCircle2,
+  ClipboardList,
+  ShieldCheck,
+  Trash2,
+} from 'lucide-react';
 import FileActionButtons from '../../../src/components/FileActionButtons';
 import FilePreviewModal from '../../../src/components/FilePreviewModal';
-import ClientCaseSelector from '../../../src/components/ClientCaseSelector';
 import ZipDownloadButton from '../../../src/components/ZipDownloadButton';
 import UploadFileNameInput from '../../../src/components/UploadFileNameInput';
+import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
+import TaskStatusBadge from '../../../src/components/TaskStatusBadge';
+import { showToast } from '../../../src/components/GlobalToast';
 import { splitFileName, buildFinalFileName, renameFileObject } from '../../../lib/fileNameHelper';
 
 const ANON_UPLOAD_FORMATS = {
@@ -34,32 +52,59 @@ const ANON_UPLOAD_FORMATS = {
   },
 };
 
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'P';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 function statusBadge(syncStatus, isArchived) {
   if (isArchived || syncStatus === 'SYNCED_LPPM' || syncStatus === 'TERSINKRON') {
-    return { label: 'Dossier Terbit & Tersinkron LPPM', bg: '#dcfce7', color: '#166534' };
+    return { label: 'Tersinkron LPPM', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
   }
   if (syncStatus === 'PERLU_PERBAIKAN') {
-    return { label: 'Perlu Perbaikan (Dari Sekretaris)', bg: '#fee2e2', color: '#991b1b' };
+    return { label: 'Perlu Perbaikan', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
   }
   if (syncStatus === 'MENUNGGU_VERIFIKASI_SEKRETARIS') {
-    return { label: 'Menunggu Verifikasi Sekretaris', bg: '#fff7ed', color: '#c2410c' };
+    return { label: 'Menunggu ACC Sekretaris', bg: '#F2F7F5', color: 'var(--txt-brand)', border: '#C3D6CE' };
   }
-  return { label: 'Siap Anonimisasi', bg: '#fef3c7', color: '#92400e' };
+  return { label: 'Siap Anonimisasi', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+}
+
+function isCasePendingAnon(c) {
+  return !c.isArchived && (!c.report || c.report.syncStatus === 'PERLU_PERBAIKAN');
 }
 
 export default function LppmClient({ initialReports = [], finishedCases = [], canWrite = false }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
+  const [mounted, setMounted] = useState(false);
+  const [activeTab, setActiveTab] = useState(canWrite ? 'CASES' : 'REPORTS');
   const [reports, setReports] = useState(initialReports);
+
+  // Filters
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [expandedClients, setExpandedClients] = useState({});
+
+  // Drawer state
   const [selectedCaseId, setSelectedCaseId] = useState('');
   const [anonymizedCode, setAnonymizedCode] = useState('');
   const [researchSummary, setResearchSummary] = useState('');
   const [policyBriefTitle, setPolicyBriefTitle] = useState('');
   const [policyBriefDraft, setPolicyBriefDraft] = useState('');
-  const [pickedFiles, setPickedFiles] = useState([]); // [{ file, previewUrl }]
+  const [pickedFiles, setPickedFiles] = useState([]);
   const [localPreview, setLocalPreview] = useState({ open: false, url: '', name: '' });
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState('');
   const [uploadFormat, setUploadFormat] = useState('ALL');
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -69,11 +114,72 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
     };
   }, [pickedFiles]);
 
+  useEffect(() => {
+    if (!selectedCaseId) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !saving && !localPreview.open) setSelectedCaseId('');
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedCaseId, saving, localPreview.open]);
+
+  const totalPending = useMemo(
+    () => finishedCases.filter(isCasePendingAnon).length,
+    [finishedCases]
+  );
+
+  const userOptions = useMemo(() => {
+    const map = new Map();
+    finishedCases.forEach((c) => {
+      const key = c.client?.id || c.client?.name || 'unknown';
+      const name = c.client?.name || 'Pemohon Umum';
+      if (!map.has(key)) map.set(key, { key, name, count: 0 });
+      map.get(key).count += 1;
+    });
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [finishedCases]);
+
+  const filteredCases = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return finishedCases.filter((c) => {
+      const pending = isCasePendingAnon(c);
+      if (statusFilter === 'PENDING' && !pending) return false;
+      if (statusFilter === 'WAITING' && c.report?.syncStatus !== 'MENUNGGU_VERIFIKASI_SEKRETARIS') return false;
+      if (statusFilter === 'SYNCED' && !(c.isArchived || ['SYNCED_LPPM', 'TERSINKRON'].includes(c.report?.syncStatus || ''))) return false;
+      const clientKey = c.client?.id || c.client?.name || 'unknown';
+      if (userFilter !== 'ALL' && clientKey !== userFilter) return false;
+      if (onlyPending && !pending) return false;
+      if (!q) return true;
+      return `${c.code || ''} ${c.title || ''} ${c.client?.name || ''} ${c.categoryLabel || ''}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [finishedCases, search, statusFilter, userFilter, onlyPending]);
+
+  const groupedClients = useMemo(() => {
+    const map = new Map();
+    filteredCases.forEach((c) => {
+      const key = c.client?.id || c.client?.name || 'unknown';
+      if (!map.has(key)) {
+        map.set(key, { key, name: c.client?.name || 'Pemohon Umum', cases: [], pendingCount: 0 });
+      }
+      const g = map.get(key);
+      g.cases.push(c);
+      if (isCasePendingAnon(c)) g.pendingCount += 1;
+    });
+    return Array.from(map.values()).sort((a, b) => b.pendingCount - a.pendingCount || a.name.localeCompare(b.name));
+  }, [filteredCases]);
+
+  const orderedCases = useMemo(() => groupedClients.flatMap((g) => g.cases), [groupedClients]);
+
   const selectedCase = finishedCases.find((c) => c.id === selectedCaseId) || null;
+  const selectedCaseIndex = selectedCaseId ? orderedCases.findIndex((c) => c.id === selectedCaseId) : -1;
+
   const currentReport =
     (selectedCase && reports.find((r) => r.caseId === selectedCase.id || r.case?.id === selectedCase.id)) ||
     selectedCase?.report ||
     null;
+
   const isSubmittedLocked =
     Boolean(selectedCase?.isArchived) ||
     ['MENUNGGU_VERIFIKASI_SEKRETARIS', 'SYNCED_LPPM', 'TERSINKRON'].includes(
@@ -101,9 +207,9 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
     }
   };
 
-  const handleFilesChange = (e) => {
+  const processIncomingFiles = (fileList) => {
     if (isSubmittedLocked) return;
-    const files = Array.from(e.target.files || []);
+    const files = Array.from(fileList || []);
     if (files.length === 0) return;
 
     const formatCfg = ANON_UPLOAD_FORMATS[uploadFormat] || ANON_UPLOAD_FORMATS.ALL;
@@ -113,8 +219,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
     });
 
     if (invalidFile) {
-      setMsg(`Gagal: Berkas "${invalidFile.name}" tidak sesuai dengan filter format ${formatCfg.label}.`);
-      e.target.value = '';
+      showToast(`Berkas "${invalidFile.name}" tidak sesuai filter format ${formatCfg.label}.`, 'error', 4500);
       return;
     }
 
@@ -127,8 +232,11 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
         previewUrl: file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf') ? URL.createObjectURL(file) : '',
       };
     });
-    setMsg('');
     setPickedFiles((prev) => [...prev, ...entries]);
+  };
+
+  const handleFilesChange = (e) => {
+    processIncomingFiles(e.target.files);
     e.target.value = '';
   };
 
@@ -149,20 +257,19 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
   async function handleSubmit(e) {
     e.preventDefault();
     if (isSubmittedLocked) {
-      setMsg('Dokumen anonimisasi sudah dikirim ke Sekretaris untuk ACC & Dossier.');
+      showToast('Dokumen anonimisasi sudah dikirim ke Sekretaris untuk ACC & Dossier.', 'info');
       return;
     }
     if (!selectedCaseId) {
-      setMsg('Gagal: Pilih kasus selesai terlebih dahulu.');
+      showToast('Pilih kasus selesai terlebih dahulu.', 'error');
       return;
     }
     if (pickedFiles.length === 0 && (selectedCase?.anonymizedDocuments?.length || 0) === 0) {
-      setMsg('Gagal: Unggah minimal 1 dokumen hasil anonimisasi.');
+      showToast('Unggah minimal 1 dokumen hasil anonimisasi terlebih dahulu.', 'error');
       return;
     }
 
     setSaving(true);
-    setMsg('');
     try {
       const fd = new FormData();
       fd.append('caseId', selectedCaseId);
@@ -189,396 +296,669 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
       });
       setPickedFiles([]);
       setSelectedCaseId('');
-      setMsg(data.message || 'Dokumen anonimisasi berhasil dikirim ke Sekretaris.');
+      window.dispatchEvent(new Event('lbh:refresh-badges'));
+      showToast(data.message || 'Dokumen anonimisasi berhasil dikirim ke Sekretaris.', 'success');
       router.refresh();
     } catch (err) {
-      setMsg(`Gagal: ${err.message}`);
+      showToast(`Gagal: ${err.message}`, 'error');
     } finally {
       setSaving(false);
     }
   }
 
+  const hasActiveFilters = Boolean(search.trim()) || statusFilter !== 'ALL' || userFilter !== 'ALL' || onlyPending;
+
+  const inputStyle = {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: 9,
+    border: '1.5px solid #C8BBAE',
+    fontSize: 'var(--fs-sm)',
+    fontWeight: 400,
+    background: isSubmittedLocked ? '#F4F1E8' : '#FFFFFF',
+    color: 'var(--txt-primary)',
+    boxSizing: 'border-box',
+    fontFamily: 'inherit',
+  };
+
   return (
-    <div style={{ maxWidth: 980, margin: '0 auto', padding: '16px 0 64px' }}>
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          SOP-KH-07 · Anonimisasi berkas kasus &amp; LPPM STHM
-        </span>
-        <h1 style={{ fontSize: 26, fontWeight: 600, margin: '6px 0 6px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)', letterSpacing: '-0.02em' }}>
-          Anonimisasi Berkas Kasus
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)', lineHeight: 1.6 }}>
-          {!selectedCase
-            ? 'Pilih perkara untuk mengunduh berkas, menyamarkan identitas klien, mengunggah dokumen anonimisasi, dan mengirimkannya ke Sekretaris.'
-            : 'Unduh berkas perkara, unggah kembali dokumen hasil anonimisasi, lalu kirim ke Sekretaris untuk verifikasi akhir.'}
-        </p>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Anonimisasi Berkas &amp; LPPM</h1>
+          <p className="cust-page-sub">
+            Unduh berkas perkara non-identitas, samarkan data pribadi klien, unggah paket hasil anonimisasi, dan kirim ke Sekretaris untuk penerbitan Dossier &amp; sinkronisasi LPPM (SOP-KH-07).
+          </p>
+        </div>
+        {totalPending > 0 && (
+          <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 'var(--fs-xs)' }}>
+            <span className="portal-action-pill-dot" aria-hidden="true" />
+            {totalPending} Siap Anonimisasi
+          </span>
+        )}
       </div>
 
-      {canWrite && (
-        !selectedCase ? (
-          <div style={{ marginBottom: 26 }}>
-            <ClientCaseSelector
-              cases={finishedCases}
-              selectedCaseId={null}
-              onSelectCase={(c) => handleSelectCase(c.id)}
-              isPendingFn={(c) => !c.isArchived && (!c.report || c.report.syncStatus === 'PERLU_PERBAIKAN')}
-              title="Pilih Kasus Selesai untuk Anonimisasi"
-              emptyText="Belum ada perkara berstatus SELESAI."
-              accentColor="#0f766e"
-              accentBg="#f0fdfa"
-              large={true}
-              renderCaseBadge={(c) => {
-                const st = statusBadge(c.report?.syncStatus, c.isArchived);
-                return (
-                  <span style={{ fontSize: 13, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: st.bg, color: st.color }}>
-                    {st.label}
-                  </span>
-                );
-              }}
-              renderCaseMeta={(c) => `Kategori: ${c.categoryLabel} · ${c.rawDocuments.length} berkas siap anonimisasi`}
+      {/* Centered White Floating Pill Tabs */}
+      <div className="cust-tabs-bar">
+        {canWrite && (
+          <button
+            type="button"
+            className={`cust-tab-btn${activeTab === 'CASES' ? ' is-active' : ''}`}
+            onClick={() => setActiveTab('CASES')}
+          >
+            {activeTab === 'CASES' && (
+              <motion.span
+                layoutId="klinik-lppm-active-tab"
+                className="cust-tab-pill-bg"
+                transition={
+                  prefersReducedMotion
+                    ? { duration: 0 }
+                    : { type: 'spring', stiffness: 420, damping: 32 }
+                }
+              />
+            )}
+            <ShieldCheck size={15} />
+            <span>Perkara Anonimisasi ({finishedCases.length})</span>
+            {totalPending > 0 && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+          </button>
+        )}
+        <button
+          type="button"
+          className={`cust-tab-btn${activeTab === 'REPORTS' ? ' is-active' : ''}`}
+          onClick={() => setActiveTab('REPORTS')}
+        >
+          {activeTab === 'REPORTS' && (
+            <motion.span
+              layoutId="klinik-lppm-active-tab"
+              className="cust-tab-pill-bg"
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 420, damping: 32 }
+              }
             />
-          </div>
-        ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16, marginBottom: 26 }}>
-            <div>
-              <button
-                type="button"
-                onClick={() => handleSelectCase('')}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 8,
-                  padding: '10px 16px',
-                  borderRadius: 8,
-                  border: '1.5px solid #cbd5e1',
-                  background: '#fff',
-                  color: '#0f172a',
-                  fontSize: 15,
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
-              >
-                <ArrowLeft size={18} /> Kembali ke Daftar Kasus Selesai
-              </button>
+          )}
+          <ClipboardList size={15} />
+          <span>Rekapitulasi LPPM ({reports.length})</span>
+        </button>
+      </div>
+
+      {/* TAB 1: PERKARA ANONIMISASI */}
+      {activeTab === 'CASES' && canWrite && (
+        <>
+          <div className="ui-filter-bar">
+            <div className="ui-filter-search">
+              <Search
+                size={16}
+                color="#64746C"
+                style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+              />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari kode perkara, judul, pemohon, atau kategori..."
+              />
             </div>
 
-            <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 26, display: 'flex', flexDirection: 'column', gap: 18 }}>
-              <div>
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginBottom: 8 }}>
-                  <span style={{ fontSize: 14.5, fontWeight: 700, color: '#475569' }}>{selectedCase.code}</span>
-                  <span style={{ fontSize: 13.5, fontWeight: 700, padding: '4px 12px', borderRadius: 999, background: '#f0fdfa', color: '#0f766e', border: '1px solid #99f6e4' }}>
-                    Kategori: {selectedCase.categoryLabel}
-                  </span>
-                </div>
-                <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: '#0f172a' }}>{selectedCase.title}</h2>
-              </div>
+            <select
+              className="ui-filter-select"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
+              <option value="ALL">Semua Status ({finishedCases.length})</option>
+              <option value="PENDING">Siap Anonimisasi / Perbaikan ({totalPending})</option>
+              <option value="WAITING">Menunggu ACC Sekretaris</option>
+              <option value="SYNCED">Tersinkron LPPM</option>
+            </select>
 
+            <select
+              className="ui-filter-select"
+              value={userFilter}
+              onChange={(e) => setUserFilter(e.target.value)}
+            >
+              <option value="ALL">Semua Pemohon ({userOptions.length})</option>
+              {userOptions.map((u) => (
+                <option key={u.key} value={u.key}>
+                  {u.name} ({u.count})
+                </option>
+              ))}
+            </select>
+
+            <button
+              type="button"
+              onClick={() => setOnlyPending((prev) => !prev)}
+              aria-pressed={onlyPending}
+              className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+            >
+              {totalPending > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
+              Perlu Aksi Saja ({totalPending})
+            </button>
+
+            {hasActiveFilters && (
+              <button
+                type="button"
+                className="ui-filter-toggle"
+                onClick={() => {
+                  setSearch('');
+                  setStatusFilter('ALL');
+                  setUserFilter('ALL');
+                  setOnlyPending(false);
+                }}
+              >
+                <RotateCcw size={14} /> Reset
+              </button>
+            )}
+          </div>
+
+          {groupedClients.length === 0 ? (
+            <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+              Belum ada perkara selesai yang sesuai filter saat ini.
+            </div>
+          ) : (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              {groupedClients.map((group, gIdx) => {
+                const isOpen = Boolean(expandedClients[group.key]);
+                return (
+                  <div key={group.key} className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
+                    <button
+                      type="button"
+                      onClick={() => setExpandedClients((prev) => ({ ...prev, [group.key]: !prev[group.key] }))}
+                      style={{
+                        width: '100%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        gap: 12,
+                        padding: '13px 16px',
+                        background: isOpen ? '#FBF8F3' : '#FFFFFF',
+                        border: 'none',
+                        borderBottom: isOpen ? '1px solid #DFDAD0' : 'none',
+                        cursor: 'pointer',
+                        textAlign: 'left',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
+                        <span style={{ width: 28, height: 28, borderRadius: 7, border: '1px solid #D4CEC2', background: '#FFFFFF', display: 'grid', placeItems: 'center', color: 'var(--txt-brand)', flexShrink: 0 }}>
+                          {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                        </span>
+                        <span style={{ width: 34, height: 34, borderRadius: 9, background: '#1F4E42', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 700, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                          {getInitials(group.name)}
+                        </span>
+                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          <span style={{ color: 'var(--txt-muted)', fontWeight: 600, marginRight: 6 }}>#{gIdx + 1}</span>
+                          {group.name}
+                        </div>
+                      </div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                        {group.pendingCount > 0 && (
+                          <span className="portal-action-pill">
+                            <span className="portal-action-pill-dot" aria-hidden="true" />
+                            {group.pendingCount} Perlu Aksi
+                          </span>
+                        )}
+                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '4px 10px', borderRadius: 7, background: '#1F4E42', color: 'var(--txt-on-dark)' }}>
+                          {group.cases.length} Perkara
+                        </span>
+                      </div>
+                    </button>
+
+                    {isOpen && (
+                      <div style={{ overflowX: 'auto' }}>
+                        <table className="ui-table" style={{ margin: 0 }}>
+                          <thead>
+                            <tr>
+                              <th style={{ width: 52, textAlign: 'center' }}>No</th>
+                              <th>Kode &amp; Perkara</th>
+                              <th style={{ width: 140 }}>Kategori &amp; Berkas</th>
+                              <th style={{ width: 185 }}>Status</th>
+                              <th style={{ width: 145, textAlign: 'center' }}>Aksi</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {group.cases.map((c, cIdx) => {
+                              const st = statusBadge(c.report?.syncStatus, c.isArchived);
+                              const pending = isCasePendingAnon(c);
+                              return (
+                                <tr key={c.id}>
+                                  <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{cIdx + 1}</td>
+                                  <td>
+                                    <span style={{ display: 'inline-block', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)', marginBottom: 4 }}>
+                                      {c.code}
+                                    </span>
+                                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.4 }}>{c.title}</div>
+                                  </td>
+                                  <td>
+                                    <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>{c.categoryLabel}</div>
+                                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>{c.rawDocuments.length} berkas siap</div>
+                                  </td>
+                                  <td>
+                                    <span style={{ display: 'inline-flex', padding: '4px 10px', borderRadius: 999, fontSize: 'var(--fs-xs)', fontWeight: 700, background: st.bg, color: st.color, border: `1px solid ${st.border}`, whiteSpace: 'nowrap' }}>
+                                      {st.label}
+                                    </span>
+                                  </td>
+                                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSelectCase(c.id)}
+                                      className="ui-table-detail-btn"
+                                    >
+                                      {pending ? 'Anonimisasi' : 'Detail'}
+                                      {pending && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                                    </button>
+                                  </td>
+                                </tr>
+                              );
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* TAB 2: REKAPITULASI LPPM */}
+      {activeTab === 'REPORTS' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {reports.length === 0 ? (
+            <div className="ui-card" style={{ padding: '44px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+              Belum ada berkas kasus yang dianonimisasi dan dikirim ke Sekretaris.
+            </div>
+          ) : (
+            reports.map((r, idx) => {
+              const st = statusBadge(r.syncStatus, r.case?.isArchived);
+              const categoryText =
+                r.case?.categoryLabel ||
+                (r.caseCategory?.toLowerCase().includes('non')
+                  ? 'Non-Litigasi'
+                  : r.caseCategory?.toLowerCase().includes('litigasi')
+                  ? 'Litigasi'
+                  : r.caseCategory);
+              const isFinalized = r.case?.isArchived || ['SYNCED_LPPM', 'TERSINKRON'].includes(r.syncStatus);
+              return (
+                <div key={r.id} className="ui-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap' }}>
+                    <div>
+                      <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 6 }}>
+                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 9px', borderRadius: 6, background: '#1F4E42', color: 'var(--txt-on-dark)' }}>
+                          #{idx + 1} · {r.anonymizedCode}
+                        </span>
+                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 9px', borderRadius: 6, background: '#F2F7F5', color: 'var(--txt-brand)', border: '1px solid #C3D6CE' }}>
+                          {categoryText}
+                        </span>
+                        {r.case?.code && (
+                          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 9px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)' }}>
+                            {r.case.code} {r.case.dossierNumber ? `· ${r.case.dossierNumber}` : ''}
+                          </span>
+                        )}
+                      </div>
+                      <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>{r.policyBriefTitle}</h3>
+                    </div>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '4px 11px', borderRadius: 999, background: st.bg, color: st.color, border: `1px solid ${st.border}`, whiteSpace: 'nowrap' }}>
+                      {st.label}
+                    </span>
+                  </div>
+
+                  {r.syncStatus === 'PERLU_PERBAIKAN' && r.reviewNotes && (
+                    <div style={{ padding: '10px 14px', borderRadius: 9, background: '#FEF2F2', border: '1px solid #FCA5A5', color: 'var(--txt-danger)', fontSize: 'var(--fs-sm)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                      <div>
+                        <strong>Catatan Sekretaris:</strong> {r.reviewNotes}
+                      </div>
+                      {canWrite && r.caseId && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveTab('CASES');
+                            handleSelectCase(r.caseId);
+                          }}
+                          className="ui-table-detail-btn"
+                        >
+                          Perbaiki Sekarang <span className="ui-btn-action-dot" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)', lineHeight: 1.55 }}>
+                    <strong>Ringkasan Riset Anonim:</strong> {r.researchSummary}
+                  </div>
+                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', background: '#FAF8F2', border: '1px solid #ECE7DC', padding: 12, borderRadius: 9, whiteSpace: 'pre-wrap', lineHeight: 1.55 }}>
+                    <strong>Draf Policy Brief:</strong>{'\n'}
+                    {r.policyBriefDraft}
+                  </div>
+
+                  {isFinalized && r.caseId && (
+                    <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                      <ZipDownloadButton
+                        href={`/api/cases/${r.caseId}/dossier/download?type=dossier`}
+                        defaultFileName={`Dossier_${r.case?.code || r.anonymizedCode || 'Perkara'}.zip`}
+                        label="Unduh Dossier (ZIP)"
+                      />
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
+
+      {/* Slide-Over Drawer: Workspace Anonimisasi & Form LPPM */}
+      {mounted && selectedCase && createPortal(
+        <div className="ui-case-drawer-backdrop" onClick={() => !saving && !localPreview.open && setSelectedCaseId('')}>
+          <DrawerQuickNav
+            items={orderedCases}
+            currentIndex={selectedCaseIndex}
+            onSelectIndex={(idx) => {
+              if (orderedCases[idx]) handleSelectCase(orderedCases[idx].id);
+            }}
+            getItemLabel={(item) => `${item.client?.name || 'Pemohon'} · ${item.code || ''}`}
+            disabled={saving || localPreview.open}
+          />
+          <div className="ui-case-drawer" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <div className="ui-case-drawer-head">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 9px', borderRadius: 6, background: 'rgba(242,238,227,0.16)', color: 'var(--txt-on-dark)' }}>
+                      {selectedCase.code}
+                    </span>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 9px', borderRadius: 999, background: 'rgba(242,238,227,0.16)', color: 'var(--txt-on-dark)' }}>
+                      {selectedCase.categoryLabel}
+                    </span>
+                  </div>
+                  <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>{selectedCase.title}</h2>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.88, marginTop: 4 }}>
+                    Pemohon: <strong>{selectedCase.client?.name || '-'}</strong>
+                  </div>
+                </div>
+                <button type="button" onClick={() => !saving && setSelectedCaseId('')} className="ui-case-drawer-close" aria-label="Tutup">
+                  <X size={17} />
+                </button>
+              </div>
+            </div>
+
+            <form onSubmit={handleSubmit} className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {selectedCase.report?.syncStatus === 'PERLU_PERBAIKAN' && selectedCase.report?.reviewNotes && (
-                <div style={{ padding: '14px 16px', borderRadius: 8, background: '#fef2f2', border: '1.5px solid #fca5a5', color: '#991b1b', fontSize: 14.5 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 700, marginBottom: 4 }}>
-                    <AlertTriangle size={18} /> Catatan Perbaikan dari Sekretaris:
+                <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FEF2F2', border: '1.5px solid #FCA5A5', color: 'var(--txt-danger)', fontSize: 'var(--fs-sm)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, marginBottom: 4 }}>
+                    <AlertTriangle size={16} /> Catatan Perbaikan dari Sekretaris:
                   </div>
                   <div>{selectedCase.report.reviewNotes}</div>
                 </div>
               )}
 
-              {/* Daftar Dokumen Perkara Non-KTP & Non-SKTM */}
-              <div style={{ padding: 16, borderRadius: 10, background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
-                  <div>
-                    <div style={{ fontSize: 15.5, fontWeight: 700, color: '#0f172a', marginBottom: 4 }}>
-                      Dokumen Perkara Siap Anonimisasi ({selectedCase.rawDocuments.length} berkas)
-                    </div>
-                    <div style={{ fontSize: 14, color: '#475569' }}>
-                      Daftar berkas perkara yang siap melalui proses anonimisasi (tanpa KTP dan SKTM). Unduh satu per satu atau sekaligus sebagai ZIP.
-                    </div>
-                  </div>
-                  {selectedCase.rawDocuments.length > 0 && (
-                    <ZipDownloadButton
-                      href={`/api/cases/${selectedCase.id}/dossier/download?type=raw`}
-                      defaultFileName={`Berkas_Perkara_${(selectedCase.code || selectedCase.id).replace(/[^a-zA-Z0-9._-]/g, '_')}.zip`}
-                      label="Unduh Semua (ZIP)"
-                    />
-                  )}
-                </div>
-                {selectedCase.rawDocuments.length === 0 ? (
-                  <div style={{ fontSize: 14, color: '#94a3b8' }}>Tidak ada dokumen non-KTP/SKTM pada kasus ini.</div>
-                ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {selectedCase.rawDocuments.map((d) => (
-                      <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '10px 14px', borderRadius: 8, background: '#fff', border: '1px solid #cbd5e1' }}>
-                        <span style={{ fontSize: 14.5, fontWeight: 600, color: '#0f172a', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                          <FileText size={16} color="#0f766e" /> {d.fileName}
-                        </span>
-                        <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              {/* Dokumen Anonimisasi yang Sudah Terunggah Sebelumnya */}
-              {selectedCase.anonymizedDocuments.length > 0 && (
-                <div style={{ padding: 16, borderRadius: 10, background: '#f0fdfa', border: '1px solid #99f6e4' }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#0f766e', marginBottom: 10 }}>
-                    Dokumen Anonimisasi Terunggah ({selectedCase.anonymizedDocuments.length})
-                  </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    {selectedCase.anonymizedDocuments.map((d) => (
-                      <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '10px 12px', borderRadius: 8, background: '#fff', border: '1px solid #99f6e4' }}>
-                        <span style={{ fontSize: 14.5, fontWeight: 600, color: '#0f172a' }}>{d.fileName}</span>
-                        <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Upload Dokumen Hasil Anonimisasi */}
               {isSubmittedLocked && (
-                <div style={{ padding: 14, borderRadius: 10, background: '#f0fdf4', border: '1.5px solid #86efac', color: '#166534', fontSize: 14.5, fontWeight: 700, lineHeight: 1.5 }}>
-                  {selectedCase.isArchived || ['SYNCED_LPPM', 'TERSINKRON'].includes(currentReport?.syncStatus)
-                    ? 'Dossier sudah di-ACC Sekretaris dan tersinkron ke LPPM STHM. Pengunggahan dan pengisian form terkunci.'
-                    : 'Dokumen anonimisasi sudah dikirim ke Sekretaris untuk ACC & Dossier. Unggah ulang dan pengisian form terkunci (hanya terbuka kembali jika Sekretaris mengembalikan berkas untuk perbaikan).'}
+                <div style={{ padding: '12px 14px', borderRadius: 10, background: '#ECFDF3', border: '1.5px solid #A7D7B8', color: 'var(--txt-success)', fontSize: 'var(--fs-sm)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <CheckCircle2 size={17} style={{ flexShrink: 0 }} />
+                  <span>
+                    {selectedCase.isArchived || ['SYNCED_LPPM', 'TERSINKRON'].includes(currentReport?.syncStatus)
+                      ? 'Dossier sudah di-ACC Sekretaris dan tersinkron ke LPPM STHM (terkunci).'
+                      : 'Dokumen anonimisasi sudah dikirim ke Sekretaris untuk ACC & Dossier (terkunci sampai ada revisi).'}
+                  </span>
                 </div>
               )}
 
-              <div style={{ padding: 16, borderRadius: 10, background: isSubmittedLocked ? '#f1f5f9' : '#f8fafc', border: '1.5px dashed #94a3b8', opacity: isSubmittedLocked ? 0.72 : 1 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 10 }}>
-                  <label style={{ fontSize: 15, fontWeight: 700, color: '#0f172a', margin: 0 }}>
-                    Unggah Dokumen Hasil Anonimisasi (PDF / DOCX / ZIP)
-                  </label>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-                    <label htmlFor="anon-upload-format" style={{ fontSize: 13.5, fontWeight: 700, color: '#334155' }}>
-                      Filter Format File:
-                    </label>
-                    <select
-                      id="anon-upload-format"
-                      value={uploadFormat}
-                      disabled={isSubmittedLocked || saving}
-                      onChange={(e) => setUploadFormat(e.target.value)}
-                      style={{
-                        padding: '8px 12px',
-                        borderRadius: 7,
-                        border: '1.5px solid #cbd5e1',
-                        background: isSubmittedLocked ? '#e2e8f0' : '#fff',
-                        color: '#0f172a',
-                        fontSize: 14,
-                        fontWeight: 700,
-                        cursor: isSubmittedLocked ? 'not-allowed' : 'pointer',
-                      }}
-                    >
-                      {Object.entries(ANON_UPLOAD_FORMATS).map(([key, cfg]) => (
-                        <option key={key} value={key}>
-                          {cfg.label}
-                        </option>
-                      ))}
-                    </select>
+              <div className="ui-task-tray" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div className="ui-task-tray-label">
+                  <span className="ui-task-tray-dot" />
+                  TUGAS KLINIK HUKUM · ANONIMISASI &amp; SINKRONISASI LPPM
+                </div>
+
+                {/* Kartu 1: Berkas Perkara Asli */}
+                <div className="ui-task-card">
+                  <div className="ui-task-card-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, width: '100%' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className="ui-task-icon-box">
+                          <FileText size={15} />
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                            1. Berkas Perkara Asli ({selectedCase.rawDocuments.length} berkas)
+                          </div>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                            Unduh berkas non-KTP/SKTM untuk disamarkan identitasnya.
+                          </div>
+                        </div>
+                      </div>
+                      {selectedCase.rawDocuments.length > 0 && (
+                        <ZipDownloadButton
+                          href={`/api/cases/${selectedCase.id}/dossier/download?type=raw`}
+                          defaultFileName={`Berkas_Perkara_${(selectedCase.code || selectedCase.id).replace(/[^a-zA-Z0-9._-]/g, '_')}.zip`}
+                          label="Unduh ZIP"
+                          style={{ padding: '7px 12px', fontSize: 'var(--fs-xs)' }}
+                        />
+                      )}
+                    </div>
+                  </div>
+                  <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {selectedCase.rawDocuments.length === 0 ? (
+                      <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>Tidak ada dokumen non-KTP/SKTM pada kasus ini.</div>
+                    ) : (
+                      selectedCase.rawDocuments.map((d) => (
+                        <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', borderRadius: 8, background: '#FAF8F2', border: '1px solid #ECE7DC' }}>
+                          <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>{d.fileName}</span>
+                          <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
-                <input
-                  type="file"
-                  multiple
-                  disabled={isSubmittedLocked || saving}
-                  accept={(ANON_UPLOAD_FORMATS[uploadFormat] || ANON_UPLOAD_FORMATS.ALL).accept}
-                  onChange={handleFilesChange}
-                  style={{ fontSize: 14.5, cursor: isSubmittedLocked ? 'not-allowed' : 'pointer' }}
-                />
-                {pickedFiles.length > 0 && (
-                  <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
-                    {pickedFiles.map((item, idx) => {
-                      const finalPreviewName = buildFinalFileName(item.customBase, item.ext, item.file.name);
-                      return (
-                        <div key={`${item.file.name}-${idx}`} style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 8, background: '#fff', border: '1px solid #cbd5e1' }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                            <div style={{ flex: 1, minWidth: 220 }}>
+
+                {/* Kartu 2: Unggah Dokumen Hasil Anonimisasi */}
+                <div className="ui-task-card">
+                  <div className="ui-task-card-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, width: '100%' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className="ui-task-icon-box">
+                          <UploadCloud size={15} />
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                            2. Unggah Dokumen Hasil Anonimisasi
+                          </div>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                            Format PDF, DOCX, atau ZIP hasil penyamaran identitas klien.
+                          </div>
+                        </div>
+                      </div>
+                      <TaskStatusBadge
+                        done={isSubmittedLocked || selectedCase.anonymizedDocuments.length > 0 || pickedFiles.length > 0}
+                        pendingLabel="Perlu Aksi"
+                        doneLabel="Siap"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                    {selectedCase.anonymizedDocuments.length > 0 && (
+                      <div style={{ padding: 12, borderRadius: 9, background: '#ECFDF3', border: '1px solid #A7D7B8', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-success)' }}>
+                          Sudah Terunggah ({selectedCase.anonymizedDocuments.length}):
+                        </div>
+                        {selectedCase.anonymizedDocuments.map((d) => (
+                          <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '7px 10px', borderRadius: 8, background: '#FFFFFF', border: '1px solid #C3E6CE' }}>
+                            <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>{d.fileName}</span>
+                            <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {!isSubmittedLocked && (
+                      <>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)' }}>Filter Format File:</span>
+                          <select
+                            value={uploadFormat}
+                            disabled={saving}
+                            onChange={(e) => setUploadFormat(e.target.value)}
+                            style={{ padding: '6px 10px', borderRadius: 8, border: '1.5px solid #C8BBAE', background: '#FFFFFF', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}
+                          >
+                            {Object.entries(ANON_UPLOAD_FORMATS).map(([key, cfg]) => (
+                              <option key={key} value={key}>{cfg.label}</option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <label
+                          onDragOver={(e) => { e.preventDefault(); if (!saving) setDragging(true); }}
+                          onDragLeave={(e) => { e.preventDefault(); setDragging(false); }}
+                          onDrop={(e) => { e.preventDefault(); setDragging(false); if (!saving) processIncomingFiles(e.dataTransfer?.files); }}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 8,
+                            padding: '20px 16px',
+                            borderRadius: 12,
+                            border: `1.5px dashed ${dragging ? '#1F4E42' : '#8EB1A3'}`,
+                            background: dragging ? '#E6F0EC' : '#FAF8F2',
+                            cursor: saving ? 'not-allowed' : 'pointer',
+                            textAlign: 'center',
+                          }}
+                        >
+                          <span style={{ width: 44, height: 44, borderRadius: 999, background: '#E6F0EC', color: 'var(--txt-brand)', display: 'grid', placeItems: 'center', border: '1px solid #B5CEC4' }}>
+                            <UploadCloud size={22} />
+                          </span>
+                          <span style={{ padding: '7px 18px', borderRadius: 999, background: '#1F4E42', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
+                            Jelajah
+                          </span>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                            atau tarik file <strong>{(ANON_UPLOAD_FORMATS[uploadFormat] || ANON_UPLOAD_FORMATS.ALL).label}</strong> ke sini
+                          </span>
+                          <input
+                            type="file"
+                            multiple
+                            disabled={saving}
+                            accept={(ANON_UPLOAD_FORMATS[uploadFormat] || ANON_UPLOAD_FORMATS.ALL).accept}
+                            onChange={handleFilesChange}
+                            style={{ display: 'none' }}
+                          />
+                        </label>
+                      </>
+                    )}
+
+                    {pickedFiles.length > 0 && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                        {pickedFiles.map((item, idx) => {
+                          const finalPreviewName = buildFinalFileName(item.customBase, item.ext, item.file.name);
+                          return (
+                            <div key={`${item.file.name}-${idx}`} style={{ padding: '10px 12px', borderRadius: 9, background: '#FAF8F2', border: '1px solid #DFDAD0', display: 'flex', flexDirection: 'column', gap: 8 }}>
                               <UploadFileNameInput
                                 baseName={item.customBase}
                                 ext={item.ext}
                                 disabled={isSubmittedLocked || saving}
                                 onChange={(val) => updatePickedFileName(idx, val)}
-                                label={`Ubah Nama File ${idx + 1} sebelum diunggah`}
+                                label={`Berkas ${idx + 1} sebelum diunggah`}
                               />
-                            </div>
-                            <div style={{ display: 'flex', gap: 8, alignItems: 'center', paddingTop: 22 }}>
-                              {item.previewUrl && (
+                              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
+                                {item.previewUrl && (
+                                  <button
+                                    type="button"
+                                    className="ui-preview-btn"
+                                    onClick={() => setLocalPreview({ open: true, url: item.previewUrl, name: finalPreviewName })}
+                                  >
+                                    <Eye size={13} /> Preview
+                                  </button>
+                                )}
                                 <button
                                   type="button"
-                                  onClick={() => setLocalPreview({ open: true, url: item.previewUrl, name: finalPreviewName })}
-                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '8px 12px', borderRadius: 6, border: '1px solid #cbd5e1', background: '#f8fafc', fontSize: 13.5, fontWeight: 600, cursor: 'pointer' }}
+                                  disabled={isSubmittedLocked || saving}
+                                  onClick={() => removePickedFile(idx)}
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1.5px solid #FCA5A5', background: '#FEF2F2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 700, cursor: 'pointer' }}
                                 >
-                                  <Eye size={14} /> Preview
+                                  <Trash2 size={13} /> Hapus
                                 </button>
-                              )}
-                              <button
-                                type="button"
-                                disabled={isSubmittedLocked || saving}
-                                onClick={() => removePickedFile(idx)}
-                                style={{ padding: '8px 12px', borderRadius: 6, border: '1px solid #fecaca', background: '#fef2f2', color: '#dc2626', fontSize: 13.5, fontWeight: 700, cursor: 'pointer' }}
-                              >
-                                Hapus
-                              </button>
+                              </div>
                             </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </div>
-
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <span style={{ fontSize: 14.5, fontWeight: 700, color: '#0f172a' }}>Kode Anonim</span>
-                <span style={{ fontSize: 13, fontWeight: 500, color: '#475569' }}>
-                  Contoh: <strong>ANON-2026-001</strong> (kosongkan jika dibuat acak)
-                </span>
-                <input
-                  disabled={isSubmittedLocked || saving}
-                  placeholder="Kode Anonim"
-                  value={anonymizedCode}
-                  onChange={(e) => setAnonymizedCode(e.target.value)}
-                  style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15, boxSizing: 'border-box', background: isSubmittedLocked ? '#f1f5f9' : '#fff', cursor: isSubmittedLocked ? 'not-allowed' : 'text' }}
-                />
-              </label>
-              <input
-                required
-                disabled={isSubmittedLocked || saving}
-                placeholder="Judul Kajian / Policy Brief LPPM"
-                value={policyBriefTitle}
-                onChange={(e) => setPolicyBriefTitle(e.target.value)}
-                style={{ width: '100%', padding: '12px 14px', borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15, boxSizing: 'border-box', background: isSubmittedLocked ? '#f1f5f9' : '#fff', cursor: isSubmittedLocked ? 'not-allowed' : 'text' }}
-              />
-              <textarea
-                required
-                disabled={isSubmittedLocked || saving}
-                rows={3}
-                placeholder="Ringkasan Data Riset Anonim (pastikan seluruh nama/NIK/identitas klien telah disamarkan)"
-                value={researchSummary}
-                onChange={(e) => setResearchSummary(e.target.value)}
-                style={{ width: '100%', padding: 12, borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15, boxSizing: 'border-box', background: isSubmittedLocked ? '#f1f5f9' : '#fff', cursor: isSubmittedLocked ? 'not-allowed' : 'text' }}
-              />
-              <textarea
-                required
-                disabled={isSubmittedLocked || saving}
-                rows={3}
-                placeholder="Isi Draf Policy Brief / Catatan Anonimisasi untuk LPPM STHM"
-                value={policyBriefDraft}
-                onChange={(e) => setPolicyBriefDraft(e.target.value)}
-                style={{ width: '100%', padding: 12, borderRadius: 8, border: '1.5px solid #cbd5e1', fontSize: 15, boxSizing: 'border-box', background: isSubmittedLocked ? '#f1f5f9' : '#fff', cursor: isSubmittedLocked ? 'not-allowed' : 'text' }}
-              />
-
-              <div>
-                <button
-                  type="submit"
-                  disabled={saving || isSubmittedLocked}
-                  className="button primary"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 8,
-                    padding: '14px 20px',
-                    fontSize: 15.5,
-                    fontWeight: 700,
-                    background: isSubmittedLocked ? '#94a3b8' : undefined,
-                    cursor: isSubmittedLocked ? 'not-allowed' : saving ? 'wait' : 'pointer',
-                  }}
-                >
-                  <Send size={18} />{' '}
-                  {isSubmittedLocked
-                    ? 'Sudah Dikirim ke Sekretaris untuk ACC & Dossier'
-                    : saving
-                    ? 'Mengirim ke Sekretaris...'
-                    : 'Kirim ke Sekretaris untuk ACC & Dossier'}
-                </button>
-              </div>
-              <InlineNotice notice={msg} />
-            </form>
-          </div>
-        )
-      )}
-
-      {/* Daftar Rekapitulasi Dossier & Data LPPM */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, color: '#0f172a' }}>
-          Daftar Anonimisasi Berkas Kasus ({reports.length})
-        </h3>
-        {reports.length === 0 ? (
-          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 32, textAlign: 'center', color: '#64748b', fontSize: 15 }}>
-            Belum ada berkas kasus yang dianonimisasi dan dikirim ke Sekretaris.
-          </div>
-        ) : (
-          reports.map((r) => {
-            const st = statusBadge(r.syncStatus, r.case?.isArchived);
-            const categoryText = r.case?.categoryLabel || (r.caseCategory?.toLowerCase().includes('non') ? 'Non-Litigasi' : r.caseCategory?.toLowerCase().includes('litigasi') ? 'Litigasi' : r.caseCategory);
-            const isFinalized = r.case?.isArchived || ['SYNCED_LPPM', 'TERSINKRON'].includes(r.syncStatus);
-            return (
-              <div key={r.id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 18 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 10 }}>
-                  <div>
-                    <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
-                      <span style={{ fontSize: 12.5, fontWeight: 700, padding: '3px 9px', borderRadius: 5, background: '#f0fdfa', color: '#0f766e' }}>
-                        {r.anonymizedCode}
-                      </span>
-                      <span style={{ fontSize: 12.5, fontWeight: 700, padding: '3px 9px', borderRadius: 5, background: '#eff6ff', color: '#1d4ed8' }}>
-                        Kategori: {categoryText}
-                      </span>
-                      {r.case?.code && (
-                        <span style={{ fontSize: 12.5, fontWeight: 700, padding: '3px 9px', borderRadius: 5, background: '#f1f5f9', color: '#334155' }}>
-                          {r.case.code} {r.case.dossierNumber ? `· ${r.case.dossierNumber}` : ''}
-                        </span>
-                      )}
-                    </div>
-                    <h4 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>{r.policyBriefTitle}</h4>
-                  </div>
-                  <span style={{ fontSize: 12.5, fontWeight: 700, padding: '5px 12px', borderRadius: 999, background: st.bg, color: st.color }}>
-                    {st.label}
-                  </span>
-                </div>
-
-                {r.syncStatus === 'PERLU_PERBAIKAN' && r.reviewNotes && (
-                  <div style={{ padding: '10px 14px', borderRadius: 8, background: '#fef2f2', border: '1px solid #fca5a5', color: '#991b1b', fontSize: 14, marginBottom: 10 }}>
-                    <strong>Catatan Sekretaris:</strong> {r.reviewNotes}
-                    {canWrite && r.caseId && (
-                      <button
-                        type="button"
-                        onClick={() => handleSelectCase(r.caseId)}
-                        style={{ marginLeft: 10, padding: '5px 10px', borderRadius: 6, border: '1px solid #dc2626', background: '#fff', color: '#dc2626', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
-                      >
-                        Perbaiki Sekarang
-                      </button>
+                          );
+                        })}
+                      </div>
                     )}
                   </div>
-                )}
-
-                <div style={{ fontSize: 14.5, color: '#334155', marginBottom: 8 }}>
-                  <strong>Ringkasan Riset Anonim:</strong> {r.researchSummary}
-                </div>
-                <div style={{ fontSize: 14, color: '#475569', background: '#f8fafc', padding: 12, borderRadius: 8, whiteSpace: 'pre-wrap' }}>
-                  <strong>Draf Policy Brief:</strong>{'\n'}{r.policyBriefDraft}
                 </div>
 
-                {isFinalized && r.caseId && (
-                  <div style={{ marginTop: 12, display: 'flex', justifyContent: 'flex-end' }}>
-                    <ZipDownloadButton
-                      url={`/api/cases/${r.caseId}/dossier/download?type=dossier`}
-                      defaultFileName={`Dossier_${r.case?.code || r.anonymizedCode || 'Perkara'}`}
-                      label="Unduh Dossier (ZIP)"
-                      style={{
-                        padding: '10px 16px',
-                        borderRadius: 8,
-                        background: '#0f766e',
-                        color: '#fff',
-                        fontSize: 14,
-                        fontWeight: 700,
-                      }}
-                    />
+                {/* Kartu 3: Form Kajian LPPM & Kirim */}
+                <div className="ui-task-card">
+                  <div className="ui-task-card-head">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, width: '100%' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <div className="ui-task-icon-box">
+                          <Send size={15} />
+                        </div>
+                        <div>
+                          <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                            3. Data Riset Anonim &amp; Kirim ke Sekretaris
+                          </div>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                            Lengkapi ringkasan anonim &amp; policy brief untuk LPPM STHM.
+                          </div>
+                        </div>
+                      </div>
+                      <TaskStatusBadge done={isSubmittedLocked} pendingLabel="Perlu Aksi" doneLabel="Terkirim" />
+                    </div>
                   </div>
-                )}
+
+                  <div className="ui-task-card-body" style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Kode Anonim (opsional, contoh: ANON-2026-001)
+                      <input disabled={isSubmittedLocked || saving} placeholder="Kosongkan untuk kode otomatis" value={anonymizedCode} onChange={(e) => setAnonymizedCode(e.target.value)} style={{ ...inputStyle, marginTop: 4 }} />
+                    </label>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Judul Kajian / Policy Brief LPPM
+                      <input required disabled={isSubmittedLocked || saving} placeholder="Masukkan judul kajian..." value={policyBriefTitle} onChange={(e) => setPolicyBriefTitle(e.target.value)} style={{ ...inputStyle, marginTop: 4 }} />
+                    </label>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Ringkasan Data Riset Anonim
+                      <textarea required disabled={isSubmittedLocked || saving} rows={3} placeholder="Pastikan seluruh nama/NIK/identitas klien telah disamarkan..." value={researchSummary} onChange={(e) => setResearchSummary(e.target.value)} style={{ ...inputStyle, marginTop: 4, lineHeight: 1.5 }} />
+                    </label>
+                    <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Draf Policy Brief / Catatan Anonimisasi
+                      <textarea required disabled={isSubmittedLocked || saving} rows={3} placeholder="Tuliskan draf policy brief untuk LPPM STHM..." value={policyBriefDraft} onChange={(e) => setPolicyBriefDraft(e.target.value)} style={{ ...inputStyle, marginTop: 4, lineHeight: 1.5 }} />
+                    </label>
+
+                    <button
+                      type="submit"
+                      disabled={saving || isSubmittedLocked}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
+                        padding: '12px 18px',
+                        borderRadius: 10,
+                        border: 'none',
+                        background: isSubmittedLocked ? '#9CA8A2' : '#1F4E42',
+                        color: 'var(--txt-on-dark)',
+                        fontSize: 'var(--fs-sm)',
+                        fontWeight: 700,
+                        cursor: isSubmittedLocked ? 'not-allowed' : saving ? 'wait' : 'pointer',
+                      }}
+                    >
+                      <Send size={16} />
+                      {isSubmittedLocked
+                        ? 'Sudah Dikirim ke Sekretaris'
+                        : saving
+                        ? 'Mengirim ke Sekretaris...'
+                        : 'Kirim ke Sekretaris untuk ACC & Dossier'}
+                    </button>
+                  </div>
+                </div>
               </div>
-            );
-          })
-        )}
-      </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
 
       <FilePreviewModal
         open={localPreview.open}

@@ -196,7 +196,7 @@ export default function JadwalGelarKasusActions({
           style={{
             padding: '12px 14px',
             borderRadius: 10,
-            fontSize: 13.5,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
             background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
             color: msg.type === 'error' ? '#991B1B' : '#166534',
@@ -224,10 +224,10 @@ export default function JadwalGelarKasusActions({
                     <FileText size={15} />
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13.5, fontWeight: 700, color: '#0F2A24' }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       1. Template Resmi Legal Opinion
                     </div>
-                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       Unduh format Word (.docx) untuk menyusun draf hasil Rapat Gelar Kasus.
                     </div>
                   </div>
@@ -256,7 +256,7 @@ export default function JadwalGelarKasusActions({
                     gap: 10,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 700, color: '#166534' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)' }}>
                     <CheckCircle2 size={16} /> Draf terkirim: {loFileName}
                   </div>
                   <FileActionButtons
@@ -279,10 +279,10 @@ export default function JadwalGelarKasusActions({
                     <UploadCloud size={15} />
                   </div>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       2. Unggah &amp; Kirim Draf Legal Opinion (PDF)
                     </div>
-                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       Kirim PDF draf ke Kepala LKBH (maks. {MAX_DOCUMENT_SIZE_MB} MB) untuk ditandatangani Ketua STHM.
                     </div>
                   </div>
@@ -331,8 +331,8 @@ export default function JadwalGelarKasusActions({
                   borderRadius: 10,
                   border: 'none',
                   background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
-                  color: '#F2EEE3',
-                  fontSize: 13.5,
+                  color: 'var(--txt-on-dark)',
+                  fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                   cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
                 }}
@@ -357,8 +357,8 @@ export default function JadwalGelarKasusActions({
             borderRadius: 12,
             background: '#F2F7F5',
             border: '1.5px solid #B5CEC4',
-            color: '#1F4E42',
-            fontSize: 13.5,
+            color: 'var(--txt-brand)',
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
             lineHeight: 1.6,
             display: 'flex',
@@ -381,8 +381,8 @@ export default function JadwalGelarKasusActions({
             borderRadius: 12,
             background: '#FDF8EC',
             border: '1.5px solid #E5D2A3',
-            color: '#7A5312',
-            fontSize: 13.5,
+            color: 'var(--txt-warning)',
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
             lineHeight: 1.6,
             display: 'flex',
@@ -414,10 +414,10 @@ export default function JadwalGelarKasusActions({
                     <FileText size={15} />
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       1. Draf Legal Opinion dari Sekretaris
                     </div>
-                    <div style={{ fontSize: 12, color: '#4B5B53', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {loFileName}
                     </div>
                   </div>
@@ -442,8 +442,8 @@ export default function JadwalGelarKasusActions({
                   borderRadius: 9,
                   background: '#FDF8EC',
                   border: '1px solid #E5D2A3',
-                  color: '#7A5312',
-                  fontSize: 13,
+                  color: 'var(--txt-warning)',
+                  fontSize: 'var(--fs-sm)',
                   lineHeight: 1.55,
                 }}
               >
@@ -461,10 +461,10 @@ export default function JadwalGelarKasusActions({
                     <UploadCloud size={15} />
                   </div>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       2. Unggah PDF Legal Opinion Bertanda Tangan
                     </div>
-                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       Unggah dokumen LO yang sudah ditandatangani Ketua STHM / Pembina STHM.
                     </div>
                   </div>
@@ -503,8 +503,8 @@ export default function JadwalGelarKasusActions({
                   borderRadius: 10,
                   border: 'none',
                   background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
-                  color: '#F2EEE3',
-                  fontSize: 13.5,
+                  color: 'var(--txt-on-dark)',
+                  fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                   cursor: loading || !pdfFile ? 'not-allowed' : 'pointer',
                 }}
@@ -533,10 +533,10 @@ export default function JadwalGelarKasusActions({
                     <FileText size={15} />
                   </div>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       1. Legal Opinion Bertanda Tangan Ketua STHM
                     </div>
-                    <div style={{ fontSize: 12, color: '#4B5B53', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                       {loFileName}
                     </div>
                   </div>
@@ -567,10 +567,10 @@ export default function JadwalGelarKasusActions({
                   <UploadCloud size={15} />
                 </div>
                 <div>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                  <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                     2. Ganti File PDF LO Bertanda Tangan (Opsional)
                   </div>
-                  <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                     Lewati langkah ini jika dokumen di atas sudah sesuai.
                   </div>
                 </div>
@@ -605,8 +605,8 @@ export default function JadwalGelarKasusActions({
                       borderRadius: 9,
                       border: 'none',
                       background: '#1F4E42',
-                      color: '#F2EEE3',
-                      fontSize: 13,
+                      color: 'var(--txt-on-dark)',
+                      fontSize: 'var(--fs-sm)',
                       fontWeight: 700,
                       cursor: loading ? 'wait' : 'pointer',
                     }}
@@ -627,10 +627,10 @@ export default function JadwalGelarKasusActions({
                     <Send size={15} />
                   </div>
                   <div>
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F2A24' }}>
+                    <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       3. Sebarkan Legal Opinion ({selectedIds.length} / {recipientPool.length})
                     </div>
-                    <div style={{ fontSize: 12, color: '#4B5B53' }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       Pilih penerima internal lalu selesaikan Rapat Gelar Kasus.
                     </div>
                   </div>
@@ -648,10 +648,10 @@ export default function JadwalGelarKasusActions({
                       borderRadius: 7,
                       border: '1px solid #C8BBAE',
                       background: '#FFFFFF',
-                      fontSize: 12.5,
+                      fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      color: '#0F2A24',
+                      color: 'var(--txt-primary)',
                     }}
                   >
                     {allSelected ? <CheckSquare size={14} /> : <Square size={14} />}
@@ -677,7 +677,7 @@ export default function JadwalGelarKasusActions({
                         cursor: 'pointer',
                         background: checked ? '#ECFDF3' : '#FAF8F2',
                         border: `1.5px solid ${checked ? '#A7D7B8' : '#E2DDD1'}`,
-                        fontSize: 13,
+                        fontSize: 'var(--fs-sm)',
                       }}
                     >
                       <input
@@ -686,16 +686,16 @@ export default function JadwalGelarKasusActions({
                         onChange={() => toggleRecipient(u.id)}
                         style={{ width: 16, height: 16, accentColor: '#1F4E42' }}
                       />
-                      <strong style={{ color: '#0F2A24' }}>{u.name}</strong>
+                      <strong style={{ color: 'var(--txt-primary)' }}>{u.name}</strong>
                       {u.roleLabel && (
                         <span
                           style={{
-                            fontSize: 11.5,
+                            fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: 999,
                             background: '#F2F7F5',
-                            color: '#1F4E42',
+                            color: 'var(--txt-brand)',
                             border: '1px solid #C3D6CE',
                           }}
                         >
@@ -720,8 +720,8 @@ export default function JadwalGelarKasusActions({
                   borderRadius: 10,
                   border: 'none',
                   background: selectedIds.length === 0 ? '#9CA8A2' : '#1F4E42',
-                  color: '#F2EEE3',
-                  fontSize: 13.5,
+                  color: 'var(--txt-on-dark)',
+                  fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
                   cursor: loading ? 'wait' : selectedIds.length === 0 ? 'not-allowed' : 'pointer',
                 }}
@@ -751,8 +751,8 @@ export default function JadwalGelarKasusActions({
               borderRadius: 9,
               border: '1.5px solid #FCA5A5',
               background: '#FEF2F2',
-              color: '#991B1B',
-              fontSize: 13,
+              color: 'var(--txt-danger)',
+              fontSize: 'var(--fs-sm)',
               fontWeight: 700,
               cursor: loading ? 'wait' : 'pointer',
             }}

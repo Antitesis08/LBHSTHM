@@ -100,10 +100,10 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
     padding: '9px 11px',
     borderRadius: 8,
     border: '1.5px solid var(--card-border)',
-    fontSize: 13.5,
+    fontSize: 'var(--fs-sm)',
     boxSizing: 'border-box',
     background: '#FFFFFF',
-    color: 'var(--ink)',
+    color: 'var(--txt-primary)',
   };
 
   const formContent = (
@@ -150,11 +150,11 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
               height: 78,
               borderRadius: 12,
               background: 'var(--forest-deep)',
-              color: 'var(--cream-text)',
+              color: 'var(--txt-on-dark)',
               display: 'grid',
               placeItems: 'center',
               fontWeight: 700,
-              fontSize: 22,
+              fontSize: 'var(--fs-xl)',
             }}
           >
             {(profile?.user?.name || 'PT').slice(0, 2).toUpperCase()}
@@ -163,16 +163,16 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink)' }}>
+            <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
               {profile?.user?.name || 'Petugas LKBH STHM'}
             </div>
-            <div style={{ fontSize: 12.5, color: 'var(--muted)' }}>{assignedRoleLabel}</div>
+            <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>{assignedRoleLabel}</div>
           </div>
 
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <label
               className="btn-primary"
-              style={{ height: 34, padding: '0 12px', fontSize: 12.5, borderRadius: 8 }}
+              style={{ height: 34, padding: '0 12px', fontSize: 'var(--fs-xs)', borderRadius: 8 }}
             >
               <Upload size={14} /> Unggah Foto Profil
               <input
@@ -202,8 +202,8 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
                   borderRadius: 8,
                   border: '1px solid #FCA5A5',
                   background: '#FEF2F2',
-                  color: '#991B1B',
-                  fontSize: 12.5,
+                  color: 'var(--txt-danger)',
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -216,7 +216,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
       </div>
 
       <div>
-        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13, color: 'var(--ink)' }}>
+        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>
           Jabatan / Peran
         </div>
         <input
@@ -227,12 +227,12 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
           style={{
             ...inputStyle,
             background: '#F4EFE6',
-            color: 'var(--ink-secondary)',
+            color: 'var(--txt-secondary)',
             fontWeight: 600,
             cursor: 'not-allowed',
           }}
         />
-        <div style={{ fontSize: 12, color: 'var(--muted)', marginTop: 4 }}>
+        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
           Jabatan / peran ditetapkan oleh TIM IT STHM dan tidak dapat diubah sendiri oleh petugas.
         </div>
       </div>
@@ -250,7 +250,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 13.5, color: 'var(--ink)' }}>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>
             <GraduationCap size={16} color="var(--forest-deep)" /> Riwayat Pendidikan
           </span>
           <button
@@ -264,8 +264,8 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
               borderRadius: 7,
               border: '1px solid #A7D7B8',
               background: '#ECFDF3',
-              color: '#166534',
-              fontSize: 12,
+              color: 'var(--txt-success)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 600,
               cursor: 'pointer',
             }}
@@ -314,7 +314,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
                 borderRadius: 8,
                 border: '1px solid #FCA5A5',
                 background: '#FEF2F2',
-                color: '#991B1B',
+                color: 'var(--txt-danger)',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -328,7 +328,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
       </div>
 
       <label style={{ display: 'block' }}>
-        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13, color: 'var(--ink)' }}>
+        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>
           Keterangan Pengalaman &amp; Kompetensi
         </div>
         <textarea
@@ -341,7 +341,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
       </label>
 
       <label style={{ display: 'block' }}>
-        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 13, color: 'var(--ink)' }}>
+        <div style={{ fontWeight: 600, marginBottom: 6, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>
           Bio Singkat (Opsional)
         </div>
         <textarea
@@ -354,7 +354,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
       </label>
 
       <div>
-        <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 13, color: 'var(--ink)' }}>
+        <div style={{ fontWeight: 600, marginBottom: 8, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>
           Spesialisasi Layanan
         </div>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
@@ -371,7 +371,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
                   color: active ? 'var(--cream-text)' : 'var(--ink-secondary)',
                   borderRadius: 8,
                   padding: '6px 12px',
-                  fontSize: 12,
+                  fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}
@@ -392,7 +392,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
           borderRadius: 9,
           background: showOnLanding ? '#ECFDF3' : '#FBF8F3',
           border: `1px solid ${showOnLanding ? '#A7D7B8' : 'var(--card-border)'}`,
-          fontSize: 13,
+          fontSize: 'var(--fs-sm)',
           fontWeight: 600,
           color: showOnLanding ? '#166534' : 'var(--ink)',
           cursor: 'pointer',
@@ -413,7 +413,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
           style={{
             padding: '11px 14px',
             borderRadius: 8,
-            fontSize: 13,
+            fontSize: 'var(--fs-sm)',
             fontWeight: 600,
             background: /berhasil/i.test(message) ? '#ECFDF3' : '#FEF2F2',
             border: `1px solid ${/berhasil/i.test(message) ? '#A7D7B8' : '#FCA5A5'}`,

@@ -1,8 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import { FileText, Plus, CheckCircle2, AlertCircle } from 'lucide-react';
-import InlineNotice from '../../../src/components/InlineNotice';
+import { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
+import { FileText, Plus, Search, RotateCcw, Eye, X, ClipboardCheck } from 'lucide-react';
+import { showToast } from '../../../src/components/GlobalToast';
+import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
 
 const DRAFT_TYPES = [
   { value: 'RESUME_KASUS', label: 'Resume Kasus Awal (SOP-KH-03)' },
@@ -14,29 +16,75 @@ const DRAFT_TYPES = [
 ];
 
 const STATUS_BADGE = {
-  MENUNGGU_EVALUASI: { label: 'Menunggu Evaluasi Petugas', bg: '#fef3c7', color: '#92400e' },
-  REVISI: { label: 'Perlu Revisi', bg: '#fee2e2', color: '#991b1b' },
-  DISETUJUI: { label: 'Disetujui Pembimbing', bg: '#dcfce7', color: '#166534' },
+  MENUNGGU_EVALUASI: { label: 'Menunggu Evaluasi', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
+  REVISI: { label: 'Perlu Revisi', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
+  DISETUJUI: { label: 'Disetujui Pembimbing', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
 };
 
-export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
-  const [drafts, setDrafts] = useState(initialDrafts || []);
+export default function DraftingClient({ initialDrafts = [], cases = [], canEvaluate = false }) {
+  const [mounted, setMounted] = useState(false);
+  const [drafts, setDrafts] = useState(initialDrafts);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [typeFilter, setTypeFilter] = useState('ALL');
+
+  // Create Modal
+  const [createOpen, setCreateOpen] = useState(false);
   const [form, setForm] = useState({ caseId: '', draftType: 'LEGAL_OPINION', title: '', content: '' });
   const [saving, setSaving] = useState(false);
-  const [msg, setMsg] = useState('');
 
-  const showMsg = (text) => {
-    setMsg(text);
-    if (text) setTimeout(() => setMsg(''), 5000);
-  };
+  // Detail Drawer
+  const [selectedId, setSelectedId] = useState(null);
+
+  // Evaluate Modal
   const [evalTarget, setEvalTarget] = useState(null);
   const [evalStatus, setEvalStatus] = useState('DISETUJUI');
   const [evalNotes, setEvalNotes] = useState('');
+  const [savingEval, setSavingEval] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!createOpen && !evalTarget && !selectedId) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (evalTarget && !savingEval) setEvalTarget(null);
+        else if (createOpen && !saving) setCreateOpen(false);
+        else if (selectedId) setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [createOpen, evalTarget, selectedId, saving, savingEval]);
+
+  const filteredDrafts = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return drafts.filter((d) => {
+      if (statusFilter !== 'ALL' && d.status !== statusFilter) return false;
+      if (typeFilter !== 'ALL' && d.draftType !== typeFilter) return false;
+      if (!q) return true;
+      const hay = `${d.title || ''} ${d.authorName || ''} ${d.case?.code || ''} ${d.content || ''}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }, [drafts, search, statusFilter, typeFilter]);
+
+  const selectedDraft = useMemo(
+    () => (selectedId ? drafts.find((d) => d.id === selectedId) || null : null),
+    [drafts, selectedId]
+  );
+
+  const selectedIndex = useMemo(
+    () => (selectedId ? filteredDrafts.findIndex((d) => d.id === selectedId) : -1),
+    [filteredDrafts, selectedId]
+  );
+
+  const hasActiveFilters = Boolean(search.trim()) || statusFilter !== 'ALL' || typeFilter !== 'ALL';
 
   async function handleSubmit(e) {
     e.preventDefault();
     setSaving(true);
-    setMsg('');
     try {
       const res = await fetch('/api/klinik-hukum/drafts', {
         method: 'POST',
@@ -47,9 +95,10 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
       if (!res.ok) throw new Error(data.error || 'Gagal menyimpan draf.');
       setDrafts((prev) => [data.draft, ...prev]);
       setForm({ caseId: '', draftType: 'LEGAL_OPINION', title: '', content: '' });
-      showMsg('Draf berhasil dikirim untuk evaluasi Petugas Pembimbing.');
+      setCreateOpen(false);
+      showToast('Draf berhasil dikirim untuk evaluasi Petugas Pembimbing.', 'success');
     } catch (err) {
-      showMsg(`Gagal: ${err.message}`);
+      showToast(`Gagal: ${err.message}`, 'error');
     } finally {
       setSaving(false);
     }
@@ -58,6 +107,7 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
   async function handleEvaluate(e) {
     e.preventDefault();
     if (!evalTarget) return;
+    setSavingEval(true);
     try {
       const res = await fetch('/api/klinik-hukum/drafts', {
         method: 'PATCH',
@@ -69,127 +119,392 @@ export default function DraftingClient({ initialDrafts, cases, canEvaluate }) {
       setDrafts((prev) => prev.map((d) => (d.id === evalTarget.id ? data.draft : d)));
       setEvalTarget(null);
       setEvalNotes('');
-      showMsg('Lembar evaluasi draf berhasil disimpan.');
+      showToast('Lembar evaluasi draf berhasil disimpan.', 'success');
     } catch (err) {
-      showMsg(`Gagal: ${err.message}`);
+      showToast(`Gagal: ${err.message}`, 'error');
+    } finally {
+      setSavingEval(false);
     }
   }
 
+  const inputStyle = {
+    width: '100%',
+    padding: '10px 12px',
+    borderRadius: 9,
+    border: '1.5px solid #C8BBAE',
+    fontSize: 'var(--fs-sm)',
+    background: '#FFFFFF',
+    color: 'var(--txt-primary)',
+    boxSizing: 'border-box',
+    fontFamily: 'inherit',
+  };
+
   return (
-    <div style={{ maxWidth: 1100, margin: '0 auto', padding: '16px 0 64px' }}>
-      <div style={{ marginBottom: 24 }}>
-        <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--olive)' }}>
-          SOP-KH-03, SOP-KH-04 &amp; SOP-KH-05 · Legal research, drafting &amp; evaluasi
-        </span>
-        <h1 style={{ fontSize: 24, fontWeight: 600, margin: '6px 0 4px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--ink)' }}>
-          Penyusunan Draf Hukum &amp; Lembar Evaluasi Petugas Pembimbing
-        </h1>
-        <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-          Ruang penyusunan Resume Kasus Awal, Draf Legal Opinion, Somasi, Kontrak, Materi Mediasi, hingga Draf Dokumen Persidangan di bawah supervisi Petugas Pembimbing.
-        </p>
+    <div className="cust-page" style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {/* Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Penyusunan Draf Hukum &amp; Evaluasi</h1>
+          <p className="cust-page-sub">
+            Ruang penyusunan Resume Kasus Awal, Draf Legal Opinion, Somasi, Kontrak, Materi Mediasi, hingga Dokumen Persidangan di bawah supervisi Petugas Pembimbing.
+          </p>
+        </div>
+        <button type="button" className="btn-primary" onClick={() => setCreateOpen(true)}>
+          <Plus size={16} /> Susun Draf Baru
+        </button>
       </div>
 
-      <form onSubmit={handleSubmit} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 18, marginBottom: 22 }}>
-        <h3 style={{ margin: '0 0 12px', fontSize: 15, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Plus size={16} /> Susun / Ajukan Draf Baru
-        </h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10, marginBottom: 10 }}>
-          <select value={form.draftType} onChange={(e) => setForm({ ...form, draftType: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13, background: '#fff' }}>
-            {DRAFT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
-          <select value={form.caseId} onChange={(e) => setForm({ ...form, caseId: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13, background: '#fff' }}>
-            <option value="">-- Kaitkan dengan Perkara (Opsional) --</option>
-            {cases.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.title}</option>)}
-          </select>
-          <input required placeholder="Judul Draf" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ padding: '8px 10px', borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13 }} />
+      {/* Standard Filter Bar */}
+      <div className="ui-filter-bar">
+        <div className="ui-filter-search">
+          <Search
+            size={16}
+            color="#64746C"
+            style={{ position: 'absolute', left: 11, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Cari judul draf, penyusun, atau kode perkara..."
+          />
         </div>
-        <textarea
-          required
-          rows={5}
-          placeholder="Uraikan analisis fakta, dasar hukum, isu hukum, identifikasi conflict of interest, atau isi draf dokumen hukum..."
-          value={form.content}
-          onChange={(e) => setForm({ ...form, content: e.target.value })}
-          style={{ width: '100%', padding: 10, borderRadius: 7, border: '1px solid #cbd5e1', fontSize: 13, boxSizing: 'border-box', marginBottom: 10 }}
-        />
-        <button type="submit" disabled={saving} className="button primary">
-          {saving ? 'Mengirim...' : 'Kirim Draf untuk Evaluasi'}
-        </button>
-        <InlineNotice notice={msg} />
-      </form>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-        {drafts.length === 0 ? (
-          <div style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 32, textAlign: 'center', color: '#64748b', fontSize: 13 }}>
-            Belum ada draf hukum yang diajukan.
-          </div>
-        ) : (
-          drafts.map((d) => {
-            const st = STATUS_BADGE[d.status] || STATUS_BADGE.MENUNGGU_EVALUASI;
-            const typeLabel = DRAFT_TYPES.find((t) => t.value === d.draftType)?.label || d.draftType;
-            return (
-              <div key={d.id} style={{ background: '#fff', border: '1px solid #e2e8f0', borderRadius: 12, padding: 16 }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 5, background: '#f5f3ff', color: '#6d28d9' }}>{typeLabel}</span>
-                      {d.case && <span style={{ fontSize: 11, fontWeight: 700, padding: '2px 8px', borderRadius: 5, background: '#f1f5f9', color: '#334155' }}>{d.case.code}</span>}
-                    </div>
-                    <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>{d.title}</h4>
-                    <div style={{ fontSize: 12, color: '#64748b', marginTop: 2 }}>
-                      Disusun oleh: <strong>{d.authorName}</strong> · {new Date(d.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
-                    </div>
-                  </div>
-                  <span style={{ fontSize: 11, fontWeight: 700, padding: '4px 10px', borderRadius: 999, background: st.bg, color: st.color }}>
-                    {st.label}
-                  </span>
-                </div>
-                <p style={{ margin: '8px 0', fontSize: 13, color: '#334155', whiteSpace: 'pre-wrap', background: '#f8fafc', padding: 12, borderRadius: 8 }}>
-                  {d.content}
-                </p>
-                {d.evaluationNotes && (
-                  <div style={{ marginTop: 8, padding: 10, borderRadius: 8, background: '#eff6ff', border: '1px solid #bfdbfe', fontSize: 12.5, color: '#1e3a8a' }}>
-                    <strong>Lembar Evaluasi ({d.evaluatorName || 'Petugas Pembimbing'}):</strong> {d.evaluationNotes}
-                  </div>
-                )}
-                {canEvaluate && (
-                  <div style={{ marginTop: 10, display: 'flex', justifyContent: 'flex-end' }}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEvalTarget(d);
-                        setEvalStatus(d.status === 'REVISI' ? 'REVISI' : 'DISETUJUI');
-                        setEvalNotes(d.evaluationNotes || '');
-                      }}
-                      className="button outline"
-                      style={{ fontSize: 12, padding: '6px 12px' }}
-                    >
-                      Isi Lembar Evaluasi Petugas
-                    </button>
-                  </div>
-                )}
-              </div>
-            );
-          })
+        <select
+          className="ui-filter-select"
+          value={statusFilter}
+          onChange={(e) => setStatusFilter(e.target.value)}
+        >
+          <option value="ALL">Semua Status ({drafts.length})</option>
+          <option value="MENUNGGU_EVALUASI">Menunggu Evaluasi</option>
+          <option value="REVISI">Perlu Revisi</option>
+          <option value="DISETUJUI">Disetujui Pembimbing</option>
+        </select>
+        <select
+          className="ui-filter-select"
+          value={typeFilter}
+          onChange={(e) => setTypeFilter(e.target.value)}
+        >
+          <option value="ALL">Semua Jenis Draf</option>
+          {DRAFT_TYPES.map((t) => (
+            <option key={t.value} value={t.value}>
+              {t.label}
+            </option>
+          ))}
+        </select>
+        {hasActiveFilters && (
+          <button
+            type="button"
+            className="ui-filter-toggle"
+            onClick={() => {
+              setSearch('');
+              setStatusFilter('ALL');
+              setTypeFilter('ALL');
+            }}
+          >
+            <RotateCcw size={14} /> Reset
+          </button>
         )}
       </div>
 
-      {evalTarget && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20, zIndex: 1000 }}>
-          <form onSubmit={handleEvaluate} style={{ background: '#fff', borderRadius: 12, padding: 22, maxWidth: 520, width: '100%' }}>
-            <h3 style={{ margin: '0 0 8px', fontSize: 16, fontWeight: 700 }}>Lembar Evaluasi Draf — {evalTarget.title}</h3>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Keputusan Evaluasi</label>
-            <select value={evalStatus} onChange={(e) => setEvalStatus(e.target.value)} style={{ width: '100%', padding: 8, borderRadius: 7, border: '1px solid #cbd5e1', marginBottom: 12 }}>
-              <option value="DISETUJUI">Disetujui Pembimbing</option>
-              <option value="REVISI">Perlu Revisi</option>
-            </select>
-            <label style={{ display: 'block', fontSize: 12, fontWeight: 600, marginBottom: 4 }}>Catatan Koreksi & Masukan</label>
-            <textarea rows={4} required value={evalNotes} onChange={(e) => setEvalNotes(e.target.value)} placeholder="Tuliskan catatan koreksi substansi hukum, format, atau rekomendasi..." style={{ width: '100%', padding: 8, borderRadius: 7, border: '1px solid #cbd5e1', boxSizing: 'border-box', marginBottom: 14 }} />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8 }}>
-              <button type="button" onClick={() => setEvalTarget(null)} className="button outline">Batal</button>
-              <button type="submit" className="button primary">Simpan Evaluasi</button>
+      {/* Numbered Table */}
+      <div className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
+        {filteredDrafts.length === 0 ? (
+          <div style={{ padding: '44px 24px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+            <FileText size={28} style={{ margin: '0 auto 8px', opacity: 0.45, display: 'block' }} />
+            Belum ada draf hukum yang sesuai filter.
+          </div>
+        ) : (
+          <div style={{ overflowX: 'auto' }}>
+            <table className="ui-table" style={{ margin: 0 }}>
+              <thead>
+                <tr>
+                  <th style={{ width: 52, textAlign: 'center' }}>No</th>
+                  <th>Judul &amp; Jenis Draf</th>
+                  <th style={{ width: 170 }}>Penyusun &amp; Tanggal</th>
+                  <th style={{ width: 175 }}>Status</th>
+                  <th style={{ width: 140, textAlign: 'center' }}>Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredDrafts.map((d, idx) => {
+                  const st = STATUS_BADGE[d.status] || STATUS_BADGE.MENUNGGU_EVALUASI;
+                  const typeLabel = DRAFT_TYPES.find((t) => t.value === d.draftType)?.label || d.draftType;
+                  const needsEval = canEvaluate && d.status === 'MENUNGGU_EVALUASI';
+                  return (
+                    <tr key={d.id}>
+                      <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{idx + 1}</td>
+                      <td>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                          <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F2F7F5', color: 'var(--txt-brand)', border: '1px solid #C3D6CE' }}>
+                            {typeLabel}
+                          </span>
+                          {d.case && (
+                            <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)' }}>
+                              {d.case.code}
+                            </span>
+                          )}
+                        </div>
+                        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>{d.title}</div>
+                      </td>
+                      <td>
+                        <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>{d.authorName}</div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 2 }}>
+                          {new Date(d.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
+                        </div>
+                      </td>
+                      <td>
+                        <span
+                          style={{
+                            display: 'inline-flex',
+                            padding: '4px 10px',
+                            borderRadius: 999,
+                            fontSize: 'var(--fs-xs)',
+                            fontWeight: 700,
+                            background: st.bg,
+                            color: st.color,
+                            border: `1px solid ${st.border}`,
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {st.label}
+                        </span>
+                      </td>
+                      <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedId(d.id)}
+                          className="ui-table-detail-btn"
+                        >
+                          <Eye size={14} /> Detail
+                          {needsEval && <span className="ui-btn-action-dot" aria-label="Perlu Evaluasi" />}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Slide-Over Detail Drawer */}
+      {mounted && selectedDraft && createPortal(
+        <div
+          className="ui-case-drawer-backdrop"
+          onClick={() => setSelectedId(null)}
+        >
+          <DrawerQuickNav
+            items={filteredDrafts}
+            currentIndex={selectedIndex}
+            onSelectIndex={(idx) => {
+              if (filteredDrafts[idx]) setSelectedId(filteredDrafts[idx].id);
+            }}
+            getItemLabel={(item) => item.title || 'Draf'}
+            disabled={Boolean(evalTarget)}
+          />
+          <div className="ui-case-drawer" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
+            <div className="ui-case-drawer-head">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+                <div style={{ minWidth: 0 }}>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 9px', borderRadius: 6, background: 'rgba(242,238,227,0.16)', color: 'var(--txt-on-dark)' }}>
+                      {DRAFT_TYPES.find((t) => t.value === selectedDraft.draftType)?.label || selectedDraft.draftType}
+                    </span>
+                    {selectedDraft.case && (
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 9px', borderRadius: 6, background: 'rgba(216,194,138,0.24)', color: 'var(--txt-on-dark)' }}>
+                        {selectedDraft.case.code}
+                      </span>
+                    )}
+                  </div>
+                  <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>{selectedDraft.title}</h2>
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark)', opacity: 0.85, marginTop: 4 }}>
+                    Disusun oleh <strong>{selectedDraft.authorName}</strong> · {new Date(selectedDraft.createdAt).toLocaleDateString('id-ID', { dateStyle: 'medium' })}
+                  </div>
+                </div>
+                <button type="button" onClick={() => setSelectedId(null)} className="ui-case-drawer-close" aria-label="Tutup">
+                  <X size={17} />
+                </button>
+              </div>
             </div>
-          </form>
-        </div>
+
+            <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <div className="ui-card" style={{ padding: 16 }}>
+                <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', textTransform: 'uppercase', marginBottom: 8 }}>
+                  Isi Draf &amp; Analisis Hukum
+                </div>
+                <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)', lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>
+                  {selectedDraft.content}
+                </div>
+              </div>
+
+              {selectedDraft.evaluationNotes && (
+                <div style={{ padding: 14, borderRadius: 11, background: '#F2F7F5', border: '1.5px solid #B5CEC4', color: 'var(--txt-brand)' }}>
+                  <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>
+                    Lembar Evaluasi ({selectedDraft.evaluatorName || 'Petugas Pembimbing'})
+                  </div>
+                  <div style={{ fontSize: 'var(--fs-sm)', lineHeight: 1.55, whiteSpace: 'pre-wrap' }}>
+                    {selectedDraft.evaluationNotes}
+                  </div>
+                </div>
+              )}
+
+              {canEvaluate && (
+                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    onClick={() => {
+                      setEvalTarget(selectedDraft);
+                      setEvalStatus(selectedDraft.status === 'REVISI' ? 'REVISI' : 'DISETUJUI');
+                      setEvalNotes(selectedDraft.evaluationNotes || '');
+                    }}
+                  >
+                    <ClipboardCheck size={15} /> Isi Lembar Evaluasi Petugas
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Create Draft Modal (Portaled) */}
+      {mounted && createOpen && createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 42, 36, 0.58)',
+            backdropFilter: 'blur(3px)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+            zIndex: 10050,
+          }}
+          onClick={() => !saving && setCreateOpen(false)}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 16,
+              width: '100%',
+              maxWidth: 640,
+              overflow: 'hidden',
+              border: '1.5px solid #B5CEC4',
+              boxShadow: '0 24px 50px rgba(15, 42, 36, 0.28)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid #D8C28A', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>Susun / Ajukan Draf Hukum Baru</strong>
+              <button type="button" onClick={() => !saving && setCreateOpen(false)} className="ui-case-drawer-close">
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmit} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Jenis Draf
+                  <select value={form.draftType} onChange={(e) => setForm({ ...form, draftType: e.target.value })} style={{ ...inputStyle, marginTop: 4 }}>
+                    {DRAFT_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
+                  </select>
+                </label>
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                  Kaitkan Perkara (Opsional)
+                  <select value={form.caseId} onChange={(e) => setForm({ ...form, caseId: e.target.value })} style={{ ...inputStyle, marginTop: 4 }}>
+                    <option value="">-- Tidak dikaitkan --</option>
+                    {cases.map((c) => <option key={c.id} value={c.id}>{c.code} — {c.title}</option>)}
+                  </select>
+                </label>
+              </div>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                Judul Draf
+                <input required placeholder="Masukkan judul draf hukum..." value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} style={{ ...inputStyle, marginTop: 4 }} />
+              </label>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                Uraian / Isi Draf
+                <textarea
+                  required
+                  rows={6}
+                  placeholder="Uraikan analisis fakta, dasar hukum, isu hukum, identifikasi conflict of interest, atau isi draf dokumen hukum..."
+                  value={form.content}
+                  onChange={(e) => setForm({ ...form, content: e.target.value })}
+                  style={{ ...inputStyle, marginTop: 4, lineHeight: 1.55 }}
+                />
+              </label>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 4 }}>
+                <button type="button" onClick={() => setCreateOpen(false)} disabled={saving} className="btn-secondary">
+                  Batal
+                </button>
+                <button type="submit" disabled={saving} className="btn-primary">
+                  {saving ? 'Mengirim...' : 'Kirim Draf untuk Evaluasi'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
+      )}
+
+      {/* Evaluate Modal (Portaled) */}
+      {mounted && evalTarget && createPortal(
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 42, 36, 0.58)',
+            backdropFilter: 'blur(3px)',
+            display: 'grid',
+            placeItems: 'center',
+            padding: 20,
+            zIndex: 10100,
+          }}
+          onClick={() => !savingEval && setEvalTarget(null)}
+        >
+          <div
+            style={{
+              background: '#FFFFFF',
+              borderRadius: 16,
+              width: '100%',
+              maxWidth: 520,
+              overflow: 'hidden',
+              border: '1.5px solid #B5CEC4',
+              boxShadow: '0 24px 50px rgba(15, 42, 36, 0.28)',
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid #D8C28A', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>Lembar Evaluasi — {evalTarget.title}</strong>
+              <button type="button" onClick={() => !savingEval && setEvalTarget(null)} className="ui-case-drawer-close">
+                <X size={16} />
+              </button>
+            </div>
+            <form onSubmit={handleEvaluate} style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                Keputusan Evaluasi
+                <select value={evalStatus} onChange={(e) => setEvalStatus(e.target.value)} style={{ ...inputStyle, marginTop: 4 }}>
+                  <option value="DISETUJUI">Disetujui Pembimbing</option>
+                  <option value="REVISI">Perlu Revisi</option>
+                </select>
+              </label>
+              <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                Catatan Koreksi &amp; Masukan
+                <textarea rows={4} required value={evalNotes} onChange={(e) => setEvalNotes(e.target.value)} placeholder="Tuliskan catatan koreksi substansi hukum, format, atau rekomendasi..." style={{ ...inputStyle, marginTop: 4, lineHeight: 1.55 }} />
+              </label>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10 }}>
+                <button type="button" onClick={() => setEvalTarget(null)} disabled={savingEval} className="btn-secondary">
+                  Batal
+                </button>
+                <button type="submit" disabled={savingEval} className="btn-primary">
+                  {savingEval ? 'Menyimpan...' : 'Simpan Evaluasi'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>,
+        document.body
       )}
     </div>
   );

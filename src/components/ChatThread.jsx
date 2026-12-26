@@ -110,8 +110,8 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
   return (
     <div style={{ border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden', background: '#fff' }}>
       <div style={{ padding: '14px 16px', borderBottom: '1px solid #e5e7eb', background: '#f9fafb' }}>
-        <strong style={{ fontSize: 14 }}>Pesan Kasus</strong>
-        <div style={{ fontSize: 12, color: '#657068' }}>Diskusi aman untuk klien dan petugas terkait kasus ini.</div>
+        <strong style={{ fontSize: 'var(--fs-base)' }}>Pesan Kasus</strong>
+        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Diskusi aman untuk klien dan petugas terkait kasus ini.</div>
       </div>
       <div style={{ maxHeight: 320, overflowY: 'auto', padding: '12px 14px', display: 'flex', flexDirection: 'column', gap: 10 }}>
         {loading && !sortedMessages.length ? <ChatSkeleton /> : null}
@@ -120,16 +120,16 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
           return (
             <div key={message.id} style={{ display: 'flex', justifyContent: isMine ? 'flex-end' : 'flex-start' }}>
               <div style={{ maxWidth: '80%', padding: '10px 12px', borderRadius: 12, background: isMine ? '#1F4E42' : '#f3f4f6', color: isMine ? '#fff' : '#111827' }}>
-                <div style={{ fontSize: 11, opacity: 0.7, marginBottom: 4 }}>{message.sender?.name || 'System'}</div>
-                <div style={{ fontSize: 13, whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{message.content}</div>
-                <div style={{ fontSize: 10, opacity: 0.7, marginTop: 6 }}>{new Date(message.createdAt).toLocaleString('id-ID')}</div>
+                <div style={{ fontSize: 'var(--fs-2xs)', opacity: 0.7, marginBottom: 4 }}>{message.sender?.name || 'System'}</div>
+                <div style={{ fontSize: 'var(--fs-sm)', whiteSpace: 'pre-wrap', lineHeight: 1.5 }}>{message.content}</div>
+                <div style={{ fontSize: 'var(--fs-2xs)', opacity: 0.7, marginTop: 6 }}>{new Date(message.createdAt).toLocaleString('id-ID')}</div>
               </div>
             </div>
           );
         })}
         <div ref={endRef} />
       </div>
-      {error ? <div style={{ padding: '0 14px 12px', color: '#b91c1c', fontSize: 12 }}>{error}</div> : null}
+      {error ? <div style={{ padding: '0 14px 12px', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)' }}>{error}</div> : null}
       <form onSubmit={sendMessage} noValidate style={{ display: 'flex', gap: 8, padding: '0 14px 14px' }}>
         <input
           value={draft}
@@ -138,9 +138,9 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
             if (error) setError('');
           }}
           placeholder="Ketik pesan diskusi..."
-          style={{ flex: 1, border: '1px solid #d1d5db', borderRadius: 999, padding: '10px 12px', fontSize: 13 }}
+          style={{ flex: 1, border: '1px solid #d1d5db', borderRadius: 999, padding: '10px 12px', fontSize: 'var(--fs-sm)' }}
         />
-        <button type="submit" disabled={sending} style={{ border: 'none', width: 40, height: 40, borderRadius: '50%', background: '#1F4E42', color: '#fff', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <button type="submit" disabled={sending} style={{ border: 'none', width: 40, height: 40, borderRadius: '50%', background: '#1F4E42', color: 'var(--txt-on-dark)', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <SendHorizonal size={16} />
         </button>
       </form>
