@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   FileCheck,
@@ -22,6 +23,33 @@ import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../.
 function isLitigasiConsultant(c) {
   const hay = `${c?.division || ''} ${c?.type || ''} ${(c?.specialization || []).join(' ')}`.toUpperCase();
   return hay.includes('LITIGASI') && !hay.includes('NON_LITIGASI') && !hay.includes('NON-LITIGASI');
+}
+
+function matchesLawField(c, lawFieldText) {
+  const needle = String(lawFieldText || '').trim().toUpperCase();
+  if (!needle) return false;
+  const specs = Array.isArray(c?.specialization) ? c.specialization : [];
+  return specs.some((s) => {
+    const val = String(s || '').trim().toUpperCase();
+    if (!val) return false;
+    return val === needle || val.includes(needle) || needle.includes(val);
+  });
+}
+
+function filterAndPrioritizeConsultants(list, categoryFilter, lawFieldText) {
+  const safeList = Array.isArray(list) ? list : [];
+  const filtered = safeList.filter((c) => {
+    if (categoryFilter === 'LITIGASI') return isLitigasiConsultant(c);
+    if (categoryFilter === 'NON_LITIGASI') return !isLitigasiConsultant(c);
+    return true;
+  });
+  const hasField = Boolean(String(lawFieldText || '').trim());
+  return filtered
+    .map((c) => ({ ...c, isFieldMatch: hasField ? matchesLawField(c, lawFieldText) : false }))
+    .sort((a, b) => {
+      if (a.isFieldMatch !== b.isFieldMatch) return a.isFieldMatch ? -1 : 1;
+      return String(a?.user?.name || '').localeCompare(String(b?.user?.name || ''), 'id');
+    });
 }
 
 export default function AdminCaseActions({ caseData, consultants, paralegals = [] }) {
@@ -56,9 +84,98 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
   const [attachSuratTugas, setAttachSuratTugas] = useState(Boolean(caseData.powerOfAttorneyUrl));
   const [showReassign, setShowReassign] = useState(false);
 
+  // Edit Petugas State (Stage 3: kategori, bidang perkara, dan daftar petugas)
+  const [editCategory, setEditCategory] = useState(caseData.caseCategory || '');
+  const [editLawField, setEditLawField] = useState(() => {
+    if (!caseData.lawField) return '';
+    return ['PIDANA', 'PERDATA'].includes(caseData.lawField) ? caseData.lawField : 'LAINNYA';
+  });
+  const [editCustomLawField, setEditCustomLawField] = useState(() =>
+    caseData.lawField && !['PIDANA', 'PERDATA'].includes(caseData.lawField) ? caseData.lawField : ''
+  );
+  const [editConsultantIds, setEditConsultantIds] = useState(initialAdvocateIds);
+
   const toggleConsultantSelection = (id) => {
     setSelectedConsultantIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleEditConsultantSelection = (id) => {
+    setEditConsultantIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleCategoryTabChange = (nextTab) => {
+    setPetugasFilter(nextTab);
+    if (nextTab === 'LITIGASI') {
+      setSelectedConsultantIds((prev) =>
+        prev.filter((id) => {
+          const found = (consultants || []).find((c) => c.id === id);
+          return found ? isLitigasiConsultant(found) : false;
+        })
+      );
+    } else if (nextTab === 'NON_LITIGASI') {
+      setSelectedConsultantIds((prev) =>
+        prev.filter((id) => {
+          const found = (consultants || []).find((c) => c.id === id);
+          return found ? !isLitigasiConsultant(found) : false;
+        })
+      );
+    }
+  };
+
+  const handleDraftCategoryChange = (nextCat) => {
+    setDraftCategory(nextCat);
+    if (nextCat === 'LITIGASI' || nextCat === 'NON_LITIGASI') {
+      setPetugasFilter(nextCat);
+      setSelectedConsultantIds((prev) =>
+        prev.filter((id) => {
+          const found = (consultants || []).find((c) => c.id === id);
+          if (!found) return false;
+          return nextCat === 'LITIGASI' ? isLitigasiConsultant(found) : !isLitigasiConsultant(found);
+        })
+      );
+    }
+  };
+
+  const openOrCloseEditPetugas = () => {
+    if (showReassign) {
+      setShowReassign(false);
+      return;
+    }
+    const currentCat = savedCategory || caseData.caseCategory || '';
+    const currentField = savedLawField || caseData.lawField || '';
+    setEditCategory(currentCat);
+    if (!currentField) {
+      setEditLawField('');
+      setEditCustomLawField('');
+    } else if (['PIDANA', 'PERDATA'].includes(currentField)) {
+      setEditLawField(currentField);
+      setEditCustomLawField('');
+    } else {
+      setEditLawField('LAINNYA');
+      setEditCustomLawField(currentField);
+    }
+    const currentIds = Array.from(
+      new Set([
+        ...((caseData.caseAdvocates || []).map((ca) => ca.consultant?.id).filter(Boolean)),
+        ...(caseData.consultant?.id ? [caseData.consultant.id] : []),
+      ])
+    );
+    setEditConsultantIds(currentIds);
+    setShowReassign(true);
+  };
+
+  const handleEditCategoryChange = (nextCat) => {
+    setEditCategory(nextCat);
+    setEditConsultantIds((prev) =>
+      prev.filter((id) => {
+        const found = (consultants || []).find((c) => c.id === id);
+        if (!found) return false;
+        return nextCat === 'LITIGASI' ? isLitigasiConsultant(found) : !isLitigasiConsultant(found);
+      })
     );
   };
 
@@ -80,12 +197,22 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     return Array.from(map.values());
   })();
 
-  const effectiveFilter = savedCategory || petugasFilter;
-  const filteredConsultants = (consultants || []).filter((c) => {
-    if (effectiveFilter === 'LITIGASI') return isLitigasiConsultant(c);
-    if (effectiveFilter === 'NON_LITIGASI') return !isLitigasiConsultant(c);
-    return true;
-  });
+  const effectiveFilter = savedCategory || draftCategory || petugasFilter;
+  const effectiveLawField =
+    savedLawField || (draftLawField === 'LAINNYA' ? customLawField.trim() : draftLawField);
+  const filteredConsultants = filterAndPrioritizeConsultants(
+    consultants,
+    effectiveFilter,
+    effectiveLawField
+  );
+
+  const resolvedEditLawField =
+    editLawField === 'LAINNYA' ? editCustomLawField.trim() : editLawField;
+  const editFilteredConsultants = filterAndPrioritizeConsultants(
+    consultants,
+    editCategory,
+    resolvedEditLawField
+  );
 
   const suratTugasUrl = caseData.powerOfAttorneyUrl
     ? caseData.powerOfAttorneyUrl.startsWith('/') || caseData.powerOfAttorneyUrl.startsWith('http')
@@ -307,21 +434,47 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
 
     setLoading(true);
     try {
+      const payload = {
+        consultantIds: selectedConsultantIds,
+        attachSuratTugas: true,
+      };
+      const catToSend = savedCategory || draftCategory || (petugasFilter !== 'ALL' ? petugasFilter : '');
+      if (catToSend === 'LITIGASI' || catToSend === 'NON_LITIGASI') {
+        payload.caseCategory = catToSend;
+      }
+      const fieldToSend = savedLawField || (draftLawField === 'LAINNYA' ? customLawField.trim() : draftLawField);
+      if (fieldToSend && fieldToSend.length >= 2) {
+        payload.lawField = fieldToSend;
+      }
+
       const res = await fetch(`/api/cases/${caseData.id}/assign`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          consultantIds: selectedConsultantIds,
-          attachSuratTugas: true,
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || 'Gagal menugaskan advokat.');
+        throw new Error(data.error || 'Gagal menugaskan petugas.');
+      }
+
+      if (data.case?.caseCategory) {
+        setSavedCategory(data.case.caseCategory);
+        setDraftCategory(data.case.caseCategory);
+        setPetugasFilter(data.case.caseCategory);
+      }
+      if (data.case?.lawField) {
+        setSavedLawField(data.case.lawField);
+        if (['PIDANA', 'PERDATA'].includes(data.case.lawField)) {
+          setDraftLawField(data.case.lawField);
+          setCustomLawField('');
+        } else {
+          setDraftLawField('LAINNYA');
+          setCustomLawField(data.case.lawField);
+        }
       }
 
       notify(
-        `${selectedConsultantIds.length} Advokat berhasil ditugaskan. Notifikasi telah dikirim ke Divisi Klinik Hukum untuk menugaskan mahasiswa praktikan.`,
+        `${selectedConsultantIds.length} Petugas berhasil ditugaskan. Notifikasi telah dikirim ke Divisi Klinik Hukum untuk menugaskan mahasiswa praktikan.`,
         'success'
       );
       setShowReassign(false);
@@ -329,6 +482,71 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
       router.refresh();
     } catch (err) {
       notify(err.message || 'Terjadi kesalahan.', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // 3B. Action: Simpan Perubahan dari Fitur "Edit Petugas" (Kategori + Bidang + Tim Petugas)
+  const handleSaveEditPetugas = async (e) => {
+    e?.preventDefault();
+    if (!editCategory) {
+      notify('Pilih kategori petugas (Litigasi atau Non-Litigasi) terlebih dahulu.', 'error');
+      return;
+    }
+    if (editLawField === 'LAINNYA' && editCustomLawField.trim().length < 2) {
+      notify('Tuliskan bidang perkara minimal 2 karakter.', 'error');
+      return;
+    }
+    if (editConsultantIds.length === 0) {
+      notify('Pilih minimal satu petugas yang sesuai dengan kategori terpilih.', 'error');
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const payload = {
+        consultantIds: editConsultantIds,
+        caseCategory: editCategory,
+        lawField: editLawField ? resolvedEditLawField : '',
+        attachSuratTugas: true,
+      };
+      const res = await fetch(`/api/cases/${caseData.id}/assign`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.error || 'Gagal menyimpan perubahan petugas.');
+      }
+
+      const nextCat = data.case?.caseCategory || editCategory;
+      const nextField = data.case?.lawField || '';
+      setSavedCategory(nextCat);
+      setDraftCategory(nextCat);
+      setPetugasFilter(nextCat || 'ALL');
+      setSavedLawField(nextField);
+      if (!nextField) {
+        setDraftLawField('');
+        setCustomLawField('');
+      } else if (['PIDANA', 'PERDATA'].includes(nextField)) {
+        setDraftLawField(nextField);
+        setCustomLawField('');
+      } else {
+        setDraftLawField('LAINNYA');
+        setCustomLawField(nextField);
+      }
+      setSelectedConsultantIds(editConsultantIds);
+      setShowReassign(false);
+      notify(
+        `Perubahan petugas berhasil disimpan (${nextCat === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}${nextField ? ` · ${formatLawFieldLabel(nextField)}` : ''}, ${editConsultantIds.length} petugas).`,
+        'success'
+      );
+      window.dispatchEvent(new Event('lbh:refresh-badges'));
+      router.refresh();
+    } catch (err) {
+      notify(err.message || 'Terjadi kesalahan saat menyimpan perubahan petugas.', 'error');
     } finally {
       setLoading(false);
     }
@@ -818,7 +1036,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             type="radio"
                             name={`cat-${caseData.id}`}
                             checked={draftCategory === opt.value}
-                            onChange={() => setDraftCategory(opt.value)}
+                            onChange={() => handleDraftCategoryChange(opt.value)}
                             style={{ accentColor: '#1F4E42' }}
                           />
                           {opt.label}
@@ -964,42 +1182,92 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
               {!suratTugasUrl ? (
                 <div
                   style={{
-                    padding: '12px 13px',
+                    padding: '13px 14px',
                     borderRadius: 9,
                     background: '#FEF2F2',
                     border: '1px solid #FCA5A5',
                     color: 'var(--txt-danger)',
                     fontSize: 'var(--fs-xs)',
-                    lineHeight: 1.55,
+                    lineHeight: 1.6,
                     display: 'flex',
-                    alignItems: 'flex-start',
-                    gap: 8,
+                    flexDirection: 'column',
+                    gap: 10,
                     flex: 1,
                   }}
                 >
-                  <Lock size={16} style={{ flexShrink: 0, marginTop: 2 }} />
-                  <div>
-                    <strong>Menunggu PDF SPRIN.</strong> Sekretaris perlu mengunggah <strong>Surat Perintah (SPRIN)</strong> bertanda tangan Ketua STHM terlebih dahulu agar penugasan Advokat terbuka.
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
+                    <Lock size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+                    <div>
+                      <strong>
+                        {caseData.sprinStatus === 'MENUNGGU_TTD_STHM'
+                          ? 'Menunggu Unggah SPRIN Final.'
+                          : caseData.sprinStatus === 'MENUNGGU_ACC_KEPALA'
+                          ? 'Menunggu Persetujuan Kepala LKBH.'
+                          : caseData.sprinStatus === 'PERLU_REVISI'
+                          ? 'Draf SPRIN Perlu Revisi.'
+                          : 'Menunggu Draf SPRIN Sekretaris.'}
+                      </strong>{' '}
+                      {caseData.sprinStatus === 'MENUNGGU_TTD_STHM'
+                        ? 'Draf SPRIN telah disetujui. Silakan unggah PDF SPRIN final bertanda tangan Ketua STHM di menu Surat Perintah.'
+                        : caseData.sprinStatus === 'MENUNGGU_ACC_KEPALA'
+                        ? 'Draf SPRIN dari Sekretaris menunggu persetujuan Kepala LKBH.'
+                        : caseData.sprinStatus === 'PERLU_REVISI'
+                        ? 'Draf SPRIN sedang direvisi oleh Sekretaris.'
+                        : 'Menunggu Sekretaris mengajukan draf Surat Perintah (SPRIN) di menu Surat Perintah.'}
+                    </div>
                   </div>
+                  <Link
+                    href="/surat-perintah"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      gap: 6,
+                      padding: '8px 12px',
+                      borderRadius: 7,
+                      background: '#FFFFFF',
+                      border: '1.5px solid #FCA5A5',
+                      color: 'var(--txt-danger)',
+                      fontWeight: 700,
+                      fontSize: 'var(--fs-xs)',
+                      textDecoration: 'none',
+                      alignSelf: 'flex-start',
+                    }}
+                  >
+                    <FileCheck size={14} /> Buka Menu Surat Perintah
+                  </Link>
                 </div>
               ) : (
                 <>
                   <div
                     style={{
-                      padding: '9px 11px',
+                      padding: '10px 12px',
                       borderRadius: 8,
-                      background: '#FBF8F3',
-                      border: '1px solid var(--card-border)',
+                      background: '#ECFDF3',
+                      border: '1px solid #86EFAC',
                       display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
+                      flexDirection: 'column',
                       gap: 8,
                     }}
                   >
-                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                      <FileText size={14} color="#1F4E42" /> PDF SPRIN
-                    </span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: '#166534', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                        <FileText size={14} color="#15803D" /> {caseData.sprinNumber ? `SPRIN: ${caseData.sprinNumber}` : 'PDF SPRIN Final'}
+                      </span>
+                      <span
+                        style={{
+                          fontSize: 'var(--fs-2xs)',
+                          fontWeight: 700,
+                          padding: '2px 8px',
+                          borderRadius: 999,
+                          background: '#DCFCE7',
+                          color: '#166534',
+                          border: '1px solid #86EFAC',
+                        }}
+                      >
+                        Final — Bertanda Tangan Ketua STHM
+                      </span>
+                    </div>
                     <FileActionButtons
                       fileUrl={suratTugasUrl}
                       fileName={`Surat_Perintah_${caseData.sprinNumber || caseData.code}.pdf`}
@@ -1019,7 +1287,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     <span>Cantumkan PDF SPRIN sebagai acuan resmi penugasan</span>
                   </label>
 
-                  {!savedCategory ? (
+                  {!savedCategory && !draftCategory ? (
                     <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                       {[
                         { key: 'ALL', label: `Semua (${(consultants || []).length})` },
@@ -1029,7 +1297,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                         <button
                           key={tab.key}
                           type="button"
-                          onClick={() => setPetugasFilter(tab.key)}
+                          onClick={() => handleCategoryTabChange(tab.key)}
                           style={{
                             padding: '4px 9px',
                             borderRadius: 6,
@@ -1047,7 +1315,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     </div>
                   ) : (
                     <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-success)' }}>
-                      Filter otomatis: Advokat {savedCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                      Filter otomatis: Petugas {(savedCategory || draftCategory) === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                      {effectiveLawField ? ` · Prioritas ${formatLawFieldLabel(effectiveLawField)}` : ''}
                     </div>
                   )}
 
@@ -1080,8 +1349,25 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                               onChange={() => toggleConsultantSelection(c.id)}
                               style={{ width: 15, height: 15, accentColor: '#1F4E42' }}
                             />
-                            <span style={{ minWidth: 0 }}>
-                              {c.user.name}
+                            <span style={{ minWidth: 0, flex: 1 }}>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                <span>{c.user.name}</span>
+                                {c.isFieldMatch && (
+                                  <span
+                                    style={{
+                                      fontSize: 'var(--fs-2xs)',
+                                      fontWeight: 700,
+                                      padding: '1px 7px',
+                                      borderRadius: 999,
+                                      background: '#DCFCE7',
+                                      color: '#166534',
+                                      border: '1px solid #86EFAC',
+                                    }}
+                                  >
+                                    Sesuai Bidang
+                                  </span>
+                                )}
+                              </span>
                               <span style={{ display: 'block', fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)', fontWeight: 500 }}>
                                 {c.division === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
                               </span>
@@ -1089,6 +1375,11 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                           </label>
                         );
                       })}
+                      {filteredConsultants.length === 0 && (
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', padding: '8px 4px' }}>
+                          Belum ada petugas pada kategori yang dipilih.
+                        </div>
+                      )}
                     </div>
 
                     <button
@@ -1260,7 +1551,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowReassign(!showReassign)}
+                    onClick={openOrCloseEditPetugas}
                     className={showReassign ? undefined : 'btn-primary'}
                     style={
                       showReassign
@@ -1278,11 +1569,38 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                         : { height: 32, padding: '0 12px', fontSize: 'var(--fs-xs)', borderRadius: 8 }
                     }
                   >
-                    {showReassign ? 'Tutup' : 'Atur / Tambah Advokat'}
+                    {showReassign ? 'Tutup' : 'Edit Petugas'}
                   </button>
                 </div>
 
                 <div className="ui-task-card-body">
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, fontSize: 'var(--fs-xs)' }}>
+                <span
+                  style={{
+                    padding: '3px 9px',
+                    borderRadius: 6,
+                    background: '#FBF8F3',
+                    border: '1px solid var(--card-border)',
+                    color: 'var(--txt-secondary)',
+                    fontWeight: 600,
+                  }}
+                >
+                  Kategori: {savedCategory === 'LITIGASI' ? 'Litigasi' : savedCategory === 'NON_LITIGASI' ? 'Non-Litigasi' : 'Belum ditetapkan'}
+                </span>
+                <span
+                  style={{
+                    padding: '3px 9px',
+                    borderRadius: 6,
+                    background: '#FBF8F3',
+                    border: '1px solid var(--card-border)',
+                    color: 'var(--txt-secondary)',
+                    fontWeight: 600,
+                  }}
+                >
+                  Bidang: {savedLawField ? formatLawFieldLabel(savedLawField) : 'Belum ditetapkan'}
+                </span>
+              </div>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {assignedAdvocateLabels.length > 0 ? (
@@ -1339,36 +1657,127 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
               )}
 
               {showReassign && (
-                <div style={{ paddingTop: 10, borderTop: '1px dashed var(--card-border)', display: 'flex', flexDirection: 'column', gap: 9 }}>
-                  <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                    {[
-                      { key: 'ALL', label: 'Semua' },
-                      { key: 'LITIGASI', label: 'Litigasi' },
-                      { key: 'NON_LITIGASI', label: 'Non-Litigasi' },
-                    ].map((tab) => (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        onClick={() => setPetugasFilter(tab.key)}
-                        style={{
-                          padding: '4px 10px',
-                          borderRadius: 6,
-                          fontSize: 'var(--fs-xs)',
-                          fontWeight: 600,
-                          cursor: 'pointer',
-                          border: `1px solid ${petugasFilter === tab.key ? '#1F4E42' : 'var(--card-border)'}`,
-                          background: petugasFilter === tab.key ? '#1F4E42' : '#FFFFFF',
-                          color: petugasFilter === tab.key ? '#F2EEE3' : 'var(--ink-secondary)',
-                        }}
-                      >
-                        {tab.label}
-                      </button>
-                    ))}
+                <div style={{ paddingTop: 12, borderTop: '1px dashed var(--card-border)', display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  {/* 1. Kategori Petugas */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Kategori Petugas
+                    </span>
+                    <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap' }}>
+                      {[
+                        { value: 'LITIGASI', label: 'Litigasi' },
+                        { value: 'NON_LITIGASI', label: 'Non-Litigasi' },
+                      ].map((opt) => (
+                        <label
+                          key={opt.value}
+                          style={{
+                            flex: '1 1 120px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 6,
+                            padding: '7px 10px',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            fontSize: 'var(--fs-xs)',
+                            fontWeight: 600,
+                            background: editCategory === opt.value ? '#ECFDF3' : '#FBF8F3',
+                            border: `1.5px solid ${editCategory === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
+                            color: editCategory === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                          }}
+                        >
+                          <input
+                            type="radio"
+                            name={`edit-cat-${caseData.id}`}
+                            checked={editCategory === opt.value}
+                            onChange={() => handleEditCategoryChange(opt.value)}
+                            style={{ accentColor: '#1F4E42' }}
+                          />
+                          {opt.label}
+                        </label>
+                      ))}
+                    </div>
                   </div>
-                  <form onSubmit={handleAssignConsultant} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 190, overflowY: 'auto' }}>
-                      {filteredConsultants.map((c) => {
-                        const checked = selectedConsultantIds.includes(c.id);
+
+                  {/* 2. Bidang Perkara */}
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                      Bidang Perkara
+                    </span>
+                    <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                      {[
+                        { value: 'PIDANA', label: 'Pidana' },
+                        { value: 'PERDATA', label: 'Perdata' },
+                        { value: 'LAINNYA', label: 'Lainnya' },
+                      ].map((opt) => (
+                        <label
+                          key={opt.value}
+                          style={{
+                            flex: '1 1 85px',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            padding: '7px 9px',
+                            borderRadius: 8,
+                            cursor: 'pointer',
+                            fontSize: 'var(--fs-xs)',
+                            fontWeight: 600,
+                            background: editLawField === opt.value ? '#ECFDF3' : '#FBF8F3',
+                            border: `1.5px solid ${editLawField === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
+                            color: editLawField === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                          }}
+                        >
+                          <input
+                            type="radio"
+                            name={`edit-field-${caseData.id}`}
+                            checked={editLawField === opt.value}
+                            onChange={() => setEditLawField(opt.value)}
+                            style={{ accentColor: '#1F4E42' }}
+                          />
+                          {opt.label}
+                        </label>
+                      ))}
+                    </div>
+                    {editLawField === 'LAINNYA' && (
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                        <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>
+                          Contoh: Hukum Militer, TUN, Keluarga
+                        </span>
+                        <input
+                          type="text"
+                          value={editCustomLawField}
+                          onChange={(e) => setEditCustomLawField(e.target.value)}
+                          placeholder="Tuliskan bidang perkara"
+                          style={{
+                            width: '100%',
+                            padding: '8px 10px',
+                            borderRadius: 8,
+                            border: '1.5px solid var(--card-border)',
+                            fontSize: 'var(--fs-xs)',
+                            background: '#FFFFFF',
+                            color: 'var(--txt-primary)',
+                            boxSizing: 'border-box',
+                          }}
+                        />
+                      </div>
+                    )}
+                  </div>
+
+                  {/* 3. Daftar Nama Petugas (Terfilter Dinamis) */}
+                  <form onSubmit={handleSaveEditPetugas} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                        Pilih Petugas ({editConsultantIds.length} dipilih)
+                      </span>
+                      {editCategory && (
+                        <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 600, color: 'var(--txt-success)' }}>
+                          Menampilkan: {editCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                          {resolvedEditLawField ? ` · Prioritas ${formatLawFieldLabel(resolvedEditLawField)}` : ''}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, maxHeight: 200, overflowY: 'auto' }}>
+                      {editFilteredConsultants.map((c) => {
+                        const checked = editConsultantIds.includes(c.id);
                         return (
                           <label
                             key={c.id}
@@ -1378,7 +1787,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                               gap: 8,
                               padding: '8px 10px',
                               borderRadius: 8,
-                              border: `1px solid ${checked ? '#1F4E42' : 'var(--card-border)'}`,
+                              border: `1.5px solid ${checked ? '#1F4E42' : 'var(--card-border)'}`,
                               background: checked ? '#ECFDF3' : '#FFFFFF',
                               cursor: 'pointer',
                               fontSize: 'var(--fs-xs)',
@@ -1389,26 +1798,53 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             <input
                               type="checkbox"
                               checked={checked}
-                              onChange={() => toggleConsultantSelection(c.id)}
+                              onChange={() => toggleEditConsultantSelection(c.id)}
                               style={{ width: 15, height: 15, accentColor: '#1F4E42' }}
                             />
-                            <span>{c.user.name}</span>
+                            <span style={{ minWidth: 0, flex: 1 }}>
+                              <span style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                <span>{c.user.name}</span>
+                                {c.isFieldMatch && (
+                                  <span
+                                    style={{
+                                      fontSize: 'var(--fs-2xs)',
+                                      fontWeight: 700,
+                                      padding: '1px 7px',
+                                      borderRadius: 999,
+                                      background: '#DCFCE7',
+                                      color: '#166534',
+                                      border: '1px solid #86EFAC',
+                                    }}
+                                  >
+                                    Sesuai Bidang
+                                  </span>
+                                )}
+                              </span>
+                              <span style={{ display: 'block', fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)', fontWeight: 500 }}>
+                                {c.division === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
+                              </span>
+                            </span>
                           </label>
                         );
                       })}
+                      {editFilteredConsultants.length === 0 && (
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', padding: '8px 4px' }}>
+                          Belum ada petugas pada kategori yang dipilih.
+                        </div>
+                      )}
                     </div>
                     <button
                       type="submit"
-                      disabled={loading || selectedConsultantIds.length === 0}
+                      disabled={loading || !editCategory || editConsultantIds.length === 0}
                       className="btn-primary"
                       style={{
-                        height: 36,
+                        height: 38,
                         fontSize: 'var(--fs-xs)',
-                        opacity: loading || selectedConsultantIds.length === 0 ? 0.55 : 1,
-                        cursor: loading || selectedConsultantIds.length === 0 ? 'not-allowed' : 'pointer',
+                        opacity: loading || !editCategory || editConsultantIds.length === 0 ? 0.55 : 1,
+                        cursor: loading || !editCategory || editConsultantIds.length === 0 ? 'not-allowed' : 'pointer',
                       }}
                     >
-                      {loading ? 'Menyimpan...' : `Simpan Tim Advokat (${selectedConsultantIds.length})`}
+                      {loading ? 'Menyimpan...' : `Simpan Perubahan Petugas (${editConsultantIds.length})`}
                     </button>
                   </form>
                 </div>

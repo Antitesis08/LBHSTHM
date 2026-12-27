@@ -10,9 +10,11 @@ import {
   ShieldCheck,
   BarChart3,
   Table2,
+  Eye,
 } from 'lucide-react';
 import MonthlyFinanceChart, { formatMonthKeyLabel, getMonthKey } from '../../../src/components/MonthlyFinanceChart';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
+import ReceiptPreviewModal from '../../../src/components/ReceiptPreviewModal';
 
 const formatRupiah = (val) =>
   new Intl.NumberFormat('id-ID', {
@@ -24,6 +26,7 @@ const formatRupiah = (val) =>
 export default function NeracaClient({ records = [] }) {
   const [filterMonth, setFilterMonth] = useState('ALL');
   const [activeTab, setActiveTab] = useState('rekap'); // 'rekap' | 'harian'
+  const [previewReceipt, setPreviewReceipt] = useState(null);
 
   const availableMonths = useMemo(
     () =>
@@ -538,6 +541,101 @@ export default function NeracaClient({ records = [] }) {
           </div>
         </div>
       </div>
+
+      {/* Daftar Bukti Kuitansi Periode Ini */}
+      <div className="ui-card no-print" style={{ padding: 0, overflow: 'hidden' }}>
+        <div
+          style={{
+            padding: '14px 20px',
+            background: '#FBF8F3',
+            borderBottom: '1px solid var(--card-border)',
+          }}
+        >
+          <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+            Rincian Transaksi &amp; Bukti Kuitansi ({filteredRecords.length})
+          </h3>
+        </div>
+        <div className="ui-table-wrap">
+          <table className="ui-table">
+            <thead>
+              <tr>
+                <th>Tanggal</th>
+                <th>Tipe</th>
+                <th>Kategori &amp; Uraian</th>
+                <th style={{ textAlign: 'center' }}>Bukti Kuitansi</th>
+                <th style={{ textAlign: 'right' }}>Nominal</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredRecords.length === 0 ? (
+                <tr>
+                  <td colSpan={5} style={{ padding: 24, textAlign: 'center', color: 'var(--txt-muted)' }}>
+                    Belum ada transaksi pada periode ini.
+                  </td>
+                </tr>
+              ) : (
+                filteredRecords.map((r) => (
+                  <tr key={r.id}>
+                    <td style={{ whiteSpace: 'nowrap' }}>
+                      {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(r.date))}
+                    </td>
+                    <td>{r.type === 'INCOME' ? 'Masuk' : 'Keluar'}</td>
+                    <td>
+                      <div style={{ fontWeight: 600 }}>{r.category}</div>
+                      <div style={{ fontSize: 12.5, color: '#475569' }}>{r.description}</div>
+                    </td>
+                    <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                      {r.proofUrl ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewReceipt({
+                              title: `Bukti Kuitansi — ${r.category}`,
+                              fileUrl: r.proofUrl,
+                              fileName: r.proofName || '',
+                              mimeType: r.proofMime || '',
+                            })
+                          }
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 5,
+                            padding: '5px 10px',
+                            borderRadius: 7,
+                            border: '1px solid #86efac',
+                            background: '#f0fdf4',
+                            color: '#14532d',
+                            fontSize: 12.5,
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Eye size={13} /> Lihat
+                        </button>
+                      ) : (
+                        <span style={{ fontSize: 12, color: '#94a3b8' }}>Belum ada</span>
+                      )}
+                    </td>
+                    <td style={{ textAlign: 'right', fontWeight: 700, color: r.type === 'INCOME' ? '#166534' : '#991b1b', whiteSpace: 'nowrap' }}>
+                      {r.type === 'INCOME' ? '+ ' : '- '}
+                      {formatRupiah(r.amount)}
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <ReceiptPreviewModal
+        open={Boolean(previewReceipt)}
+        onClose={() => setPreviewReceipt(null)}
+        title={previewReceipt?.title}
+        fileUrl={previewReceipt?.fileUrl}
+        fileName={previewReceipt?.fileName}
+        mimeType={previewReceipt?.mimeType}
+      />
     </div>
   );
 }

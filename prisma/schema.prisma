@@ -78,6 +78,10 @@ model User {
   documents Document[] @relation("UploadedDocuments")
   sentAuditReports AuditReport[] @relation("SentAuditReports")
   clientRatings ClientRating[] @relation("ClientRatings")
+  receivedFundings CaseFunding[] @relation("ReceivedFundings")
+  disbursedFundings CaseFunding[] @relation("DisbursedFundings")
+  verifiedFundings CaseFunding[] @relation("VerifiedFundings")
+  createdCaseExpenses CaseExpense[] @relation("CreatedCaseExpenses")
 }
 
 model ConsultantProfile {
@@ -127,6 +131,13 @@ model Case {
   isProBono Boolean @default(false)
   sprinNumber String?
   powerOfAttorneyUrl String?
+  sprinStatus String?
+  sprinDraftUrl String?
+  sprinDraftName String?
+  sprinRevisionNotes String? @db.Text
+  sprinSubmittedAt DateTime?
+  sprinApprovedAt DateTime?
+  sprinFinalAt DateTime?
   consultationNotes String? @db.Text
   litigationStage String?
   registrationNumber String?
@@ -151,6 +162,7 @@ model Case {
   closingApprovedById String?
   hearings CaseHearing[]
   expenses CaseExpense[]
+  fundings CaseFunding[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   documents Document[]
@@ -250,17 +262,64 @@ model CaseHearing {
   @@index([caseId])
 }
 
+model CaseFunding {
+  id String @id @default(cuid())
+  caseId String
+  case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  recipientId String
+  recipient User @relation("ReceivedFundings", fields: [recipientId], references: [id])
+  disbursedById String
+  disbursedBy User @relation("DisbursedFundings", fields: [disbursedById], references: [id])
+  stageLabel String
+  amount Float
+  purpose String @db.Text
+  receiptUrl String
+  receiptName String
+  receiptMime String?
+  disbursedAt DateTime @default(now())
+  status String @default("DISALURKAN") // DISALURKAN | MENUNGGU_VERIFIKASI | PERLU_REVISI | TERVERIFIKASI
+  submittedAt DateTime?
+  verifiedAt DateTime?
+  verifiedById String?
+  verifiedBy User? @relation("VerifiedFundings", fields: [verifiedById], references: [id])
+  verificationNotes String? @db.Text
+  refundAmount Float @default(0)
+  refundReceiptUrl String?
+  refundReceiptName String?
+  refundReceiptMime String?
+  refundRecordedAt DateTime?
+  expenses CaseExpense[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([caseId])
+  @@index([recipientId])
+  @@index([status])
+}
+
 model CaseExpense {
   id String @id @default(cuid())
   caseId String
   case Case @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  fundingId String?
+  funding CaseFunding? @relation(fields: [fundingId], references: [id], onDelete: Cascade)
   amount Float
   category String
   description String
+  expenseDate DateTime @default(now())
   receiptUrl String?
+  receiptName String?
+  receiptMime String?
+  status String @default("DRAFT") // DRAFT | DIAJUKAN | PERLU_REVISI | DISETUJUI
+  reviewNotes String? @db.Text
+  reviewedAt DateTime?
+  reviewedById String?
   createdById String
+  createdBy User @relation("CreatedCaseExpenses", fields: [createdById], references: [id])
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
   @@index([caseId])
+  @@index([fundingId])
+  @@index([createdById])
 }
 
 model FinancialRecord {
@@ -270,6 +329,10 @@ model FinancialRecord {
   amount Float
   description String
   proofUrl String?
+  proofName String?
+  proofMime String?
+  fundingId String?
+  caseId String?
   date DateTime @default(now())
   recordedBy String?
   createdAt DateTime @default(now())
