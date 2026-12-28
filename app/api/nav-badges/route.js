@@ -59,6 +59,7 @@ export async function GET() {
             status: { in: ['DIVERIFIKASI', 'DITUGASKAN', 'PROSES'] },
             powerOfAttorneyUrl: null,
             hearings: { some: { stage: 'GELAR_KASUS_SELESAI' } },
+            OR: [{ sprinStatus: null }, { sprinStatus: 'PERLU_REVISI' }],
           },
         }),
         prisma.case.count({
@@ -77,10 +78,10 @@ export async function GET() {
       badges['/sekretaris/gelar-kasus'] = validasiCount;
       badges['/sekretaris/jadwalkan-gelar-kasus'] = jadwalkanCount;
       badges['/jadwal-gelar-kasus'] = gelarCount;
-      badges['/sekretaris/surat-tugas'] = sprinCount;
+      badges['/surat-perintah'] = sprinCount;
       badges['/sekretaris/dossier'] = dossierCount;
     } else if (user.role === 'KEPALA_LKBH') {
-      const [manajemenCount, bagkCount, gelarLoCount] = await Promise.all([
+      const [manajemenCount, bagkCount, sprinKepalaCount, gelarLoCount] = await Promise.all([
         prisma.case.count({
           where: {
             status: { in: ['DIAJUKAN', 'DIVERIFIKASI'] },
@@ -91,11 +92,18 @@ export async function GET() {
         prisma.case.count({
           where: { status: { in: ['DIVERIFIKASI', 'DITUGASKAN', 'PROSES'] }, bagkNumber: null },
         }),
+        prisma.case.count({
+          where: {
+            powerOfAttorneyUrl: null,
+            sprinStatus: { in: ['MENUNGGU_ACC_KEPALA', 'MENUNGGU_TTD_STHM'] },
+          },
+        }),
         countPendingGelarKasusHearings(user, ['GELAR_KASUS', 'GELAR_KASUS_LO_SENT', 'GELAR_KASUS_LO_SIGNED']),
       ]);
 
       badges['/admin/kasus'] = manajemenCount;
       badges['/admin/gelar-kasus'] = bagkCount;
+      badges['/surat-perintah'] = sprinKepalaCount;
       badges['/jadwal-gelar-kasus'] = gelarLoCount;
     } else if (user.role === 'DIVISI_KLINIK_HUKUM') {
       const [lppmPendingCount, praktikanPendingCount, gelarActiveCount] = await Promise.all([
@@ -130,7 +138,7 @@ export async function GET() {
         select: { id: true },
       });
 
-      const [activeCasesCount, gelarActiveCount] = await Promise.all([
+      const [activeCasesCount, pendingFundingCount, gelarActiveCount] = await Promise.all([
         profile
           ? prisma.case.count({
               where: {
@@ -139,10 +147,17 @@ export async function GET() {
               },
             })
           : 0,
+        prisma.caseFunding.count({
+          where: {
+            recipientId: user.id,
+            status: { in: ['DISALURKAN', 'PERLU_REVISI'] },
+          },
+        }),
         countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
       ]);
 
       badges['/consultant/kasus'] = activeCasesCount;
+      badges['/consultant/pembiayaan'] = pendingFundingCount;
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     } else if (user.role === 'PARALEGAL') {
       const [assignedCasesCount, emptyObsCount, gelarActiveCount] = await Promise.all([
@@ -188,17 +203,16 @@ export async function GET() {
       badges['/customer/dashboard'] = needFixCount + needRatingCount;
       badges['/customer/rating'] = needRatingCount;
     } else if (user.role === 'BENDAHARA') {
-      const [unbudgetedCasesCount, gelarActiveCount] = await Promise.all([
-        prisma.case.count({
+      const [pendingVerifyFundingCount, gelarActiveCount] = await Promise.all([
+        prisma.caseFunding.count({
           where: {
-            status: { in: ['DITUGASKAN', 'PROSES'] },
-            expenses: { none: {} },
+            status: 'MENUNGGU_VERIFIKASI',
           },
         }),
         countPendingGelarKasusHearings(user, ['GELAR_KASUS']),
       ]);
 
-      badges['/bendahara/anggaran'] = unbudgetedCasesCount;
+      badges['/bendahara/anggaran'] = pendingVerifyFundingCount;
       badges['/jadwal-gelar-kasus'] = gelarActiveCount;
     } else if (user.role === 'PENGAWAS' || user.role === 'PENASIHAT') {
       const gelarActiveCount = await countPendingGelarKasusHearings(user, ['GELAR_KASUS']);

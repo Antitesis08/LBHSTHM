@@ -3,6 +3,11 @@ import { requireRole } from '../../../../../lib/auth';
 import { LEADERSHIP_ROLES } from '../../../../../lib/roles';
 import { notifyPengawas } from '../../../../../lib/pengawasNotify';
 
+function isLitigasiProfile(p) {
+  const hay = `${p?.division || ''} ${p?.type || ''} ${(p?.specialization || []).join(' ')}`.toUpperCase();
+  return hay.includes('LITIGASI') && !hay.includes('NON_LITIGASI') && !hay.includes('NON-LITIGASI');
+}
+
 export async function PATCH(request, { params }) {
   const { error } = await requireRole(LEADERSHIP_ROLES);
   if (error) return error;
@@ -107,6 +112,55 @@ export async function PATCH(request, { params }) {
   const orderedProfiles = requestedIds.map((cid) => profileMap.get(cid)).filter(Boolean);
   const leadProfile = orderedProfiles[0];
 
+  // Optional classification update (atomic with assignment / Edit Petugas)
+  const classificationUpdate = {};
+  if ('caseCategory' in body && body.caseCategory !== undefined) {
+    if (body.caseCategory === null || body.caseCategory === '') {
+      classificationUpdate.caseCategory = null;
+    } else if (['LITIGASI', 'NON_LITIGASI'].includes(body.caseCategory)) {
+      classificationUpdate.caseCategory = body.caseCategory;
+    } else {
+      return Response.json({ error: 'Kategori petugas tidak valid. Pilih Litigasi atau Non-Litigasi.' }, { status: 400 });
+    }
+  }
+  if ('lawField' in body && body.lawField !== undefined) {
+    if (body.lawField === null || body.lawField === '') {
+      classificationUpdate.lawField = null;
+    } else {
+      const cleanedField = String(body.lawField).trim();
+      if (cleanedField.length < 2 || cleanedField.length > 100) {
+        return Response.json(
+          { error: 'Bidang perkara wajib diisi minimal 2 karakter (maksimal 100 karakter).' },
+          { status: 400 }
+        );
+      }
+      classificationUpdate.lawField = cleanedField;
+    }
+  }
+
+  // Validate consultant division matches requested caseCategory (if explicitly set)
+  if (classificationUpdate.caseCategory === 'LITIGASI') {
+    const mismatch = orderedProfiles.find((p) => !isLitigasiProfile(p));
+    if (mismatch) {
+      return Response.json(
+        {
+          error: `Petugas "${mismatch.user?.name || 'terpilih'}" bukan kategori Litigasi. Sesuaikan pilihan petugas dengan kategori Litigasi.`,
+        },
+        { status: 400 }
+      );
+    }
+  } else if (classificationUpdate.caseCategory === 'NON_LITIGASI') {
+    const mismatch = orderedProfiles.find((p) => isLitigasiProfile(p));
+    if (mismatch) {
+      return Response.json(
+        {
+          error: `Petugas "${mismatch.user?.name || 'terpilih'}" bukan kategori Non-Litigasi. Sesuaikan pilihan petugas dengan kategori Non-Litigasi.`,
+        },
+        { status: 400 }
+      );
+    }
+  }
+
   const currentYear = new Date().getFullYear();
   const sprinSeq = Math.floor(100 + Math.random() * 900);
   const sprinNumber = (body.sprinNumber || '').trim() || caseRecord.sprinNumber || `Sprin/${sprinSeq}/X/${currentYear}/LKBH-STHM`;
@@ -129,6 +183,7 @@ export async function PATCH(request, { params }) {
         status: nextStatus,
         sprinNumber,
         rejectionReason: null,
+        ...classificationUpdate,
       },
       include: {
         client: { select: { id: true, name: true, email: true } },

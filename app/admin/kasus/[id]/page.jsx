@@ -104,6 +104,25 @@ export default async function AdminCaseDetailPage({ params }) {
     date: h.date instanceof Date ? h.date.toISOString() : h.date,
   }));
 
+  const serializedCaseData = {
+    ...caseData,
+    createdAt: caseData.createdAt instanceof Date ? caseData.createdAt.toISOString() : caseData.createdAt,
+    updatedAt: caseData.updatedAt instanceof Date ? caseData.updatedAt.toISOString() : caseData.updatedAt,
+    archivedAt: caseData.archivedAt instanceof Date ? caseData.archivedAt.toISOString() : caseData.archivedAt,
+    closingSubmittedAt:
+      caseData.closingSubmittedAt instanceof Date ? caseData.closingSubmittedAt.toISOString() : caseData.closingSubmittedAt,
+    closingApprovedAt:
+      caseData.closingApprovedAt instanceof Date ? caseData.closingApprovedAt.toISOString() : caseData.closingApprovedAt,
+    sprinSubmittedAt:
+      caseData.sprinSubmittedAt instanceof Date ? caseData.sprinSubmittedAt.toISOString() : caseData.sprinSubmittedAt,
+    sprinApprovedAt:
+      caseData.sprinApprovedAt instanceof Date ? caseData.sprinApprovedAt.toISOString() : caseData.sprinApprovedAt,
+    sprinFinalAt:
+      caseData.sprinFinalAt instanceof Date ? caseData.sprinFinalAt.toISOString() : caseData.sprinFinalAt,
+    documents: serializedDocs,
+    hearings: serializedHearings,
+  };
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <PageBreadcrumbs
@@ -178,7 +197,7 @@ export default async function AdminCaseDetailPage({ params }) {
       </div>
 
       {/* HERO SPOTLIGHT (FULL-WIDTH): Tugas Pokok Kepala LKBH (Langkah 1, 2, 3) */}
-      <AdminCaseActions caseData={caseData} consultants={consultants} paralegals={paralegals} />
+      <AdminCaseActions caseData={serializedCaseData} consultants={consultants} paralegals={paralegals} />
 
       {/* SUPPORTING INFO: Tabbed Berkas & Dokumen | Kronologi & Info | Supervisi Petugas */}
       <AdminCaseTabsClient

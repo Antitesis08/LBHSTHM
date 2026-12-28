@@ -17,15 +17,20 @@ import {
   ShieldCheck,
   ReceiptText,
   X,
+  Upload,
+  Eye,
 } from 'lucide-react';
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import MonthlyFinanceChart, { formatMonthKeyLabel, getMonthKey } from '../../../src/components/MonthlyFinanceChart';
+import ReceiptPreviewModal from '../../../src/components/ReceiptPreviewModal';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import InlineNotice from '../../../src/components/InlineNotice';
 
 const CATEGORIES_INCOME = [
+  'Dana Masuk APBN',
   'Dukungan/Hibah Institusi STHM',
   'Kerjasama Bantuan Hukum Kemenkumham',
+  'Pengembalian Sisa Dana Perkara',
   'Kontribusi/Kerjasama Program',
   'Sumbangan/Donasi Sukarela',
 ];
@@ -49,11 +54,13 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
 
   // Form states (Bendahara only)
   const [isTxModalOpen, setIsTxModalOpen] = useState(false);
-  const [type, setType] = useState('EXPENSE');
+  const [type, setType] = useState('INCOME');
   const [txDate, setTxDate] = useState(() => new Date().toISOString().slice(0, 10));
-  const [category, setCategory] = useState(CATEGORIES_EXPENSE[0]);
+  const [category, setCategory] = useState(CATEGORIES_INCOME[0]);
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [previewReceipt, setPreviewReceipt] = useState(null);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState('');
 
@@ -137,19 +144,32 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
       notify(descErr);
       return;
     }
+    if (type === 'INCOME' && !receiptFile) {
+      const msg = 'Bukti kuitansi atau bon penerimaan dana wajib diunggah sebelum data dana masuk dapat disimpan.';
+      showValidationAlert(msg);
+      notify(msg);
+      return;
+    }
+    if (receiptFile && receiptFile.size > 5 * 1024 * 1024) {
+      const msg = 'Ukuran berkas kuitansi melebihi batas maksimal 5 MB.';
+      showValidationAlert(msg);
+      notify(msg);
+      return;
+    }
 
     setLoading(true);
     try {
+      const fd = new FormData();
+      fd.append('type', type);
+      fd.append('category', category);
+      fd.append('amount', String(parseFloat(amount)));
+      fd.append('description', description);
+      fd.append('date', txDate);
+      if (receiptFile) fd.append('receipt', receiptFile);
+
       const res = await fetch('/api/finances', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type,
-          category,
-          amount: parseFloat(amount),
-          description,
-          date: txDate,
-        }),
+        body: fd,
       });
 
       const data = await res.json();
@@ -157,6 +177,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
         setRecords((prev) => [data.record, ...prev]);
         setAmount('');
         setDescription('');
+        setReceiptFile(null);
         setIsTxModalOpen(false);
         notify('Transaksi keuangan berhasil dicatat ke Buku Kas LKBH STHM.');
         router.refresh();
@@ -460,15 +481,16 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                   <tr>
                     <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
                     <th style={{ minWidth: 120 }}>Tanggal</th>
-                    <th style={{ textAlign: 'center', width: 120 }}>Tipe</th>
-                    <th style={{ minWidth: 260 }}>Kategori &amp; Uraian</th>
+                    <th style={{ textAlign: 'center', width: 110 }}>Tipe</th>
+                    <th style={{ minWidth: 240 }}>Kategori &amp; Uraian</th>
+                    <th style={{ textAlign: 'center', width: 140 }}>Bukti</th>
                     <th style={{ textAlign: 'right', minWidth: 155 }}>Nominal</th>
                   </tr>
                 </thead>
                 <tbody>
                   {visibleRecords.length === 0 ? (
                     <tr>
-                      <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+                      <td colSpan={6} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
                         <ReceiptText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
                         <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                           Tidak ada transaksi pada filter atau periode ini.
@@ -512,6 +534,38 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                             <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 2, lineHeight: 1.5 }}>
                               {r.description}
                             </div>
+                          </td>
+                          <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                            {r.proofUrl ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setPreviewReceipt({
+                                    title: `Bukti Kuitansi — ${r.category}`,
+                                    fileUrl: r.proofUrl,
+                                    fileName: r.proofName || '',
+                                    mimeType: r.proofMime || '',
+                                  })
+                                }
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 5,
+                                  padding: '5px 10px',
+                                  borderRadius: 7,
+                                  border: '1px solid #86efac',
+                                  background: '#f0fdf4',
+                                  color: '#14532d',
+                                  fontSize: 12.5,
+                                  fontWeight: 700,
+                                  cursor: 'pointer',
+                                }}
+                              >
+                                <Eye size={13} /> Lihat
+                              </button>
+                            ) : (
+                              <span style={{ fontSize: 12, color: '#94a3b8' }}>Belum ada</span>
+                            )}
                           </td>
                           <td
                             style={{
@@ -702,6 +756,39 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                   </span>
                 </label>
 
+                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  {type === 'INCOME'
+                    ? 'Unggah Bukti Kuitansi / Bon Penerimaan Dana (Wajib)'
+                    : 'Unggah Bukti Kuitansi Pengeluaran (Opsional)'}
+                  <div
+                    style={{
+                      border: `1.5px dashed ${receiptFile ? '#16a34a' : type === 'INCOME' ? '#b45309' : '#cbd5e1'}`,
+                      borderRadius: 10,
+                      padding: '12px 14px',
+                      background: receiptFile ? '#f0fdf4' : type === 'INCOME' ? '#fffbeb' : '#ffffff',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 6,
+                    }}
+                  >
+                    <input
+                      type="file"
+                      accept=".jpg,.jpeg,.png,.webp,.pdf"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0] || null;
+                        setReceiptFile(f);
+                      }}
+                      style={{ fontSize: 13 }}
+                    />
+                    <span style={{ fontSize: 12, color: receiptFile ? '#166534' : '#64748b', display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <Upload size={13} />
+                      {receiptFile
+                        ? `${receiptFile.name} (${Math.max(1, Math.round(receiptFile.size / 1024))} KB)`
+                        : 'Format JPG, PNG, WEBP, atau PDF (maksimal 5 MB).'}
+                    </span>
+                  </div>
+                </label>
+
                 <InlineNotice
                   notice={
                     notice
@@ -756,6 +843,15 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
           </div>,
           document.body
         )}
+
+      <ReceiptPreviewModal
+        open={Boolean(previewReceipt)}
+        onClose={() => setPreviewReceipt(null)}
+        title={previewReceipt?.title}
+        fileUrl={previewReceipt?.fileUrl}
+        fileName={previewReceipt?.fileName}
+        mimeType={previewReceipt?.mimeType}
+      />
     </div>
   );
 }

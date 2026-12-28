@@ -3,7 +3,7 @@ import { requireRole } from '../../../../lib/auth';
 import { ROLE_LABELS } from '../../../../lib/roles';
 import { saveFileBuffer, validateFileSize } from '../../../../lib/storage';
 
-export const ALLOWED_RECIPIENT_ROLES = [
+const ALLOWED_RECIPIENT_ROLES = [
   'KEPALA_LKBH',
   'SEKRETARIS',
   'BENDAHARA',

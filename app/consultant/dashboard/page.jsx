@@ -1,6 +1,6 @@
-﻿import { redirect } from 'next/navigation';
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { UserCircle, ArrowRight } from 'lucide-react';
+import { UserCircle, ArrowRight, Wallet } from 'lucide-react';
 import { requireRole } from '../../../lib/auth';
 import { prisma } from '../../../lib/prisma';
 import { ADVOCATE_ROLES } from '../../../lib/roles';
@@ -19,17 +19,28 @@ export default async function ConsultantDashboardPage() {
 
   if (!consultantProfile) redirect('/unauthorized');
 
-  const cases = await prisma.case.findMany({
-    where: {
-      ...advocateCaseWhere(consultantProfile.id),
-      status: { in: ['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'] },
-    },
-    include: {
-      client: { select: { name: true, email: true } },
-      _count: { select: { documents: true } },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+  const [cases, fundings] = await Promise.all([
+    prisma.case.findMany({
+      where: {
+        ...advocateCaseWhere(consultantProfile.id),
+        status: { in: ['DITUGASKAN', 'PROSES', 'MENUNGGU_VERIFIKASI_SEKRETARIS', 'SELESAI'] },
+      },
+      include: {
+        client: { select: { name: true, email: true } },
+        _count: { select: { documents: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.caseFunding.findMany({
+      where: { recipientId: user.id },
+      select: { amount: true, status: true },
+    }),
+  ]);
+
+  const totalFundingReceived = fundings.reduce((s, f) => s + Number(f.amount || 0), 0);
+  const pendingFundingCount = fundings.filter((f) => ['DISALURKAN', 'PERLU_REVISI'].includes(f.status)).length;
+  const formatRupiah = (val) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(val || 0);
 
   const countByStatus = {
     active: cases.filter((c) => ['DITUGASKAN', 'PROSES', 'MENUNGGU_DOKUMEN'].includes(c.status)).length,
@@ -71,6 +82,53 @@ export default async function ConsultantDashboardPage() {
           { label: 'Selesai / Tuntas', value: countByStatus.completed, accent: '#15803D' },
         ]}
       />
+
+      {/* Ringkasan Pembiayaan Perkara Diterima */}
+      <section
+        className="ui-card"
+        style={{
+          padding: '16px 20px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 14,
+          borderLeft: '4px solid #15803d',
+          background: '#f0fdf4',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div style={{ width: 42, height: 42, borderRadius: 10, background: '#14532d', color: '#fde047', display: 'grid', placeItems: 'center' }}>
+            <Wallet size={20} />
+          </div>
+          <div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+              Pembiayaan Perkara Diterima ({fundings.length} Penyaluran)
+            </div>
+            <div style={{ fontSize: 13.5, color: '#14532d', marginTop: 2 }}>
+              Total diterima: <strong>{formatRupiah(totalFundingReceived)}</strong>
+              {pendingFundingCount > 0 ? ` · ${pendingFundingCount} perlu laporan / revisi pengeluaran` : ''}
+            </div>
+          </div>
+        </div>
+        <Link
+          href="/consultant/pembiayaan"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 6,
+            padding: '9px 15px',
+            borderRadius: 8,
+            background: '#14532d',
+            color: '#ffffff',
+            textDecoration: 'none',
+            fontSize: 13.5,
+            fontWeight: 700,
+          }}
+        >
+          Lihat Kuitansi &amp; Lapor Pengeluaran <ArrowRight size={14} />
+        </Link>
+      </section>
 
       {/* Cases grouped by client */}
       <section className="ui-card" style={{ padding: 20 }}>

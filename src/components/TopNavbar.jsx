@@ -15,6 +15,7 @@ import {
   Archive,
   LogOut,
   UserCircle,
+  Wallet,
 } from 'lucide-react';
 import { ROLE_LABELS, getRoleHome, isAdvocateRole } from '../../lib/roles';
 import NotificationBell from './NotificationBell';
@@ -70,6 +71,7 @@ function getNavGroups(role) {
         title: 'Operasional',
         items: [
           { label: 'Kasus Ditugaskan', href: '/consultant/kasus', icon: ClipboardList },
+          { label: 'Pembiayaan Perkara', href: '/consultant/pembiayaan', icon: Wallet },
         ],
       },
       {
@@ -100,7 +102,7 @@ function getNavGroups(role) {
         items: [
           { label: 'Validasi Berkas', href: '/sekretaris/gelar-kasus', icon: FileText },
           { label: 'Jadwalkan Gelar Kasus', href: '/sekretaris/jadwalkan-gelar-kasus', icon: CalendarDays },
-          { label: 'Surat Perintah (SPRIN)', href: '/sekretaris/surat-tugas', icon: FileCheck },
+          { label: 'Surat Perintah (SPRIN)', href: '/surat-perintah', icon: FileCheck },
           { label: 'Verifikasi & Dossier', href: '/sekretaris/dossier', icon: LayoutDashboard },
         ],
       },
@@ -132,7 +134,7 @@ function getNavGroups(role) {
       {
         title: 'Operasional',
         items: [
-          { label: 'Anggaran Kasus', href: '/bendahara/anggaran', icon: ClipboardList },
+          { label: 'Pembiayaan Perkara', href: '/bendahara/anggaran', icon: ClipboardList },
           { label: 'Buku Kas & Neraca', href: '/bendahara/neraca', icon: FileText },
         ],
       },
@@ -260,6 +262,7 @@ function getNavGroups(role) {
           { label: 'Manajemen Perkara', href: '/admin/kasus', icon: ClipboardList },
           { label: 'Daftar Petugas', href: '/admin/konsultan', icon: Users },
           { label: 'Gelar Kasus (BAGK)', href: '/admin/gelar-kasus', icon: FileCheck },
+          { label: 'Surat Perintah (SPRIN)', href: '/surat-perintah', icon: FileCheck },
         ],
       },
       {
