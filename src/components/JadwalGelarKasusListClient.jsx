@@ -26,28 +26,28 @@ import SuratUndanganPreviewModal, { ATTENDANCE_NOTE } from './SuratUndanganPrevi
 
 function getStatusBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+    return { label: 'Selesai', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
-    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
+    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
   }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Draf LO di Kepala LKBH', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
+    return { label: 'Draf LO di Kepala LKBH', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
   }
-  return { label: 'Terjadwal', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+  return { label: 'Terjadwal', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' };
 }
 
 function getLoTabBadge(stage) {
   if (stage === 'GELAR_KASUS_SELESAI') {
-    return { label: 'Selesai & Disebarkan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+    return { label: 'Selesai & Disebarkan', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
   }
   if (stage === 'GELAR_KASUS_LO_SIGNED') {
-    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
+    return { label: 'LO Bertanda Tangan · Siap Disebarkan', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
   }
   if (stage === 'GELAR_KASUS_LO_SENT') {
-    return { label: 'Menunggu TTD & Unggah Kepala LKBH', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#BDD6EE' };
+    return { label: 'Menunggu TTD & Unggah Kepala LKBH', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
   }
-  return { label: 'Belum Ada Legal Opinion', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+  return { label: 'Belum Ada Legal Opinion', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' };
 }
 
 function isPendingForLoTab(schedule, userRole) {
@@ -745,8 +745,8 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                           style={{
                             padding: '11px 14px',
                             borderRadius: 10,
-                            background: '#FDF8EC',
-                            border: '1px solid #E5D2A3',
+                            background: 'var(--status-warning-bg)',
+                            border: '1px solid var(--status-warning-border)',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             color: 'var(--txt-warning)',
@@ -799,7 +799,7 @@ export default function JadwalGelarKasusListClient({ schedules = [], allLkbhUser
                               <SafePdfIframe
                                 src={selectedSchedule.normalizedLoUrl}
                                 title={`Preview ${selectedSchedule.loFileName}`}
-                                style={{ width: '100%', height: 420, border: '1px solid #DFDAD0', borderRadius: 9 }}
+                                style={{ width: '100%', height: 420, border: '1px solid var(--border-subtle)', borderRadius: 9 }}
                               />
                             </div>
                           </div>

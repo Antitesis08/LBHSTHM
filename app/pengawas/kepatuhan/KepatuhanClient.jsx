@@ -25,8 +25,8 @@ export default function KepatuhanClient({ cases }) {
             fontSize: 'var(--fs-xs)',
             fontWeight: 600,
             color: 'var(--txt-success)',
-            background: '#ECFDF3',
-            border: '1px solid #A7D7B8',
+            background: 'var(--status-success-bg)',
+            border: '1px solid var(--status-success-border)',
             padding: '3px 9px',
             borderRadius: 6,
           }}
@@ -44,8 +44,8 @@ export default function KepatuhanClient({ cases }) {
           fontSize: 'var(--fs-xs)',
           fontWeight: 600,
           color: 'var(--txt-danger)',
-          background: '#FEF2F2',
-          border: '1px solid #FCA5A5',
+          background: 'var(--status-danger-bg)',
+          border: '1px solid var(--status-danger-border)',
           padding: '3px 9px',
           borderRadius: 6,
         }}
@@ -180,9 +180,9 @@ export default function KepatuhanClient({ cases }) {
                         borderRadius: 999,
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
-                        background: pct === 100 ? '#ECFDF3' : '#FDF8EC',
-                        color: pct === 100 ? '#166534' : '#7A5312',
-                        border: `1px solid ${pct === 100 ? '#A7D7B8' : '#E5D2A3'}`,
+                        background: pct === 100 ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
+                        color: pct === 100 ? 'var(--txt-success)' : 'var(--txt-warning)',
+                        border: `1px solid ${pct === 100 ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
                       }}
                     >
                       {pct === 100 ? 'Lengkap' : `Kurang ${checklist.length - passedCount}`}
@@ -194,7 +194,7 @@ export default function KepatuhanClient({ cases }) {
                         width: `${pct}%`,
                         height: '100%',
                         borderRadius: 999,
-                        background: pct === 100 ? '#15803D' : '#C59A3B',
+                        background: pct === 100 ? 'var(--status-success-solid)' : '#C59A3B',
                       }}
                     />
                   </div>
@@ -216,7 +216,7 @@ export default function KepatuhanClient({ cases }) {
                           <div style={{ fontSize: 'var(--fs-base)', fontWeight: 600, color: 'var(--txt-primary)', lineHeight: 1.3 }}>
                             {item.title}
                           </div>
-                          <div style={{ fontSize: 'var(--fs-xs)', color: item.passed ? 'var(--muted)' : '#991B1B', marginTop: 2 }}>
+                          <div style={{ fontSize: 'var(--fs-xs)', color: item.passed ? 'var(--muted)' : 'var(--txt-danger)', marginTop: 2 }}>
                             {item.value}
                           </div>
                         </div>

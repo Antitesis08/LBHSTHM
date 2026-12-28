@@ -137,8 +137,8 @@ export default async function ConsultantCaseDetailPage({ params }) {
           style={{
             maxWidth: 1100,
             margin: '0 auto 20px',
-            background: '#f0fdf4',
-            border: '1.5px solid #86efac',
+            background: 'var(--status-success-bg)',
+            border: '1.5px solid var(--status-success-border)',
             borderRadius: 12,
             padding: 18,
           }}
@@ -163,7 +163,7 @@ export default async function ConsultantCaseDetailPage({ params }) {
           <SafePdfIframe
             src={suratTugasUrl}
             title="Preview PDF Surat Perintah"
-            style={{ width: '100%', height: 340, border: '1px solid #bbf7d0', borderRadius: 8 }}
+            style={{ width: '100%', height: 340, border: '1px solid var(--status-success-border)', borderRadius: 8 }}
           />
         </div>
       )}

@@ -25,23 +25,23 @@ async function getParalegals() {
 function getStatusBadge(status) {
   switch (status) {
     case 'DIAJUKAN':
-      return { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+      return { label: 'Diajukan', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' };
     case 'DIVERIFIKASI':
-      return { label: 'Diverifikasi', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
+      return { label: 'Diverifikasi', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
     case 'DITUGASKAN':
-      return { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+      return { label: 'Ditugaskan', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
     case 'PROSES':
-      return { label: 'Sedang Diproses', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
+      return { label: 'Sedang Diproses', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
     case 'MENUNGGU_DOKUMEN':
-      return { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
+      return { label: 'Perlu Revisi Berkas', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' };
     case 'MENUNGGU_VERIFIKASI_SEKRETARIS':
-      return { label: 'Verifikasi Sekretariat', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+      return { label: 'Verifikasi Sekretariat', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' };
     case 'SELESAI':
-      return { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+      return { label: 'Selesai', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
     case 'DITOLAK':
-      return { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
+      return { label: 'Ditolak', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' };
     default:
-      return { label: status || '-', bg: '#FBF8F3', color: 'var(--txt-secondary)', border: '#C8BBAE' };
+      return { label: status || '-', bg: 'var(--bg-subtle)', color: 'var(--txt-secondary)', border: 'var(--border-strong)' };
   }
 }
 
@@ -163,7 +163,7 @@ export default async function AdminCaseDetailPage({ params }) {
                     fontWeight: 600,
                     padding: '3px 10px',
                     borderRadius: 6,
-                    background: '#FBF8F3',
+                    background: 'var(--bg-subtle)',
                     color: 'var(--txt-secondary)',
                     border: '1px solid var(--card-border)',
                   }}

@@ -23,6 +23,7 @@ import {
 import DashboardChartSection from '../../../src/components/DashboardChartSection';
 import MonthlyFinanceChart, { formatMonthKeyLabel, getMonthKey } from '../../../src/components/MonthlyFinanceChart';
 import ReceiptPreviewModal from '../../../src/components/ReceiptPreviewModal';
+import PdfDropzoneInput from '../../../src/components/PdfDropzoneInput';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 import InlineNotice from '../../../src/components/InlineNotice';
 
@@ -244,7 +245,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
               gap: 6,
               padding: '6px 12px',
               borderRadius: 999,
-              background: '#EDF5F0',
+              background: 'var(--bg-tint-green)',
               border: '1px solid #9CC5AE',
               color: 'var(--txt-primary)',
               fontSize: 'var(--fs-xs)',
@@ -521,9 +522,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                                 fontWeight: 600,
                                 padding: '3px 10px',
                                 borderRadius: 6,
-                                background: isIncome ? '#ECFDF3' : '#FEF2F2',
-                                color: isIncome ? '#166534' : '#991B1B',
-                                border: `1px solid ${isIncome ? '#A7D7B8' : '#FCA5A5'}`,
+                                background: isIncome ? 'var(--status-success-bg)' : 'var(--status-danger-bg)',
+                                color: isIncome ? 'var(--txt-success)' : 'var(--txt-danger)',
+                                border: `1px solid ${isIncome ? 'var(--status-success-border)' : 'var(--status-danger-border)'}`,
                               }}
                             >
                               {isIncome ? 'Masuk' : 'Keluar'}
@@ -553,9 +554,9 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                                   gap: 5,
                                   padding: '5px 10px',
                                   borderRadius: 7,
-                                  border: '1px solid #86efac',
-                                  background: '#f0fdf4',
-                                  color: '#14532d',
+                                  border: '1px solid var(--status-success-border)',
+                                  background: 'var(--status-success-bg)',
+                                  color: 'var(--txt-brand)',
                                   fontSize: 12.5,
                                   fontWeight: 700,
                                   cursor: 'pointer',
@@ -564,7 +565,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                                 <Eye size={13} /> Lihat
                               </button>
                             ) : (
-                              <span style={{ fontSize: 12, color: '#94a3b8' }}>Belum ada</span>
+                              <span style={{ fontSize: 12, color: 'var(--txt-muted)' }}>Belum ada</span>
                             )}
                           </td>
                           <td
@@ -572,7 +573,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                               textAlign: 'right',
                               fontWeight: 700,
                               fontVariantNumeric: 'tabular-nums',
-                              color: isIncome ? '#166534' : '#991B1B',
+                              color: isIncome ? 'var(--txt-success)' : 'var(--txt-danger)',
                               whiteSpace: 'nowrap',
                               fontSize: 'var(--fs-sm)',
                             }}
@@ -616,25 +617,29 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
               aria-modal="true"
               aria-label="Catat Transaksi Keuangan"
               style={{
-                background: '#FCF9F4',
+                background: 'var(--bg-subtle)',
                 borderRadius: 14,
-                maxWidth: 540,
+                maxWidth: 560,
                 width: '100%',
+                maxHeight: '90vh',
+                display: 'flex',
+                flexDirection: 'column',
                 overflow: 'hidden',
-                border: '1.5px solid #C8BBAE',
+                border: '1.5px solid var(--border-strong)',
                 boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
               }}
             >
               <div
                 style={{
-                  background: '#1F4E42',
+                  background: 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
-                  padding: '16px 20px',
-                  borderBottom: '2px solid #D8C28A',
+                  padding: '15px 20px',
+                  borderBottom: '2px solid var(--brand-gold)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
                   gap: 12,
+                  flexShrink: 0,
                 }}
               >
                 <div>
@@ -655,50 +660,53 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 </button>
               </div>
 
-              <form onSubmit={handleSubmit} noValidate style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <form onSubmit={handleSubmit} noValidate style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14, overflowY: 'auto', flex: 1, minHeight: 0 }}>
                 <div>
                   <span style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
                     Tipe Transaksi
                   </span>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setType('INCOME');
-                        setCategory(CATEGORIES_INCOME[0]);
-                      }}
-                      style={{
-                        padding: '9px 12px',
-                        borderRadius: 8,
-                        fontSize: 'var(--fs-sm)',
-                        fontWeight: 600,
-                        border: `1.5px solid ${type === 'INCOME' ? '#15803D' : '#C8BBAE'}`,
-                        background: type === 'INCOME' ? '#ECFDF3' : '#FFFFFF',
-                        color: type === 'INCOME' ? '#166534' : '#364942',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Pemasukan
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setType('EXPENSE');
-                        setCategory(CATEGORIES_EXPENSE[0]);
-                      }}
-                      style={{
-                        padding: '9px 12px',
-                        borderRadius: 8,
-                        fontSize: 'var(--fs-sm)',
-                        fontWeight: 600,
-                        border: `1.5px solid ${type === 'EXPENSE' ? '#DC2626' : '#C8BBAE'}`,
-                        background: type === 'EXPENSE' ? '#FEF2F2' : '#FFFFFF',
-                        color: type === 'EXPENSE' ? '#991B1B' : '#364942',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Pengeluaran
-                    </button>
+                  <div
+                    className="cust-tabs-bar"
+                    role="tablist"
+                    aria-label="Tipe Transaksi"
+                    style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', width: '100%', margin: 0, padding: 4 }}
+                  >
+                    {[
+                      { key: 'INCOME', label: 'Pemasukan', activeBg: '#1F4E42', onSelect: () => { setType('INCOME'); setCategory(CATEGORIES_INCOME[0]); } },
+                      { key: 'EXPENSE', label: 'Pengeluaran', activeBg: '#991B1B', onSelect: () => { setType('EXPENSE'); setCategory(CATEGORIES_EXPENSE[0]); } },
+                    ].map((opt) => {
+                      const active = type === opt.key;
+                      return (
+                        <button
+                          key={opt.key}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          onClick={opt.onSelect}
+                          className={`cust-tab-btn${active ? ' is-active' : ''}`}
+                          style={{ position: 'relative', width: '100%', justifyContent: 'center' }}
+                        >
+                          {active && (
+                            <motion.span
+                              layoutId="bendahara-trx-type-tab"
+                              transition={
+                                prefersReducedMotion
+                                  ? { duration: 0 }
+                                  : { type: 'spring', stiffness: 460, damping: 36 }
+                              }
+                              style={{
+                                position: 'absolute',
+                                inset: 0,
+                                borderRadius: 999,
+                                background: opt.activeBg,
+                                zIndex: 0,
+                              }}
+                            />
+                          )}
+                          <span style={{ position: 'relative', zIndex: 1 }}>{opt.label}</span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -710,7 +718,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       required
                       value={txDate}
                       onChange={(e) => setTxDate(e.target.value)}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
                     />
                   </label>
 
@@ -723,7 +731,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       placeholder="Contoh: 2.500.000"
                       value={String(amount || '').replace(/\D/g, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')}
                       onChange={(e) => setAmount(e.target.value.replace(/\D/g, ''))}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums', boxSizing: 'border-box' }}
                     />
                   </label>
                 </div>
@@ -733,7 +741,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)' }}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)' }}
                   >
                     {(type === 'INCOME' ? CATEGORIES_INCOME : CATEGORIES_EXPENSE).map((cat) => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -749,45 +757,30 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                     placeholder="Misal: Biaya transportasi pendampingan sidang ke Pengadilan Negeri Jakarta Timur."
                     value={description}
                     onChange={(e) => setDescription(filterSafeTextInput(e.target.value, notify))}
-                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', lineHeight: 1.55, boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', lineHeight: 1.55, boxSizing: 'border-box' }}
                   />
-                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: description.trim().length < 10 ? '#991B1B' : '#166534' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: description.trim().length < 10 ? 'var(--txt-danger)' : 'var(--txt-success)' }}>
                     Minimal 10 karakter ({description.trim().length} karakter) · Huruf, angka, titik (.), dan koma (,).
                   </span>
                 </label>
 
-                <label style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  {type === 'INCOME'
-                    ? 'Unggah Bukti Kuitansi / Bon Penerimaan Dana (Wajib)'
-                    : 'Unggah Bukti Kuitansi Pengeluaran (Opsional)'}
-                  <div
-                    style={{
-                      border: `1.5px dashed ${receiptFile ? '#16a34a' : type === 'INCOME' ? '#b45309' : '#cbd5e1'}`,
-                      borderRadius: 10,
-                      padding: '12px 14px',
-                      background: receiptFile ? '#f0fdf4' : type === 'INCOME' ? '#fffbeb' : '#ffffff',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 6,
-                    }}
-                  >
-                    <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp,.pdf"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0] || null;
-                        setReceiptFile(f);
-                      }}
-                      style={{ fontSize: 13 }}
-                    />
-                    <span style={{ fontSize: 12, color: receiptFile ? '#166534' : '#64748b', display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Upload size={13} />
-                      {receiptFile
-                        ? `${receiptFile.name} (${Math.max(1, Math.round(receiptFile.size / 1024))} KB)`
-                        : 'Format JPG, PNG, WEBP, atau PDF (maksimal 5 MB).'}
-                    </span>
-                  </div>
-                </label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
+                    {type === 'INCOME'
+                      ? 'Unggah Bukti Kuitansi / Bon Penerimaan Dana (Wajib)'
+                      : 'Unggah Bukti Kuitansi Pengeluaran (Opsional)'}
+                  </span>
+                  <PdfDropzoneInput
+                    file={receiptFile}
+                    onChange={(e) => setReceiptFile(e.target.files?.[0] || null)}
+                    disabled={loading}
+                    accept=".jpg,.jpeg,.png,.webp,.pdf"
+                    formatLabel="JPG, PNG, WEBP, atau PDF"
+                  />
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                    Format JPG, PNG, WEBP, atau PDF (maksimal 5 MB).
+                  </span>
+                </div>
 
                 <InlineNotice
                   notice={
@@ -807,8 +800,8 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                     style={{
                       padding: '9px 15px',
                       borderRadius: 8,
-                      border: '1px solid #C8BBAE',
-                      background: '#FFFFFF',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-secondary)',
                       fontSize: 'var(--fs-sm)',
                       fontWeight: 600,
@@ -826,8 +819,8 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                       gap: 7,
                       padding: '9px 18px',
                       borderRadius: 8,
-                      border: '1px solid #1F4E42',
-                      background: '#1F4E42',
+                      border: '1px solid var(--brand-primary)',
+                      background: 'var(--brand-primary)',
                       color: 'var(--txt-on-dark)',
                       fontSize: 'var(--fs-sm)',
                       fontWeight: 600,

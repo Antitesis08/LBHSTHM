@@ -120,8 +120,8 @@ export default function DossierClient({ cases }) {
               gap: 6,
               padding: '7px 14px',
               borderRadius: 999,
-              background: '#FEF2F2',
-              border: '1px solid #FCA5A5',
+              background: 'var(--status-danger-bg)',
+              border: '1px solid var(--status-danger-border)',
               color: 'var(--txt-danger)',
               fontSize: 'var(--fs-xs)',
               fontWeight: 700,
@@ -136,8 +136,8 @@ export default function DossierClient({ cases }) {
               gap: 6,
               padding: '7px 14px',
               borderRadius: 999,
-              background: '#ECFDF3',
-              border: '1px solid #A7D7B8',
+              background: 'var(--status-success-bg)',
+              border: '1px solid var(--status-success-border)',
               color: 'var(--txt-success)',
               fontSize: 'var(--fs-xs)',
               fontWeight: 700,
@@ -153,7 +153,7 @@ export default function DossierClient({ cases }) {
           style={{
             padding: '16px 22px',
             borderBottom: '1px solid var(--line)',
-            background: '#FAF8F2',
+            background: 'var(--bg-subtle)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -196,7 +196,7 @@ export default function DossierClient({ cases }) {
                       gap: 10,
                       padding: 14,
                       borderRadius: 12,
-                      background: '#FAF8F2',
+                      background: 'var(--bg-subtle)',
                       border: '1px solid #E2DDD1',
                     }}
                   >
@@ -231,8 +231,8 @@ export default function DossierClient({ cases }) {
                         gap: 12,
                         padding: '14px 16px',
                         borderRadius: 12,
-                        background: '#ECFDF3',
-                        border: '1.5px solid #A7D7B8',
+                        background: 'var(--status-success-bg)',
+                        border: '1.5px solid var(--status-success-border)',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -254,7 +254,7 @@ export default function DossierClient({ cases }) {
                           padding: '9px 15px',
                           borderRadius: 9,
                           fontSize: 'var(--fs-sm)',
-                          background: '#1F4E42',
+                          background: 'var(--brand-primary)',
                           color: 'var(--txt-on-dark)',
                         }}
                       />
@@ -298,11 +298,11 @@ export default function DossierClient({ cases }) {
                               style={{
                                 padding: '10px 14px',
                                 borderRadius: 9,
-                                border: '1.5px solid #B5CEC4',
+                                border: '1.5px solid var(--border-brand)',
                                 fontSize: 'var(--fs-sm)',
                                 minWidth: 240,
                                 flex: 1,
-                                background: '#FFFFFF',
+                                background: 'var(--bg-card)',
                                 color: 'var(--txt-primary)',
                               }}
                             />
@@ -314,7 +314,7 @@ export default function DossierClient({ cases }) {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 7,
-                                background: '#1F4E42',
+                                background: 'var(--brand-primary)',
                                 color: 'var(--txt-on-dark)',
                                 padding: '10px 16px',
                                 borderRadius: 9,
@@ -333,13 +333,13 @@ export default function DossierClient({ cases }) {
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 6,
-                                background: '#FEF2F2',
+                                background: 'var(--status-danger-bg)',
                                 color: 'var(--txt-danger)',
                                 padding: '10px 14px',
                                 borderRadius: 9,
                                 fontSize: 'var(--fs-sm)',
                                 fontWeight: 700,
-                                border: '1.5px solid #FCA5A5',
+                                border: '1.5px solid var(--status-danger-border)',
                                 cursor: 'pointer',
                               }}
                             >
@@ -348,7 +348,7 @@ export default function DossierClient({ cases }) {
                           </div>
 
                           {revisionOpenId === c.id && (
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px dashed #C8BBAE' }}>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 12, borderTop: '1px dashed var(--border-strong)' }}>
                               <textarea
                                 rows={3}
                                 placeholder="Tuliskan catatan perbaikan untuk Divisi Klinik Hukum (anonimisasi) atau untuk Petugas (berkas penanganan perkara)..."
@@ -358,10 +358,10 @@ export default function DossierClient({ cases }) {
                                   width: '100%',
                                   padding: 11,
                                   borderRadius: 9,
-                                  border: '1.5px solid #FCA5A5',
+                                  border: '1.5px solid var(--status-danger-border)',
                                   fontSize: 'var(--fs-sm)',
                                   boxSizing: 'border-box',
-                                  background: '#FFFFFF',
+                                  background: 'var(--bg-card)',
                                 }}
                               />
                               <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
@@ -376,7 +376,7 @@ export default function DossierClient({ cases }) {
                                     padding: '8px 14px',
                                     borderRadius: 8,
                                     border: 'none',
-                                    background: '#991B1B',
+                                    background: 'var(--status-danger-solid)',
                                     color: 'var(--txt-on-dark)',
                                     fontSize: 'var(--fs-sm)',
                                     fontWeight: 700,
@@ -426,7 +426,7 @@ export default function DossierClient({ cases }) {
                       style={{
                         padding: 14,
                         borderRadius: 11,
-                        background: '#FAF8F2',
+                        background: 'var(--bg-subtle)',
                         border: '1px solid #E2DDD1',
                         fontSize: 'var(--fs-sm)',
                         color: 'var(--txt-primary)',
@@ -446,8 +446,8 @@ export default function DossierClient({ cases }) {
                       style={{
                         padding: 15,
                         borderRadius: 12,
-                        background: '#F2F7F5',
-                        border: '1.5px solid #B5CEC4',
+                        background: 'var(--bg-tint-green)',
+                        border: '1.5px solid var(--border-brand)',
                       }}
                     >
                       <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-brand)', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 7 }}>
@@ -465,7 +465,7 @@ export default function DossierClient({ cases }) {
 
                   {/* Berkas Perkara Asli */}
                   {c.documents?.length > 0 && (
-                    <div style={{ background: '#FFFFFF', border: '1px solid #DFDAD0', borderRadius: 11, padding: 14 }}>
+                    <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-subtle)', borderRadius: 11, padding: 14 }}>
                       <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
                         <FileText size={15} color="#1F4E42" /> Berkas Perkara Asli ({c.documents.length})
                       </div>
@@ -481,8 +481,8 @@ export default function DossierClient({ cases }) {
                               flexWrap: 'wrap',
                               padding: '8px 10px',
                               borderRadius: 8,
-                              background: '#FAF8F2',
-                              border: '1px solid #ECE7DC',
+                              background: 'var(--bg-subtle)',
+                              border: '1px solid var(--border-subtle)',
                               fontSize: 'var(--fs-sm)',
                             }}
                           >

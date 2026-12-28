@@ -11,7 +11,7 @@ export default function UnauthorizedPage() {
       textAlign: 'center',
     }}>
       <div style={{
-        background: '#fff',
+        background: 'var(--bg-card)',
         borderRadius: 16,
         padding: '48px 40px',
         maxWidth: 420,
@@ -19,7 +19,7 @@ export default function UnauthorizedPage() {
       }}>
         <div style={{
           width: 64, height: 64, borderRadius: '50%',
-          background: '#fef2f2', color: 'var(--txt-danger)',
+          background: 'var(--status-danger-bg)', color: 'var(--txt-danger)',
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           margin: '0 auto 20px', fontSize: 'var(--fs-2xl)',
         }}>

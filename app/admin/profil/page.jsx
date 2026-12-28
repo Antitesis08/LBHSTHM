@@ -19,7 +19,7 @@ export default async function AdminProfilePage() {
       <h1 style={{ fontSize: 'var(--fs-xl)', fontWeight: 700, marginBottom: 8 }}>Profil Admin</h1>
       <p style={{ color: 'var(--txt-muted)', marginBottom: 24 }}>Kelola informasi pribadi dan keamanan akun admin Anda.</p>
       
-      <div style={{ background: '#fff', borderRadius: 12, padding: 20, border: '1px solid #e5e7eb' }}>
+      <div style={{ background: 'var(--bg-card)', borderRadius: 12, padding: 20, border: '1px solid var(--border-subtle)' }}>
         <h2 style={{ fontSize: 'var(--fs-lg)', fontWeight: 600, marginBottom: 16 }}>Informasi Pribadi</h2>
         <div style={{ display: 'grid', gap: 16 }}>
           <div>

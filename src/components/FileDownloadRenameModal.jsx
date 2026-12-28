@@ -66,9 +66,9 @@ export default function FileDownloadRenameModal({
         style={{
           width: '100%',
           maxWidth: 520,
-          background: '#fff',
+          background: 'var(--bg-card)',
           borderRadius: 14,
-          border: '1px solid #cbd5e1',
+          border: '1px solid var(--border-strong)',
           boxShadow: '0 20px 50px rgba(15, 23, 42, 0.25)',
           padding: 24,
         }}
@@ -83,8 +83,8 @@ export default function FileDownloadRenameModal({
             onClick={() => onClose?.()}
             aria-label="Tutup"
             style={{
-              background: '#f1f5f9',
-              border: '1px solid #cbd5e1',
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border-strong)',
               borderRadius: 8,
               width: 34,
               height: 34,
@@ -131,7 +131,7 @@ export default function FileDownloadRenameModal({
                   borderRight: ext ? 'none' : '1.5px solid #5A6B64',
                   borderRadius: ext ? '8px 0 0 8px' : 8,
                   outline: 'none',
-                  background: '#fff',
+                  background: 'var(--bg-card)',
                 }}
               />
               {ext && (
@@ -140,7 +140,7 @@ export default function FileDownloadRenameModal({
                     display: 'inline-flex',
                     alignItems: 'center',
                     padding: '0 14px',
-                    background: '#f1f5f9',
+                    background: 'var(--bg-subtle)',
                     border: '1.5px solid #5A6B64',
                     borderRadius: '0 8px 8px 0',
                     fontSize: 'var(--fs-md)',
@@ -159,8 +159,8 @@ export default function FileDownloadRenameModal({
             style={{
               padding: '10px 14px',
               borderRadius: 8,
-              background: '#f8fafc',
-              border: '1px solid #e2e8f0',
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border-subtle)',
               fontSize: 'var(--fs-sm)',
               color: 'var(--txt-muted)',
               wordBreak: 'break-all',
@@ -177,8 +177,8 @@ export default function FileDownloadRenameModal({
               style={{
                 padding: '11px 18px',
                 borderRadius: 8,
-                border: '1.5px solid #cbd5e1',
-                background: '#fff',
+                border: '1.5px solid var(--border-strong)',
+                background: 'var(--bg-card)',
                 color: 'var(--txt-secondary)',
                 fontSize: 'var(--fs-base)',
                 fontWeight: 700,
@@ -197,7 +197,7 @@ export default function FileDownloadRenameModal({
                 padding: '11px 20px',
                 borderRadius: 8,
                 border: 'none',
-                background: downloading ? '#5A6B64' : '#1d4ed8',
+                background: downloading ? '#5A6B64' : 'var(--status-info-solid)',
                 color: 'var(--txt-on-dark)',
                 fontSize: 'var(--fs-base)',
                 fontWeight: 700,

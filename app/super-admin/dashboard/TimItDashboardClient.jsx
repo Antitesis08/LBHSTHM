@@ -136,7 +136,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
         ]}
       >
         {/* Monitor Sesi Akun */}
-        <div style={{ border: '1.5px solid #C8BBAE', borderRadius: 12, background: '#FFFFFF', overflow: 'hidden' }}>
+        <div style={{ border: '1.5px solid var(--border-strong)', borderRadius: 12, background: 'var(--bg-card)', overflow: 'hidden' }}>
           <div
             onClick={() => setPanelOpen((v) => !v)}
             style={{
@@ -145,8 +145,8 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
               alignItems: 'center',
               gap: 10,
               padding: '13px 16px',
-              background: '#FAF6F0',
-              borderBottom: panelOpen ? '1.5px solid #C8BBAE' : 'none',
+              background: 'var(--bg-subtle)',
+              borderBottom: panelOpen ? '1.5px solid var(--border-strong)' : 'none',
               cursor: 'pointer',
               flexWrap: 'wrap',
             }}
@@ -159,10 +159,10 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
             </div>
 
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }} onClick={(e) => e.stopPropagation()}>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 999, background: '#ECFDF3', color: 'var(--txt-success)', border: '1px solid #A7D7B8', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 999, background: 'var(--status-success-bg)', color: 'var(--txt-success)', border: '1px solid var(--status-success-border)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                 <Wifi size={12} /> {onlineUsers.length} Online
               </span>
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 999, background: '#F4F1E8', color: 'var(--txt-muted)', border: '1px solid #D5CEC0', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 10px', borderRadius: 999, background: 'var(--bg-subtle)', color: 'var(--txt-muted)', border: '1px solid #D5CEC0', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                 <WifiOff size={12} /> {offlineUsers.length} Offline
               </span>
               <button
@@ -246,10 +246,10 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                       <div
                         key={u.id}
                         style={{
-                          border: `1.5px solid ${u.isOnline ? '#A7D7B8' : '#DDD5C7'}`,
+                          border: `1.5px solid ${u.isOnline ? 'var(--status-success-border)' : '#DDD5C7'}`,
                           borderRadius: 10,
                           marginBottom: 8,
-                          background: u.isOnline ? '#F4FDF7' : '#FFFFFF',
+                          background: u.isOnline ? '#F4FDF7' : 'var(--bg-card)',
                           overflow: 'hidden',
                         }}
                       >
@@ -277,7 +277,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                                 width: 9,
                                 height: 9,
                                 borderRadius: '50%',
-                                background: u.isOnline ? '#15803D' : '#9E907F',
+                                background: u.isOnline ? 'var(--status-success-solid)' : '#9E907F',
                                 flexShrink: 0,
                               }}
                             />
@@ -298,9 +298,9 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                               fontWeight: 700,
                               padding: '3px 10px',
                               borderRadius: 999,
-                              background: u.isOnline ? '#1F4E42' : '#FAF6F0',
+                              background: u.isOnline ? 'var(--brand-primary)' : 'var(--bg-subtle)',
                               color: u.isOnline ? 'var(--txt-on-dark)' : 'var(--txt-muted)',
-                              border: u.isOnline ? '1px solid #1F4E42' : '1px solid #D5CEC0',
+                              border: u.isOnline ? '1px solid var(--brand-primary)' : '1px solid #D5CEC0',
                               flexShrink: 0,
                             }}
                           >
@@ -309,7 +309,7 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
                         </button>
 
                         {isExpanded && (
-                          <div style={{ padding: '11px 14px 13px 38px', borderTop: '1px solid #E5DDD0', background: '#FFFFFF', fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                          <div style={{ padding: '11px 14px 13px 38px', borderTop: '1px solid var(--border-subtle)', background: 'var(--bg-card)', fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                             <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                               <div>
                                 <strong>Status Sesi:</strong>{' '}

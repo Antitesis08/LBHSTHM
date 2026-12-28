@@ -39,7 +39,7 @@ export default function ZipDownloadButton({
           padding: '10px 16px',
           borderRadius: 8,
           border: 'none',
-          background: '#1F4E42',
+          background: 'var(--brand-primary)',
           color: 'var(--txt-on-dark)',
           fontSize: 'var(--fs-base)',
           fontWeight: 700,

@@ -27,7 +27,7 @@ export default async function KepalaLaporanPengawasPage() {
           style={{
             padding: '6px 12px',
             borderRadius: 8,
-            background: '#FFFFFF',
+            background: 'var(--bg-card)',
             border: '1.5px solid var(--card-border)',
             fontSize: 'var(--fs-xs)',
             fontWeight: 600,

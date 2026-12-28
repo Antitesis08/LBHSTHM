@@ -15,8 +15,8 @@ export default function CustomerStatusChart({
   rejected = 0,
 }) {
   const segments = [
-    { label: 'Diproses', value: active, color: '#1F4E42' },
-    { label: 'Tindak Lanjut', value: actionNeeded, color: '#DC2626' },
+    { label: 'Diproses', value: active, color: 'var(--txt-brand)' },
+    { label: 'Tindak Lanjut', value: actionNeeded, color: 'var(--txt-danger)' },
     { label: 'Selesai', value: completedRated, color: '#C59A3B' },
     ...(rejected > 0 ? [{ label: 'Ditolak', value: rejected, color: '#78716C' }] : []),
   ];
@@ -49,7 +49,7 @@ export default function CustomerStatusChart({
       legend: { display: false },
       tooltip: {
         enabled: !isEmpty,
-        backgroundColor: '#0F2A24',
+        backgroundColor: 'var(--bg-sidebar)',
         titleColor: '#F2EEE3',
         bodycolor: '#F2EEE3',
         padding: 9,

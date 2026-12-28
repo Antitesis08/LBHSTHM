@@ -256,9 +256,9 @@ export default function NeracaClient({ records = [] }) {
           <div
             style={{
               padding: '14px 20px',
-              background: '#1F4E42',
+              background: 'var(--brand-primary)',
               color: 'var(--txt-on-dark)',
-              borderBottom: '2px solid #D8C28A',
+              borderBottom: '2px solid var(--brand-gold)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -408,7 +408,7 @@ export default function NeracaClient({ records = [] }) {
           <div
             style={{
               padding: '15px 20px',
-              background: '#FBF8F3',
+              background: 'var(--bg-subtle)',
               borderTop: '1.5px solid var(--card-border)',
               display: 'flex',
               justifyContent: 'space-between',
@@ -424,7 +424,7 @@ export default function NeracaClient({ records = [] }) {
               style={{
                 fontSize: 'var(--fs-lg)',
                 fontWeight: 700,
-                color: netBalance >= 0 ? '#166534' : '#991B1B',
+                color: netBalance >= 0 ? 'var(--txt-success)' : 'var(--txt-danger)',
                 fontVariantNumeric: 'tabular-nums',
               }}
             >
@@ -443,7 +443,7 @@ export default function NeracaClient({ records = [] }) {
           <div
             style={{
               padding: '14px 20px',
-              background: '#FBF8F3',
+              background: 'var(--bg-subtle)',
               borderBottom: '1px solid var(--card-border)',
               display: 'flex',
               justifyContent: 'space-between',
@@ -495,7 +495,7 @@ export default function NeracaClient({ records = [] }) {
                       style={{
                         textAlign: 'right',
                         fontWeight: row.jumlah !== 0 ? 700 : 400,
-                        color: row.jumlah > 0 ? '#166534' : row.jumlah < 0 ? '#991B1B' : 'var(--muted)',
+                        color: row.jumlah > 0 ? 'var(--txt-success)' : row.jumlah < 0 ? 'var(--txt-danger)' : 'var(--muted)',
                         fontVariantNumeric: 'tabular-nums',
                         whiteSpace: 'nowrap',
                       }}
@@ -516,7 +516,7 @@ export default function NeracaClient({ records = [] }) {
             style={{
               padding: '22px 28px',
               borderTop: '1.5px solid var(--card-border)',
-              background: '#FBF8F3',
+              background: 'var(--bg-subtle)',
               display: 'grid',
               gridTemplateColumns: '1fr 1fr',
               gap: 24,
@@ -547,7 +547,7 @@ export default function NeracaClient({ records = [] }) {
         <div
           style={{
             padding: '14px 20px',
-            background: '#FBF8F3',
+            background: 'var(--bg-subtle)',
             borderBottom: '1px solid var(--card-border)',
           }}
         >
@@ -582,7 +582,7 @@ export default function NeracaClient({ records = [] }) {
                     <td>{r.type === 'INCOME' ? 'Masuk' : 'Keluar'}</td>
                     <td>
                       <div style={{ fontWeight: 600 }}>{r.category}</div>
-                      <div style={{ fontSize: 12.5, color: '#475569' }}>{r.description}</div>
+                      <div style={{ fontSize: 12.5, color: 'var(--txt-muted)' }}>{r.description}</div>
                     </td>
                     <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                       {r.proofUrl ? (
@@ -602,9 +602,9 @@ export default function NeracaClient({ records = [] }) {
                             gap: 5,
                             padding: '5px 10px',
                             borderRadius: 7,
-                            border: '1px solid #86efac',
-                            background: '#f0fdf4',
-                            color: '#14532d',
+                            border: '1px solid var(--status-success-border)',
+                            background: 'var(--status-success-bg)',
+                            color: 'var(--txt-brand)',
                             fontSize: 12.5,
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -613,10 +613,10 @@ export default function NeracaClient({ records = [] }) {
                           <Eye size={13} /> Lihat
                         </button>
                       ) : (
-                        <span style={{ fontSize: 12, color: '#94a3b8' }}>Belum ada</span>
+                        <span style={{ fontSize: 12, color: 'var(--txt-muted)' }}>Belum ada</span>
                       )}
                     </td>
-                    <td style={{ textAlign: 'right', fontWeight: 700, color: r.type === 'INCOME' ? '#166534' : '#991b1b', whiteSpace: 'nowrap' }}>
+                    <td style={{ textAlign: 'right', fontWeight: 700, color: r.type === 'INCOME' ? 'var(--txt-success)' : 'var(--txt-danger)', whiteSpace: 'nowrap' }}>
                       {r.type === 'INCOME' ? '+ ' : '- '}
                       {formatRupiah(r.amount)}
                     </td>

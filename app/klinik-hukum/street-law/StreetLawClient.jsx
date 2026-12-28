@@ -83,9 +83,9 @@ export default function StreetLawClient({ initialActivities = [], canCreate = fa
     width: '100%',
     padding: '10px 12px',
     borderRadius: 9,
-    border: '1.5px solid #C8BBAE',
+    border: '1.5px solid var(--border-strong)',
     fontSize: 'var(--fs-sm)',
-    background: '#FFFFFF',
+    background: 'var(--bg-card)',
     color: 'var(--txt-primary)',
     boxSizing: 'border-box',
     fontFamily: 'inherit',
@@ -110,11 +110,11 @@ export default function StreetLawClient({ initialActivities = [], canCreate = fa
 
       {/* 3 KPI Summary Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
-        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid #1F4E42' }}>
+        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid var(--brand-primary)' }}>
           <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>Total Kegiatan</div>
           <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-primary)', marginTop: 4 }}>{activities.length}</div>
         </div>
-        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid #15803D' }}>
+        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid var(--status-success-solid)' }}>
           <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-success)' }}>Total Peserta Hadir</div>
           <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-success)', marginTop: 4 }}>{totalParticipants}</div>
         </div>
@@ -156,7 +156,7 @@ export default function StreetLawClient({ initialActivities = [], canCreate = fa
           {filteredActivities.map((a, idx) => (
             <div key={a.id} className="ui-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 10 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#FDF8EC', color: 'var(--txt-warning)', border: '1px solid #E5D2A3' }}>
+                <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: '1px solid var(--status-warning-border)' }}>
                   #{idx + 1} · {a.targetCommunity}
                 </span>
                 <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
@@ -178,7 +178,7 @@ export default function StreetLawClient({ initialActivities = [], canCreate = fa
                 </span>
               </div>
               {a.summary && (
-                <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.55, paddingTop: 8, borderTop: '1px solid #ECE7DC' }}>
+                <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)', lineHeight: 1.55, paddingTop: 8, borderTop: '1px solid var(--border-subtle)' }}>
                   {a.summary}
                 </p>
               )}
@@ -204,17 +204,17 @@ export default function StreetLawClient({ initialActivities = [], canCreate = fa
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 640,
               overflow: 'hidden',
-              border: '1.5px solid #B5CEC4',
+              border: '1.5px solid var(--border-brand)',
               boxShadow: '0 24px 50px rgba(15, 42, 36, 0.28)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid #D8C28A', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid var(--brand-gold)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>Catat Kegiatan Penyuluhan / Street Law</strong>
               <button type="button" onClick={() => !saving && setCreateOpen(false)} className="ui-case-drawer-close">
                 <X size={16} />

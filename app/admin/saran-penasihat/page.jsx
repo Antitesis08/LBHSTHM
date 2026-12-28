@@ -35,7 +35,7 @@ export default async function SaranPenasihatPage() {
           style={{
             padding: '6px 12px',
             borderRadius: 8,
-            background: '#FFFFFF',
+            background: 'var(--bg-card)',
             border: '1.5px solid var(--card-border)',
             fontSize: 'var(--fs-xs)',
             fontWeight: 600,
@@ -105,7 +105,7 @@ export default async function SaranPenasihatPage() {
                             display: 'inline-block',
                             padding: '4px 10px',
                             borderRadius: 6,
-                            background: '#FBF8F3',
+                            background: 'var(--bg-subtle)',
                             border: '1px solid var(--card-border)',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 500,

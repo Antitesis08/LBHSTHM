@@ -202,9 +202,9 @@ export default function JadwalGelarKasusActions({
             borderRadius: 10,
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
-            background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
-            color: msg.type === 'error' ? '#991B1B' : '#166534',
-            border: `1.5px solid ${msg.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+            background: msg.type === 'error' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
+            color: msg.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
+            border: `1.5px solid ${msg.type === 'error' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
           }}
         >
           {msg.text}
@@ -319,8 +319,8 @@ export default function JadwalGelarKasusActions({
                     style={{
                       padding: '12px 14px',
                       borderRadius: 10,
-                      background: '#FAF8F2',
-                      border: '1px solid #DFDAD0',
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid var(--border-subtle)',
                     }}
                   >
                     <UploadFileNameInput
@@ -346,7 +346,7 @@ export default function JadwalGelarKasusActions({
                       padding: '11px 18px',
                       borderRadius: 10,
                       border: 'none',
-                      background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
+                      background: loading || !pdfFile ? '#9CA8A2' : 'var(--brand-primary)',
                       color: 'var(--txt-on-dark)',
                       fontSize: 'var(--fs-sm)',
                       fontWeight: 700,
@@ -388,8 +388,8 @@ export default function JadwalGelarKasusActions({
           style={{
             padding: '14px 16px',
             borderRadius: 12,
-            background: '#F2F7F5',
-            border: '1.5px solid #B5CEC4',
+            background: 'var(--bg-tint-green)',
+            border: '1.5px solid var(--border-brand)',
             color: 'var(--txt-brand)',
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
@@ -412,8 +412,8 @@ export default function JadwalGelarKasusActions({
           style={{
             padding: '14px 16px',
             borderRadius: 12,
-            background: '#FDF8EC',
-            border: '1.5px solid #E5D2A3',
+            background: 'var(--status-warning-bg)',
+            border: '1.5px solid var(--status-warning-border)',
             color: 'var(--txt-warning)',
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
@@ -467,14 +467,14 @@ export default function JadwalGelarKasusActions({
               <SafePdfIframe
                 src={normalizedLoUrl}
                 title={`Preview ${loFileName}`}
-                style={{ width: '100%', height: 360, border: '1px solid #DFDAD0', borderRadius: 9 }}
+                style={{ width: '100%', height: 360, border: '1px solid var(--border-subtle)', borderRadius: 9 }}
               />
               <div
                 style={{
                   padding: '11px 13px',
                   borderRadius: 9,
-                  background: '#FDF8EC',
-                  border: '1px solid #E5D2A3',
+                  background: 'var(--status-warning-bg)',
+                  border: '1px solid var(--status-warning-border)',
                   color: 'var(--txt-warning)',
                   fontSize: 'var(--fs-sm)',
                   lineHeight: 1.55,
@@ -535,7 +535,7 @@ export default function JadwalGelarKasusActions({
                   padding: '11px 18px',
                   borderRadius: 10,
                   border: 'none',
-                  background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
+                  background: loading || !pdfFile ? '#9CA8A2' : 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
                   fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
@@ -587,7 +587,7 @@ export default function JadwalGelarKasusActions({
               <SafePdfIframe
                 src={normalizedLoUrl}
                 title={`Preview ${loFileName}`}
-                style={{ width: '100%', height: 360, border: '1px solid #DFDAD0', borderRadius: 9 }}
+                style={{ width: '100%', height: 360, border: '1px solid var(--border-subtle)', borderRadius: 9 }}
               />
             </div>
           </div>
@@ -636,7 +636,7 @@ export default function JadwalGelarKasusActions({
                   subtitle={`Format PDF (.pdf) · Maksimal ${MAX_DOCUMENT_SIZE_MB} MB`}
                 />
                 {pdfFile && (
-                  <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
+                  <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                     <UploadFileNameInput
                       baseName={pdfBaseName}
                       ext={pdfExt}
@@ -655,7 +655,7 @@ export default function JadwalGelarKasusActions({
                         padding: '9px 16px',
                         borderRadius: 9,
                         border: 'none',
-                        background: '#1F4E42',
+                        background: 'var(--brand-primary)',
                         color: 'var(--txt-on-dark)',
                         fontSize: 'var(--fs-sm)',
                         fontWeight: 700,
@@ -711,8 +711,8 @@ export default function JadwalGelarKasusActions({
                       gap: 6,
                       padding: '5px 11px',
                       borderRadius: 7,
-                      border: '1px solid #C8BBAE',
-                      background: '#FFFFFF',
+                      border: '1px solid var(--border-strong)',
+                      background: 'var(--bg-card)',
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -740,8 +740,8 @@ export default function JadwalGelarKasusActions({
                         padding: '9px 11px',
                         borderRadius: 8,
                         cursor: 'pointer',
-                        background: checked ? '#ECFDF3' : '#FAF8F2',
-                        border: `1.5px solid ${checked ? '#A7D7B8' : '#E2DDD1'}`,
+                        background: checked ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
+                        border: `1.5px solid ${checked ? 'var(--status-success-border)' : '#E2DDD1'}`,
                         fontSize: 'var(--fs-sm)',
                       }}
                     >
@@ -759,9 +759,9 @@ export default function JadwalGelarKasusActions({
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: 999,
-                            background: '#F2F7F5',
+                            background: 'var(--bg-tint-green)',
                             color: 'var(--txt-brand)',
-                            border: '1px solid #C3D6CE',
+                            border: '1px solid var(--border-brand)',
                           }}
                         >
                           {u.roleLabel}
@@ -784,7 +784,7 @@ export default function JadwalGelarKasusActions({
                   padding: '12px 18px',
                   borderRadius: 10,
                   border: 'none',
-                  background: selectedIds.length === 0 ? '#9CA8A2' : '#1F4E42',
+                  background: selectedIds.length === 0 ? '#9CA8A2' : 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
                   fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
@@ -814,8 +814,8 @@ export default function JadwalGelarKasusActions({
               gap: 6,
               padding: '9px 14px',
               borderRadius: 9,
-              border: '1.5px solid #FCA5A5',
-              background: '#FEF2F2',
+              border: '1.5px solid var(--status-danger-border)',
+              background: 'var(--status-danger-bg)',
               color: 'var(--txt-danger)',
               fontSize: 'var(--fs-sm)',
               fontWeight: 700,

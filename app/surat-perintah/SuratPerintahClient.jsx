@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   FileCheck,
   FileText,
@@ -18,12 +20,23 @@ import {
   Download,
   Send,
   ChevronRight,
+  ChevronDown,
+  Eye,
+  X,
   Printer,
 } from 'lucide-react';
 import PageBreadcrumbs from '../../src/components/PageBreadcrumbs';
 import FileActionButtons from '../../src/components/FileActionButtons';
 import PdfDropzoneInput from '../../src/components/PdfDropzoneInput';
 import UploadFileNameInput from '../../src/components/UploadFileNameInput';
+import DrawerQuickNav from '../../src/components/DrawerQuickNav';
+
+function getInitials(name = '') {
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'P';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
 import { showToast } from '../../src/components/GlobalToast';
 import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../lib/fileLimits';
 import { splitFileName, buildFinalFileName } from '../../lib/fileNameHelper';
@@ -31,33 +44,33 @@ import { splitFileName, buildFinalFileName } from '../../lib/fileNameHelper';
 const STATUS_META = {
   BELUM_DIAJUKAN: {
     label: 'Belum Diajukan',
-    bg: '#FBF8F3',
+    bg: 'var(--bg-subtle)',
     color: 'var(--txt-secondary)',
-    border: '#C8BBAE',
+    border: 'var(--border-strong)',
   },
   MENUNGGU_ACC_KEPALA: {
     label: 'Menunggu ACC Kepala',
-    bg: '#FDF8EC',
+    bg: 'var(--status-warning-bg)',
     color: 'var(--txt-warning)',
-    border: '#E5D2A3',
+    border: 'var(--status-warning-border)',
   },
   PERLU_REVISI: {
     label: 'Perlu Revisi',
-    bg: '#FEF2F2',
+    bg: 'var(--status-danger-bg)',
     color: 'var(--txt-danger)',
-    border: '#FCA5A5',
+    border: 'var(--status-danger-border)',
   },
   MENUNGGU_TTD_STHM: {
     label: 'Menunggu TTD Ketua STHM',
-    bg: '#EFF6FF',
+    bg: 'var(--status-info-bg)',
     color: 'var(--txt-info)',
-    border: '#BFDBFE',
+    border: 'var(--status-info-border)',
   },
   FINAL_TERBIT: {
     label: 'Final Terbit',
-    bg: '#ECFDF3',
+    bg: 'var(--status-success-bg)',
     color: 'var(--txt-success)',
-    border: '#A7D7B8',
+    border: 'var(--status-success-border)',
   },
 };
 
@@ -111,11 +124,37 @@ function getStepIndex(st) {
 
 export default function SuratPerintahClient({ initialCases = [], role }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [cases, setCases] = useState(initialCases);
+  const [mounted, setMounted] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [userFilter, setUserFilter] = useState('ALL');
+  const [onlyPending, setOnlyPending] = useState(false);
+  const [expandedClients, setExpandedClients] = useState({});
   const [selectedId, setSelectedId] = useState(null);
+  const [markedRowId, setMarkedRowId] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!selectedId) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && !loading) {
+        setSelectedId(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [selectedId, loading]);
 
   // Sekretaris draft submission form
   const [sprinNumberInput, setSprinNumberInput] = useState('');
@@ -208,17 +247,78 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
     return summary;
   }, [cases, actionCount]);
 
+  const userOptions = useMemo(() => {
+    const map = new Map();
+    for (const c of cases) {
+      const name = c.clientName || 'Pemohon Umum';
+      const key = c.clientId || name;
+      if (!map.has(key)) map.set(key, { key, name, count: 0 });
+      map.get(key).count += 1;
+    }
+    return Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+  }, [cases]);
+
   const filteredCases = useMemo(() => {
     const q = search.trim().toLowerCase();
     return cases.filter((c) => {
       const st = getEffectiveStatus(c);
+      if (onlyPending && !needsActionForRole(c, role)) return false;
       if (statusFilter === 'ACTION' && !needsActionForRole(c, role)) return false;
       if (statusFilter !== 'ALL' && statusFilter !== 'ACTION' && st !== statusFilter) return false;
+      const clientKey = c.clientId || c.clientName || 'Pemohon Umum';
+      if (userFilter !== 'ALL' && clientKey !== userFilter) return false;
       if (!q) return true;
       const hay = `${c.code || ''} ${c.title || ''} ${c.clientName || ''} ${c.sprinNumber || ''}`.toLowerCase();
       return hay.includes(q);
     });
-  }, [cases, search, statusFilter, role]);
+  }, [cases, search, statusFilter, userFilter, onlyPending, role]);
+
+  const groupedClients = useMemo(() => {
+    const map = new Map();
+    for (const c of filteredCases) {
+      const name = c.clientName || 'Pemohon Umum';
+      const key = c.clientId || name;
+      if (!map.has(key)) {
+        map.set(key, { key, name, items: [], pendingCount: 0 });
+      }
+      const g = map.get(key);
+      g.items.push(c);
+      if (needsActionForRole(c, role)) g.pendingCount += 1;
+    }
+    return Array.from(map.values());
+  }, [filteredCases, role]);
+
+  const orderedCases = useMemo(() => groupedClients.flatMap((g) => g.items), [groupedClients]);
+  const selectedCaseIndex = useMemo(
+    () => (selectedId ? orderedCases.findIndex((c) => c.id === selectedId) : -1),
+    [orderedCases, selectedId]
+  );
+
+  const isAutoExpand = Boolean(search.trim()) || statusFilter !== 'ALL' || userFilter !== 'ALL' || onlyPending;
+  const hasActiveFilters = isAutoExpand;
+  const allExpanded =
+    groupedClients.length > 0 && groupedClients.every((g) => isAutoExpand || Boolean(expandedClients[g.key]));
+
+  const toggleClient = (key) => {
+    setExpandedClients((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const toggleAllGroups = () => {
+    if (allExpanded) {
+      setExpandedClients({});
+    } else {
+      const next = {};
+      for (const g of groupedClients) next[g.key] = true;
+      setExpandedClients(next);
+    }
+  };
+
+  const resetFilters = () => {
+    setSearch('');
+    setStatusFilter('ALL');
+    setUserFilter('ALL');
+    setOnlyPending(false);
+  };
 
   const mergeUpdatedCase = (updatedCase) => {
     if (!updatedCase?.id) return;
@@ -451,8 +551,9 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
     );
   };
 
-  // ==================== TAMPILAN DETAIL PERKARA ====================
-  if (selectedCase) {
+  // ==================== ISI DRAWER DETAIL SPRIN ====================
+  const renderDrawer = () => {
+    if (!mounted || !selectedCase) return null;
     const st = getEffectiveStatus(selectedCase);
     const stepIndex = getStepIndex(st);
     const isSekretaris = role === 'SEKRETARIS';
@@ -465,71 +566,79 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
       { idx: 4, title: 'SPRIN Final & Penugasan', desc: 'Terhubung ke Manajemen Perkara' },
     ];
 
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <PageBreadcrumbs
-          items={[
-            { label: 'Surat Perintah (SPRIN)', href: '/surat-perintah' },
-            { label: selectedCase.code },
-          ]}
+    return createPortal(
+      <div
+        className="ui-case-drawer-backdrop"
+        onMouseDown={(e) => {
+          if (e.target === e.currentTarget && !loading) handleBackToList();
+        }}
+      >
+        <DrawerQuickNav
+          items={orderedCases}
+          currentIndex={selectedCaseIndex}
+          onSelectIndex={(idx) => {
+            const next = orderedCases[idx];
+            if (next) openCase(next);
+          }}
         />
-
-        <div>
-          <button
-            type="button"
-            onClick={handleBackToList}
-            disabled={loading}
-            className="btn-secondary"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '10px 16px',
-              fontSize: 'var(--fs-sm)',
-              fontWeight: 700,
-            }}
-          >
-            <ArrowLeft size={16} /> Kembali ke Daftar Perkara
-          </button>
-        </div>
-
-        {/* Header Perkara */}
-        <div className="ui-card ui-card-accent-forest" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ minWidth: 0, flex: '1 1 420px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 8 }}>
-                <span className="cust-case-code" style={{ fontSize: 'var(--fs-sm)' }}>
-                  {selectedCase.code}
-                </span>
-                {renderStatusBadge(st)}
+        <div className="ui-case-drawer" role="dialog" aria-modal="true" aria-label={`Detail SPRIN ${selectedCase.code}`}>
+          {/* Sticky Forest Green Drawer Header */}
+          <div className="ui-case-drawer-head" style={{ background: 'var(--brand-primary)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+              <div style={{ minWidth: 0, flex: 1 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 6 }}>
+                  <span
+                    style={{
+                      fontSize: 'var(--fs-xs)',
+                      fontWeight: 700,
+                      padding: '2px 9px',
+                      borderRadius: 6,
+                      background: 'rgba(255,255,255,0.16)',
+                      color: 'var(--txt-on-dark)',
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {selectedCase.code}
+                  </span>
+                  {renderStatusBadge(st)}
+                </div>
+                <h2 style={{ margin: 0, fontSize: 'var(--fs-lg)', fontWeight: 700, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
+                  {selectedCase.title}
+                </h2>
+                <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark-muted)', marginTop: 5, lineHeight: 1.5 }}>
+                  Pemohon: <strong style={{ color: 'var(--txt-on-dark)' }}>{selectedCase.clientName}</strong>
+                  {selectedCase.sprinNumber ? (
+                    <>
+                      {' · '}Nomor SPRIN: <strong style={{ color: 'var(--txt-on-dark)' }}>{selectedCase.sprinNumber}</strong>
+                    </>
+                  ) : null}
+                  {selectedCase.advocateNames.length > 0 ? (
+                    <>
+                      {' · '}Petugas: <strong style={{ color: 'var(--txt-on-dark)' }}>{selectedCase.advocateNames.join(', ')}</strong>
+                    </>
+                  ) : null}
+                </div>
               </div>
-              <h1 style={{ margin: '0 0 8px', fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.35 }}>
-                {selectedCase.title}
-              </h1>
-              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.6 }}>
-                Pemohon: <strong style={{ color: 'var(--txt-primary)' }}>{selectedCase.clientName}</strong>
-                {selectedCase.sprinNumber ? (
-                  <>
-                    {' · '}Nomor SPRIN: <strong style={{ color: 'var(--txt-primary)' }}>{selectedCase.sprinNumber}</strong>
-                  </>
-                ) : null}
-                {selectedCase.advocateNames.length > 0 ? (
-                  <>
-                    {' · '}Petugas Ditugaskan: <strong style={{ color: 'var(--txt-primary)' }}>{selectedCase.advocateNames.join(', ')}</strong>
-                  </>
-                ) : null}
-              </div>
+              <button
+                type="button"
+                onClick={() => !loading && handleBackToList()}
+                aria-label="Tutup panel"
+                className="ui-case-drawer-close"
+              >
+                <X size={17} />
+              </button>
             </div>
           </div>
 
+          {/* Scrollable Drawer Body */}
+          <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <div className="ui-card" style={{ padding: 14 }}>
           {/* 4 Langkah Visual */}
           <div
             style={{
               display: 'grid',
               gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
               gap: 10,
-              paddingTop: 12,
-              borderTop: '1px solid var(--card-border)',
             }}
           >
             {steps.map((s) => {
@@ -541,8 +650,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                   style={{
                     padding: '12px 14px',
                     borderRadius: 10,
-                    border: `1.5px solid ${isDone ? '#86EFAC' : isCurrent ? '#1F4E42' : 'var(--card-border)'}`,
-                    background: isDone ? '#ECFDF3' : isCurrent ? '#F3F7F5' : '#FAF8F2',
+                    border: `1.5px solid ${isDone ? 'var(--status-success-border)' : isCurrent ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                    background: isDone ? 'var(--status-success-bg)' : isCurrent ? '#F3F7F5' : 'var(--bg-subtle)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: 10,
@@ -553,8 +662,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                       width: 28,
                       height: 28,
                       borderRadius: 999,
-                      background: isDone ? '#15803D' : isCurrent ? '#1F4E42' : '#E2DDD1',
-                      color: isDone || isCurrent ? '#FFFFFF' : '#57534E',
+                      background: isDone ? 'var(--status-success-solid)' : isCurrent ? 'var(--brand-primary)' : '#E2DDD1',
+                      color: isDone || isCurrent ? 'var(--txt-on-dark)' : 'var(--txt-muted)',
                       display: 'grid',
                       placeItems: 'center',
                       fontSize: 'var(--fs-sm)',
@@ -583,8 +692,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
           <div
             className="ui-card"
             style={{
-              background: '#FEF2F2',
-              border: '1.5px solid #FCA5A5',
+              background: 'var(--status-danger-bg)',
+              border: '1.5px solid var(--status-danger-border)',
               color: 'var(--txt-danger)',
               display: 'flex',
               alignItems: 'flex-start',
@@ -614,7 +723,7 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                 style={{
                   padding: '14px 16px',
                   borderRadius: 10,
-                  background: '#FAF8F2',
+                  background: 'var(--bg-subtle)',
                   border: '1px solid var(--card-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -649,8 +758,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                 style={{
                   padding: '14px 16px',
                   borderRadius: 10,
-                  background: '#ECFDF3',
-                  border: '1.5px solid #86EFAC',
+                  background: 'var(--status-success-bg)',
+                  border: '1.5px solid var(--status-success-border)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -661,10 +770,10 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                   <FileCheck size={22} color="#15803D" style={{ flexShrink: 0 }} />
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: '#166534' }}>
+                    <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)' }}>
                       SPRIN Final — Bertanda Tangan Ketua STHM
                     </div>
-                    <div style={{ fontSize: 'var(--fs-xs)', color: '#166534', opacity: 0.9, marginTop: 2 }}>
+                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', opacity: 0.9, marginTop: 2 }}>
                       Nomor: {selectedCase.sprinNumber || '-'}
                       {selectedCase.sprinFinalAt ? ` · Terbit ${formatDateTime(selectedCase.sprinFinalAt)}` : ''}
                     </div>
@@ -708,8 +817,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                 style={{
                   padding: '14px 16px',
                   borderRadius: 10,
-                  background: '#FEF2F2',
-                  border: '1.5px solid #FCA5A5',
+                  background: 'var(--status-danger-bg)',
+                  border: '1.5px solid var(--status-danger-border)',
                   color: 'var(--txt-danger)',
                   fontSize: 'var(--fs-sm)',
                   lineHeight: 1.6,
@@ -748,7 +857,7 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                     color: 'var(--txt-primary)',
                     border: '1.5px solid var(--card-border)',
                     borderRadius: 8,
-                    background: '#FFFFFF',
+                    background: 'var(--bg-card)',
                     boxSizing: 'border-box',
                   }}
                 />
@@ -821,7 +930,7 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
         )}
 
         {isSekretaris && st === 'MENUNGGU_ACC_KEPALA' && (
-          <div className="ui-card" style={{ background: '#FDF8EC', border: '1.5px solid #E5D2A3', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="ui-card" style={{ background: 'var(--status-warning-bg)', border: '1.5px solid var(--status-warning-border)', display: 'flex', alignItems: 'center', gap: 12 }}>
             <Clock size={22} color="#B45309" style={{ flexShrink: 0 }} />
             <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-warning)', lineHeight: 1.6 }}>
               <strong>Draf SPRIN sedang ditinjau oleh Kepala LKBH.</strong> Anda akan mendapat pemberitahuan bila draf disetujui atau memerlukan revisi.
@@ -830,7 +939,7 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
         )}
 
         {isSekretaris && st === 'MENUNGGU_TTD_STHM' && (
-          <div className="ui-card" style={{ background: '#EFF6FF', border: '1.5px solid #BFDBFE', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="ui-card" style={{ background: 'var(--status-info-bg)', border: '1.5px solid var(--status-info-border)', display: 'flex', alignItems: 'center', gap: 12 }}>
             <Printer size={22} color="#1E40AF" style={{ flexShrink: 0 }} />
             <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-info)', lineHeight: 1.6 }}>
               <strong>Draf SPRIN telah disetujui Kepala LKBH.</strong> Saat ini menunggu proses tanda tangan basah Ketua STHM dan pengunggahan SPRIN final oleh Kepala LKBH.
@@ -840,7 +949,7 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
 
         {/* PANEL AKSI: KEPALA LKBH */}
         {isKepala && (st === 'BELUM_DIAJUKAN' || st === 'PERLU_REVISI') && (
-          <div className="ui-card" style={{ background: '#FAF8F2', border: '1.5px solid var(--card-border)', display: 'flex', alignItems: 'center', gap: 12 }}>
+          <div className="ui-card" style={{ background: 'var(--bg-subtle)', border: '1.5px solid var(--card-border)', display: 'flex', alignItems: 'center', gap: 12 }}>
             <Clock size={22} color="#57534E" style={{ flexShrink: 0 }} />
             <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.6 }}>
               {st === 'PERLU_REVISI' ? (
@@ -900,8 +1009,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                   alignItems: 'center',
                   gap: 8,
                   color: 'var(--txt-danger)',
-                  borderColor: '#FCA5A5',
-                  background: '#FEF2F2',
+                  borderColor: 'var(--status-danger-border)',
+                  background: 'var(--status-danger-bg)',
                 }}
               >
                 <RotateCcw size={16} /> Kembalikan untuk Revisi
@@ -917,8 +1026,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                   gap: 12,
                   padding: 16,
                   borderRadius: 10,
-                  background: '#FEF2F2',
-                  border: '1.5px solid #FCA5A5',
+                  background: 'var(--status-danger-bg)',
+                  border: '1.5px solid var(--status-danger-border)',
                 }}
               >
                 <label
@@ -939,8 +1048,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                     padding: '12px 14px',
                     fontSize: 'var(--fs-sm)',
                     borderRadius: 8,
-                    border: '1.5px solid #FCA5A5',
-                    background: '#FFFFFF',
+                    border: '1.5px solid var(--status-danger-border)',
+                    background: 'var(--bg-card)',
                     color: 'var(--txt-primary)',
                     boxSizing: 'border-box',
                     resize: 'vertical',
@@ -958,8 +1067,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
                       padding: '0 20px',
                       borderRadius: 8,
                       border: 'none',
-                      background: '#B91C1C',
-                      color: '#FFFFFF',
+                      background: 'var(--status-danger-solid)',
+                      color: 'var(--txt-on-dark)',
                       fontSize: 'var(--fs-sm)',
                       fontWeight: 700,
                       cursor: loading || revisionNotes.trim().length < 10 ? 'not-allowed' : 'pointer',
@@ -980,8 +1089,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
               style={{
                 padding: '14px 16px',
                 borderRadius: 10,
-                background: '#EFF6FF',
-                border: '1.5px solid #BFDBFE',
+                background: 'var(--status-info-bg)',
+                border: '1.5px solid var(--status-info-border)',
                 color: 'var(--txt-info)',
                 fontSize: 'var(--fs-sm)',
                 lineHeight: 1.65,
@@ -1079,8 +1188,8 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
           <div
             className="ui-card"
             style={{
-              background: '#ECFDF3',
-              border: '1.5px solid #86EFAC',
+              background: 'var(--status-success-bg)',
+              border: '1.5px solid var(--status-success-border)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -1090,7 +1199,7 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
           >
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, flex: '1 1 360px' }}>
               <CheckCircle2 size={24} color="#15803D" style={{ flexShrink: 0, marginTop: 2 }} />
-              <div style={{ fontSize: 'var(--fs-sm)', color: '#166534', lineHeight: 1.6 }}>
+              <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-success)', lineHeight: 1.6 }}>
                 <strong>SPRIN Final Telah Terbit &amp; Terhubung ke Penugasan.</strong>
                 <p style={{ margin: '4px 0 0' }}>
                   Dokumen SPRIN Nomor <strong>{selectedCase.sprinNumber || '-'}</strong> bertanda tangan Ketua STHM sudah otomatis masuk ke modul Manajemen Perkara pada bagian Penugasan Tim Advokat.
@@ -1127,22 +1236,25 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
             )}
           </div>
         )}
-      </div>
+          </div>
+        </div>
+      </div>,
+      document.body
     );
-  }
+  };
 
-  // ==================== TAMPILAN DAFTAR PERKARA ====================
+  // ==================== TAMPILAN DAFTAR PERKARA (TABEL BERKELOMPOK + SLIDE-OVER DRAWER) ====================
+  const canTakeAction = role === 'SEKRETARIS' || role === 'KEPALA_LKBH';
+
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
       <PageBreadcrumbs items={[{ label: 'Surat Perintah (SPRIN)' }]} />
 
-      {/* Header Halaman */}
-      <div className="ui-card ui-card-accent-forest" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 14 }}>
-        <div style={{ flex: '1 1 420px' }}>
-          <h1 style={{ margin: 0, fontSize: 'var(--fs-xl)', fontWeight: 700, color: 'var(--txt-primary)' }}>
-            Surat Perintah (SPRIN)
-          </h1>
-          <p style={{ margin: '6px 0 0', fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.55 }}>
+      {/* Editorial Header */}
+      <div className="cust-header-row">
+        <div>
+          <h1 className="cust-page-title">Surat Perintah (SPRIN)</h1>
+          <p className="cust-page-sub">
             {role === 'SEKRETARIS'
               ? 'Ajukan Nomor SPRIN dan draf PDF setelah Rapat Gelar Kasus selesai untuk ditinjau dan disetujui Kepala LKBH.'
               : role === 'KEPALA_LKBH'
@@ -1150,191 +1262,319 @@ export default function SuratPerintahClient({ initialCases = [], role }) {
               : 'Pantau status pengajuan, persetujuan, dan penerbitan Surat Perintah (SPRIN) untuk setiap perkara.'}
           </p>
         </div>
-        {actionCount > 0 && (
-          <div
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+          {actionCount > 0 && (
+            <span className="portal-action-pill" style={{ padding: '6px 12px', fontSize: 'var(--fs-xs)' }}>
+              <span className="portal-action-pill-dot" aria-hidden="true" />
+              {actionCount} Perlu Aksi
+            </span>
+          )}
+          <span
             style={{
-              padding: '10px 16px',
-              borderRadius: 10,
-              background: '#FEF2F2',
-              border: '1.5px solid #FCA5A5',
-              color: 'var(--txt-danger)',
-              fontSize: 'var(--fs-sm)',
+              padding: '6px 12px',
+              borderRadius: 999,
+              background: 'var(--bg-subtle)',
+              border: '1px solid var(--border-strong)',
+              color: 'var(--txt-primary)',
+              fontSize: 'var(--fs-xs)',
               fontWeight: 700,
-              whiteSpace: 'nowrap',
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {actionCount} Perkara Perlu Aksi
+            {cases.length} Perkara
+          </span>
+        </div>
+      </div>
+
+      {/* 1-Row Compact Operational Filter Toolbar */}
+      <div className="ui-card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="ui-filter-bar" style={{ marginBottom: 0 }}>
+          <div className="ui-filter-search">
+            <Search size={15} />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari kode perkara, judul, pemohon, atau nomor SPRIN..."
+            />
+          </div>
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="ui-filter-select"
+            aria-label="Filter Status SPRIN"
+          >
+            <option value="ALL">Semua Status ({counts.ALL})</option>
+            <option value="BELUM_DIAJUKAN">Belum Diajukan ({counts.BELUM_DIAJUKAN})</option>
+            <option value="MENUNGGU_ACC_KEPALA">Menunggu ACC Kepala ({counts.MENUNGGU_ACC_KEPALA})</option>
+            <option value="PERLU_REVISI">Perlu Revisi ({counts.PERLU_REVISI})</option>
+            <option value="MENUNGGU_TTD_STHM">Menunggu TTD Ketua STHM ({counts.MENUNGGU_TTD_STHM})</option>
+            <option value="FINAL_TERBIT">Final Terbit ({counts.FINAL_TERBIT})</option>
+          </select>
+
+          <select
+            value={userFilter}
+            onChange={(e) => setUserFilter(e.target.value)}
+            className="ui-filter-select"
+            aria-label="Filter Pemohon"
+          >
+            <option value="ALL">Semua Pemohon ({userOptions.length})</option>
+            {userOptions.map((u) => (
+              <option key={u.key} value={u.key}>
+                {u.name} ({u.count})
+              </option>
+            ))}
+          </select>
+
+          {canTakeAction && (
+            <button
+              type="button"
+              onClick={() => setOnlyPending((prev) => !prev)}
+              className={`ui-filter-toggle${onlyPending ? ' is-active' : ''}`}
+            >
+              {actionCount > 0 && <span className="portal-action-pill-dot" aria-hidden="true" />}
+              Perlu Aksi Saja ({actionCount})
+            </button>
+          )}
+
+          {groupedClients.length > 0 && (
+            <button
+              type="button"
+              onClick={toggleAllGroups}
+              className="ui-filter-toggle"
+            >
+              {allExpanded ? 'Tutup Semua' : 'Buka Semua'}
+            </button>
+          )}
+
+          {hasActiveFilters && (
+            <button type="button" onClick={resetFilters} className="ui-filter-toggle">
+              <RotateCcw size={13} /> Reset
+            </button>
+          )}
+        </div>
+
+        {/* Grouped Pemohon Accordion + Numbered Table */}
+        {groupedClients.length === 0 ? (
+          <div
+            style={{
+              textAlign: 'center',
+              padding: '40px 20px',
+              color: 'var(--txt-muted)',
+              background: 'var(--bg-subtle)',
+              borderRadius: 12,
+              border: '1px dashed var(--border-strong)',
+            }}
+          >
+            <FileCheck size={34} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
+            <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+              Tidak ada perkara yang sesuai filter
+            </div>
+            <div style={{ fontSize: 'var(--fs-sm)', marginTop: 4 }}>
+              Ubah kata kunci pencarian atau reset filter untuk melihat seluruh daftar SPRIN.
+            </div>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            {groupedClients.map((group, gIdx) => {
+              const isOpen = isAutoExpand || Boolean(expandedClients[group.key]);
+              return (
+                <div key={group.key} className="ui-card" style={{ padding: 0, overflow: 'hidden' }}>
+                  <button
+                    type="button"
+                    onClick={() => toggleClient(group.key)}
+                    style={{
+                      width: '100%',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      gap: 12,
+                      padding: '13px 18px',
+                      background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-card)',
+                      border: 'none',
+                      borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none',
+                      cursor: 'pointer',
+                      textAlign: 'left',
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                      <span
+                        style={{
+                          width: 28,
+                          height: 28,
+                          borderRadius: 8,
+                          background: 'var(--bg-card)',
+                          border: '1px solid var(--border-subtle)',
+                          display: 'grid',
+                          placeItems: 'center',
+                          color: 'var(--txt-brand)',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
+                      </span>
+                      <span
+                        style={{
+                          width: 34,
+                          height: 34,
+                          borderRadius: 9,
+                          background: 'var(--brand-primary)',
+                          color: 'var(--txt-on-dark)',
+                          fontSize: 'var(--fs-xs)',
+                          fontWeight: 700,
+                          display: 'grid',
+                          placeItems: 'center',
+                          flexShrink: 0,
+                        }}
+                      >
+                        {getInitials(group.name)}
+                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0 }}>
+                        <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-brand)' }}>
+                          #{gIdx + 1}
+                        </span>
+                        <span
+                          style={{
+                            fontSize: 'var(--fs-md)',
+                            fontWeight: 700,
+                            color: 'var(--txt-primary)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
+                          {group.name}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+                      {group.pendingCount > 0 && (
+                        <span className="portal-action-pill">
+                          <span className="portal-action-pill-dot" aria-hidden="true" />
+                          {group.pendingCount} Perlu Aksi
+                        </span>
+                      )}
+                      <span
+                        style={{
+                          fontSize: 'var(--fs-xs)',
+                          fontWeight: 600,
+                          padding: '4px 10px',
+                          borderRadius: 7,
+                          background: 'var(--brand-primary)',
+                          color: 'var(--txt-on-dark)',
+                          fontVariantNumeric: 'tabular-nums',
+                        }}
+                      >
+                        {group.items.length} Perkara
+                      </span>
+                    </div>
+                  </button>
+
+                  {isOpen && (
+                    <div className="ui-table-wrap">
+                      <table className="ui-table" style={{ margin: 0 }}>
+                        <thead>
+                          <tr>
+                            <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
+                            <th style={{ minWidth: 290 }}>Kode &amp; Perkara</th>
+                            <th style={{ minWidth: 210 }}>Nomor SPRIN &amp; Petugas</th>
+                            <th style={{ minWidth: 185 }}>Status SPRIN</th>
+                            <th style={{ textAlign: 'center', width: 132 }}>Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {group.items.map((c, idx) => {
+                            const st = getEffectiveStatus(c);
+                            const needAction = needsActionForRole(c, role);
+                            const isRowSelected = selectedId ? selectedId === c.id : markedRowId === c.id;
+
+                            return (
+                              <tr
+                                key={c.id}
+                                className={`is-clickable${isRowSelected ? ' is-selected' : ''}`}
+                                onClick={() => setMarkedRowId((prev) => (prev === c.id ? null : c.id))}
+                              >
+                                <td className="ui-table-num">{idx + 1}</td>
+
+                                <td style={{ maxWidth: 440 }}>
+                                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
+                                    <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
+                                      {c.code}
+                                    </span>
+                                    {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
+                                    {!c.hasCompletedGelarKasus && (
+                                      <span
+                                        style={{
+                                          display: 'inline-flex',
+                                          alignItems: 'center',
+                                          gap: 4,
+                                          fontSize: 'var(--fs-2xs)',
+                                          fontWeight: 700,
+                                          color: 'var(--txt-danger)',
+                                        }}
+                                      >
+                                        <Lock size={12} /> Menunggu Gelar Kasus
+                                      </span>
+                                    )}
+                                  </div>
+                                  <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
+                                    {c.title}
+                                  </div>
+                                </td>
+
+                                <td>
+                                  <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                                    <span
+                                      style={{
+                                        fontSize: 'var(--fs-xs)',
+                                        fontWeight: 700,
+                                        color: c.sprinNumber ? 'var(--txt-primary)' : 'var(--txt-muted)',
+                                        fontVariantNumeric: 'tabular-nums',
+                                      }}
+                                    >
+                                      {c.sprinNumber || 'Belum ada nomor SPRIN'}
+                                    </span>
+                                    <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                                      {c.advocateNames?.length > 0 ? c.advocateNames.join(', ') : 'Petugas belum ditugaskan'}
+                                    </span>
+                                  </div>
+                                </td>
+
+                                <td>
+                                  {renderStatusBadge(st)}
+                                </td>
+
+                                <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      openCase(c);
+                                    }}
+                                    className="ui-table-detail-btn"
+                                    title={needAction ? 'Perlu Aksi SPRIN' : 'Lihat Detail SPRIN'}
+                                  >
+                                    <Eye size={14} strokeWidth={1.85} /> Detail
+                                    {needAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Pencarian & Filter */}
-      <div className="ui-card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ position: 'relative' }}>
-          <Search
-            size={18}
-            color="#78716C"
-            style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)', pointerEvents: 'none' }}
-          />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari kode perkara, judul, nama pemohon, atau nomor SPRIN..."
-            style={{
-              width: '100%',
-              padding: '12px 14px 12px 42px',
-              fontSize: 'var(--fs-sm)',
-              borderRadius: 9,
-              border: '1.5px solid var(--card-border)',
-              background: '#FFFFFF',
-              color: 'var(--txt-primary)',
-              boxSizing: 'border-box',
-            }}
-          />
-        </div>
-
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-          {FILTER_TABS.filter((tab) =>
-            tab.key === 'ACTION' ? role === 'SEKRETARIS' || role === 'KEPALA_LKBH' : true
-          ).map((tab) => {
-            const active = statusFilter === tab.key;
-            return (
-              <button
-                key={tab.key}
-                type="button"
-                onClick={() => setStatusFilter(tab.key)}
-                style={{
-                  padding: '8px 14px',
-                  borderRadius: 999,
-                  fontSize: 'var(--fs-xs)',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  border: `1.5px solid ${active ? '#1F4E42' : 'var(--card-border)'}`,
-                  background: active ? '#1F4E42' : '#FAF8F2',
-                  color: active ? '#F2EEE3' : 'var(--txt-primary)',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 6,
-                }}
-              >
-                <span>{tab.label}</span>
-                <span
-                  style={{
-                    padding: '1px 7px',
-                    borderRadius: 999,
-                    fontSize: 'var(--fs-2xs)',
-                    background: active ? 'rgba(255,255,255,0.22)' : '#E8E3D9',
-                    color: active ? '#FFFFFF' : 'var(--txt-primary)',
-                  }}
-                >
-                  {counts[tab.key] ?? 0}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Daftar Perkara */}
-      {filteredCases.length === 0 ? (
-        <div className="ui-card" style={{ textAlign: 'center', padding: '40px 20px', color: 'var(--txt-muted)' }}>
-          <FileCheck size={36} style={{ margin: '0 auto 10px', opacity: 0.45 }} />
-          <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
-            Tidak ada perkara yang sesuai filter
-          </div>
-          <div style={{ fontSize: 'var(--fs-sm)', marginTop: 4 }}>
-            Ubah kata kunci pencarian atau pilih tab status lainnya.
-          </div>
-        </div>
-      ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {filteredCases.map((c) => {
-            const st = getEffectiveStatus(c);
-            const needAction = needsActionForRole(c, role);
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => openCase(c)}
-                className="ui-card"
-                style={{
-                  width: '100%',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 16,
-                  padding: '18px 20px',
-                  border: needAction ? '1.5px solid #D97706' : '1px solid var(--card-border)',
-                  background: needAction ? '#FFFDF7' : '#FFFFFF',
-                  transition: 'border-color 150ms ease, box-shadow 150ms ease',
-                }}
-              >
-                <div style={{ minWidth: 0, flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)' }}>
-                      {c.code}
-                    </span>
-                    {renderStatusBadge(st)}
-                    {!c.hasCompletedGelarKasus && (
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 4,
-                          fontSize: 'var(--fs-xs)',
-                          fontWeight: 600,
-                          color: 'var(--txt-danger)',
-                        }}
-                      >
-                        <Lock size={13} /> Menunggu Gelar Kasus Selesai
-                      </span>
-                    )}
-                    {needAction && (
-                      <span
-                        style={{
-                          fontSize: 'var(--fs-xs)',
-                          fontWeight: 700,
-                          color: '#B45309',
-                        }}
-                      >
-                        Perlu Tindakan
-                      </span>
-                    )}
-                  </div>
-
-                  <div style={{ fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)', lineHeight: 1.35 }}>
-                    {c.title}
-                  </div>
-
-                  <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', display: 'flex', flexWrap: 'wrap', gap: 14 }}>
-                    <span>Pemohon: <strong style={{ color: 'var(--txt-primary)' }}>{c.clientName}</strong></span>
-                    {c.sprinNumber ? (
-                      <span>Nomor SPRIN: <strong style={{ color: 'var(--txt-primary)' }}>{c.sprinNumber}</strong></span>
-                    ) : null}
-                  </div>
-                </div>
-
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    fontSize: 'var(--fs-sm)',
-                    fontWeight: 700,
-                    color: '#1F4E42',
-                    flexShrink: 0,
-                  }}
-                >
-                  Buka <ChevronRight size={18} />
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {renderDrawer()}
     </div>
   );
 }

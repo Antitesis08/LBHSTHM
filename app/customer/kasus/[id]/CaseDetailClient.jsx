@@ -709,7 +709,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
             display: 'inline-flex',
             alignItems: 'center',
             gap: 6,
-            background: '#FFFFFF',
+            background: 'var(--bg-card)',
             border: '1px solid var(--card-border)',
             borderRadius: 8,
             cursor: 'pointer',
@@ -758,7 +758,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   height: 30,
                   borderRadius: 7,
                   border: '1px solid var(--card-border)',
-                  background: '#FBF8F3',
+                  background: 'var(--bg-subtle)',
                   color: 'var(--txt-secondary)',
                   cursor: 'pointer',
                 }}
@@ -771,9 +771,9 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   fontSize: 'var(--fs-xs)',
                   padding: '3px 10px',
                   borderRadius: 6,
-                  background: resolvedCategory === 'LITIGASI' ? '#EFF6FF' : '#ECFDF3',
-                  color: resolvedCategory === 'LITIGASI' ? '#1D4ED8' : '#166534',
-                  border: `1px solid ${resolvedCategory === 'LITIGASI' ? '#BFDBFE' : '#A7D7B8'}`,
+                  background: resolvedCategory === 'LITIGASI' ? 'var(--status-info-bg)' : 'var(--status-success-bg)',
+                  color: resolvedCategory === 'LITIGASI' ? 'var(--txt-info)' : 'var(--txt-success)',
+                  border: `1px solid ${resolvedCategory === 'LITIGASI' ? 'var(--status-info-border)' : 'var(--status-success-border)'}`,
                   fontWeight: 600,
                 }}
               >
@@ -784,9 +784,9 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   fontSize: 'var(--fs-xs)',
                   padding: '3px 10px',
                   borderRadius: 6,
-                  background: '#ECFDF3',
+                  background: 'var(--status-success-bg)',
                   color: 'var(--txt-success)',
-                  border: '1px solid #A7D7B8',
+                  border: '1px solid var(--status-success-border)',
                   fontWeight: 600,
                 }}
               >
@@ -798,9 +798,9 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     fontSize: 'var(--fs-xs)',
                     padding: '3px 10px',
                     borderRadius: 6,
-                    background: '#FDF8EC',
+                    background: 'var(--status-warning-bg)',
                     color: 'var(--txt-warning)',
-                    border: '1px solid #E5D2A3',
+                    border: '1px solid var(--status-warning-border)',
                     fontWeight: 600,
                   }}
                 >
@@ -824,8 +824,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     alignItems: 'center',
                     gap: 6,
                     padding: '8px 14px',
-                    background: '#FDF8EC',
-                    border: '1px solid #E5D2A3',
+                    background: 'var(--status-warning-bg)',
+                    border: '1px solid var(--status-warning-border)',
                     color: 'var(--txt-warning)',
                     borderRadius: 8,
                     fontSize: 'var(--fs-xs)',
@@ -868,7 +868,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
               flexWrap: 'wrap',
               gap: 14,
               padding: '12px 14px',
-              background: '#FBF8F3',
+              background: 'var(--bg-subtle)',
               borderRadius: 10,
               border: '1px solid var(--card-border)',
               fontSize: 'var(--fs-sm)',
@@ -932,7 +932,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
             {currentCase.sprinNumber && (
               <div
                 style={{
-                  background: '#FFFFFF',
+                  background: 'var(--bg-card)',
                   padding: '6px 12px',
                   borderRadius: 7,
                   border: '1px solid var(--card-border)',
@@ -951,10 +951,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
       {!legalOpinionDoc && currentCase.status === 'MENUNGGU_DOKUMEN' && (
         <div
           style={{
-            background: '#FEF2F2',
+            background: 'var(--status-danger-bg)',
             borderRadius: 12,
             padding: '18px 20px',
-            border: '1.5px solid #FCA5A5',
+            border: '1.5px solid var(--status-danger-border)',
             color: 'var(--txt-danger)',
           }}
         >
@@ -971,13 +971,13 @@ export default function CaseDetailClient({ caseData, user, role }) {
           </div>
 
           {revisionInfo.flaggedFiles.length > 0 && (
-            <div style={{ background: '#FFFFFF', border: '1px solid #FCA5A5', borderRadius: 8, padding: '10px 14px', marginBottom: 12 }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--status-danger-border)', borderRadius: 8, padding: '10px 14px', marginBottom: 12 }}>
               <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-danger)', marginBottom: 6 }}>
                 Berkas yang Perlu Direvisi:
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
                 {revisionInfo.flaggedFiles.map((f) => (
-                  <span key={f} style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: '#FEF2F2', color: 'var(--txt-danger)', border: '1px solid #FCA5A5' }}>
+                  <span key={f} style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '3px 10px', borderRadius: 999, background: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: '1px solid var(--status-danger-border)' }}>
                     • {f}
                   </span>
                 ))}
@@ -986,13 +986,13 @@ export default function CaseDetailClient({ caseData, user, role }) {
           )}
 
           {revisionInfo.notes && (
-            <div style={{ background: '#FFFFFF', border: '1px solid #FCA5A5', borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontSize: 'var(--fs-sm)', color: 'var(--txt-danger)' }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--status-danger-border)', borderRadius: 8, padding: '10px 14px', marginBottom: 12, fontSize: 'var(--fs-sm)', color: 'var(--txt-danger)' }}>
               <strong>Catatan Sekretaris:</strong> {revisionInfo.notes}
             </div>
           )}
 
           {role === 'CUSTOMER' && (
-            <div style={{ background: '#FFFFFF', border: '1px solid #FCA5A5', borderRadius: 10, padding: '14px 16px' }}>
+            <div style={{ background: 'var(--bg-card)', border: '1px solid var(--status-danger-border)', borderRadius: 10, padding: '14px 16px' }}>
               <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 8 }}>
                 Unggah Berkas Revisi / Kekurangan (Wajib PDF):
               </div>
@@ -1012,7 +1012,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     padding: '9px 16px',
                     borderRadius: 8,
                     border: 'none',
-                    background: '#991B1B',
+                    background: 'var(--status-danger-solid)',
                     color: 'var(--txt-on-dark)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 600,
@@ -1030,10 +1030,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
       {!legalOpinionDoc && currentCase.status === 'DIAJUKAN' && (
         <div
           style={{
-            background: '#FDF8EC',
+            background: 'var(--status-warning-bg)',
             borderRadius: 10,
             padding: '13px 16px',
-            border: '1px solid #E5D2A3',
+            border: '1px solid var(--status-warning-border)',
             display: 'flex',
             gap: 12,
             alignItems: 'center',
@@ -1115,10 +1115,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
           {currentCase.status === 'MENUNGGU_VERIFIKASI_SEKRETARIS' && (
             <div
               style={{
-                background: '#FDF8EC',
+                background: 'var(--status-warning-bg)',
                 borderRadius: 12,
                 padding: '16px 20px',
-                border: '1px solid #E5D2A3',
+                border: '1px solid var(--status-warning-border)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 12,
@@ -1133,7 +1133,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   Seluruh berkas perkara (<strong>{currentCase.closingDocName || `${docs.filter((d) => !d.isAnonymized).length} berkas`}</strong>) sedang diproses anonimisasi oleh <strong>Divisi Klinik Hukum</strong> sebelum ACC akhir oleh <strong>Sekretaris LKBH</strong>.
                 </p>
                 {currentCase.closingNotes && (
-                  <div style={{ background: '#FFFFFF', padding: '9px 12px', borderRadius: 8, border: '1px solid #E5D2A3', fontSize: 'var(--fs-xs)', color: 'var(--txt-primary)' }}>
+                  <div style={{ background: 'var(--bg-card)', padding: '9px 12px', borderRadius: 8, border: '1px solid var(--status-warning-border)', fontSize: 'var(--fs-xs)', color: 'var(--txt-primary)' }}>
                     <strong>Ringkasan Penanganan:</strong> {currentCase.closingNotes}
                   </div>
                 )}
@@ -1145,10 +1145,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
           {currentCase.status === 'SELESAI' && currentCase.closingDocUrl && (
             <div
               style={{
-                background: '#ECFDF3',
+                background: 'var(--status-success-bg)',
                 borderRadius: 12,
                 padding: '16px 20px',
-                border: '1px solid #A7D7B8',
+                border: '1px solid var(--status-success-border)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -1181,10 +1181,10 @@ export default function CaseDetailClient({ caseData, user, role }) {
           {currentCase.closingRejectionReason && currentCase.status === 'PROSES' && (
             <div
               style={{
-                background: '#FEF2F2',
+                background: 'var(--status-danger-bg)',
                 borderRadius: 12,
                 padding: '16px 20px',
-                border: '1px solid #FCA5A5',
+                border: '1px solid var(--status-danger-border)',
                 display: 'flex',
                 alignItems: 'flex-start',
                 gap: 12,
@@ -1207,7 +1207,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       alignItems: 'center',
                       gap: 6,
                       padding: '8px 14px',
-                      background: '#991B1B',
+                      background: 'var(--status-danger-solid)',
                       color: 'var(--txt-on-dark)',
                       border: 'none',
                       borderRadius: 8,
@@ -1238,7 +1238,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   </span>
                 </div>
                 {currentCase.litigationStage && (
-                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '4px 10px', borderRadius: 6, background: '#ECFDF3', color: 'var(--txt-success)', border: '1px solid #A7D7B8' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '4px 10px', borderRadius: 6, background: 'var(--status-success-bg)', color: 'var(--txt-success)', border: '1px solid var(--status-success-border)' }}>
                     Saat Ini: {currentCase.litigationStage}
                   </span>
                 )}
@@ -1264,9 +1264,9 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         gap: 9,
                         padding: '11px 12px',
                         borderRadius: 9,
-                        border: `1.5px solid ${isCurrent ? '#1F4E42' : isDone ? '#A7D7B8' : 'var(--card-border)'}`,
-                        background: isCurrent ? '#ECFDF3' : isDone ? '#F6FBF7' : '#FBF8F3',
-                        color: isCurrent ? '#0F2A24' : isDone ? '#166534' : 'var(--ink-secondary)',
+                        border: `1.5px solid ${isCurrent ? 'var(--brand-primary)' : isDone ? 'var(--status-success-border)' : 'var(--card-border)'}`,
+                        background: isCurrent ? 'var(--status-success-bg)' : isDone ? '#F6FBF7' : 'var(--bg-subtle)',
+                        color: isCurrent ? 'var(--txt-primary)' : isDone ? 'var(--txt-success)' : 'var(--ink-secondary)',
                         fontSize: 'var(--fs-sm)',
                         fontWeight: isCurrent ? 700 : 600,
                         textAlign: 'left',
@@ -1278,7 +1278,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           width: 22,
                           height: 22,
                           borderRadius: '50%',
-                          background: isCurrent ? '#1F4E42' : isDone ? '#15803D' : '#C8BBAE',
+                          background: isCurrent ? 'var(--brand-primary)' : isDone ? 'var(--status-success-solid)' : '#C8BBAE',
                           color: 'var(--txt-on-dark)',
                           fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
@@ -1338,8 +1338,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         height: 36,
                         padding: '0 13px',
                         borderRadius: 8,
-                        border: '1px solid #E5D2A3',
-                        background: '#FDF8EC',
+                        border: '1px solid var(--status-warning-border)',
+                        background: 'var(--status-warning-bg)',
                         color: 'var(--txt-warning)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
@@ -1360,7 +1360,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   gap: 8,
                   marginBottom: 16,
                   padding: '12px',
-                  background: '#FBF8F3',
+                  background: 'var(--bg-subtle)',
                   borderRadius: 10,
                   border: '1px solid var(--card-border)',
                 }}
@@ -1377,7 +1377,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       style={{
                         padding: '9px 11px',
                         borderRadius: 8,
-                        background: isActive ? '#ECFDF3' : isPassed ? '#F6FBF7' : '#FFFFFF',
+                        background: isActive ? 'var(--status-success-bg)' : isPassed ? '#F6FBF7' : 'var(--bg-card)',
                         border: isActive
                           ? '1.5px solid #1F4E42'
                           : isPassed
@@ -1390,7 +1390,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           style={{
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
-                            color: isActive ? '#1F4E42' : isPassed ? '#166534' : 'var(--muted)',
+                            color: isActive ? 'var(--txt-brand)' : isPassed ? 'var(--txt-success)' : 'var(--muted)',
                           }}
                         >
                           {idx + 1}. {lvl.short}
@@ -1402,7 +1402,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                               fontWeight: 700,
                               padding: '1px 7px',
                               borderRadius: 999,
-                              background: isActive ? '#1F4E42' : '#15803D',
+                              background: isActive ? 'var(--brand-primary)' : 'var(--status-success-solid)',
                               color: 'var(--txt-on-dark)',
                             }}
                           >
@@ -1419,7 +1419,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
               </div>
 
               {litigationHearings.length === 0 ? (
-                <div style={{ textAlign: 'center', padding: '28px 18px', background: '#FBF8F3', borderRadius: 10, border: '1px dashed var(--card-border)' }}>
+                <div style={{ textAlign: 'center', padding: '28px 18px', background: 'var(--bg-subtle)', borderRadius: 10, border: '1px dashed var(--card-border)' }}>
                   <Calendar size={28} style={{ color: 'var(--txt-muted)', opacity: 0.55, margin: '0 auto 8px' }} />
                   <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)', fontWeight: 600 }}>
                     Belum ada agenda sidang atau pemeriksaan yang dijadwalkan.
@@ -1441,7 +1441,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         display: 'flex',
                         gap: 14,
                         padding: '14px 16px',
-                        background: '#FBF8F3',
+                        background: 'var(--bg-subtle)',
                         borderRadius: 10,
                         border: '1px solid var(--card-border)',
                         alignItems: 'flex-start',
@@ -1452,7 +1452,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           minWidth: 74,
                           textAlign: 'center',
                           padding: '6px 8px',
-                          background: '#FFFFFF',
+                          background: 'var(--bg-card)',
                           borderRadius: 8,
                           border: '1px solid var(--card-border)',
                         }}
@@ -1474,26 +1474,26 @@ export default function CaseDetailClient({ caseData, user, role }) {
                             {h.title}
                           </h4>
                           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                            <span style={{ fontSize: 'var(--fs-2xs)', background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
+                            <span style={{ fontSize: 'var(--fs-2xs)', background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
                               {getCourtLevelLabel(h.courtLevel || 'TINGKAT_PERTAMA')}
                             </span>
                             {h.caseTrack && (
                               <span
                                 style={{
                                   fontSize: 'var(--fs-2xs)',
-                                  background: h.caseTrack === 'PIDANA' ? '#FEF2F2' : '#ECFDF3',
-                                  color: h.caseTrack === 'PIDANA' ? '#991B1B' : '#166534',
+                                  background: h.caseTrack === 'PIDANA' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
+                                  color: h.caseTrack === 'PIDANA' ? 'var(--txt-danger)' : 'var(--txt-success)',
                                   padding: '2px 8px',
                                   borderRadius: 5,
                                   fontWeight: 600,
-                                  border: `1px solid ${h.caseTrack === 'PIDANA' ? '#FCA5A5' : '#A7D7B8'}`,
+                                  border: `1px solid ${h.caseTrack === 'PIDANA' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
                                 }}
                               >
                                 {h.caseTrack === 'PIDANA' ? 'Pidana' : 'Perdata'}
                               </span>
                             )}
                             {h.stage && (
-                              <span style={{ fontSize: 'var(--fs-2xs)', background: '#FDF8EC', color: 'var(--txt-warning)', border: '1px solid #E5D2A3', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
+                              <span style={{ fontSize: 'var(--fs-2xs)', background: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: '1px solid var(--status-warning-border)', padding: '2px 8px', borderRadius: 5, fontWeight: 600 }}>
                                 {h.stage}
                               </span>
                             )}
@@ -1507,7 +1507,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         )}
 
                         {h.notes && (
-                          <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.55, background: '#FFFFFF', padding: '8px 12px', borderRadius: 7, border: '1px solid var(--card-border)' }}>
+                          <p style={{ margin: 0, fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.55, background: 'var(--bg-card)', padding: '8px 12px', borderRadius: 7, border: '1px solid var(--card-border)' }}>
                             {h.notes}
                           </p>
                         )}
@@ -1522,7 +1522,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
           {/* CATATAN REKOMENDASI & ARAHAN PETUGAS */}
           <div className="ui-card">
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
-              <div style={{ width: 34, height: 34, borderRadius: 8, background: '#ECFDF3', color: 'var(--txt-success)', border: '1px solid #A7D7B8', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+              <div style={{ width: 34, height: 34, borderRadius: 8, background: 'var(--status-success-bg)', color: 'var(--txt-success)', border: '1px solid var(--status-success-border)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 <Scale size={17} />
               </div>
               <div>
@@ -1553,12 +1553,12 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     fontFamily: 'inherit',
                     resize: 'vertical',
                     boxSizing: 'border-box',
-                    background: isWaitingSecretary ? '#F4EFE6' : '#FFFFFF',
+                    background: isWaitingSecretary ? '#F4EFE6' : 'var(--bg-card)',
                     color: 'var(--txt-primary)',
                   }}
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, flexWrap: 'wrap', gap: 10 }}>
-                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: notesInput.trim().length < 20 ? '#991B1B' : '#166534' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: notesInput.trim().length < 20 ? 'var(--txt-danger)' : 'var(--txt-success)' }}>
                     Minimal 20 karakter ({notesInput.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
                   </span>
                   <button
@@ -1579,7 +1579,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                 </div>
               </div>
             ) : (
-              <div style={{ background: '#FBF8F3', padding: '14px 16px', borderRadius: 9, border: '1px solid var(--card-border)' }}>
+              <div style={{ background: 'var(--bg-subtle)', padding: '14px 16px', borderRadius: 9, border: '1px solid var(--card-border)' }}>
                 {currentCase.consultationNotes ? (
                   <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-secondary)', lineHeight: 1.7, whiteSpace: 'pre-wrap' }}>
                     {currentCase.consultationNotes}
@@ -1664,7 +1664,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         onClick={() => handleToggleArchiveDoc(suratKuasaDoc)}
                         style={{
                           display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7,
-                          border: '1px solid var(--card-border)', background: '#FFFFFF', color: 'var(--txt-secondary)',
+                          border: '1px solid var(--card-border)', background: 'var(--bg-card)', color: 'var(--txt-secondary)',
                           fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
                         }}
                       >
@@ -1677,8 +1677,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                           disabled={deletingDocId === suratKuasaDoc.id}
                           onClick={() => handleDeleteDoc(suratKuasaDoc)}
                           style={{
-                            padding: '6px 10px', borderRadius: 7, border: '1px solid #FCA5A5',
-                            background: '#FEF2F2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
+                            padding: '6px 10px', borderRadius: 7, border: '1px solid var(--status-danger-border)',
+                            background: 'var(--status-danger-bg)', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer',
                           }}
                         >
                           {deletingDocId === suratKuasaDoc.id ? 'Membatalkan...' : 'Batalkan / Kirim Ulang'}
@@ -1709,7 +1709,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     />
 
                     {skkFile && (
-                      <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
+                      <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                         <UploadFileNameInput
                           baseName={skkBaseName}
                           ext={skkExt}
@@ -1783,8 +1783,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     gap: 10,
                     padding: '12px 14px',
                     borderRadius: 10,
-                    background: '#FAF8F2',
-                    border: '1px solid #DFDAD0',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-subtle)',
                   }}
                 >
                   <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
@@ -1832,7 +1832,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         border: '1.5px solid var(--card-border)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
-                        background: '#FFFFFF',
+                        background: 'var(--bg-card)',
                         color: 'var(--txt-primary)',
                       }}
                     >
@@ -1864,7 +1864,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   />
 
                   {caseDocFile && (
-                    <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
+                    <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                       <UploadFileNameInput
                         baseName={caseDocBaseName}
                         ext={caseDocExt}
@@ -1929,7 +1929,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     fontWeight: 700,
                     padding: '4px 11px',
                     borderRadius: 999,
-                    background: '#1F4E42',
+                    background: 'var(--brand-primary)',
                     color: 'var(--txt-on-dark)',
                     fontVariantNumeric: 'tabular-nums',
                   }}
@@ -2014,22 +2014,22 @@ export default function CaseDetailClient({ caseData, user, role }) {
               onSubmit={handleAddHearing}
               noValidate
               style={{
-                background: '#FCF9F4',
+                background: 'var(--bg-subtle)',
                 borderRadius: 14,
                 maxWidth: 560,
                 width: '100%',
                 maxHeight: '90vh',
                 overflowY: 'auto',
-                border: '1.5px solid #C8BBAE',
+                border: '1.5px solid var(--border-strong)',
                 boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
               }}
             >
               <div
                 style={{
-                  background: '#1F4E42',
+                  background: 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
                   padding: '16px 20px',
-                  borderBottom: '2px solid #D8C28A',
+                  borderBottom: '2px solid var(--brand-gold)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -2063,7 +2063,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     placeholder="Misal: Sidang I Mediasi atau Pemeriksaan BAP Saksi"
                     value={newHearing.title}
                     onChange={(e) => setNewHearing({ ...newHearing, title: filterSafeTextInput(e.target.value, notify) })}
-                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
                   />
                 </label>
 
@@ -2077,7 +2077,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         const nextStages = getStagesForLevel(nextLevel, newHearing.caseTrack);
                         setNewHearing({ ...newHearing, courtLevel: nextLevel, stage: nextStages[0] });
                       }}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)' }}
                     >
                       {COURT_LEVELS.map((lvl) => (
                         <option key={lvl.key} value={lvl.key}>{lvl.label}</option>
@@ -2095,7 +2095,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         setNewHearing({ ...newHearing, caseTrack: nextTrack, stage: nextStages[0] });
                         if (nextTrack !== 'LAINNYA') setCustomCaseTrack('');
                       }}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)' }}
                     >
                       {CASE_TRACKS.map((tr) => (
                         <option key={tr.key} value={tr.key}>{tr.label}</option>
@@ -2113,7 +2113,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       placeholder="Contoh: Tata Usaha Negara, Militer, Adat, atau Lainnya"
                       value={customCaseTrack}
                       onChange={(e) => setCustomCaseTrack(filterSafeTextInput(e.target.value, notify))}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
                     />
                   </label>
                 )}
@@ -2127,7 +2127,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       min={minNextHearingDate || undefined}
                       value={newHearing.date}
                       onChange={(e) => setNewHearing({ ...newHearing, date: e.target.value })}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
                     />
                     {minNextHearingDate && (
                       <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 500, color: 'var(--txt-muted)' }}>
@@ -2141,7 +2141,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     <select
                       value={newHearing.stage}
                       onChange={(e) => setNewHearing({ ...newHearing, stage: e.target.value })}
-                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)' }}
+                      style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)' }}
                     >
                       {availableStages.map((st) => (
                         <option key={st} value={st}>{st}</option>
@@ -2157,7 +2157,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     placeholder="Masukkan lokasi sidang"
                     value={newHearing.location}
                     onChange={(e) => setNewHearing({ ...newHearing, location: filterSafeTextInput(e.target.value, notify) })}
-                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', boxSizing: 'border-box' }}
                   />
                 </label>
 
@@ -2168,7 +2168,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                     placeholder="Misal: Klien diwajibkan hadir membawa KTP asli, berkas jawaban telah diserahkan."
                     value={newHearing.notes}
                     onChange={(e) => setNewHearing({ ...newHearing, notes: filterSafeTextInput(e.target.value, notify) })}
-                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid #C8BBAE', fontSize: 'var(--fs-sm)', background: '#FFFFFF', color: 'var(--txt-primary)', lineHeight: 1.5, boxSizing: 'border-box' }}
+                    style={{ width: '100%', padding: '9px 11px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 'var(--fs-sm)', background: 'var(--bg-card)', color: 'var(--txt-primary)', lineHeight: 1.5, boxSizing: 'border-box' }}
                   />
                 </label>
 
@@ -2176,7 +2176,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   <button
                     type="button"
                     onClick={() => setShowAddHearing(false)}
-                    style={{ padding: '9px 15px', borderRadius: 8, border: '1px solid #C8BBAE', background: '#FFFFFF', color: 'var(--txt-secondary)', fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer' }}
+                    style={{ padding: '9px 15px', borderRadius: 8, border: '1px solid var(--border-strong)', background: 'var(--bg-card)', color: 'var(--txt-secondary)', fontSize: 'var(--fs-sm)', fontWeight: 600, cursor: 'pointer' }}
                   >
                     Batal
                   </button>
@@ -2189,8 +2189,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       gap: 6,
                       padding: '9px 18px',
                       borderRadius: 8,
-                      border: '1px solid #1F4E42',
-                      background: '#1F4E42',
+                      border: '1px solid var(--brand-primary)',
+                      background: 'var(--brand-primary)',
                       color: 'var(--txt-on-dark)',
                       fontSize: 'var(--fs-sm)',
                       fontWeight: 600,
@@ -2240,22 +2240,22 @@ export default function CaseDetailClient({ caseData, user, role }) {
               aria-modal="true"
               aria-label="Ajukan Dokumen Hasil dan Penyelesaian Perkara"
               style={{
-                background: '#FCF9F4',
+                background: 'var(--bg-subtle)',
                 borderRadius: 14,
                 width: '100%',
                 maxWidth: 680,
                 maxHeight: '90vh',
                 overflowY: 'auto',
-                border: '1.5px solid #C8BBAE',
+                border: '1.5px solid var(--border-strong)',
                 boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
               }}
             >
               <div
                 style={{
-                  background: '#1F4E42',
+                  background: 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
                   padding: '16px 20px',
-                  borderBottom: '2px solid #D8C28A',
+                  borderBottom: '2px solid var(--brand-gold)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -2287,7 +2287,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
 
                 <form onSubmit={handleSubmitCompletion} noValidate>
                   {/* Ringkasan Otomatis Seluruh Berkas Perkara */}
-                  <div style={{ marginBottom: 16, padding: '14px 16px', background: '#ECFDF3', borderRadius: 10, border: '1px solid #A7D7B8' }}>
+                  <div style={{ marginBottom: 16, padding: '14px 16px', background: 'var(--status-success-bg)', borderRadius: 10, border: '1px solid var(--status-success-border)' }}>
                     <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)', marginBottom: 8 }}>
                       Berkas Perkara yang Otomatis Dikirim ({docs.filter((d) => !d.isAnonymized).length} berkas):
                     </div>
@@ -2305,20 +2305,65 @@ export default function CaseDetailClient({ caseData, user, role }) {
                   </div>
 
                   {/* Opsi Tambahan File PDF Baru (Opsional) */}
-                  <div style={{ marginBottom: 16, padding: '14px 16px', background: '#FFFFFF', borderRadius: 10, border: '1.5px dashed #C8BBAE' }}>
-                    <label style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
+                  <div style={{ marginBottom: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                       Tambahkan Berkas PDF Lain (Opsional — bisa lebih dari 1 file):
+                    </span>
+                    <label
+                      style={{
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        gap: 8,
+                        padding: '18px 16px',
+                        borderRadius: 12,
+                        border: '1.5px dashed var(--border-brand)',
+                        background: 'var(--bg-subtle)',
+                        cursor: submittingCompletion ? 'not-allowed' : 'pointer',
+                        textAlign: 'center',
+                      }}
+                    >
+                      <span
+                        style={{
+                          width: 42,
+                          height: 42,
+                          borderRadius: 999,
+                          background: 'var(--bg-tint-green)',
+                          color: 'var(--txt-brand)',
+                          display: 'grid',
+                          placeItems: 'center',
+                          border: '1px solid var(--border-brand)',
+                        }}
+                      >
+                        <Upload size={19} />
+                      </span>
+                      <span
+                        style={{
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          padding: '6px 18px',
+                          borderRadius: 999,
+                          background: 'var(--brand-primary)',
+                          color: 'var(--txt-on-dark)',
+                          fontSize: 'var(--fs-xs)',
+                          fontWeight: 700,
+                        }}
+                      >
+                        Jelajah Berkas PDF
+                      </span>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                        Opsional: Berita Acara, Akta Perdamaian, Putusan, atau dokumen tambahan lain (.pdf)
+                      </span>
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        multiple
+                        disabled={submittingCompletion}
+                        onChange={handleAddClosingFiles}
+                        style={{ display: 'none' }}
+                      />
                     </label>
-                    <input
-                      type="file"
-                      accept="application/pdf,.pdf"
-                      multiple
-                      onChange={handleAddClosingFiles}
-                      style={{ fontSize: 'var(--fs-xs)', width: '100%' }}
-                    />
-                    <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
-                      Opsional: unggah Berita Acara, Akta Perdamaian, Putusan, atau dokumen tambahan lain.
-                    </div>
 
                     {uploadedClosingFiles.length > 0 && (
                       <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -2336,8 +2381,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                                 gap: 8,
                                 padding: '10px 12px',
                                 borderRadius: 8,
-                                background: previewClosingIdx === idx ? '#DBEAFE' : '#EFF6FF',
-                                border: `1.5px solid ${previewClosingIdx === idx ? '#1E3A5F' : '#93C5FD'}`,
+                                background: previewClosingIdx === idx ? '#DBEAFE' : 'var(--status-info-bg)',
+                                border: `1.5px solid ${previewClosingIdx === idx ? 'var(--status-info-solid)' : 'var(--status-info-border)'}`,
                               }}
                             >
                               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -2359,7 +2404,7 @@ export default function CaseDetailClient({ caseData, user, role }) {
                                     type="button"
                                     onClick={() => handleRemoveClosingFile(idx)}
                                     title="Hapus file ini"
-                                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 6, border: '1px solid #FCA5A5', background: '#FEF2F2', color: 'var(--txt-danger)', cursor: 'pointer' }}
+                                    style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 26, height: 26, borderRadius: 6, border: '1px solid var(--status-danger-border)', background: 'var(--status-danger-bg)', color: 'var(--txt-danger)', cursor: 'pointer' }}
                                   >
                                     <X size={13} />
                                   </button>
@@ -2371,8 +2416,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         })}
 
                         {uploadedClosingFiles[previewClosingIdx] && (
-                          <div style={{ marginTop: 6, border: '1px solid #C8BBAE', borderRadius: 8, overflow: 'hidden', background: '#FFFFFF' }}>
-                            <div style={{ padding: '6px 10px', background: '#FBF8F3', borderBottom: '1px solid #C8BBAE', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)' }}>
+                          <div style={{ marginTop: 6, border: '1px solid var(--border-strong)', borderRadius: 8, overflow: 'hidden', background: 'var(--bg-card)' }}>
+                            <div style={{ padding: '6px 10px', background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border-strong)', fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)' }}>
                               Preview PDF: {buildFinalFileName(uploadedClosingFiles[previewClosingIdx].customBase, uploadedClosingFiles[previewClosingIdx].ext, uploadedClosingFiles[previewClosingIdx].file.name)}
                             </div>
                             <iframe
@@ -2401,16 +2446,16 @@ export default function CaseDetailClient({ caseData, user, role }) {
                         width: '100%',
                         padding: '10px 12px',
                         borderRadius: 8,
-                        border: '1.5px solid #C8BBAE',
+                        border: '1.5px solid var(--border-strong)',
                         fontSize: 'var(--fs-sm)',
                         lineHeight: 1.55,
                         fontFamily: 'inherit',
-                        background: '#FFFFFF',
+                        background: 'var(--bg-card)',
                         color: 'var(--txt-primary)',
                         boxSizing: 'border-box',
                       }}
                     />
-                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: completionNotes.trim().length < 10 ? '#991B1B' : '#166534', display: 'block', marginTop: 4 }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: completionNotes.trim().length < 10 ? 'var(--txt-danger)' : 'var(--txt-success)', display: 'block', marginTop: 4 }}>
                       Minimal 10 karakter ({completionNotes.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
                     </span>
                   </div>
@@ -2422,8 +2467,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       onClick={() => setShowSubmitCompletionModal(false)}
                       disabled={submittingCompletion}
                       style={{
-                        background: '#FFFFFF',
-                        border: '1px solid #C8BBAE',
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border-strong)',
                         padding: '9px 16px',
                         borderRadius: 8,
                         fontSize: 'var(--fs-sm)',
@@ -2438,9 +2483,9 @@ export default function CaseDetailClient({ caseData, user, role }) {
                       type="submit"
                       disabled={submittingCompletion}
                       style={{
-                        background: '#1F4E42',
+                        background: 'var(--brand-primary)',
                         color: 'var(--txt-on-dark)',
-                        border: '1px solid #1F4E42',
+                        border: '1px solid var(--brand-primary)',
                         padding: '9px 18px',
                         borderRadius: 8,
                         fontSize: 'var(--fs-sm)',
@@ -2469,8 +2514,8 @@ export default function CaseDetailClient({ caseData, user, role }) {
         return (
           <div style={{
             position: 'fixed', bottom: 24, right: 24, zIndex: 1000,
-            background: isErr ? '#dc2626' : '#15803D', color: 'var(--txt-on-dark)',
-            border: `1px solid ${isErr ? '#991b1b' : '#15803d'}`,
+            background: isErr ? 'var(--status-danger-solid)' : 'var(--status-success-solid)', color: 'var(--txt-on-dark)',
+            border: `1px solid ${isErr ? 'var(--status-danger-solid)' : 'var(--status-success-solid)'}`,
             padding: '12px 20px', borderRadius: 10, fontSize: 'var(--fs-sm)', fontWeight: 600,
             boxShadow: isErr ? '0 6px 24px rgba(220,38,38,0.35)' : '0 4px 20px rgba(0,0,0,0.15)',
           }}>

@@ -93,7 +93,7 @@ export default async function SekretarisDashboardPage() {
             alignItems: 'center',
             flexWrap: 'wrap',
             gap: 12,
-            background: '#FAF8F2',
+            background: 'var(--bg-subtle)',
           }}
         >
           <div>

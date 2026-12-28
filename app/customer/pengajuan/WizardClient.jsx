@@ -377,8 +377,8 @@ export default function WizardClient({ user }) {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            background: notice.type === 'error' ? '#FEF2F2' : notice.type === 'success' ? '#EDF5F0' : '#F0F6FC',
-            color: notice.type === 'error' ? '#991B1B' : notice.type === 'success' ? '#0F2A24' : '#1E3A5F',
+            background: notice.type === 'error' ? 'var(--status-danger-bg)' : notice.type === 'success' ? 'var(--bg-tint-green)' : 'var(--status-info-bg)',
+            color: notice.type === 'error' ? 'var(--txt-danger)' : notice.type === 'success' ? 'var(--txt-primary)' : 'var(--txt-info)',
             border: `1.5px solid ${
               notice.type === 'error' ? '#FCA5A5' : notice.type === 'success' ? '#9CC5AE' : '#BDD6EE'
             }`,
@@ -440,7 +440,7 @@ export default function WizardClient({ user }) {
                       borderRadius: 10,
                       border: '1.5px solid var(--card-border)',
                       fontSize: 'var(--fs-base)',
-                      background: '#fff',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-primary)',
                       boxSizing: 'border-box',
                     }}
@@ -479,7 +479,7 @@ export default function WizardClient({ user }) {
                       fontSize: 'var(--fs-base)',
                       lineHeight: 1.65,
                       resize: 'vertical',
-                      background: '#fff',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-primary)',
                       boxSizing: 'border-box',
                     }}

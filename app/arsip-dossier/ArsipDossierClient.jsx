@@ -263,9 +263,9 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                                 fontWeight: 600,
                                 padding: '3px 9px',
                                 borderRadius: 6,
-                                background: '#ECFDF3',
+                                background: 'var(--status-success-bg)',
                                 color: 'var(--txt-success)',
-                                border: '1px solid #A7D7B8',
+                                border: '1px solid var(--status-success-border)',
                                 fontVariantNumeric: 'tabular-nums',
                               }}
                             >
@@ -295,9 +295,9 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                                 fontWeight: 600,
                                 padding: '4px 10px',
                                 borderRadius: 6,
-                                background: isLit ? '#F0F6FC' : '#FDF8EC',
-                                color: isLit ? '#1E3A5F' : '#7A5312',
-                                border: `1px solid ${isLit ? '#BDD6EE' : '#E5D2A3'}`,
+                                background: isLit ? 'var(--status-info-bg)' : 'var(--status-warning-bg)',
+                                color: isLit ? 'var(--txt-info)' : 'var(--txt-warning)',
+                                border: `1px solid ${isLit ? 'var(--status-info-border)' : 'var(--status-warning-border)'}`,
                                 whiteSpace: 'nowrap',
                               }}
                             >
@@ -519,7 +519,7 @@ export default function ArsipDossierClient({ dossiers = [] }) {
                         style={{
                           background: 'var(--paper)',
                           border: '1.5px solid var(--card-border)',
-                          borderLeft: '4px solid #15803D',
+                          borderLeft: '4px solid var(--status-success-solid)',
                           borderRadius: 12,
                           padding: '15px 18px',
                           boxShadow: 'var(--card-shadow)',

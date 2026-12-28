@@ -61,15 +61,15 @@ function getInitials(name = '') {
 
 function statusBadge(syncStatus, isArchived) {
   if (isArchived || syncStatus === 'SYNCED_LPPM' || syncStatus === 'TERSINKRON') {
-    return { label: 'Tersinkron LPPM', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+    return { label: 'Tersinkron LPPM', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
   }
   if (syncStatus === 'PERLU_PERBAIKAN') {
-    return { label: 'Perlu Perbaikan', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
+    return { label: 'Perlu Perbaikan', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' };
   }
   if (syncStatus === 'MENUNGGU_VERIFIKASI_SEKRETARIS') {
-    return { label: 'Menunggu ACC Sekretaris', bg: '#F2F7F5', color: 'var(--txt-brand)', border: '#C3D6CE' };
+    return { label: 'Menunggu ACC Sekretaris', bg: 'var(--bg-tint-green)', color: 'var(--txt-brand)', border: 'var(--border-brand)' };
   }
-  return { label: 'Siap Anonimisasi', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+  return { label: 'Siap Anonimisasi', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' };
 }
 
 function isCasePendingAnon(c) {
@@ -372,10 +372,10 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
     width: '100%',
     padding: '10px 12px',
     borderRadius: 9,
-    border: '1.5px solid #C8BBAE',
+    border: '1.5px solid var(--border-strong)',
     fontSize: 'var(--fs-sm)',
     fontWeight: 400,
-    background: isSubmittedLocked ? '#F4F1E8' : '#FFFFFF',
+    background: isSubmittedLocked ? 'var(--bg-subtle)' : 'var(--bg-card)',
     color: 'var(--txt-primary)',
     boxSizing: 'border-box',
     fontFamily: 'inherit',
@@ -532,18 +532,18 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                         justifyContent: 'space-between',
                         gap: 12,
                         padding: '13px 16px',
-                        background: isOpen ? '#FBF8F3' : '#FFFFFF',
+                        background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-card)',
                         border: 'none',
-                        borderBottom: isOpen ? '1px solid #DFDAD0' : 'none',
+                        borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none',
                         cursor: 'pointer',
                         textAlign: 'left',
                       }}
                     >
                       <div style={{ display: 'flex', alignItems: 'center', gap: 11, minWidth: 0 }}>
-                        <span style={{ width: 28, height: 28, borderRadius: 7, border: '1px solid #D4CEC2', background: '#FFFFFF', display: 'grid', placeItems: 'center', color: 'var(--txt-brand)', flexShrink: 0 }}>
+                        <span style={{ width: 28, height: 28, borderRadius: 7, border: '1px solid var(--border-subtle)', background: 'var(--bg-card)', display: 'grid', placeItems: 'center', color: 'var(--txt-brand)', flexShrink: 0 }}>
                           {isOpen ? <ChevronDown size={15} /> : <ChevronRight size={15} />}
                         </span>
-                        <span style={{ width: 34, height: 34, borderRadius: 9, background: '#1F4E42', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 700, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                        <span style={{ width: 34, height: 34, borderRadius: 9, background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 700, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                           {getInitials(group.name)}
                         </span>
                         <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
@@ -558,7 +558,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                             {group.pendingCount} Perlu Aksi
                           </span>
                         )}
-                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '4px 10px', borderRadius: 7, background: '#1F4E42', color: 'var(--txt-on-dark)' }}>
+                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, padding: '4px 10px', borderRadius: 7, background: 'var(--brand-primary)', color: 'var(--txt-on-dark)' }}>
                           {group.cases.length} Perkara
                         </span>
                       </div>
@@ -586,7 +586,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                                   <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{cIdx + 1}</td>
                                   <td>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-                                      <span style={{ display: 'inline-block', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)' }}>
+                                      <span style={{ display: 'inline-block', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--bg-subtle)', color: 'var(--txt-warning)' }}>
                                         {c.code}
                                       </span>
                                       {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
@@ -750,9 +750,9 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                                 fontWeight: 700,
                                 padding: '2px 9px',
                                 borderRadius: 999,
-                                background: '#F2F7F5',
+                                background: 'var(--bg-tint-green)',
                                 color: 'var(--txt-brand)',
-                                border: '1px solid #C3D6CE',
+                                border: '1px solid var(--border-brand)',
                                 marginBottom: 5,
                               }}
                             >
@@ -809,9 +809,9 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                                     padding: '6px 11px',
                                     fontSize: 'var(--fs-xs)',
                                     fontWeight: 600,
-                                    background: '#FFFFFF',
+                                    background: 'var(--bg-card)',
                                     color: 'var(--txt-brand)',
-                                    border: '1.5px solid #1F4E42',
+                                    border: '1.5px solid var(--brand-primary)',
                                   }}
                                 />
                               )}
@@ -878,7 +878,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
 
                   <div className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
                     {r.syncStatus === 'PERLU_PERBAIKAN' && r.reviewNotes && (
-                      <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FEF2F2', border: '1.5px solid #FCA5A5', color: 'var(--txt-danger)', fontSize: 'var(--fs-sm)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                      <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--status-danger-bg)', border: '1.5px solid var(--status-danger-border)', color: 'var(--txt-danger)', fontSize: 'var(--fs-sm)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                         <div>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, marginBottom: 3 }}>
                             <AlertTriangle size={15} /> Catatan Perbaikan dari Sekretaris
@@ -1006,7 +1006,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
 
             <form onSubmit={handleSubmit} className="ui-case-drawer-body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {selectedCase.report?.syncStatus === 'PERLU_PERBAIKAN' && selectedCase.report?.reviewNotes && (
-                <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FEF2F2', border: '1.5px solid #FCA5A5', color: 'var(--txt-danger)', fontSize: 'var(--fs-sm)' }}>
+                <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--status-danger-bg)', border: '1.5px solid var(--status-danger-border)', color: 'var(--txt-danger)', fontSize: 'var(--fs-sm)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontWeight: 700, marginBottom: 4 }}>
                     <AlertTriangle size={16} /> Catatan Perbaikan dari Sekretaris:
                   </div>
@@ -1015,7 +1015,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
               )}
 
               {isSubmittedLocked && (
-                <div style={{ padding: '12px 14px', borderRadius: 10, background: '#ECFDF3', border: '1.5px solid #A7D7B8', color: 'var(--txt-success)', fontSize: 'var(--fs-sm)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+                <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--status-success-bg)', border: '1.5px solid var(--status-success-border)', color: 'var(--txt-success)', fontSize: 'var(--fs-sm)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                   <CheckCircle2 size={17} style={{ flexShrink: 0 }} />
                   <span>
                     {selectedCase.isArchived || ['SYNCED_LPPM', 'TERSINKRON'].includes(currentReport?.syncStatus)
@@ -1063,7 +1063,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                       <div style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-muted)' }}>Tidak ada dokumen non-KTP/SKTM pada kasus ini.</div>
                     ) : (
                       selectedCase.rawDocuments.map((d) => (
-                        <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', borderRadius: 8, background: '#FAF8F2', border: '1px solid #ECE7DC' }}>
+                        <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', padding: '8px 10px', borderRadius: 8, background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                           <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: 'var(--txt-primary)' }}>{d.fileName}</span>
                           <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
                         </div>
@@ -1109,7 +1109,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                           </span>
                         </div>
                         {selectedCase.anonymizedDocuments.map((d) => (
-                          <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '7px 10px', borderRadius: 8, background: '#FFFFFF', border: '1px solid #BFDBFE' }}>
+                          <div key={d.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '7px 10px', borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--status-info-border)' }}>
                             <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-info)' }}>{d.fileName}</span>
                             <FileActionButtons docId={d.id} fileUrl={d.fileUrl} fileName={d.fileName} />
                           </div>
@@ -1125,7 +1125,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                             value={uploadFormat}
                             disabled={saving}
                             onChange={(e) => setUploadFormat(e.target.value)}
-                            style={{ padding: '6px 10px', borderRadius: 8, border: '1.5px solid #C8BBAE', background: '#FFFFFF', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}
+                            style={{ padding: '6px 10px', borderRadius: 8, border: '1.5px solid var(--border-strong)', background: 'var(--bg-card)', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}
                           >
                             {Object.entries(ANON_UPLOAD_FORMATS).map(([key, cfg]) => (
                               <option key={key} value={key}>{cfg.label}</option>
@@ -1145,16 +1145,16 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                             gap: 8,
                             padding: '20px 16px',
                             borderRadius: 12,
-                            border: `1.5px dashed ${dragging ? '#1F4E42' : '#8EB1A3'}`,
-                            background: dragging ? '#E6F0EC' : '#FAF8F2',
+                            border: `1.5px dashed ${dragging ? 'var(--brand-primary)' : 'var(--border-brand)'}`,
+                            background: dragging ? 'var(--bg-tint-green)' : 'var(--bg-subtle)',
                             cursor: saving ? 'not-allowed' : 'pointer',
                             textAlign: 'center',
                           }}
                         >
-                          <span style={{ width: 44, height: 44, borderRadius: 999, background: '#E6F0EC', color: 'var(--txt-brand)', display: 'grid', placeItems: 'center', border: '1px solid #B5CEC4' }}>
+                          <span style={{ width: 44, height: 44, borderRadius: 999, background: 'var(--bg-tint-green)', color: 'var(--txt-brand)', display: 'grid', placeItems: 'center', border: '1px solid var(--border-brand)' }}>
                             <UploadCloud size={22} />
                           </span>
-                          <span style={{ padding: '7px 18px', borderRadius: 999, background: '#1F4E42', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
+                          <span style={{ padding: '7px 18px', borderRadius: 999, background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', fontSize: 'var(--fs-xs)', fontWeight: 700 }}>
                             Jelajah
                           </span>
                           <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
@@ -1177,7 +1177,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                         {pickedFiles.map((item, idx) => {
                           const finalPreviewName = buildFinalFileName(item.customBase, item.ext, item.file.name);
                           return (
-                            <div key={`${item.file.name}-${idx}`} style={{ padding: '10px 12px', borderRadius: 9, background: '#EFF6FF', border: '1.5px solid #93C5FD', display: 'flex', flexDirection: 'column', gap: 8 }}>
+                            <div key={`${item.file.name}-${idx}`} style={{ padding: '10px 12px', borderRadius: 9, background: 'var(--status-info-bg)', border: '1.5px solid var(--status-info-border)', display: 'flex', flexDirection: 'column', gap: 8 }}>
                               <UploadFileNameInput
                                 baseName={item.customBase}
                                 ext={item.ext}
@@ -1199,7 +1199,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                                   type="button"
                                   disabled={isSubmittedLocked || saving}
                                   onClick={() => removePickedFile(idx)}
-                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1.5px solid #FCA5A5', background: '#FEF2F2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 700, cursor: 'pointer' }}
+                                  style={{ display: 'inline-flex', alignItems: 'center', gap: 4, padding: '6px 10px', borderRadius: 7, border: '1.5px solid var(--status-danger-border)', background: 'var(--status-danger-bg)', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 700, cursor: 'pointer' }}
                                 >
                                   <Trash2 size={13} /> Hapus
                                 </button>
@@ -1262,7 +1262,7 @@ export default function LppmClient({ initialReports = [], finishedCases = [], ca
                         padding: '12px 18px',
                         borderRadius: 10,
                         border: 'none',
-                        background: isSubmittedLocked ? '#9CA8A2' : '#1F4E42',
+                        background: isSubmittedLocked ? '#9CA8A2' : 'var(--brand-primary)',
                         color: 'var(--txt-on-dark)',
                         fontSize: 'var(--fs-sm)',
                         fontWeight: 700,

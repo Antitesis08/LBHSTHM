@@ -348,9 +348,9 @@ export default function PraktikanClient({
     width: '100%',
     padding: '9px 12px',
     borderRadius: 9,
-    border: '1.5px solid #C8BBAE',
+    border: '1.5px solid var(--border-strong)',
     fontSize: 'var(--fs-sm)',
-    background: '#FFFFFF',
+    background: 'var(--bg-card)',
     color: 'var(--txt-primary)',
     boxSizing: 'border-box',
     fontFamily: 'inherit',
@@ -375,11 +375,11 @@ export default function PraktikanClient({
 
       {/* 3 KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: 14 }}>
-        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid #1F4E42' }}>
+        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid var(--brand-primary)' }}>
           <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>Perkara Berjalan (Dengan Advokat)</div>
           <div style={{ fontSize: 'var(--fs-2xl)', fontWeight: 800, color: 'var(--txt-primary)', marginTop: 4 }}>{cases.length} Perkara</div>
         </div>
-        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid #15803D' }}>
+        <div className="ui-card" style={{ padding: '15px 18px', borderLeft: '4px solid var(--status-success-solid)' }}>
           <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-success)', display: 'flex', alignItems: 'center', gap: 6 }}>
             <UserCheck size={14} /> Praktikan Sedang Aktif
           </div>
@@ -505,10 +505,10 @@ export default function PraktikanClient({
                           <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{idx + 1}</td>
                           <td>
                             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-                              <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)' }}>
+                              <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--bg-subtle)', color: 'var(--txt-warning)' }}>
                                 {c.code}
                               </span>
-                              <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#F2F7F5', color: 'var(--txt-brand)', border: '1px solid #C3D6CE' }}>
+                              <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: 'var(--bg-tint-green)', color: 'var(--txt-brand)', border: '1px solid var(--border-brand)' }}>
                                 {c.status}
                               </span>
                               {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
@@ -531,9 +531,9 @@ export default function PraktikanClient({
                                       fontWeight: 600,
                                       padding: '3px 9px',
                                       borderRadius: 999,
-                                      background: '#ECFDF3',
+                                      background: 'var(--status-success-bg)',
                                       color: 'var(--txt-success)',
-                                      border: '1px solid #A7D7B8',
+                                      border: '1px solid var(--status-success-border)',
                                     }}
                                   >
                                     {pr.name}
@@ -548,9 +548,9 @@ export default function PraktikanClient({
                                   fontWeight: 700,
                                   padding: '3px 10px',
                                   borderRadius: 999,
-                                  background: '#FDF8EC',
+                                  background: 'var(--status-warning-bg)',
                                   color: 'var(--txt-warning)',
-                                  border: '1px solid #E5D2A3',
+                                  border: '1px solid var(--status-warning-border)',
                                 }}
                               >
                                 Belum didelegasikan
@@ -669,7 +669,7 @@ export default function PraktikanClient({
                           <td style={{ textAlign: 'center' }}>
                             {isActive ? (
                               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 11px', borderRadius: 999, background: '#ECFDF3', color: 'var(--txt-success)', border: '1px solid #A7D7B8', whiteSpace: 'nowrap' }}>
+                                <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 11px', borderRadius: 999, background: 'var(--status-success-bg)', color: 'var(--txt-success)', border: '1px solid var(--status-success-border)', whiteSpace: 'nowrap' }}>
                                   Aktif Ditugaskan
                                 </span>
                                 <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
@@ -677,7 +677,7 @@ export default function PraktikanClient({
                                 </div>
                               </div>
                             ) : (
-                              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 11px', borderRadius: 999, background: '#FDF8EC', color: 'var(--txt-warning)', border: '1px solid #E5D2A3', whiteSpace: 'nowrap' }}>
+                              <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 11px', borderRadius: 999, background: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: '1px solid var(--status-warning-border)', whiteSpace: 'nowrap' }}>
                                 Tersedia
                               </span>
                             )}
@@ -694,8 +694,8 @@ export default function PraktikanClient({
                                   gap: 5,
                                   padding: '6px 11px',
                                   borderRadius: 8,
-                                  border: '1.5px solid #FCA5A5',
-                                  background: '#FEF2F2',
+                                  border: '1.5px solid var(--status-danger-border)',
+                                  background: 'var(--status-danger-bg)',
                                   color: 'var(--txt-danger)',
                                   fontSize: 'var(--fs-xs)',
                                   fontWeight: 700,
@@ -784,8 +784,8 @@ export default function PraktikanClient({
                           style={{
                             padding: '6px 12px',
                             borderRadius: 8,
-                            border: '1.5px solid #FCA5A5',
-                            background: '#FEF2F2',
+                            border: '1.5px solid var(--status-danger-border)',
+                            background: 'var(--status-danger-bg)',
                             color: 'var(--txt-danger)',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
@@ -807,8 +807,8 @@ export default function PraktikanClient({
                             gap: 10,
                             padding: '9px 14px',
                             borderRadius: 10,
-                            background: '#ECFDF3',
-                            border: '1px solid #A7D7B8',
+                            background: 'var(--status-success-bg)',
+                            border: '1px solid var(--status-success-border)',
                             color: 'var(--txt-success)',
                             fontSize: 'var(--fs-sm)',
                             fontWeight: 700,
@@ -827,8 +827,8 @@ export default function PraktikanClient({
                               width: 26,
                               height: 26,
                               borderRadius: 7,
-                              border: '1px solid #FCA5A5',
-                              background: '#FEF2F2',
+                              border: '1px solid var(--status-danger-border)',
+                              background: 'var(--status-danger-bg)',
                               color: 'var(--txt-danger)',
                               cursor: assigning ? 'wait' : 'pointer',
                               flexShrink: 0,
@@ -889,8 +889,8 @@ export default function PraktikanClient({
                                   gap: 10,
                                   padding: '10px 12px',
                                   borderRadius: 9,
-                                  border: `1.5px solid ${checked ? '#1F4E42' : '#DFDAD0'}`,
-                                  background: checked ? '#ECFDF3' : '#FAF8F2',
+                                  border: `1.5px solid ${checked ? 'var(--brand-primary)' : 'var(--border-subtle)'}`,
+                                  background: checked ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
                                   cursor: 'pointer',
                                 }}
                               >
@@ -902,7 +902,7 @@ export default function PraktikanClient({
                                 />
                                 <div>
                                   <div style={{ fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>{p.name}</div>
-                                  <div style={{ fontSize: 'var(--fs-xs)', color: isActive ? '#7A5312' : '#166534', fontWeight: 600 }}>
+                                  <div style={{ fontSize: 'var(--fs-xs)', color: isActive ? 'var(--txt-warning)' : 'var(--txt-success)', fontWeight: 600 }}>
                                     {p.angkatan ? `${p.angkatan} · ` : ''}
                                     {isActive ? `Aktif (${p.assignedCases.length} perkara)` : 'Tersedia'}
                                   </div>
@@ -922,7 +922,7 @@ export default function PraktikanClient({
                             padding: '11px 18px',
                             borderRadius: 10,
                             border: 'none',
-                            background: assigning || selectedPractitionerIds.length === 0 ? '#9CA8A2' : '#1F4E42',
+                            background: assigning || selectedPractitionerIds.length === 0 ? '#9CA8A2' : 'var(--brand-primary)',
                             color: 'var(--txt-on-dark)',
                             fontSize: 'var(--fs-sm)',
                             fontWeight: 700,
@@ -961,7 +961,7 @@ export default function PraktikanClient({
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 660,
@@ -969,12 +969,12 @@ export default function PraktikanClient({
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              border: '1.5px solid #B5CEC4',
+              border: '1.5px solid var(--border-brand)',
               boxShadow: '0 24px 50px rgba(15, 42, 36, 0.28)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid #D8C28A', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
+            <div style={{ background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid var(--brand-gold)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexShrink: 0 }}>
               <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>Tambah Data Mahasiswa Praktikan</strong>
               <button type="button" onClick={() => !saving && setAddModalOpen(false)} className="ui-case-drawer-close">
                 <X size={16} />
@@ -1014,7 +1014,7 @@ export default function PraktikanClient({
                 </div>
                 <PdfDropzoneInput file={certificateFile} onChange={handleCertFileChange} disabled={saving} />
                 {certificateFile && (
-                  <div style={{ padding: '10px 12px', borderRadius: 9, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
+                  <div style={{ padding: '10px 12px', borderRadius: 9, background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                     <UploadFileNameInput
                       baseName={certBaseName}
                       ext={certExt}
@@ -1026,7 +1026,7 @@ export default function PraktikanClient({
                 )}
               </div>
 
-              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', cursor: 'pointer', padding: '10px 12px', borderRadius: 9, background: '#FAF8F2', border: '1px solid #DFDAD0' }}>
+              <label style={{ display: 'flex', alignItems: 'flex-start', gap: 8, fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', cursor: 'pointer', padding: '10px 12px', borderRadius: 9, background: 'var(--bg-subtle)', border: '1px solid var(--border-subtle)' }}>
                 <input type="checkbox" checked={form.ethicsSigned} onChange={(e) => setForm({ ...form, ethicsSigned: e.target.checked })} style={{ width: 16, height: 16, accentColor: '#1F4E42', marginTop: 2 }} />
                 <span>Telah menandatangani Pakta Kode Etik Praktikan (6 Larangan Keras: No Lawyer Fee, Anti COI, No Lawyer Guarantee, No Overstepping, Kerahasiaan, Atribut).</span>
               </label>

@@ -7,17 +7,17 @@ import { ALL_ROLES, CONSULTANT_DIVISION_LABELS, ROLE_LABELS } from '../../../lib
 import UserActions from '../../../src/components/UserActions';
 
 const ROLE_COLORS = {
-  SUPER_ADMIN: { color: 'var(--txt-primary)', bg: '#EEF4F1', border: '#C3D6CE' },
-  PEMBINA: { color: 'var(--txt-info)', bg: '#EFF6FF', border: '#BFDBFE' },
-  PENGAWAS: { color: 'var(--txt-secondary)', bg: '#F4F1E8', border: '#D5CEC0' },
-  PENASIHAT: { color: 'var(--txt-brand)', bg: '#F2F7F5', border: '#C3D6CE' },
-  KEPALA_LKBH: { color: 'var(--txt-warning)', bg: '#FDF8EC', border: '#E5D2A3' },
-  SEKRETARIS: { color: 'var(--txt-info)', bg: '#EFF6FF', border: '#BFDBFE' },
-  BENDAHARA: { color: 'var(--txt-danger)', bg: '#FEF2F2', border: '#FCA5A5' },
-  CONSULTANT: { color: 'var(--txt-brand)', bg: '#EEF4F1', border: '#C3D6CE' },
-  DIVISI_KLINIK_HUKUM: { color: 'var(--txt-brand)', bg: '#F2F7F5', border: '#C3D6CE' },
-  PARALEGAL: { color: 'var(--txt-success)', bg: '#ECFDF3', border: '#A7D7B8' },
-  CUSTOMER: { color: 'var(--txt-secondary)', bg: '#FAF6F0', border: '#DDD5C7' },
+  SUPER_ADMIN: { color: 'var(--txt-primary)', bg: '#EEF4F1', border: 'var(--border-brand)' },
+  PEMBINA: { color: 'var(--txt-info)', bg: 'var(--status-info-bg)', border: 'var(--status-info-border)' },
+  PENGAWAS: { color: 'var(--txt-secondary)', bg: 'var(--bg-subtle)', border: '#D5CEC0' },
+  PENASIHAT: { color: 'var(--txt-brand)', bg: 'var(--bg-tint-green)', border: 'var(--border-brand)' },
+  KEPALA_LKBH: { color: 'var(--txt-warning)', bg: 'var(--status-warning-bg)', border: 'var(--status-warning-border)' },
+  SEKRETARIS: { color: 'var(--txt-info)', bg: 'var(--status-info-bg)', border: 'var(--status-info-border)' },
+  BENDAHARA: { color: 'var(--txt-danger)', bg: 'var(--status-danger-bg)', border: 'var(--status-danger-border)' },
+  CONSULTANT: { color: 'var(--txt-brand)', bg: '#EEF4F1', border: 'var(--border-brand)' },
+  DIVISI_KLINIK_HUKUM: { color: 'var(--txt-brand)', bg: 'var(--bg-tint-green)', border: 'var(--border-brand)' },
+  PARALEGAL: { color: 'var(--txt-success)', bg: 'var(--status-success-bg)', border: 'var(--status-success-border)' },
+  CUSTOMER: { color: 'var(--txt-secondary)', bg: 'var(--bg-subtle)', border: '#DDD5C7' },
 };
 
 export default function UsersTableClient({ initialUsers = [], initialRoleFilter = '' }) {
@@ -147,7 +147,7 @@ export default function UsersTableClient({ initialUsers = [], initialRoleFilter 
                 </tr>
               ) : (
                 filteredUsers.map((item, idx) => {
-                  const colors = ROLE_COLORS[item.role] || { color: 'var(--txt-secondary)', bg: '#FAF6F0', border: '#DDD5C7' };
+                  const colors = ROLE_COLORS[item.role] || { color: 'var(--txt-secondary)', bg: 'var(--bg-subtle)', border: '#DDD5C7' };
                   const isOnline = item.isOnline;
                   return (
                     <tr key={item.id} style={{ opacity: item.isActive === false ? 0.65 : 1 }}>
@@ -156,7 +156,7 @@ export default function UsersTableClient({ initialUsers = [], initialRoleFilter 
                         <div style={{ fontWeight: 700, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)' }}>
                           {item.name}
                           {item.isActive === false && (
-                            <span style={{ marginLeft: 8, padding: '2px 7px', background: '#FEF2F2', color: 'var(--txt-danger)', border: '1px solid #FCA5A5', fontSize: 'var(--fs-2xs)', borderRadius: 999, fontWeight: 700 }}>
+                            <span style={{ marginLeft: 8, padding: '2px 7px', background: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: '1px solid var(--status-danger-border)', fontSize: 'var(--fs-2xs)', borderRadius: 999, fontWeight: 700 }}>
                               NONAKTIF
                             </span>
                           )}
@@ -169,7 +169,7 @@ export default function UsersTableClient({ initialUsers = [], initialRoleFilter 
                             {ROLE_LABELS[item.role] || item.role}
                           </span>
                           {item.role === 'CONSULTANT' && item.consultantProfile?.division && (
-                            <span style={{ padding: '2px 8px', borderRadius: 999, background: item.consultantProfile.division === 'LITIGASI' ? '#FDF8EC' : '#F2F7F5', color: item.consultantProfile.division === 'LITIGASI' ? 'var(--txt-warning)' : 'var(--txt-brand)', border: `1px solid ${item.consultantProfile.division === 'LITIGASI' ? '#E5D2A3' : '#C3D6CE'}`, fontSize: 'var(--fs-2xs)', fontWeight: 700 }}>
+                            <span style={{ padding: '2px 8px', borderRadius: 999, background: item.consultantProfile.division === 'LITIGASI' ? 'var(--status-warning-bg)' : 'var(--bg-tint-green)', color: item.consultantProfile.division === 'LITIGASI' ? 'var(--txt-warning)' : 'var(--txt-brand)', border: `1px solid ${item.consultantProfile.division === 'LITIGASI' ? 'var(--status-warning-border)' : 'var(--border-brand)'}`, fontSize: 'var(--fs-2xs)', fontWeight: 700 }}>
                               {CONSULTANT_DIVISION_LABELS[item.consultantProfile.division] || item.consultantProfile.division}
                             </span>
                           )}
@@ -188,14 +188,14 @@ export default function UsersTableClient({ initialUsers = [], initialRoleFilter 
                               alignSelf: 'flex-start',
                               padding: '3px 10px',
                               borderRadius: 999,
-                              background: isOnline ? '#ECFDF3' : '#FAF6F0',
+                              background: isOnline ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
                               color: isOnline ? 'var(--txt-success)' : 'var(--txt-muted)',
-                              border: `1px solid ${isOnline ? '#A7D7B8' : '#D5CEC0'}`,
+                              border: `1px solid ${isOnline ? 'var(--status-success-border)' : '#D5CEC0'}`,
                               fontSize: 'var(--fs-xs)',
                               fontWeight: 700,
                             }}
                           >
-                            <span style={{ width: 7, height: 7, borderRadius: '50%', background: isOnline ? '#15803D' : '#9E907F' }} />
+                            <span style={{ width: 7, height: 7, borderRadius: '50%', background: isOnline ? 'var(--status-success-solid)' : '#9E907F' }} />
                             {isOnline ? 'Sedang Aktif' : 'Tidak Aktif'}
                           </span>
                           <span style={{ fontSize: 'var(--fs-2xs)', color: 'var(--txt-muted)' }}>

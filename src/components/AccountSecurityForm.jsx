@@ -155,7 +155,7 @@ export default function AccountSecurityForm({ user }) {
         )}
 
         {emailMessage.text && (
-          <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)', background: emailMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: emailMessage.type === 'error' ? '#991b1b' : '#166534' }}>
+          <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)', background: emailMessage.type === 'error' ? '#fee2e2' : 'var(--status-success-bg)', color: emailMessage.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)' }}>
             {emailMessage.text}
           </div>
         )}
@@ -163,13 +163,13 @@ export default function AccountSecurityForm({ user }) {
         <form onSubmit={handleEmailSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 500 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
             Email Baru
-            <input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+            <input type="email" value={newEmail} onChange={e => setNewEmail(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-strong)' }} />
           </label>
           
           {!isGoogleNoPassword && (
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
               Password Saat Ini (untuk konfirmasi)
-              <input type="password" value={emailCurrentPassword} onChange={e => setEmailCurrentPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+              <input type="password" value={emailCurrentPassword} onChange={e => setEmailCurrentPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-strong)' }} />
             </label>
           )}
 
@@ -177,11 +177,11 @@ export default function AccountSecurityForm({ user }) {
             <>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Password Baru
-                <input type="password" value={emailNewPassword} onChange={e => setEmailNewPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+                <input type="password" value={emailNewPassword} onChange={e => setEmailNewPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-strong)' }} />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Konfirmasi Password Baru
-                <input type="password" value={emailConfirmPassword} onChange={e => setEmailConfirmPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+                <input type="password" value={emailConfirmPassword} onChange={e => setEmailConfirmPassword(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-strong)' }} />
               </label>
             </>
           )}
@@ -208,7 +208,7 @@ export default function AccountSecurityForm({ user }) {
         ) : (
           <>
             {passwordMessage.text && (
-              <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)', background: passwordMessage.type === 'error' ? '#fee2e2' : '#ECFDF3', color: passwordMessage.type === 'error' ? '#991b1b' : '#166534' }}>
+              <div style={{ padding: 12, borderRadius: 8, marginBottom: 16, fontSize: 'var(--fs-base)', background: passwordMessage.type === 'error' ? '#fee2e2' : 'var(--status-success-bg)', color: passwordMessage.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)' }}>
                 {passwordMessage.text}
               </div>
             )}
@@ -216,15 +216,15 @@ export default function AccountSecurityForm({ user }) {
             <form onSubmit={handlePasswordSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 16, maxWidth: 500 }}>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Password Saat Ini
-                <input type="password" value={passwordCurrent} onChange={e => setPasswordCurrent(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+                <input type="password" value={passwordCurrent} onChange={e => setPasswordCurrent(e.target.value)} required style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-strong)' }} />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Password Baru
-                <input type="password" value={passwordNew} onChange={e => setPasswordNew(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+                <input type="password" value={passwordNew} onChange={e => setPasswordNew(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-strong)' }} />
               </label>
               <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 'var(--fs-base)', fontWeight: 500 }}>
                 Konfirmasi Password Baru
-                <input type="password" value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid #d1d5db' }} />
+                <input type="password" value={passwordConfirm} onChange={e => setPasswordConfirm(e.target.value)} required minLength={8} style={{ padding: 10, borderRadius: 8, border: '1px solid var(--border-strong)' }} />
               </label>
 
               <button

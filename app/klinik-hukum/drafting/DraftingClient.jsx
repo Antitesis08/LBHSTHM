@@ -16,9 +16,9 @@ const DRAFT_TYPES = [
 ];
 
 const STATUS_BADGE = {
-  MENUNGGU_EVALUASI: { label: 'Menunggu Evaluasi', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
-  REVISI: { label: 'Perlu Revisi', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
-  DISETUJUI: { label: 'Disetujui Pembimbing', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
+  MENUNGGU_EVALUASI: { label: 'Menunggu Evaluasi', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' },
+  REVISI: { label: 'Perlu Revisi', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' },
+  DISETUJUI: { label: 'Disetujui Pembimbing', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' },
 };
 
 export default function DraftingClient({ initialDrafts = [], cases = [], canEvaluate = false }) {
@@ -132,9 +132,9 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
     width: '100%',
     padding: '10px 12px',
     borderRadius: 9,
-    border: '1.5px solid #C8BBAE',
+    border: '1.5px solid var(--border-strong)',
     fontSize: 'var(--fs-sm)',
-    background: '#FFFFFF',
+    background: 'var(--bg-card)',
     color: 'var(--txt-primary)',
     boxSizing: 'border-box',
     fontFamily: 'inherit',
@@ -237,11 +237,11 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
                       <td style={{ textAlign: 'center', fontWeight: 700, color: 'var(--txt-muted)' }}>{idx + 1}</td>
                       <td>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 4 }}>
-                          <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F2F7F5', color: 'var(--txt-brand)', border: '1px solid #C3D6CE' }}>
+                          <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--bg-tint-green)', color: 'var(--txt-brand)', border: '1px solid var(--border-brand)' }}>
                             {typeLabel}
                           </span>
                           {d.case && (
-                            <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: '#F4EFE4', color: 'var(--txt-warning)' }}>
+                            <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 6, background: 'var(--bg-subtle)', color: 'var(--txt-warning)' }}>
                               {d.case.code}
                             </span>
                           )}
@@ -342,7 +342,7 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
               </div>
 
               {selectedDraft.evaluationNotes && (
-                <div style={{ padding: 14, borderRadius: 11, background: '#F2F7F5', border: '1.5px solid #B5CEC4', color: 'var(--txt-brand)' }}>
+                <div style={{ padding: 14, borderRadius: 11, background: 'var(--bg-tint-green)', border: '1.5px solid var(--border-brand)', color: 'var(--txt-brand)' }}>
                   <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, textTransform: 'uppercase', marginBottom: 4 }}>
                     Lembar Evaluasi ({selectedDraft.evaluatorName || 'Petugas Pembimbing'})
                   </div>
@@ -390,17 +390,17 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 640,
               overflow: 'hidden',
-              border: '1.5px solid #B5CEC4',
+              border: '1.5px solid var(--border-brand)',
               boxShadow: '0 24px 50px rgba(15, 42, 36, 0.28)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid #D8C28A', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid var(--brand-gold)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>Susun / Ajukan Draf Hukum Baru</strong>
               <button type="button" onClick={() => !saving && setCreateOpen(false)} className="ui-case-drawer-close">
                 <X size={16} />
@@ -468,17 +468,17 @@ export default function DraftingClient({ initialDrafts = [], cases = [], canEval
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 520,
               overflow: 'hidden',
-              border: '1.5px solid #B5CEC4',
+              border: '1.5px solid var(--border-brand)',
               boxShadow: '0 24px 50px rgba(15, 42, 36, 0.28)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ background: '#1F4E42', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid #D8C28A', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div style={{ background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', padding: '15px 20px', borderBottom: '2px solid var(--brand-gold)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>Lembar Evaluasi — {evalTarget.title}</strong>
               <button type="button" onClick={() => !savingEval && setEvalTarget(null)} className="ui-case-drawer-close">
                 <X size={16} />

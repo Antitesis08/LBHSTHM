@@ -14,19 +14,19 @@ import CaseStepper from '../../../src/components/CaseStepper';
 
 function statusBadge(status, hasRating = false) {
   if (status === 'SELESAI' && hasRating) {
-    return { label: 'Selesai ✓', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+    return { label: 'Selesai ✓', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
   }
   const map = {
-    DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
-    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' },
-    DITUGASKAN: { label: 'Petugas Ditunjuk', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
-    PROSES: { label: 'Sedang Diproses', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' },
-    MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
-    MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
-    SELESAI: { label: 'Selesai · Isi Rating', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#D8C28A' },
-    DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
+    DIAJUKAN: { label: 'Diajukan', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' },
+    DIVERIFIKASI: { label: 'Diverifikasi', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' },
+    DITUGASKAN: { label: 'Petugas Ditunjuk', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' },
+    PROSES: { label: 'Sedang Diproses', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' },
+    MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' },
+    MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' },
+    SELESAI: { label: 'Selesai · Isi Rating', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--brand-gold)' },
+    DITOLAK: { label: 'Ditolak', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' },
   };
-  return map[status] || { label: status, bg: '#FAF6F0', color: 'var(--txt-primary)', border: '#CFC4B2' };
+  return map[status] || { label: status, bg: 'var(--bg-subtle)', color: 'var(--txt-primary)', border: 'var(--border-strong)' };
 }
 
 function isActionNeeded(c) {
@@ -169,14 +169,14 @@ export default function CustomerCasesList({ cases = [] }) {
                   return (
                     <Fragment key={c.id}>
                       {/* Main Case Row (No column spans both rows cleanly) */}
-                      <tr style={{ backgroundColor: '#FFFFFF' }}>
+                      <tr style={{ backgroundColor: 'var(--bg-card)' }}>
                         <td
                           rowSpan={2}
                           className="ui-table-num"
                           style={{
                             verticalAlign: 'top',
                             paddingTop: 18,
-                            background: '#FFFFFF',
+                            background: 'var(--bg-card)',
                             borderBottom: 'none',
                             borderRight: '1px solid var(--line)',
                           }}
@@ -248,9 +248,9 @@ export default function CustomerCasesList({ cases = [] }) {
                                 className="ui-download-btn"
                                 style={{
                                   minHeight: 34,
-                                  background: '#FDF8EC',
+                                  background: 'var(--status-warning-bg)',
                                   color: 'var(--txt-warning)',
-                                  borderColor: '#D8C28A',
+                                  borderColor: 'var(--brand-gold)',
                                 }}
                               >
                                 <Star size={13} /> Rating
@@ -261,12 +261,12 @@ export default function CustomerCasesList({ cases = [] }) {
                       </tr>
 
                       {/* Wrapped Timeline Card Sub-Row starting from Column 2 (colSpan=4) */}
-                      <tr style={{ backgroundColor: '#FFFFFF' }}>
+                      <tr style={{ backgroundColor: 'var(--bg-card)' }}>
                         <td
                           colSpan={4}
                           style={{
                             padding: '4px 18px 16px',
-                            background: '#FFFFFF',
+                            background: 'var(--bg-card)',
                             borderTop: 'none',
                             borderBottom: 'none',
                             borderRight: 'none',
@@ -274,7 +274,7 @@ export default function CustomerCasesList({ cases = [] }) {
                         >
                           <div
                             style={{
-                              background: '#FAF6F0',
+                              background: 'var(--bg-subtle)',
                               border: '1.5px solid #D5C8B7',
                               borderRadius: 11,
                               padding: '12px 16px',
@@ -299,7 +299,7 @@ export default function CustomerCasesList({ cases = [] }) {
                             style={{
                               padding: 0,
                               height: 2.5,
-                              background: '#1F4E42',
+                              background: 'var(--brand-primary)',
                               borderTop: 'none',
                               borderBottom: 'none',
                               borderRight: 'none',

@@ -116,8 +116,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
               height: 34,
               padding: '0 12px',
               borderRadius: 8,
-              background: '#FFFFFF',
-              border: '1px solid #1F4E42',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--brand-primary)',
               color: 'var(--txt-brand)',
               fontSize: 'var(--fs-xs)',
               fontWeight: 600,
@@ -188,8 +188,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
                     gap: 6,
                     padding: '8px 15px',
                     borderRadius: 8,
-                    border: '1px solid #1F4E42',
-                    background: '#1F4E42',
+                    border: '1px solid var(--brand-primary)',
+                    background: 'var(--brand-primary)',
                     color: 'var(--txt-on-dark)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 600,
@@ -242,8 +242,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
                 <div
                   style={{
                     padding: '11px 14px',
-                    background: '#FEF2F2',
-                    border: '1px solid #FCA5A5',
+                    background: 'var(--status-danger-bg)',
+                    border: '1px solid var(--status-danger-border)',
                     borderRadius: 8,
                     fontSize: 'var(--fs-sm)',
                     color: 'var(--txt-danger)',
@@ -263,8 +263,8 @@ export default function ConsultantCasesClient({ cases = [] }) {
                 <div
                   style={{
                     padding: '11px 14px',
-                    background: '#FDF8EC',
-                    border: '1px solid #E5D2A3',
+                    background: 'var(--status-warning-bg)',
+                    border: '1px solid var(--status-warning-border)',
                     borderRadius: 8,
                     fontSize: 'var(--fs-sm)',
                     color: 'var(--txt-warning)',

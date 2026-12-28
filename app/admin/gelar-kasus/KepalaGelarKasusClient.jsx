@@ -264,9 +264,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
     width: '100%',
     padding: '9px 11px',
     borderRadius: 8,
-    border: '1.5px solid #C8BBAE',
+    border: '1.5px solid var(--border-strong)',
     fontSize: 'var(--fs-sm)',
-    background: '#FFFFFF',
+    background: 'var(--bg-card)',
     color: 'var(--txt-primary)',
     boxSizing: 'border-box',
   };
@@ -290,7 +290,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
               gap: 6,
               padding: '6px 12px',
               borderRadius: 8,
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               border: '1.5px solid var(--card-border)',
               color: 'var(--txt-primary)',
               fontSize: 'var(--fs-xs)',
@@ -315,9 +315,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                 gap: 6,
                 padding: '6px 12px',
                 borderRadius: 8,
-                background: '#ECFDF3',
+                background: 'var(--status-success-bg)',
                 color: 'var(--txt-success)',
-                border: '1px solid #A7D7B8',
+                border: '1px solid var(--status-success-border)',
                 fontSize: 'var(--fs-xs)',
                 fontWeight: 600,
               }}
@@ -411,7 +411,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '13px 16px',
-                    background: isOpen ? '#FBF8F3' : '#FFFFFF',
+                    background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-card)',
                     border: 'none',
                     borderBottom: isOpen ? '1px solid var(--card-border)' : 'none',
                     cursor: 'pointer',
@@ -425,7 +425,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                         height: 28,
                         borderRadius: 7,
                         border: '1px solid var(--card-border)',
-                        background: '#FFFFFF',
+                        background: 'var(--bg-card)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -542,9 +542,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                           fontWeight: 600,
                                           padding: '4px 10px',
                                           borderRadius: 6,
-                                          background: '#ECFDF3',
+                                          background: 'var(--status-success-bg)',
                                           color: 'var(--txt-success)',
-                                          border: '1px solid #A7D7B8',
+                                          border: '1px solid var(--status-success-border)',
                                         }}
                                       >
                                         {c.invitationNumber}
@@ -557,9 +557,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                           fontWeight: 600,
                                           padding: '4px 10px',
                                           borderRadius: 6,
-                                          background: '#FEF2F2',
+                                          background: 'var(--status-danger-bg)',
                                           color: 'var(--txt-danger)',
-                                          border: '1px solid #FCA5A5',
+                                          border: '1px solid var(--status-danger-border)',
                                         }}
                                       >
                                         Belum diisi Sekretaris
@@ -575,9 +575,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                         fontWeight: 600,
                                         padding: '4px 10px',
                                         borderRadius: 6,
-                                        background: pending ? '#FDF8EC' : '#ECFDF3',
-                                        color: pending ? '#7A5312' : '#166534',
-                                        border: `1px solid ${pending ? '#E5D2A3' : '#A7D7B8'}`,
+                                        background: pending ? 'var(--status-warning-bg)' : 'var(--status-success-bg)',
+                                        color: pending ? 'var(--txt-warning)' : 'var(--txt-success)',
+                                        border: `1px solid ${pending ? 'var(--status-warning-border)' : 'var(--status-success-border)'}`,
                                         whiteSpace: 'nowrap',
                                       }}
                                     >
@@ -711,9 +711,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                             style={{
                               ...inputStyle,
                               height: 40,
-                              borderColor: selectedCase.invitationNumber ? '#A7D7B8' : '#FCA5A5',
-                              background: selectedCase.invitationNumber ? '#ECFDF3' : '#FEF2F2',
-                              color: selectedCase.invitationNumber ? '#166534' : '#991B1B',
+                              borderColor: selectedCase.invitationNumber ? 'var(--status-success-border)' : 'var(--status-danger-border)',
+                              background: selectedCase.invitationNumber ? 'var(--status-success-bg)' : 'var(--status-danger-bg)',
+                              color: selectedCase.invitationNumber ? 'var(--txt-success)' : 'var(--txt-danger)',
                               fontWeight: 700,
                             }}
                           />
@@ -810,7 +810,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                       </label>
 
                       {/* Penerima Email Pejabat Internal (Sage Header Strip Style) */}
-                      <div className="ui-task-card" style={{ borderColor: '#B5CEC4', boxShadow: 'none' }}>
+                      <div className="ui-task-card" style={{ borderColor: 'var(--border-brand)', boxShadow: 'none' }}>
                         <div className="ui-task-card-head" style={{ padding: '10px 13px' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                             <Users size={15} color="#1F4E42" /> Pejabat Internal Penerima Undangan ({selectedIds.length}/{internalOfficials.length})
@@ -824,8 +824,8 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                               gap: 5,
                               padding: '5px 10px',
                               borderRadius: 7,
-                              border: '1px solid #8EB1A3',
-                              background: '#FFFFFF',
+                              border: '1px solid var(--border-brand)',
+                              background: 'var(--bg-card)',
                               fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
                               cursor: 'pointer',
@@ -850,7 +850,7 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                                   padding: '7px 10px',
                                   borderRadius: 8,
                                   cursor: 'pointer',
-                                  background: checked ? '#FFFFFF' : '#F4F7F5',
+                                  background: checked ? 'var(--bg-card)' : '#F4F7F5',
                                   border: `1px solid ${checked ? '#7B9E90' : '#D5E0DB'}`,
                                 }}
                               >
@@ -896,9 +896,9 @@ export default function KepalaGelarKasusClient({ cases = [], internalOfficials =
                           gap: 8,
                           padding: '11px 18px',
                           borderRadius: 9,
-                          border: `1px solid ${!selectedCase.invitationNumber || selectedIds.length === 0 ? '#C8BBAE' : '#1F4E42'}`,
-                          background: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#E8E2D7' : '#1F4E42',
-                          color: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#64746E' : '#F2EEE3',
+                          border: `1px solid ${!selectedCase.invitationNumber || selectedIds.length === 0 ? 'var(--border-strong)' : 'var(--brand-primary)'}`,
+                          background: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#E8E2D7' : 'var(--brand-primary)',
+                          color: !selectedCase.invitationNumber || selectedIds.length === 0 ? '#64746E' : 'var(--txt-on-dark)',
                           fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                           cursor: loading ? 'wait' : !selectedCase.invitationNumber || selectedIds.length === 0 ? 'not-allowed' : 'pointer',

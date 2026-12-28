@@ -196,7 +196,7 @@ export default async function KlinikHukumDashboardPage() {
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
-          <div style={{ border: '1.5px solid #A7D7B8', background: '#ECFDF3', borderRadius: 12, padding: 14 }}>
+          <div style={{ border: '1.5px solid var(--status-success-border)', background: 'var(--status-success-bg)', borderRadius: 12, padding: 14 }}>
             <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
               <UserCheck size={16} /> Mahasiswa Sedang Aktif ({activePractitioners.length})
             </div>
@@ -205,7 +205,7 @@ export default async function KlinikHukumDashboardPage() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {activePractitioners.map((p) => (
-                  <div key={p.id} style={{ background: '#FFFFFF', border: '1px solid #C3E6CE', borderRadius: 9, padding: '10px 12px' }}>
+                  <div key={p.id} style={{ background: 'var(--bg-card)', border: '1px solid var(--status-success-border)', borderRadius: 9, padding: '10px 12px' }}>
                     <div style={{ fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>{p.name}</div>
                     <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                       NIM/NRP: {p.nim}{p.angkatan ? ` · ${p.angkatan}` : ''}
@@ -219,7 +219,7 @@ export default async function KlinikHukumDashboardPage() {
             )}
           </div>
 
-          <div style={{ border: '1.5px solid #DFDAD0', background: '#FAF8F2', borderRadius: 12, padding: 14 }}>
+          <div style={{ border: '1.5px solid var(--border-subtle)', background: 'var(--bg-subtle)', borderRadius: 12, padding: 14 }}>
             <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
               <UserX size={16} color="#7A5312" /> Mahasiswa Tidak Aktif / Tersedia ({inactivePractitioners.length})
             </div>
@@ -228,14 +228,14 @@ export default async function KlinikHukumDashboardPage() {
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {inactivePractitioners.map((p) => (
-                  <div key={p.id} style={{ background: '#FFFFFF', border: '1px solid #E2DDD1', borderRadius: 9, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                  <div key={p.id} style={{ background: 'var(--bg-card)', border: '1px solid #E2DDD1', borderRadius: 9, padding: '10px 12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 'var(--fs-sm)', color: 'var(--txt-primary)' }}>{p.name}</div>
                       <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
                         NIM/NRP: {p.nim}{p.angkatan ? ` · ${p.angkatan}` : ''}
                       </div>
                     </div>
-                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#FDF8EC', color: 'var(--txt-warning)', border: '1px solid #E5D2A3' }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: '1px solid var(--status-warning-border)' }}>
                       Tersedia
                     </span>
                   </div>
@@ -270,13 +270,13 @@ export default async function KlinikHukumDashboardPage() {
               >
                 <div>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: '#F2F7F5', color: 'var(--txt-brand)', border: '1px solid #C3D6CE' }}>
+                    <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, padding: '3px 10px', borderRadius: 999, background: 'var(--bg-tint-green)', color: 'var(--txt-brand)', border: '1px solid var(--border-brand)' }}>
                       {m.code}
                     </span>
                     <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)' }}>{m.count}</span>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 6 }}>
-                    <span style={{ width: 32, height: 32, borderRadius: 8, background: '#1F4E42', color: 'var(--txt-on-dark)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                    <span style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                       <Icon size={16} />
                     </span>
                     <h3 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>{m.title}</h3>
@@ -298,7 +298,7 @@ export default async function KlinikHukumDashboardPage() {
         style={{
           padding: 0,
           overflow: 'hidden',
-          borderColor: '#991B1B',
+          borderColor: 'var(--status-danger-solid)',
           boxShadow: '0 6px 20px rgba(153, 27, 27, 0.12)',
         }}
       >
@@ -307,7 +307,7 @@ export default async function KlinikHukumDashboardPage() {
             background: 'linear-gradient(135deg, #7F1D1D 0%, #991B1B 100%)',
             color: 'var(--txt-on-dark)',
             padding: '16px 20px',
-            borderBottom: '2.5px solid #D8C28A',
+            borderBottom: '2.5px solid var(--brand-gold)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -377,9 +377,9 @@ export default async function KlinikHukumDashboardPage() {
               <div
                 key={item.title}
                 style={{
-                  background: '#FFFFFF',
+                  background: 'var(--bg-card)',
                   border: '1px solid #E8CACA',
-                  borderLeft: '4px solid #991B1B',
+                  borderLeft: '4px solid var(--status-danger-solid)',
                   borderRadius: 10,
                   padding: '13px 14px',
                   display: 'flex',
@@ -396,7 +396,7 @@ export default async function KlinikHukumDashboardPage() {
                       width: 26,
                       height: 26,
                       borderRadius: 7,
-                      background: '#991B1B',
+                      background: 'var(--status-danger-solid)',
                       color: 'var(--txt-on-dark)',
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 800,

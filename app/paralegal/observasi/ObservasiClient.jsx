@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import DocumentList from '../../../src/components/DocumentList';
 import UploadFileNameInput from '../../../src/components/UploadFileNameInput';
+import PdfDropzoneInput from '../../../src/components/PdfDropzoneInput';
 import FilePreviewModal from '../../../src/components/FilePreviewModal';
 import DrawerQuickNav from '../../../src/components/DrawerQuickNav';
 import { MAX_DOCUMENT_SIZE_MB, validateClientFileSize } from '../../../lib/fileLimits';
@@ -41,17 +42,17 @@ function getInitials(name) {
 function getStatusBadge(status) {
   switch (status) {
     case 'DIPROSES':
-      return { label: 'Sedang Diproses', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
+      return { label: 'Sedang Diproses', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
     case 'SELESAI':
-      return { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+      return { label: 'Selesai', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
     case 'DITUGASKAN':
-      return { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+      return { label: 'Ditugaskan', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
     case 'DIVERIFIKASI':
-      return { label: 'Diverifikasi', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' };
+      return { label: 'Diverifikasi', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' };
     case 'PERLU_REVISI':
-      return { label: 'Perlu Revisi', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
+      return { label: 'Perlu Revisi', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' };
     default:
-      return { label: status || '-', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+      return { label: status || '-', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' };
   }
 }
 
@@ -359,7 +360,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
               gap: 6,
               padding: '6px 12px',
               borderRadius: 8,
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               border: '1.5px solid var(--card-border)',
               color: 'var(--txt-primary)',
               fontSize: 'var(--fs-xs)',
@@ -406,9 +407,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
             display: 'flex',
             alignItems: 'center',
             gap: 10,
-            backgroundColor: feedback.type === 'error' ? '#FEF2F2' : '#ECFDF3',
-            color: feedback.type === 'error' ? '#991B1B' : '#166534',
-            border: `1.5px solid ${feedback.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+            backgroundColor: feedback.type === 'error' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
+            color: feedback.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
+            border: `1.5px solid ${feedback.type === 'error' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
           }}
@@ -514,7 +515,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '13px 16px',
-                    background: isOpen ? '#FBF8F3' : '#FFFFFF',
+                    background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-card)',
                     border: 'none',
                     borderBottom: isOpen ? '1px solid var(--card-border)' : 'none',
                     cursor: 'pointer',
@@ -528,7 +529,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                         height: 28,
                         borderRadius: 7,
                         border: '1px solid var(--card-border)',
-                        background: '#FFFFFF',
+                        background: 'var(--bg-card)',
                         display: 'inline-flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -665,9 +666,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                           fontWeight: 600,
                                           padding: '4px 10px',
                                           borderRadius: 6,
-                                          background: '#ECFDF3',
+                                          background: 'var(--status-success-bg)',
                                           color: 'var(--txt-success)',
-                                          border: '1px solid #A7D7B8',
+                                          border: '1px solid var(--status-success-border)',
                                           lineHeight: 1.35,
                                         }}
                                       >
@@ -676,7 +677,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                             width: 6,
                                             height: 6,
                                             borderRadius: '50%',
-                                            background: '#15803D',
+                                            background: 'var(--status-success-solid)',
                                             flexShrink: 0,
                                           }}
                                         />
@@ -855,9 +856,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                           display: 'flex',
                           alignItems: 'center',
                           gap: 8,
-                          backgroundColor: feedback.type === 'error' ? '#FEF2F2' : '#ECFDF3',
-                          color: feedback.type === 'error' ? '#991B1B' : '#166534',
-                          border: `1px solid ${feedback.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+                          backgroundColor: feedback.type === 'error' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
+                          color: feedback.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
+                          border: `1px solid ${feedback.type === 'error' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
                           fontSize: 'var(--fs-sm)',
                           fontWeight: 600,
                         }}
@@ -957,9 +958,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                             fontWeight: 600,
                                             padding: '2px 8px',
                                             borderRadius: 6,
-                                            background: '#ECFDF3',
+                                            background: 'var(--status-success-bg)',
                                             color: 'var(--txt-success)',
-                                            border: '1px solid #A7D7B8',
+                                            border: '1px solid var(--status-success-border)',
                                           }}
                                         >
                                           Sudah Dicatat
@@ -1003,9 +1004,9 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                         fontSize: 'var(--fs-xs)',
                                         fontWeight: 600,
                                         cursor: 'pointer',
-                                        background: hasNotes ? '#ECFDF3' : 'var(--forest-deep)',
-                                        color: hasNotes ? '#166534' : 'var(--cream-text)',
-                                        border: hasNotes ? '1px solid #A7D7B8' : '1px solid var(--forest-deep)',
+                                        background: hasNotes ? 'var(--status-success-bg)' : 'var(--forest-deep)',
+                                        color: hasNotes ? 'var(--txt-success)' : 'var(--cream-text)',
+                                        border: hasNotes ? '1px solid var(--status-success-border)' : '1px solid var(--forest-deep)',
                                         whiteSpace: 'nowrap',
                                       }}
                                     >
@@ -1018,7 +1019,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                   <div
                                     style={{
                                       marginTop: 12,
-                                      background: '#FBF8F3',
+                                      background: 'var(--bg-subtle)',
                                       borderLeft: '3px solid var(--forest-deep)',
                                       padding: '10px 13px',
                                       borderRadius: '0 8px 8px 0',
@@ -1062,7 +1063,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                         border: '1.5px solid var(--card-border)',
                                         fontSize: 'var(--fs-sm)',
                                         lineHeight: 1.55,
-                                        background: '#FFFFFF',
+                                        background: 'var(--bg-card)',
                                         color: 'var(--txt-primary)',
                                         resize: 'vertical',
                                       }}
@@ -1072,7 +1073,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                         style={{
                                           fontSize: 'var(--fs-xs)',
                                           fontWeight: 600,
-                                          color: notesInput.trim().length < 15 ? '#991B1B' : '#166534',
+                                          color: notesInput.trim().length < 15 ? 'var(--txt-danger)' : 'var(--txt-success)',
                                         }}
                                       >
                                         Minimal 15 karakter ({notesInput.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
@@ -1088,7 +1089,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                             padding: '7px 13px',
                                             borderRadius: 7,
                                             border: '1px solid var(--card-border)',
-                                            background: '#FFFFFF',
+                                            background: 'var(--bg-card)',
                                             color: 'var(--txt-secondary)',
                                             fontSize: 'var(--fs-xs)',
                                             fontWeight: 600,
@@ -1139,7 +1140,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                             className="ui-card"
                             style={{
                               padding: '16px 18px',
-                              background: '#FBF8F3',
+                              background: 'var(--bg-subtle)',
                               display: 'flex',
                               flexDirection: 'column',
                               gap: 12,
@@ -1152,43 +1153,32 @@ export default function ObservasiClient({ initialCases = [], user }) {
                               Unggah berkas hasil telaah, catatan lapangan, atau dokumen pendukung perkara (PDF, maks. {MAX_DOCUMENT_SIZE_MB} MB). Dokumen langsung masuk ke berkas perkara dan ternotifikasi ke tim Advokat.
                             </p>
 
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
-                                Sumber Dokumen
-                                <select
-                                  value={docSource}
-                                  onChange={(e) => setDocSource(e.target.value)}
-                                  style={{
-                                    padding: '9px 11px',
-                                    borderRadius: 8,
-                                    border: '1.5px solid var(--card-border)',
-                                    fontSize: 'var(--fs-sm)',
-                                    background: '#FFFFFF',
-                                    color: 'var(--txt-primary)',
-                                  }}
-                                >
-                                  <option value="CONSULTANT_GENERATED">Dokumen Penanganan &amp; Asistensi</option>
-                                  <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>
-                                </select>
-                              </label>
+                            <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', maxWidth: 320 }}>
+                              Sumber Dokumen
+                              <select
+                                value={docSource}
+                                onChange={(e) => setDocSource(e.target.value)}
+                                style={{
+                                  padding: '9px 11px',
+                                  borderRadius: 8,
+                                  border: '1.5px solid var(--card-border)',
+                                  fontSize: 'var(--fs-sm)',
+                                  background: 'var(--bg-card)',
+                                  color: 'var(--txt-primary)',
+                                }}
+                              >
+                                <option value="CONSULTANT_GENERATED">Dokumen Penanganan &amp; Asistensi</option>
+                                <option value="EXTERNAL_OFFICIAL">Dokumen Resmi Eksternal</option>
+                              </select>
+                            </label>
 
-                              <label style={{ display: 'flex', flexDirection: 'column', gap: 5, fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
-                                Pilih File PDF
-                                <input
-                                  key={uploadInputKey}
-                                  type="file"
-                                  accept="application/pdf,.pdf"
-                                  onChange={handleFileChange}
-                                  style={{
-                                    fontSize: 'var(--fs-xs)',
-                                    padding: '7px 10px',
-                                    borderRadius: 8,
-                                    border: '1.5px dashed var(--card-border)',
-                                    background: '#FFFFFF',
-                                  }}
-                                />
-                              </label>
-                            </div>
+                            <PdfDropzoneInput
+                              key={uploadInputKey}
+                              file={uploadFile}
+                              onChange={handleFileChange}
+                              onPreview={() => setPreviewOpen(true)}
+                              disabled={uploading}
+                            />
 
                             {uploadFile && (
                               <div className="ui-file-picked-card" style={{ alignItems: 'flex-end', gap: 10 }}>
@@ -1210,8 +1200,8 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                     gap: 6,
                                     padding: '9px 13px',
                                     borderRadius: 8,
-                                    border: '1.5px solid #1E3A5F',
-                                    background: '#FFFFFF',
+                                    border: '1.5px solid var(--status-info-solid)',
+                                    background: 'var(--bg-card)',
                                     color: 'var(--txt-info)',
                                     fontSize: 'var(--fs-xs)',
                                     fontWeight: 600,
@@ -1237,7 +1227,7 @@ export default function ObservasiClient({ initialCases = [], user }) {
                                   fontWeight: 600,
                                   background: uploading || !uploadFile ? '#E8E2D7' : 'var(--forest-deep)',
                                   color: uploading || !uploadFile ? '#64746E' : 'var(--cream-text)',
-                                  border: `1px solid ${uploading || !uploadFile ? '#C8BBAE' : 'var(--forest-deep)'}`,
+                                  border: `1px solid ${uploading || !uploadFile ? 'var(--border-strong)' : 'var(--forest-deep)'}`,
                                   cursor: uploading || !uploadFile ? 'not-allowed' : 'pointer',
                                 }}
                               >

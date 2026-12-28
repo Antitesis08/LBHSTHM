@@ -12,32 +12,32 @@ export const DOCUMENT_CATEGORIES = [
     label: 'Berkas Permohonan & Bukti Klien',
     badge: 'Berkas Klien',
     color: 'var(--txt-secondary)',
-    bg: '#F4EFE4',
-    border: '#D4CEC2',
+    bg: 'var(--bg-subtle)',
+    border: 'var(--border-subtle)',
   },
   {
     key: 'LO_GELAR_KASUS',
     label: 'Legal Opinion (Gelar Kasus)',
     badge: 'LO Gelar Kasus',
     color: 'var(--txt-info)',
-    bg: '#EFF6FF',
-    border: '#93C5FD',
+    bg: 'var(--status-info-bg)',
+    border: 'var(--status-info-border)',
   },
   {
     key: 'SPRIN',
     label: 'Surat Perintah (SPRIN) & Surat Kuasa',
     badge: 'SPRIN / SKK',
     color: 'var(--txt-warning)',
-    bg: '#FDF8EC',
-    border: '#E5D2A3',
+    bg: 'var(--status-warning-bg)',
+    border: 'var(--status-warning-border)',
   },
   {
     key: 'PENANGANAN',
     label: 'Dokumen Penanganan & Hasil Petugas',
     badge: 'Dokumen Penanganan',
     color: 'var(--txt-success)',
-    bg: '#ECFDF3',
-    border: '#A7D7B8',
+    bg: 'var(--status-success-bg)',
+    border: 'var(--status-success-border)',
   },
 ];
 
@@ -106,7 +106,7 @@ export default function DocumentList({
           color: 'var(--txt-muted)',
           padding: '36px 16px',
           fontSize: 'var(--fs-sm)',
-          background: '#FAF8F2',
+          background: 'var(--bg-subtle)',
           borderRadius: 12,
           border: '1px dashed var(--card-border)',
         }}
@@ -220,7 +220,7 @@ export default function DocumentList({
                         position: 'absolute',
                         inset: 0,
                         borderRadius: 999,
-                        background: '#1F4E42',
+                        background: 'var(--brand-primary)',
                         zIndex: 0,
                       }}
                     />
@@ -274,7 +274,7 @@ export default function DocumentList({
             color: 'var(--txt-muted)',
             padding: '32px 16px',
             fontSize: 'var(--fs-sm)',
-            background: '#FAF8F2',
+            background: 'var(--bg-subtle)',
             borderRadius: 12,
             border: '1px dashed var(--card-border)',
           }}
@@ -312,9 +312,9 @@ export default function DocumentList({
                       id={`doc-${doc.id}`}
                       style={
                         isFlagged
-                          ? { background: '#FEF2F2' }
+                          ? { background: 'var(--status-danger-bg)' }
                           : doc.isArchived
-                          ? { background: '#FAF8F2' }
+                          ? { background: 'var(--bg-subtle)' }
                           : undefined
                       }
                     >
@@ -343,7 +343,7 @@ export default function DocumentList({
                                 fontWeight: 700,
                                 padding: '2px 8px',
                                 borderRadius: 999,
-                                background: '#991B1B',
+                                background: 'var(--status-danger-solid)',
                                 color: 'var(--txt-on-dark)',
                               }}
                             >
@@ -357,9 +357,9 @@ export default function DocumentList({
                                 fontWeight: 700,
                                 padding: '2px 8px',
                                 borderRadius: 999,
-                                background: '#F4EFE4',
+                                background: 'var(--bg-subtle)',
                                 color: 'var(--txt-secondary)',
-                                border: '1px solid #D4CEC2',
+                                border: '1px solid var(--border-subtle)',
                               }}
                             >
                               Diarsipkan
@@ -417,8 +417,8 @@ export default function DocumentList({
                                 display: 'inline-flex',
                                 alignItems: 'center',
                                 gap: 4,
-                                background: doc.isArchived ? '#EFF6FF' : '#FFFFFF',
-                                borderColor: doc.isArchived ? '#93C5FD' : 'var(--card-border)',
+                                background: doc.isArchived ? 'var(--status-info-bg)' : 'var(--bg-card)',
+                                borderColor: doc.isArchived ? 'var(--status-info-border)' : 'var(--card-border)',
                                 color: doc.isArchived ? 'var(--txt-info)' : 'var(--txt-secondary)',
                               }}
                             >

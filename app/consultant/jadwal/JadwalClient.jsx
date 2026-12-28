@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Calendar, Play, Eye, AlertCircle, Clock } from 'lucide-react';
+import { showToast } from '../../../src/components/GlobalToast';
 
 const SERVICE_LABELS = {
   KONSULTASI_HUKUM: 'Konsultasi Hukum',
@@ -16,15 +17,15 @@ const SERVICE_LABELS = {
 
 function statusBadge(status) {
   const map = {
-    DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
-    DIVERIFIKASI: { label: 'Diverifikasi', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' },
-    DITUGASKAN: { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
-    PROSES: { label: 'Sedang Diproses', bg: '#EFF6FF', color: 'var(--txt-info)', border: '#BFDBFE' },
-    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
-    SELESAI: { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
-    DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
+    DIAJUKAN: { label: 'Diajukan', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' },
+    DIVERIFIKASI: { label: 'Diverifikasi', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' },
+    DITUGASKAN: { label: 'Ditugaskan', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' },
+    PROSES: { label: 'Sedang Diproses', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' },
+    MENUNGGU_DOKUMEN: { label: 'Menunggu Dokumen', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' },
+    SELESAI: { label: 'Selesai', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' },
+    DITOLAK: { label: 'Ditolak', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' },
   };
-  return map[status] || { label: status, bg: '#F3F4F6', color: 'var(--txt-secondary)', border: '#D1D5DB' };
+  return map[status] || { label: status, bg: '#F3F4F6', color: 'var(--txt-secondary)', border: 'var(--border-strong)' };
 }
 
 export default function JadwalClient({ initialSchedules = [], initialIsAvailable }) {
@@ -86,7 +87,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
 
       router.refresh();
     } catch (err) {
-      alert('Terjadi kesalahan: ' + err.message);
+      showToast('Terjadi kesalahan: ' + err.message, 'error');
     } finally {
       setProcessingId(null);
     }
@@ -120,7 +121,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
               style={{
                 fontSize: 'var(--fs-sm)',
                 fontWeight: 700,
-                color: isAvailable ? '#166534' : '#991B1B',
+                color: isAvailable ? 'var(--txt-success)' : 'var(--txt-danger)',
                 marginTop: 1,
               }}
             >
@@ -140,7 +141,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
               width: 48,
               height: 26,
               borderRadius: 999,
-              background: isAvailable ? '#15803D' : '#991B1B',
+              background: isAvailable ? 'var(--status-success-solid)' : 'var(--status-danger-solid)',
               border: 'none',
               cursor: loadingToggle ? 'wait' : 'pointer',
               transition: 'background 0.25s ease',
@@ -155,7 +156,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
                 left: isAvailable ? 25 : 3,
                 width: 20,
                 height: 20,
-                background: '#FFFFFF',
+                background: 'var(--bg-card)',
                 borderRadius: '50%',
                 transition: 'left 0.25s ease',
                 boxShadow: '0 1px 3px rgba(0,0,0,0.22)',
@@ -168,9 +169,9 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
       {error && (
         <div
           style={{
-            background: '#FEF2F2',
+            background: 'var(--status-danger-bg)',
             color: 'var(--txt-danger)',
-            border: '1px solid #FCA5A5',
+            border: '1px solid var(--status-danger-border)',
             padding: '12px 16px',
             borderRadius: 10,
             display: 'flex',
@@ -190,7 +191,7 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
         <div
           style={{
             padding: '14px 20px',
-            background: '#FBF8F3',
+            background: 'var(--bg-subtle)',
             borderBottom: '1px solid var(--card-border)',
             display: 'flex',
             alignItems: 'center',
@@ -274,9 +275,9 @@ export default function JadwalClient({ initialSchedules = [], initialIsAvailable
                             borderRadius: 6,
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            background: schedule.mode === 'online' ? '#EFF6FF' : '#FBF8F3',
-                            color: schedule.mode === 'online' ? '#1D4ED8' : 'var(--ink-secondary)',
-                            border: `1px solid ${schedule.mode === 'online' ? '#BFDBFE' : 'var(--card-border)'}`,
+                            background: schedule.mode === 'online' ? 'var(--status-info-bg)' : 'var(--bg-subtle)',
+                            color: schedule.mode === 'online' ? 'var(--txt-info)' : 'var(--ink-secondary)',
+                            border: `1px solid ${schedule.mode === 'online' ? 'var(--status-info-border)' : 'var(--card-border)'}`,
                           }}
                         >
                           {schedule.mode === 'online' ? 'Online' : 'Tatap Muka'}

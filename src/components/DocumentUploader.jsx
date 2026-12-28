@@ -106,8 +106,8 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
           marginBottom: 20,
           padding: 16,
           borderRadius: 12,
-          background: '#FAF8F2',
-          border: '1px solid #DFDAD0',
+          background: 'var(--bg-subtle)',
+          border: '1px solid var(--border-subtle)',
         }}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
@@ -129,7 +129,7 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
                   padding: '6px 10px',
                   fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
-                  background: '#FFFFFF',
+                  background: 'var(--bg-card)',
                   color: 'var(--txt-primary)',
                 }}
               >
@@ -154,8 +154,8 @@ export default function DocumentUploader({ caseId, role, onUploaded, onNotify, d
             style={{
               padding: '12px 14px',
               borderRadius: 10,
-              background: '#FFFFFF',
-              border: '1px solid #DFDAD0',
+              background: 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
               display: 'flex',
               flexDirection: 'column',
               gap: 10,

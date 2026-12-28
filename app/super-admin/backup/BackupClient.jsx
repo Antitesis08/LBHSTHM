@@ -211,9 +211,9 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
             borderRadius: 10,
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
-            background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+            background: msg.type === 'error' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
             color: msg.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
-            border: `1.5px solid ${msg.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+            border: `1.5px solid ${msg.type === 'error' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
           }}
         >
           {msg.text}
@@ -226,7 +226,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', marginBottom: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-                <span style={{ width: 32, height: 32, borderRadius: 8, background: '#1F4E42', color: 'var(--txt-on-dark)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+                <span style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--brand-primary)', color: 'var(--txt-on-dark)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                   <Clock size={16} />
                 </span>
                 <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
@@ -239,9 +239,9 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                   borderRadius: 999,
                   fontSize: 'var(--fs-xs)',
                   fontWeight: 700,
-                  background: schedule.enabled ? '#ECFDF3' : '#FAF6F0',
+                  background: schedule.enabled ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
                   color: schedule.enabled ? 'var(--txt-success)' : 'var(--txt-muted)',
-                  border: `1px solid ${schedule.enabled ? '#A7D7B8' : '#D5CEC0'}`,
+                  border: `1px solid ${schedule.enabled ? 'var(--status-success-border)' : '#D5CEC0'}`,
                 }}
               >
                 {schedule.enabled ? 'Aktif (Setiap 14 Hari)' : 'Nonaktif'}
@@ -266,8 +266,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
               style={{
                 padding: '9px 14px',
                 borderRadius: 9,
-                border: `1.5px solid ${schedule.enabled ? '#FCA5A5' : '#A7D7B8'}`,
-                background: schedule.enabled ? '#FEF2F2' : '#ECFDF3',
+                border: `1.5px solid ${schedule.enabled ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
+                background: schedule.enabled ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
                 color: schedule.enabled ? 'var(--txt-danger)' : 'var(--txt-success)',
                 fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
@@ -282,7 +282,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
         <form onSubmit={handleRestoreUpload} className="ui-card" style={{ padding: 20, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 12 }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 8 }}>
-              <span style={{ width: 32, height: 32, borderRadius: 8, background: '#FDF8EC', border: '1px solid #E5D2A3', color: 'var(--txt-warning)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
+              <span style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--status-warning-bg)', border: '1px solid var(--status-warning-border)', color: 'var(--txt-warning)', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
                 <UploadCloud size={16} />
               </span>
               <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
@@ -303,7 +303,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                 padding: '8px 13px',
                 borderRadius: 9,
                 border: '1.5px dashed #9E907F',
-                background: '#FAF6F0',
+                background: 'var(--bg-subtle)',
                 color: 'var(--txt-primary)',
                 fontSize: 'var(--fs-xs)',
                 fontWeight: 600,
@@ -330,8 +330,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                     width: 34,
                     height: 34,
                     borderRadius: 8,
-                    border: '1px solid #FCA5A5',
-                    background: '#FEF2F2',
+                    border: '1px solid var(--status-danger-border)',
+                    background: 'var(--status-danger-bg)',
                     color: 'var(--txt-danger)',
                     display: 'grid',
                     placeItems: 'center',
@@ -368,7 +368,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
 
       {/* Numbered Forest Cream Backup History Table */}
       <div className="ui-table-card">
-        <div style={{ padding: '14px 18px', background: '#FAF6F0', borderBottom: '1.5px solid #C8BBAE', fontWeight: 700, fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
+        <div style={{ padding: '14px 18px', background: 'var(--bg-subtle)', borderBottom: '1.5px solid var(--border-strong)', fontWeight: 700, fontSize: 'var(--fs-md)', color: 'var(--txt-primary)' }}>
           Riwayat File Backup Tersimpan ({backups.length})
         </div>
         <div className="ui-table-wrap">
@@ -409,9 +409,9 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                           borderRadius: 999,
                           fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
-                          background: b.trigger === 'AUTO' ? '#EFF6FF' : '#FAF6F0',
+                          background: b.trigger === 'AUTO' ? 'var(--status-info-bg)' : 'var(--bg-subtle)',
                           color: b.trigger === 'AUTO' ? 'var(--txt-info)' : 'var(--txt-secondary)',
-                          border: `1px solid ${b.trigger === 'AUTO' ? '#BFDBFE' : '#D5CEC0'}`,
+                          border: `1px solid ${b.trigger === 'AUTO' ? 'var(--status-info-border)' : '#D5CEC0'}`,
                           whiteSpace: 'nowrap',
                         }}
                       >
@@ -451,7 +451,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                             padding: '6px 11px',
                             borderRadius: 7,
                             border: '1px solid #7A5312',
-                            background: '#FDF8EC',
+                            background: 'var(--status-warning-bg)',
                             color: 'var(--txt-warning)',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
@@ -470,8 +470,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                             justifyContent: 'center',
                             padding: '6px 8px',
                             borderRadius: 7,
-                            border: '1px solid #FCA5A5',
-                            background: '#FEF2F2',
+                            border: '1px solid var(--status-danger-border)',
+                            background: 'var(--status-danger-bg)',
                             color: 'var(--txt-danger)',
                             cursor: 'pointer',
                           }}
@@ -509,9 +509,9 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
           <div
             className="ui-modal-card"
             style={{
-              background: '#FCF9F4',
+              background: 'var(--bg-subtle)',
               borderRadius: 16,
-              border: '1.5px solid #C8BBAE',
+              border: '1.5px solid var(--border-strong)',
               maxWidth: 920,
               width: '100%',
               maxHeight: '86vh',
@@ -522,7 +522,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
             }}
             onClick={(e) => e.stopPropagation()}
           >
-            <div style={{ padding: '16px 20px', background: '#1F4E42', borderBottom: '2px solid #D8C28A', color: 'var(--txt-on-dark)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div style={{ padding: '16px 20px', background: 'var(--brand-primary)', borderBottom: '2px solid var(--brand-gold)', color: 'var(--txt-on-dark)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
               <div>
                 <strong style={{ fontSize: 'var(--fs-md)', color: 'var(--txt-on-dark)' }}>
                   Isi Data Backup: {inspectData.fileName}
@@ -537,7 +537,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                 <X size={17} />
               </button>
             </div>
-            <div style={{ padding: 14, borderBottom: '1px solid #E5DDD0', display: 'flex', gap: 6, flexWrap: 'wrap', background: '#FAF6F0' }}>
+            <div style={{ padding: 14, borderBottom: '1px solid var(--border-subtle)', display: 'flex', gap: 6, flexWrap: 'wrap', background: 'var(--bg-subtle)' }}>
               {(inspectData.tables || []).map((t) => {
                 const active = inspectTab === t.name;
                 return (
@@ -551,8 +551,8 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
                       cursor: 'pointer',
-                      border: `1.5px solid ${active ? '#1F4E42' : '#C8BBAE'}`,
-                      background: active ? '#1F4E42' : '#FFFFFF',
+                      border: `1.5px solid ${active ? 'var(--brand-primary)' : 'var(--border-strong)'}`,
+                      background: active ? 'var(--brand-primary)' : 'var(--bg-card)',
                       color: active ? 'var(--txt-on-dark)' : 'var(--txt-secondary)',
                     }}
                   >
@@ -579,7 +579,7 @@ export default function BackupClient({ initialBackups, initialSchedule, autoBack
                           margin: 0,
                           padding: 12,
                           borderRadius: 10,
-                          background: '#FFFFFF',
+                          background: 'var(--bg-card)',
                           border: '1px solid #DDD5C7',
                           fontSize: 'var(--fs-xs)',
                           overflowX: 'auto',

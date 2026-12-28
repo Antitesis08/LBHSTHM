@@ -78,7 +78,7 @@ export default function SafePdfIframe({ src, title = 'Pratinjau Dokumen PDF', st
           alignItems: 'center',
           justifyContent: 'center',
           gap: 8,
-          background: '#F4F1E8',
+          background: 'var(--bg-subtle)',
           color: 'var(--txt-muted)',
           fontSize: 'var(--fs-sm)',
           fontWeight: 600,
@@ -104,7 +104,7 @@ export default function SafePdfIframe({ src, title = 'Pratinjau Dokumen PDF', st
           gap: 8,
           padding: 20,
           textAlign: 'center',
-          background: '#FAF8F2',
+          background: 'var(--bg-subtle)',
           color: 'var(--txt-danger)',
           fontSize: 'var(--fs-sm)',
           fontWeight: 600,
@@ -124,7 +124,7 @@ export default function SafePdfIframe({ src, title = 'Pratinjau Dokumen PDF', st
     <iframe
       src={blobUrl}
       title={title}
-      style={{ width: '100%', height: '100%', border: 'none', background: '#FFFFFF', ...style }}
+      style={{ width: '100%', height: '100%', border: 'none', background: 'var(--bg-card)', ...style }}
     />
   );
 }

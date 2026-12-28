@@ -19,28 +19,35 @@
 
 ---
 
-## 2. Sistem Warna (Color Palette & 11-Token Text System)
+## 2. Sistem Warna Standar (35-Token High-Contrast Color System)
 
-Sumber kebenaran tunggal berada di `:root` pada `src/styles.css`.
+Seluruh warna portal (Teks, Chrome/Button, Permukaan/Card, Border, dan Status/Badge/Upload) dikonsolidasikan ke **35 token resmi di `:root`** pada `src/styles.css` (berlaku seragam baik di dalam `.portal-content` maupun di dalam modal/drawer yang di-portal ke `document.body`).
 
-### A. Permukaan & Struktur (Surface & Chrome)
+### A. Chrome, Brand & Button Tokens (6 Token)
 
 | Token CSS | Hex | Peran Fungsional |
 | :--- | :--- | :--- |
-| `--forest-deep` | `#0F2A24` | Latar utama sidebar & jangkar navigasi paling gelap. |
-| `--forest-surface` | `#173B32` | Item aktif/hover sidebar, header tabel (`thead`), dan elemen gelap sekunder. |
-| `#1F4E42` | `#1F4E42` | Hijau primer area konten: tombol `.btn-primary`, header Drawer/Modal, tab pill aktif, avatar grup, dan `.ui-task-icon-box`. *(Wajib ditulis eksplisit pada komponen yang di-portal ke `document.body`!)* |
-| `--forest-darker` | `#0B201B` | Footer akun di bagian bawah sidebar. |
-| `--gold-cream` | `#D8C28A` | Aksen kehormatan: garis aktif sidebar `3px`, underline label grup sidebar, dan garis bawah header modal/drawer. |
-| `--canvas-portal` | `#F6EFE6` | Latar utama kanvas kerja seluruh 11 portal peran. |
-| `--paper` | `#FFFFFF` | Permukaan kartu utama, tabel, input form, dan modal. |
-| `--surface-subtle` | `#FAF6F0` | Permukaan kartu sekunder, zebra row genap, dan kartu timeline embedded. |
-| `#FAF8F2` | `#FAF8F2` | Latar header grup Pemohon, area dropzone kosong, dan panel rename file. |
-| `#EBF3EF` / `#E6F0EC` | — | Latar `.ui-task-tray` & `.ui-task-card-head` (highlight tugas utama). |
-| `--line` | `#E5DDD0` | Hairline border kartu, tabel, dan pembatas seksi. |
-| `--line-strong` | `#CFC4B2` | Border tegas untuk input form dan tombol sekunder. |
+| `--bg-sidebar` | `#0F2A24` | Latar utama sidebar & jangkar navigasi paling gelap. |
+| `--bg-sidebar-active` | `#173B32` | Item aktif sidebar, header tabel gelap. |
+| `--bg-sidebar-footer` | `#0B201B` | Footer akun di bawah sidebar. |
+| `--brand-primary` | `#1F4E42` | Warna hijau primer: tombol `.btn-primary`, header Drawer/Modal, tab pill aktif, avatar grup, `.ui-task-icon-box`. |
+| `--brand-primary-hover` | `#173B32` | Hover tombol primer (kontras tegas). |
+| `--brand-gold` | `#D8C28A` | Aksen kehormatan: garis aktif sidebar `3px`, underline label grup, garis bawah header modal/drawer. |
 
-### B. 11-Token High-Contrast Text Color System (WAJIB DIPAKAI)
+### B. Permukaan, Card & Border Tokens (8 Token)
+
+| Token CSS | Hex | Peran Fungsional |
+| :--- | :--- | :--- |
+| `--bg-canvas` | `#F6EFE6` | Latar utama kanvas kerja seluruh 11 portal (Warm Cream). |
+| `--bg-card` | `#FFFFFF` | Kartu utama, tabel, input form, dan panel putih bersih. |
+| `--bg-subtle` | `#FAF8F2` | Permukaan krem sekunder tunggal (dropzone, header grup, panel ringkas, zebra row). |
+| `--bg-tint-green` | `#E6F0EC` | Latar `.ui-task-tray` & `.ui-task-card-head` (highlight tugas utama). |
+| `--bg-selected` | `#EDF5F2` | Baris tabel `.is-selected` saat diklik atau Drawer sedang terbuka. |
+| `--border-subtle` | `#DFDAD0` | Garis pemisah halus di dalam kartu/tabel. |
+| `--border-strong` | `#C8BBAE` | Border tegas untuk kartu, input form, dan tombol sekunder. |
+| `--border-brand` | `#B5CEC4` | Border hijau lembut pada tray/task card & dropzone. |
+
+### C. 11-Token High-Contrast Text Color System (WAJIB DIPAKAI)
 
 Seluruh warna teks wajib memakai 11 token berikut (kontras minimal WCAG AA/AAA):
 
@@ -49,7 +56,7 @@ Seluruh warna teks wajib memakai 11 token berikut (kontras minimal WCAG AA/AAA):
 | `--txt-primary` | `#0F2A24` | Teks utama di latar terang/putih/krem (judul halaman, nama perkara, nilai KPI). |
 | `--txt-secondary` | `#1B2E28` | Paragraf, kronologi, deskripsi panjang, isi sel tabel. |
 | `--txt-muted` | `#364942` | **Warna paling terang yang diizinkan di latar terang/krem** (~8.5:1 WCAG AAA): subjudul, tanggal, label metadata, catatan kecil. |
-| `--txt-on-dark` | `#F2EEE3` | Teks utama di atas latar gelap (`#0F2A24` / `#173B32` / `#1F4E42` / `#1E3A5F` / `#991B1B`). |
+| `--txt-on-dark` | `#F2EEE3` | Teks utama di atas latar gelap (`--bg-sidebar` / `--brand-primary` / `--status-info-solid` / `--status-danger-solid`). |
 | `--txt-on-dark-muted` | `#C8D6CF` | Teks sekunder/subjudul di atas latar gelap (drawer header, sidebar). |
 | `--txt-brand` | `#1F4E42` | Teks tautan, nomor urut grup, aksen judul seksi di latar terang. |
 | `--txt-success` | `#166534` | Status selesai, terverifikasi, lolos SOP, aktif ditugaskan. |
@@ -58,17 +65,16 @@ Seluruh warna teks wajib memakai 11 token berikut (kontras minimal WCAG AA/AAA):
 | `--txt-info` | `#1E3A5F` | Status proses/litigasi, serta **seluruh kartu/banner file dipilih & file ter-upload (Slate Blue)**. |
 | `--txt-gold-accent` | `#D8C28A` | Label grup sidebar, ikon aksen di latar gelap. |
 
-> **Larangan Warna Teks:** Dilarang menggunakan warna abu-abu/sage tipis (`#64746C`, `#8FA39B`, `#94A3B8`, `#64748B`, `#9CA3AF`) untuk teks di atas latar putih atau krem karena menyatu dengan latar dan sulit dibaca.
+> **Larangan Warna Pudar / Tailwind:** Dilarang menggunakan abu-abu dingin/pudar (`#64748B`, `#94A3B8`, `#CBD5E1`, `#E2E8F0`, `#F8FAFC`, `#64746C`, `#8FA39B`) di atas latar terang/krem.
 
-### C. Semantic Status & Upload State Tokens
+### D. Status, Badge & Upload State Tokens (10 Token)
 
-| Makna | Text | Background | Border | Catatan |
+| Keluarga | Background Token | Border Token | Solid / Aksen Token | Penggunaan |
 | :--- | :--- | :--- | :--- | :--- |
-| **Sukses / Selesai** | `var(--txt-success)` (`#166534`) | `#ECFDF3` | `1px solid #A7D7B8` | Status `SELESAI`, `Ditugaskan`, `Lolos SOP`. |
-| **Menunggu / Terjadwal** | `var(--txt-warning)` (`#7A5312`) | `#FDF8EC` | `1px solid #E5D2A3` | Status `DIAJUKAN`, `Terjadwal`, `Verifikasi Akhir`. |
-| **Perlu Aksi / Error / Revisi** | `var(--txt-danger)` (`#991B1B`) | `#FEF2F2` | `1px solid #FCA5A5` | Status `DITOLAK`, `MENUNGGU_DOKUMEN`, `.portal-action-pill`. |
-| **File Dipilih (Pra-Upload)** | `var(--txt-info)` (`#1E3A5F`) | `#EFF6FF` | `1.5px solid #93C5FD` | `.ui-file-picked-card`, `PdfDropzoneInput`, `.cust-file-chip`. |
-| **File Sudah Ter-upload / Terkirim** | `var(--txt-info)` (`#1E3A5F`) | `#EFF6FF` | `1.5px solid #93C5FD` + **`border-left: 4px solid #1E3A5F`** | `.ui-file-uploaded-banner` + pill solid `.ui-file-uploaded-badge` (`#1E3A5F` teks `#F2EEE3`). Kontras tegas di dalam tray hijau! |
+| **Success** | `--status-success-bg` (`#ECFDF3`) | `--status-success-border` (`#A7D7B8`) | `--status-success-solid` (`#15803D`) | `SELESAI`, `Ditugaskan`, `Lolos SOP`, `Berhasil`. |
+| **Warning** | `--status-warning-bg` (`#FDF8EC`) | `--status-warning-border` (`#E5D2A3`) | `var(--txt-warning)` (`#7A5312`) | `DIAJUKAN`, `Terjadwal`, `Verifikasi Akhir`. |
+| **Danger** | `--status-danger-bg` (`#FEF2F2`) | `--status-danger-border` (`#FCA5A5`) | `--status-danger-solid` (`#991B1B`) | `DITOLAK`, `MENUNGGU_DOKUMEN`, `Perlu Aksi`, `Pengeluaran`. |
+| **Info & Upload** | `--status-info-bg` (`#EFF6FF`) | `--status-info-border` (`#93C5FD`) | `--status-info-solid` (`#1E3A5F`) | `PROSES`, `.ui-file-picked-card`, `.ui-file-uploaded-banner` (`border-left: 4px solid var(--status-info-solid)`). |
 
 ---
 
@@ -139,7 +145,12 @@ Seluruh warna teks wajib memakai 11 token berikut (kontras minimal WCAG AA/AAA):
 - **Tanpa Notif Hantu:** Role yang hanya menunggu aksi role lain (misalnya Sekretaris saat stage `GELAR_KASUS_LO_SIGNED`, atau role non-pengelola LO saat rapat sudah masuk tahap LO) tidak boleh memunculkan angka maupun dot.
 - **Event Refresh:** Setiap mutasi status/upload/penugasan wajib memicu `window.dispatchEvent(new Event('lbh:refresh-badges'))` agar angka sidebar langsung ter-update tanpa reload manual.
 
-### H. Grafik & Loading State
+### H. Pop-Up Notifikasi Tengah Seragam (`GlobalToast.jsx`)
+- Seluruh notifikasi hasil aksi (`showToast`, `InlineNotice`, `showValidationAlert` di `lib/inputSanitizer.js`) **wajib** memakai 1 komponen pop-up tengah seragam (`GlobalToast`) — **dilarang memakai native `window.alert()`** atau toast pojok kanan bawah.
+- **Tampilan:** Kartu Warm Cream `#FCF9F4` (`maxWidth: 400px`, `borderRadius: 18px`) di tengah layar dengan backdrop redup lembut (`rgba(15, 42, 36, 0.42)` + `blur(2.5px)`), garis aksen atas `4px`, ikon besar `64×64` dengan **animasi halo tipis berulang** (`2.2s`, nonaktif pada `prefers-reduced-motion`), 1 judul singkat (`Berhasil` / `Informasi` / `Perhatian`), 1 pesan inti, dan tombol full-width **`Mengerti`**.
+- **Perilaku:** **Tidak auto-tutup** — ditutup secara sadar oleh pengguna lewat tombol `Mengerti`, tombol `×`, klik backdrop luar, atau tombol `Esc` / `Enter`.
+
+### I. Grafik & Loading State
 - **Grafik Dashboard (`DashboardChartSection.jsx`):** Layout 3-panel responsif (Bar Chart + Doughnut Chart dengan angka tengah + panel Highlight KPI) yang tersinkronisasi dengan skala font `DisplayScaleButton`.
 - **Skeleton Loading (`.ui-skel`):** Menggunakan animasi shimmer Warm Cream (`#EAE0D0` → `#F9F4EC`), bukan abu-abu dingin.
 

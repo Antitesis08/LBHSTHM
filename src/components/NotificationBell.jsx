@@ -286,13 +286,13 @@ export default function NotificationBell() {
                 maxWidth: 740,
                 height: '82vh',
                 maxHeight: '86vh',
-                background: '#ffffff',
+                background: 'var(--bg-card)',
                 borderRadius: 14,
                 overflow: 'hidden',
                 display: 'flex',
                 flexDirection: 'column',
                 boxShadow: '0 24px 60px rgba(15, 23, 42, 0.32)',
-                border: '1px solid #e2e8f0',
+                border: '1px solid var(--border-subtle)',
               }}
             >
               {/* Modal Header */}
@@ -300,7 +300,7 @@ export default function NotificationBell() {
                 style={{
                   flexShrink: 0,
                   padding: '16px 20px',
-                  background: '#1F4E42',
+                  background: 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
                   display: 'flex',
                   justifyContent: 'space-between',
@@ -377,8 +377,8 @@ export default function NotificationBell() {
                 style={{
                   flexShrink: 0,
                   padding: '10px 20px',
-                  background: '#f8fafc',
-                  borderBottom: '1px solid #e2e8f0',
+                  background: 'var(--bg-subtle)',
+                  borderBottom: '1px solid var(--border-subtle)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -395,9 +395,9 @@ export default function NotificationBell() {
                       borderRadius: 999,
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
-                      border: `1px solid ${filterTab === 'ALL' ? '#1F4E42' : '#cbd5e1'}`,
-                      background: filterTab === 'ALL' ? '#1F4E42' : '#fff',
-                      color: filterTab === 'ALL' ? '#fff' : '#334155',
+                      border: `1px solid ${filterTab === 'ALL' ? 'var(--brand-primary)' : 'var(--border-strong)'}`,
+                      background: filterTab === 'ALL' ? 'var(--brand-primary)' : 'var(--bg-card)',
+                      color: filterTab === 'ALL' ? 'var(--txt-on-dark)' : 'var(--txt-secondary)',
                       cursor: 'pointer',
                     }}
                   >
@@ -411,9 +411,9 @@ export default function NotificationBell() {
                       borderRadius: 999,
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
-                      border: `1px solid ${filterTab === 'UNREAD' ? '#dc2626' : '#cbd5e1'}`,
-                      background: filterTab === 'UNREAD' ? '#dc2626' : '#fff',
-                      color: filterTab === 'UNREAD' ? '#fff' : '#334155',
+                      border: `1px solid ${filterTab === 'UNREAD' ? 'var(--status-danger-solid)' : 'var(--border-strong)'}`,
+                      background: filterTab === 'UNREAD' ? 'var(--status-danger-solid)' : 'var(--bg-card)',
+                      color: filterTab === 'UNREAD' ? 'var(--txt-on-dark)' : 'var(--txt-secondary)',
                       cursor: 'pointer',
                     }}
                   >
@@ -433,8 +433,8 @@ export default function NotificationBell() {
                         gap: 5,
                         padding: '6px 11px',
                         borderRadius: 7,
-                        border: '1px solid #86efac',
-                        background: '#f0fdf4',
+                        border: '1px solid var(--status-success-border)',
+                        background: 'var(--status-success-bg)',
                         color: 'var(--txt-success)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
@@ -455,8 +455,8 @@ export default function NotificationBell() {
                         gap: 5,
                         padding: '6px 11px',
                         borderRadius: 7,
-                        border: '1px solid #fecaca',
-                        background: '#fef2f2',
+                        border: '1px solid var(--status-danger-border)',
+                        background: 'var(--status-danger-bg)',
                         color: 'var(--txt-danger)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
@@ -494,10 +494,10 @@ export default function NotificationBell() {
                       <div
                         key={group.roleName}
                         style={{
-                          border: `1px solid ${group.unread > 0 ? '#fca5a5' : '#e2e8f0'}`,
+                          border: `1px solid ${group.unread > 0 ? 'var(--status-danger-border)' : 'var(--border-subtle)'}`,
                           borderRadius: 10,
                           marginBottom: 10,
-                          background: '#fff',
+                          background: 'var(--bg-card)',
                         }}
                       >
                         {/* Role Group Dropdown Header */}
@@ -509,7 +509,7 @@ export default function NotificationBell() {
                             alignItems: 'center',
                             gap: 10,
                             padding: '11px 14px',
-                            background: isRoleOpen ? '#f8fafc' : '#fff',
+                            background: isRoleOpen ? 'var(--bg-subtle)' : 'var(--bg-card)',
                             cursor: 'pointer',
                           }}
                         >
@@ -529,7 +529,7 @@ export default function NotificationBell() {
                                   fontWeight: 800,
                                   padding: '2px 8px',
                                   borderRadius: 999,
-                                  background: '#dc2626',
+                                  background: 'var(--status-danger-solid)',
                                   color: 'var(--txt-on-dark)',
                                 }}
                               >
@@ -542,7 +542,7 @@ export default function NotificationBell() {
                                 fontWeight: 700,
                                 padding: '2px 8px',
                                 borderRadius: 999,
-                                background: '#f1f5f9',
+                                background: 'var(--bg-subtle)',
                                 color: 'var(--txt-secondary)',
                               }}
                             >
@@ -562,8 +562,8 @@ export default function NotificationBell() {
                                 width: 26,
                                 height: 26,
                                 borderRadius: 6,
-                                border: '1px solid #fecaca',
-                                background: '#fef2f2',
+                                border: '1px solid var(--status-danger-border)',
+                                background: 'var(--status-danger-bg)',
                                 color: 'var(--txt-danger)',
                                 cursor: 'pointer',
                               }}
@@ -575,16 +575,16 @@ export default function NotificationBell() {
 
                         {/* Role Notifications List */}
                         {isRoleOpen && (
-                          <div className="ui-dropdown-reveal" style={{ borderTop: '1px solid #e2e8f0', padding: '8px 10px', background: '#fafafa', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                          <div className="ui-dropdown-reveal" style={{ borderTop: '1px solid var(--border-subtle)', padding: '8px 10px', background: '#fafafa', display: 'flex', flexDirection: 'column', gap: 6 }}>
                             {group.items.map((n) => {
                               const isExpanded = expandedNotifId === n.id;
                               return (
                                 <div
                                   key={n.id}
                                   style={{
-                                    border: `1px solid ${!n.isRead ? '#bbf7d0' : '#e2e8f0'}`,
+                                    border: `1px solid ${!n.isRead ? 'var(--status-success-border)' : 'var(--border-subtle)'}`,
                                     borderRadius: 8,
-                                    background: !n.isRead ? '#f0fdf4' : '#ffffff',
+                                    background: !n.isRead ? 'var(--status-success-bg)' : 'var(--bg-card)',
                                     overflow: 'hidden',
                                   }}
                                 >
@@ -606,7 +606,7 @@ export default function NotificationBell() {
                                             width: 8,
                                             height: 8,
                                             borderRadius: '50%',
-                                            background: '#dc2626',
+                                            background: 'var(--status-danger-solid)',
                                             flexShrink: 0,
                                           }}
                                         />
@@ -662,8 +662,8 @@ export default function NotificationBell() {
                                       className="ui-dropdown-reveal"
                                       style={{
                                         padding: '10px 14px 12px',
-                                        borderTop: '1px solid #e2e8f0',
-                                        background: '#ffffff',
+                                        borderTop: '1px solid var(--border-subtle)',
+                                        background: 'var(--bg-card)',
                                         fontSize: 'var(--fs-sm)',
                                         color: 'var(--txt-secondary)',
                                         lineHeight: 1.6,
@@ -680,8 +680,8 @@ export default function NotificationBell() {
                                             gap: 5,
                                             padding: '5px 10px',
                                             borderRadius: 6,
-                                            border: '1px solid #fecaca',
-                                            background: '#fef2f2',
+                                            border: '1px solid var(--status-danger-border)',
+                                            background: 'var(--status-danger-bg)',
                                             color: 'var(--txt-danger)',
                                             fontSize: 'var(--fs-xs)',
                                             fontWeight: 700,
@@ -725,8 +725,8 @@ export default function NotificationBell() {
         style={{
           position: 'relative',
           cursor: 'pointer',
-          background: '#ffffff',
-          border: '1px solid #cbd5e1',
+          background: 'var(--bg-card)',
+          border: '1px solid var(--border-strong)',
           borderRadius: 8,
           width: 36,
           height: 36,
@@ -748,7 +748,7 @@ export default function NotificationBell() {
               height: 18,
               padding: '0 4px',
               borderRadius: 999,
-              background: '#dc2626',
+              background: 'var(--status-danger-solid)',
               color: 'var(--txt-on-dark)',
               fontSize: 'var(--fs-2xs)',
               fontWeight: 600,

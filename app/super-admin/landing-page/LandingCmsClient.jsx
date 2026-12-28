@@ -290,18 +290,18 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
     width: '100%',
     padding: '10px 12px',
     borderRadius: 9,
-    border: '1.5px solid #C8BBAE',
+    border: '1.5px solid var(--border-strong)',
     fontSize: 'var(--fs-sm)',
     fontWeight: 400,
     boxSizing: 'border-box',
-    background: '#FFFFFF',
+    background: 'var(--bg-card)',
     color: 'var(--txt-primary)',
     fontFamily: 'inherit',
   };
 
   const cardStyle = {
-    background: '#FFFFFF',
-    border: '1.5px solid #C8BBAE',
+    background: 'var(--bg-card)',
+    border: '1.5px solid var(--border-strong)',
     borderRadius: 14,
     padding: 22,
     boxShadow: 'var(--card-shadow)',
@@ -372,8 +372,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               style={{
                 padding: 16,
                 borderRadius: 10,
-                background: '#f8fafc',
-                border: '1px solid #cbd5e1',
+                background: 'var(--bg-subtle)',
+                border: '1px solid var(--border-strong)',
                 display: 'flex',
                 flexDirection: 'column',
                 gap: 12,
@@ -384,7 +384,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               </div>
 
               {content.heroBackgroundUrl && (
-                <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid #cbd5e1', maxHeight: 220, background: '#1e293b' }}>
+                <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border-strong)', maxHeight: 220, background: '#1e293b' }}>
                   <img
                     src={content.heroBackgroundUrl}
                     alt="Preview Background Hero"
@@ -407,7 +407,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     gap: 7,
                     padding: '9px 14px',
                     borderRadius: 8,
-                    background: '#16a34a',
+                    background: 'var(--status-success-solid)',
                     color: 'var(--txt-on-dark)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
@@ -437,8 +437,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   style={{
                     padding: '9px 14px',
                     borderRadius: 8,
-                    border: '1px solid #cbd5e1',
-                    background: '#fff',
+                    border: '1px solid var(--border-strong)',
+                    background: 'var(--bg-card)',
                     color: 'var(--txt-secondary)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
@@ -455,8 +455,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     style={{
                       padding: '9px 14px',
                       borderRadius: 8,
-                      border: '1px solid #fecaca',
-                      background: '#fef2f2',
+                      border: '1px solid var(--status-danger-border)',
+                      background: 'var(--status-danger-bg)',
                       color: 'var(--txt-danger)',
                       fontSize: 'var(--fs-sm)',
                       fontWeight: 700,
@@ -592,7 +592,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     padding: '8px 14px',
                     borderRadius: 8,
                     border: 'none',
-                    background: '#16a34a',
+                    background: 'var(--status-success-solid)',
                     color: 'var(--txt-on-dark)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
@@ -611,8 +611,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         width: 28,
                         height: 28,
                         borderRadius: '50%',
-                        background: '#f0fdf4',
-                        border: '1px solid #86efac',
+                        background: 'var(--status-success-bg)',
+                        border: '1px solid var(--status-success-border)',
                         color: 'var(--txt-success)',
                         fontWeight: 800,
                         fontSize: 'var(--fs-sm)',
@@ -637,8 +637,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                       style={{
                         padding: '9px 11px',
                         borderRadius: 8,
-                        border: '1px solid #fecaca',
-                        background: '#fef2f2',
+                        border: '1px solid var(--status-danger-border)',
+                        background: 'var(--status-danger-bg)',
                         color: 'var(--txt-danger)',
                         cursor: 'pointer',
                         flexShrink: 0,
@@ -675,7 +675,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   padding: '10px 16px',
                   borderRadius: 8,
                   border: 'none',
-                  background: '#16a34a',
+                  background: 'var(--status-success-solid)',
                   color: 'var(--txt-on-dark)',
                   fontSize: 'var(--fs-sm)',
                   fontWeight: 700,
@@ -704,8 +704,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   style={{
                     padding: 16,
                     borderRadius: 10,
-                    background: '#f8fafc',
-                    border: '1px solid #cbd5e1',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-strong)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 12,
@@ -724,8 +724,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         gap: 5,
                         padding: '7px 12px',
                         borderRadius: 7,
-                        border: '1px solid #fecaca',
-                        background: '#fef2f2',
+                        border: '1px solid var(--status-danger-border)',
+                        background: 'var(--status-danger-bg)',
                         color: 'var(--txt-danger)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
@@ -784,7 +784,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                       <img
                         src={act.imageUrl}
                         alt={act.title || 'Foto kegiatan'}
-                        style={{ width: 120, height: 74, objectFit: 'cover', borderRadius: 8, border: '1px solid #cbd5e1' }}
+                        style={{ width: 120, height: 74, objectFit: 'cover', borderRadius: 8, border: '1px solid var(--border-strong)' }}
                       />
                     )}
                     <label
@@ -824,8 +824,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         style={{
                           padding: '8px 12px',
                           borderRadius: 7,
-                          border: '1px solid #fecaca',
-                          background: '#fff',
+                          border: '1px solid var(--status-danger-border)',
+                          background: 'var(--bg-card)',
                           color: 'var(--txt-danger)',
                           fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
@@ -862,8 +862,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   gap: 10,
                   padding: '12px 14px',
                   borderRadius: 9,
-                  background: content.useConsultantProfiles ? '#f0fdf4' : '#f8fafc',
-                  border: `1.5px solid ${content.useConsultantProfiles ? '#86efac' : '#cbd5e1'}`,
+                  background: content.useConsultantProfiles ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
+                  border: `1.5px solid ${content.useConsultantProfiles ? 'var(--status-success-border)' : 'var(--border-strong)'}`,
                   fontSize: 'var(--fs-base)',
                   fontWeight: 700,
                   color: 'var(--txt-primary)',
@@ -891,7 +891,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
               </div>
 
               {registeredOfficers.length === 0 ? (
-                <div style={{ padding: 16, borderRadius: 8, background: '#f8fafc', border: '1px dashed #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
+                <div style={{ padding: 16, borderRadius: 8, background: 'var(--bg-subtle)', border: '1px dashed var(--border-strong)', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
                   Belum ada akun petugas aktif terdaftar di sistem.
                 </div>
               ) : (
@@ -904,7 +904,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         style={{
                           padding: 18,
                           borderRadius: 10,
-                          background: '#f8fafc',
+                          background: 'var(--bg-subtle)',
                           border: '1.5px solid #bae6fd',
                           display: 'flex',
                           flexDirection: 'column',
@@ -934,7 +934,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                             <img
                               src={officer.photoUrl}
                               alt={officer.name}
-                              style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover', border: '1.5px solid #cbd5e1' }}
+                              style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover', border: '1.5px solid var(--border-strong)' }}
                             />
                           ) : (
                             <div
@@ -960,7 +960,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                               gap: 6,
                               padding: '8px 14px',
                               borderRadius: 7,
-                              background: '#1d4ed8',
+                              background: 'var(--status-info-solid)',
                               color: 'var(--txt-on-dark)',
                               fontSize: 'var(--fs-sm)',
                               fontWeight: 700,
@@ -990,8 +990,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                               style={{
                                 padding: '8px 12px',
                                 borderRadius: 7,
-                                border: '1px solid #fecaca',
-                                background: '#fff',
+                                border: '1px solid var(--status-danger-border)',
+                                background: 'var(--bg-card)',
                                 color: 'var(--txt-danger)',
                                 fontSize: 'var(--fs-xs)',
                                 fontWeight: 700,
@@ -1014,7 +1014,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           />
                         </label>
 
-                        <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                        <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-strong)', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                             <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                               <GraduationCap size={16} color="#16a34a" /> Riwayat Pendidikan (Dari Sebelumnya hingga Saat Ini)
@@ -1028,8 +1028,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                                 gap: 5,
                                 padding: '6px 11px',
                                 borderRadius: 6,
-                                border: '1px solid #86efac',
-                                background: '#f0fdf4',
+                                border: '1px solid var(--status-success-border)',
+                                background: 'var(--status-success-bg)',
                                 color: 'var(--txt-success)',
                                 fontSize: 'var(--fs-xs)',
                                 fontWeight: 700,
@@ -1073,8 +1073,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                                 style={{
                                   padding: '9px 10px',
                                   borderRadius: 7,
-                                  border: '1px solid #fecaca',
-                                  background: '#fef2f2',
+                                  border: '1px solid var(--status-danger-border)',
+                                  background: 'var(--status-danger-bg)',
                                   color: 'var(--txt-danger)',
                                   cursor: 'pointer',
                                 }}
@@ -1145,7 +1145,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     padding: '10px 16px',
                     borderRadius: 8,
                     border: 'none',
-                    background: '#16a34a',
+                    background: 'var(--status-success-solid)',
                     color: 'var(--txt-on-dark)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 700,
@@ -1163,8 +1163,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   style={{
                     padding: 18,
                     borderRadius: 10,
-                    background: '#f8fafc',
-                    border: '1px solid #cbd5e1',
+                    background: 'var(--bg-subtle)',
+                    border: '1px solid var(--border-strong)',
                     display: 'flex',
                     flexDirection: 'column',
                     gap: 12,
@@ -1183,8 +1183,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         gap: 5,
                         padding: '7px 12px',
                         borderRadius: 7,
-                        border: '1px solid #fecaca',
-                        background: '#fef2f2',
+                        border: '1px solid var(--status-danger-border)',
+                        background: 'var(--status-danger-bg)',
                         color: 'var(--txt-danger)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 700,
@@ -1201,7 +1201,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                       <img
                         src={officer.photoUrl}
                         alt={officer.name || 'Foto Petugas'}
-                        style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover', border: '1.5px solid #cbd5e1' }}
+                        style={{ width: 72, height: 72, borderRadius: 12, objectFit: 'cover', border: '1.5px solid var(--border-strong)' }}
                       />
                     ) : (
                       <div
@@ -1227,7 +1227,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         gap: 6,
                         padding: '8px 14px',
                         borderRadius: 7,
-                        background: '#1d4ed8',
+                        background: 'var(--status-info-solid)',
                         color: 'var(--txt-on-dark)',
                         fontSize: 'var(--fs-sm)',
                         fontWeight: 700,
@@ -1257,8 +1257,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                         style={{
                           padding: '8px 12px',
                           borderRadius: 7,
-                          border: '1px solid #fecaca',
-                          background: '#fff',
+                          border: '1px solid var(--status-danger-border)',
+                          background: 'var(--bg-card)',
                           color: 'var(--txt-danger)',
                           fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
@@ -1304,7 +1304,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                   </div>
 
                   {/* Riwayat Pendidikan */}
-                  <div style={{ background: '#fff', border: '1px solid #cbd5e1', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div style={{ background: 'var(--bg-card)', border: '1px solid var(--border-strong)', borderRadius: 8, padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8 }}>
                       <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                         <GraduationCap size={16} color="#16a34a" /> Riwayat Pendidikan (Dari Sebelumnya hingga Saat Ini)
@@ -1318,8 +1318,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           gap: 5,
                           padding: '6px 11px',
                           borderRadius: 6,
-                          border: '1px solid #86efac',
-                          background: '#f0fdf4',
+                          border: '1px solid var(--status-success-border)',
+                          background: 'var(--status-success-bg)',
                           color: 'var(--txt-success)',
                           fontSize: 'var(--fs-xs)',
                           fontWeight: 700,
@@ -1363,8 +1363,8 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           style={{
                             padding: '9px 10px',
                             borderRadius: 7,
-                            border: '1px solid #fecaca',
-                            background: '#fef2f2',
+                            border: '1px solid var(--status-danger-border)',
+                            background: 'var(--status-danger-bg)',
                             color: 'var(--txt-danger)',
                             cursor: 'pointer',
                           }}

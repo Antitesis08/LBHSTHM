@@ -85,7 +85,7 @@ export default function DocxToPdfButton({
           padding: '8px 14px',
           borderRadius: 8,
           border: 'none',
-          background: '#1F4E42',
+          background: 'var(--brand-primary)',
           color: 'var(--txt-on-dark)',
           fontSize: 'var(--fs-xs)',
           fontWeight: 700,

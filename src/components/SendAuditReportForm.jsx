@@ -87,9 +87,9 @@ export default function SendAuditReportForm() {
             borderRadius: 10,
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
-            background: msg.type === 'error' ? '#FEF2F2' : '#ECFDF3',
-            color: msg.type === 'error' ? '#991B1B' : '#166534',
-            border: `1.5px solid ${msg.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+            background: msg.type === 'error' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
+            color: msg.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
+            border: `1.5px solid ${msg.type === 'error' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
           }}
         >
           {msg.text}

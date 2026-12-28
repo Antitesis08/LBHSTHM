@@ -19,8 +19,8 @@ const modalInputStyle = {
   width: '100%',
   padding: '10px 12px',
   borderRadius: 9,
-  border: '1.5px solid #C8BBAE',
-  background: '#FFFFFF',
+  border: '1.5px solid var(--border-strong)',
+  background: 'var(--bg-card)',
   color: 'var(--txt-primary)',
   fontSize: 'var(--fs-sm)',
   fontWeight: 400,
@@ -193,8 +193,8 @@ export default function UserActions({ user }) {
           gap: 5,
           padding: '6px 11px',
           borderRadius: 7,
-          border: `1px solid ${user.isActive === false ? '#DDD5C7' : '#FCA5A5'}`,
-          background: user.isActive === false ? '#F4F1E8' : '#FEF2F2',
+          border: `1px solid ${user.isActive === false ? '#DDD5C7' : 'var(--status-danger-border)'}`,
+          background: user.isActive === false ? 'var(--bg-subtle)' : 'var(--status-danger-bg)',
           color: user.isActive === false ? 'var(--txt-muted)' : 'var(--txt-danger)',
           fontSize: 'var(--fs-xs)',
           fontWeight: 600,
@@ -216,8 +216,8 @@ export default function UserActions({ user }) {
           <div
             className="ui-modal-card"
             style={{
-              background: '#FCF9F4',
-              border: '1.5px solid #C8BBAE',
+              background: 'var(--bg-subtle)',
+              border: '1.5px solid var(--border-strong)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 540,
@@ -234,8 +234,8 @@ export default function UserActions({ user }) {
             <div
               style={{
                 padding: '16px 20px',
-                background: '#1F4E42',
-                borderBottom: '2px solid #D8C28A',
+                background: 'var(--brand-primary)',
+                borderBottom: '2px solid var(--brand-gold)',
                 color: 'var(--txt-on-dark)',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -274,7 +274,7 @@ export default function UserActions({ user }) {
               }}
             >
               {error && (
-                <div style={{ padding: '10px 14px', background: '#FEF2F2', border: '1px solid #FCA5A5', color: 'var(--txt-danger)', borderRadius: 9, fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
+                <div style={{ padding: '10px 14px', background: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)', color: 'var(--txt-danger)', borderRadius: 9, fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                   {error}
                 </div>
               )}
@@ -344,7 +344,7 @@ export default function UserActions({ user }) {
                 </>
               )}
 
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 12, borderTop: '1px solid #E5DDD0' }}>
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
                 <button type="button" onClick={() => setEditModal(false)} className="btn-secondary">
                   Batal
                 </button>
@@ -368,8 +368,8 @@ export default function UserActions({ user }) {
           <div
             className="ui-modal-card"
             style={{
-              background: '#FCF9F4',
-              border: '1.5px solid #C8BBAE',
+              background: 'var(--bg-subtle)',
+              border: '1.5px solid var(--border-strong)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 440,
@@ -380,7 +380,7 @@ export default function UserActions({ user }) {
             }}
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <div style={{ padding: '16px 20px', background: '#991B1B', borderBottom: '2px solid #D8C28A', color: 'var(--txt-on-dark)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ padding: '16px 20px', background: 'var(--status-danger-solid)', borderBottom: '2px solid var(--brand-gold)', color: 'var(--txt-on-dark)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <AlertTriangle size={20} />
                 <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>
@@ -394,7 +394,7 @@ export default function UserActions({ user }) {
 
             <div style={{ padding: 20 }}>
               {error && (
-                <div style={{ padding: '10px 14px', background: '#FEF2F2', border: '1px solid #FCA5A5', color: 'var(--txt-danger)', borderRadius: 9, marginBottom: 14, fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
+                <div style={{ padding: '10px 14px', background: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)', color: 'var(--txt-danger)', borderRadius: 9, marginBottom: 14, fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                   {error}
                 </div>
               )}
@@ -422,8 +422,8 @@ export default function UserActions({ user }) {
                   style={{
                     padding: '9px 16px',
                     borderRadius: 10,
-                    border: '1.5px solid #991B1B',
-                    background: '#991B1B',
+                    border: '1.5px solid var(--status-danger-solid)',
+                    background: 'var(--status-danger-solid)',
                     color: 'var(--txt-on-dark)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 600,
@@ -449,8 +449,8 @@ export default function UserActions({ user }) {
           <div
             className="ui-modal-card"
             style={{
-              background: '#FCF9F4',
-              border: '1.5px solid #C8BBAE',
+              background: 'var(--bg-subtle)',
+              border: '1.5px solid var(--border-strong)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 460,
@@ -461,7 +461,7 @@ export default function UserActions({ user }) {
             }}
             onMouseDown={(e) => e.stopPropagation()}
           >
-            <div style={{ padding: '16px 20px', background: '#7A5312', borderBottom: '2px solid #D8C28A', color: 'var(--txt-on-dark)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <div style={{ padding: '16px 20px', background: '#7A5312', borderBottom: '2px solid var(--brand-gold)', color: 'var(--txt-on-dark)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <AlertTriangle size={20} />
                 <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-on-dark)' }}>

@@ -280,8 +280,8 @@ export default function SuratTugasClient({ cases = [] }) {
                 gap: 6,
                 padding: '7px 14px',
                 borderRadius: 999,
-                background: '#FEF2F2',
-                border: '1px solid #FCA5A5',
+                background: 'var(--status-danger-bg)',
+                border: '1px solid var(--status-danger-border)',
                 color: 'var(--txt-danger)',
                 fontSize: 'var(--fs-xs)',
                 fontWeight: 700,
@@ -378,9 +378,9 @@ export default function SuratTugasClient({ cases = [] }) {
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '14px 18px',
-                    background: isOpen ? '#F4F1E8' : '#FAF8F2',
+                    background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-subtle)',
                     border: 'none',
-                    borderBottom: isOpen ? '1px solid #DFDAD0' : 'none',
+                    borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none',
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
@@ -391,8 +391,8 @@ export default function SuratTugasClient({ cases = [] }) {
                         width: 28,
                         height: 28,
                         borderRadius: 8,
-                        background: '#FFFFFF',
-                        border: '1px solid #D4CEC2',
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border-subtle)',
                         display: 'grid',
                         placeItems: 'center',
                         color: 'var(--txt-brand)',
@@ -406,7 +406,7 @@ export default function SuratTugasClient({ cases = [] }) {
                         width: 34,
                         height: 34,
                         borderRadius: 9,
-                        background: '#1F4E42',
+                        background: 'var(--brand-primary)',
                         color: 'var(--txt-on-dark)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 800,
@@ -477,7 +477,7 @@ export default function SuratTugasClient({ cases = [] }) {
                                       fontWeight: 700,
                                       padding: '2px 8px',
                                       borderRadius: 6,
-                                      background: '#F4EFE4',
+                                      background: 'var(--bg-subtle)',
                                       color: 'var(--txt-warning)',
                                     }}
                                   >
@@ -496,9 +496,9 @@ export default function SuratTugasClient({ cases = [] }) {
                                       display: 'inline-block',
                                       padding: '4px 10px',
                                       borderRadius: 8,
-                                      background: '#ECFDF3',
+                                      background: 'var(--status-success-bg)',
                                       color: 'var(--txt-success)',
-                                      border: '1px solid #A7D7B8',
+                                      border: '1px solid var(--status-success-border)',
                                       fontSize: 'var(--fs-xs)',
                                       fontWeight: 600,
                                     }}
@@ -511,9 +511,9 @@ export default function SuratTugasClient({ cases = [] }) {
                                       display: 'inline-block',
                                       padding: '4px 10px',
                                       borderRadius: 8,
-                                      background: '#FDF8EC',
+                                      background: 'var(--status-warning-bg)',
                                       color: 'var(--txt-warning)',
-                                      border: '1px solid #E5D2A3',
+                                      border: '1px solid var(--status-warning-border)',
                                       fontSize: 'var(--fs-xs)',
                                       fontWeight: 600,
                                     }}
@@ -533,9 +533,9 @@ export default function SuratTugasClient({ cases = [] }) {
                                       borderRadius: 999,
                                       fontSize: 'var(--fs-xs)',
                                       fontWeight: 700,
-                                      background: '#ECFDF3',
+                                      background: 'var(--status-success-bg)',
                                       color: 'var(--txt-success)',
-                                      border: '1px solid #A7D7B8',
+                                      border: '1px solid var(--status-success-border)',
                                     }}
                                   >
                                     PDF Terkirim
@@ -550,9 +550,9 @@ export default function SuratTugasClient({ cases = [] }) {
                                       borderRadius: 999,
                                       fontSize: 'var(--fs-xs)',
                                       fontWeight: 700,
-                                      background: '#F4F1E8',
+                                      background: 'var(--bg-subtle)',
                                       color: 'var(--txt-muted)',
-                                      border: '1px solid #D4CEC2',
+                                      border: '1px solid var(--border-subtle)',
                                     }}
                                   >
                                     <Lock size={12} /> Tunggu Gelar Kasus
@@ -567,9 +567,9 @@ export default function SuratTugasClient({ cases = [] }) {
                                       borderRadius: 999,
                                       fontSize: 'var(--fs-xs)',
                                       fontWeight: 700,
-                                      background: '#FDF8EC',
+                                      background: 'var(--status-warning-bg)',
                                       color: 'var(--txt-warning)',
-                                      border: '1px solid #E5D2A3',
+                                      border: '1px solid var(--status-warning-border)',
                                     }}
                                   >
                                     Belum Upload PDF
@@ -701,8 +701,8 @@ export default function SuratTugasClient({ cases = [] }) {
                   style={{
                     padding: 16,
                     borderRadius: 12,
-                    background: '#FDF8EC',
-                    border: '1.5px solid #E5D2A3',
+                    background: 'var(--status-warning-bg)',
+                    border: '1.5px solid var(--status-warning-border)',
                     color: 'var(--txt-warning)',
                     fontSize: 'var(--fs-sm)',
                     lineHeight: 1.6,
@@ -781,8 +781,8 @@ export default function SuratTugasClient({ cases = [] }) {
                             style={{
                               padding: '12px 14px',
                               borderRadius: 10,
-                              background: '#FAF8F2',
-                              border: '1px solid #DFDAD0',
+                              background: 'var(--bg-subtle)',
+                              border: '1px solid var(--border-subtle)',
                               display: 'flex',
                               flexDirection: 'column',
                               gap: 10,
@@ -804,7 +804,7 @@ export default function SuratTugasClient({ cases = [] }) {
                                   flexWrap: 'wrap',
                                   gap: 10,
                                   paddingTop: 10,
-                                  borderTop: '1px dashed #D4CEC2',
+                                  borderTop: '1px dashed var(--border-subtle)',
                                 }}
                               >
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-info)', minWidth: 0 }}>
@@ -837,7 +837,7 @@ export default function SuratTugasClient({ cases = [] }) {
                               padding: '11px 18px',
                               borderRadius: 10,
                               border: 'none',
-                              background: loading || !pdfFile ? '#9CA8A2' : '#1F4E42',
+                              background: loading || !pdfFile ? '#9CA8A2' : 'var(--brand-primary)',
                               color: 'var(--txt-on-dark)',
                               fontSize: 'var(--fs-sm)',
                               fontWeight: 700,

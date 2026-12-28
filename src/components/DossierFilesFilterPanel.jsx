@@ -62,7 +62,7 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
 
   if (!documents || documents.length === 0) {
     return (
-      <div style={{ padding: 16, borderRadius: 8, background: '#f8fafc', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
+      <div style={{ padding: 16, borderRadius: 8, background: 'var(--bg-subtle)', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
         Belum ada berkas hasil anonimisasi pada dossier ini.
       </div>
     );
@@ -94,8 +94,8 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
             style={{
               padding: '7px 12px',
               borderRadius: 8,
-              border: '1.5px solid #B5CEC4',
-              background: '#FFFFFF',
+              border: '1.5px solid var(--border-brand)',
+              background: 'var(--bg-card)',
               color: 'var(--txt-primary)',
               fontSize: 'var(--fs-sm)',
               fontWeight: 700,
@@ -110,7 +110,7 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
 
       {filterMode === 'ZIP' ? (
         zipDocs.length === 0 ? (
-          <div style={{ padding: 16, borderRadius: 8, background: '#fff', border: '1px dashed #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
+          <div style={{ padding: 16, borderRadius: 8, background: 'var(--bg-card)', border: '1px dashed var(--border-strong)', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
             Tidak ada berkas berformat ZIP. Gunakan filter <strong>Isi File Zip</strong> untuk melihat dokumen satuan.
           </div>
         ) : (
@@ -126,8 +126,8 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
                   flexWrap: 'wrap',
                   padding: '12px 14px',
                   borderRadius: 8,
-                  background: '#FFFFFF',
-                  border: '1px solid #B5CEC4',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-brand)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
@@ -148,21 +148,21 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
           </div>
         )
       ) : loadingEntries ? (
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 16, borderRadius: 8, background: '#fff', border: '1px solid #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: 16, borderRadius: 8, background: 'var(--bg-card)', border: '1px solid var(--border-strong)', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
           <Loader2 size={16} /> Memuat daftar file di dalam ZIP...
         </div>
       ) : entriesError ? (
-        <div style={{ padding: 14, borderRadius: 8, background: '#fef2f2', border: '1px solid #fca5a5', color: 'var(--txt-danger)', fontSize: 'var(--fs-base)' }}>
+        <div style={{ padding: 14, borderRadius: 8, background: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)', color: 'var(--txt-danger)', fontSize: 'var(--fs-base)' }}>
           {entriesError}
         </div>
       ) : zipEntries.length === 0 && nonZipDocs.length === 0 ? (
-        <div style={{ padding: 16, borderRadius: 8, background: '#fff', border: '1px dashed #cbd5e1', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
+        <div style={{ padding: 16, borderRadius: 8, background: 'var(--bg-card)', border: '1px dashed var(--border-strong)', color: 'var(--txt-muted)', fontSize: 'var(--fs-base)' }}>
           Tidak ditemukan file di dalam arsip ZIP.
         </div>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {zipEntries.length > 0 && zipEntries.every((entry) => entry.isDocument === false) && (
-            <div style={{ padding: '12px 14px', borderRadius: 8, background: '#fffbeb', border: '1.5px solid #fcd34d', color: 'var(--txt-warning)', fontSize: 'var(--fs-sm)', fontWeight: 600, lineHeight: 1.5 }}>
+            <div style={{ padding: '12px 14px', borderRadius: 8, background: 'var(--status-warning-bg)', border: '1.5px solid var(--status-warning-border)', color: 'var(--txt-warning)', fontSize: 'var(--fs-sm)', fontWeight: 600, lineHeight: 1.5 }}>
               Arsip ZIP yang diunggah tidak berisi dokumen perkara (PDF/DOCX), melainkan file lain. Kembalikan ke Divisi Klinik Hukum agar mengganti dengan arsip ZIP yang berisi berkas PDF/DOCX hasil anonimisasi.
             </div>
           )}
@@ -179,8 +179,8 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
                   flexWrap: 'wrap',
                   padding: '12px 14px',
                   borderRadius: 8,
-                  background: '#fff',
-                  border: '1px solid #cbd5e1',
+                  background: 'var(--bg-card)',
+                  border: '1px solid var(--border-strong)',
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>
@@ -215,8 +215,8 @@ export default function DossierFilesFilterPanel({ caseId, documents = [] }) {
                 flexWrap: 'wrap',
                 padding: '12px 14px',
                 borderRadius: 8,
-                background: '#fff',
-                border: '1px solid #cbd5e1',
+                background: 'var(--bg-card)',
+                border: '1px solid var(--border-strong)',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 200, flex: 1 }}>

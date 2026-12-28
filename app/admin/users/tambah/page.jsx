@@ -28,8 +28,8 @@ const fieldStyle = {
   width: '100%',
   padding: '10px 12px',
   borderRadius: 9,
-  border: '1.5px solid #C8BBAE',
-  background: '#FFFFFF',
+  border: '1.5px solid var(--border-strong)',
+  background: 'var(--bg-card)',
   color: 'var(--txt-primary)',
   fontSize: 'var(--fs-sm)',
   fontWeight: 400,
@@ -133,9 +133,9 @@ export default function AdminUserCreatePage() {
             borderRadius: 10,
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
-            background: message.type === 'error' ? '#FEF2F2' : '#ECFDF3',
+            background: message.type === 'error' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
             color: message.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
-            border: `1.5px solid ${message.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+            border: `1.5px solid ${message.type === 'error' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
           }}
         >
           {message.text}
@@ -201,7 +201,7 @@ export default function AdminUserCreatePage() {
         </div>
 
         {isAdvocateRole(role) && (
-          <div style={{ marginTop: 8, paddingTop: 18, borderTop: '1.5px solid #E5DDD0', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ marginTop: 8, paddingTop: 18, borderTop: '1.5px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 14 }}>
             <h2 style={{ margin: 0, fontSize: 'var(--fs-md)', fontWeight: 700, color: 'var(--txt-primary)' }}>
               Profil Petugas / Advokat
             </h2>
@@ -234,8 +234,8 @@ export default function AdminUserCreatePage() {
                       type="button"
                       onClick={() => toggleSpecialization(item)}
                       style={{
-                        border: `1.5px solid ${selected ? '#1F4E42' : '#C8BBAE'}`,
-                        background: selected ? '#1F4E42' : '#FFFFFF',
+                        border: `1.5px solid ${selected ? 'var(--brand-primary)' : 'var(--border-strong)'}`,
+                        background: selected ? 'var(--brand-primary)' : 'var(--bg-card)',
                         color: selected ? 'var(--txt-on-dark)' : 'var(--txt-secondary)',
                         borderRadius: 999,
                         padding: '6px 13px',
@@ -264,7 +264,7 @@ export default function AdminUserCreatePage() {
           </div>
         )}
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 12, borderTop: '1px solid #E5DDD0' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, paddingTop: 12, borderTop: '1px solid var(--border-subtle)' }}>
           <button type="button" onClick={() => router.back()} className="btn-secondary">
             Batal
           </button>

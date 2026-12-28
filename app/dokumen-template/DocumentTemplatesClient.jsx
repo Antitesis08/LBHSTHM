@@ -118,10 +118,10 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
     width: '100%',
     padding: '10px 12px',
     borderRadius: 9,
-    border: '1.5px solid #C8BBAE',
+    border: '1.5px solid var(--border-strong)',
     fontSize: 'var(--fs-sm)',
     boxSizing: 'border-box',
-    background: '#FFFFFF',
+    background: 'var(--bg-card)',
     color: 'var(--txt-primary)',
     fontFamily: 'inherit',
   };
@@ -213,9 +213,9 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                             fontWeight: 700,
                             padding: '2px 8px',
                             borderRadius: 999,
-                            background: '#F2F7F5',
+                            background: 'var(--bg-tint-green)',
                             color: 'var(--txt-brand)',
-                            border: '1px solid #C3D6CE',
+                            border: '1px solid var(--border-brand)',
                           }}
                         >
                           {t.category}
@@ -240,9 +240,9 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                             borderRadius: 999,
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 700,
-                            background: '#ECFDF3',
+                            background: 'var(--status-success-bg)',
                             color: 'var(--txt-success)',
-                            border: '1px solid #A7D7B8',
+                            border: '1px solid var(--status-success-border)',
                           }}
                         >
                           <CheckCircle2 size={13} /> Tersedia
@@ -256,9 +256,9 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                             borderRadius: 999,
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            background: '#FAF8F2',
+                            background: 'var(--bg-subtle)',
                             color: 'var(--txt-muted)',
-                            border: '1px solid #DFDAD0',
+                            border: '1px solid var(--border-subtle)',
                           }}
                         >
                           Format Teks
@@ -420,7 +420,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                           padding: '10px 18px',
                           borderRadius: 9,
                           border: 'none',
-                          background: '#1F4E42',
+                          background: 'var(--brand-primary)',
                           color: 'var(--txt-on-dark)',
                           fontSize: 'var(--fs-sm)',
                           fontWeight: 700,
@@ -468,7 +468,7 @@ export default function DocumentTemplatesClient({ initialTemplates = [], homeHre
                         gap: 7,
                         padding: '8px 14px',
                         borderRadius: 8,
-                        background: '#1F4E42',
+                        background: 'var(--brand-primary)',
                         color: 'var(--txt-on-dark)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 700,

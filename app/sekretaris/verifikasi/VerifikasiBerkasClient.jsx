@@ -155,7 +155,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
 
       {/* KPI Strip */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 14 }}>
-        <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid #991B1B' }}>
+        <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid var(--status-danger-solid)' }}>
           <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             Menunggu Verifikasi Sekretaris
           </div>
@@ -167,7 +167,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
           </div>
         </div>
 
-        <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid #15803D' }}>
+        <div className="ui-card" style={{ padding: '16px 20px', borderLeft: '4px solid var(--status-success-solid)' }}>
           <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-muted)' }}>
             Perkara Telah Disetujui (Selesai)
           </div>
@@ -244,7 +244,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                     gap: 10,
                     padding: 14,
                     borderRadius: 12,
-                    background: '#FAF8F2',
+                    background: 'var(--bg-subtle)',
                     border: '1px solid #E2DDD1',
                   }}
                 >
@@ -305,9 +305,9 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                             alignItems: 'center',
                             gap: 6,
                             padding: '9px 15px',
-                            background: '#FEF2F2',
+                            background: 'var(--status-danger-bg)',
                             color: 'var(--txt-danger)',
-                            border: '1.5px solid #FCA5A5',
+                            border: '1.5px solid var(--status-danger-border)',
                             borderRadius: 9,
                             fontSize: 'var(--fs-sm)',
                             fontWeight: 700,
@@ -324,7 +324,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                             alignItems: 'center',
                             gap: 6,
                             padding: '9px 18px',
-                            background: '#1F4E42',
+                            background: 'var(--brand-primary)',
                             color: 'var(--txt-on-dark)',
                             border: 'none',
                             borderRadius: 9,
@@ -348,8 +348,8 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                       gap: 10,
                       padding: '12px 15px',
                       borderRadius: 11,
-                      background: '#ECFDF3',
-                      border: '1.5px solid #A7D7B8',
+                      background: 'var(--status-success-bg)',
+                      border: '1.5px solid var(--status-success-border)',
                     }}
                   >
                     <span style={{ fontSize: 'var(--fs-sm)', color: 'var(--txt-success)', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
@@ -366,7 +366,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                         alignItems: 'center',
                         gap: 6,
                         padding: '7px 13px',
-                        background: '#1F4E42',
+                        background: 'var(--brand-primary)',
                         color: 'var(--txt-on-dark)',
                         border: 'none',
                         borderRadius: 8,
@@ -381,7 +381,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                 )}
 
                 {item.closingNotes && (
-                  <div style={{ background: '#FDF8EC', borderRadius: 10, padding: 14, border: '1px solid #E5D2A3' }}>
+                  <div style={{ background: 'var(--status-warning-bg)', borderRadius: 10, padding: 14, border: '1px solid var(--status-warning-border)' }}>
                     <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-warning)', marginBottom: 4, textTransform: 'uppercase' }}>
                       Ringkasan Petugas
                     </div>
@@ -392,7 +392,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                 )}
 
                 {item.documents?.length > 0 && (
-                  <div style={{ background: '#FFFFFF', borderRadius: 11, padding: 14, border: '1px solid #DFDAD0' }}>
+                  <div style={{ background: 'var(--bg-card)', borderRadius: 11, padding: 14, border: '1px solid var(--border-subtle)' }}>
                     <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 7 }}>
                       <FileText size={15} color="#1F4E42" /> Berkas Perkara Terlampir ({item.documents.length})
                     </div>
@@ -408,8 +408,8 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                             flexWrap: 'wrap',
                             padding: '8px 10px',
                             borderRadius: 8,
-                            background: '#FAF8F2',
-                            border: '1px solid #ECE7DC',
+                            background: 'var(--bg-subtle)',
+                            border: '1px solid var(--border-subtle)',
                             fontSize: 'var(--fs-sm)',
                           }}
                         >
@@ -443,19 +443,19 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 500,
               overflow: 'hidden',
-              border: '1.5px solid #B5CEC4',
+              border: '1.5px solid var(--border-brand)',
               boxShadow: '0 24px 48px rgba(15, 42, 36, 0.25)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: '#1F4E42',
+                background: 'var(--brand-primary)',
                 color: 'var(--txt-on-dark)',
                 padding: '16px 20px',
                 display: 'flex',
@@ -492,8 +492,8 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                   onClick={() => setAccCase(null)}
                   disabled={submittingAcc}
                   style={{
-                    background: '#FFFFFF',
-                    border: '1.5px solid #C8BBAE',
+                    background: 'var(--bg-card)',
+                    border: '1.5px solid var(--border-strong)',
                     padding: '9px 16px',
                     borderRadius: 9,
                     fontSize: 'var(--fs-sm)',
@@ -509,7 +509,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                   onClick={handleConfirmAcc}
                   disabled={submittingAcc}
                   style={{
-                    background: '#1F4E42',
+                    background: 'var(--brand-primary)',
                     color: 'var(--txt-on-dark)',
                     border: 'none',
                     padding: '9px 18px',
@@ -549,19 +549,19 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--bg-card)',
               borderRadius: 16,
               width: '100%',
               maxWidth: 520,
               overflow: 'hidden',
-              border: '1.5px solid #FCA5A5',
+              border: '1.5px solid var(--status-danger-border)',
               boxShadow: '0 24px 48px rgba(15, 42, 36, 0.25)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div
               style={{
-                background: '#991B1B',
+                background: 'var(--status-danger-solid)',
                 color: 'var(--txt-on-dark)',
                 padding: '16px 20px',
                 display: 'flex',
@@ -607,14 +607,14 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                       width: '100%',
                       padding: '10px 13px',
                       borderRadius: 9,
-                      border: '1.5px solid #C8BBAE',
+                      border: '1.5px solid var(--border-strong)',
                       fontSize: 'var(--fs-sm)',
                       lineHeight: 1.5,
                       fontFamily: 'inherit',
                       boxSizing: 'border-box',
                     }}
                   />
-                  <span style={{ fontSize: 'var(--fs-xs)', color: rejectionReason.trim().length < 10 ? '#991B1B' : '#15803D', display: 'block', marginTop: 4 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', color: rejectionReason.trim().length < 10 ? 'var(--txt-danger)' : 'var(--txt-success)', display: 'block', marginTop: 4 }}>
                     Minimal 10 karakter ({rejectionReason.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
                   </span>
                 </div>
@@ -625,8 +625,8 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                     onClick={() => setRejectCase(null)}
                     disabled={submittingReject}
                     style={{
-                      background: '#FFFFFF',
-                      border: '1.5px solid #C8BBAE',
+                      background: 'var(--bg-card)',
+                      border: '1.5px solid var(--border-strong)',
                       padding: '9px 16px',
                       borderRadius: 9,
                       fontSize: 'var(--fs-sm)',
@@ -641,7 +641,7 @@ export default function VerifikasiBerkasClient({ pendingCases = [], historyCases
                     type="submit"
                     disabled={submittingReject}
                     style={{
-                      background: '#991B1B',
+                      background: 'var(--status-danger-solid)',
                       color: 'var(--txt-on-dark)',
                       border: 'none',
                       padding: '9px 18px',

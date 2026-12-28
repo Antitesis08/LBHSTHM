@@ -77,7 +77,7 @@ export default function ClientCaseSelector({
   };
 
   return (
-    <div style={{ background: '#fff', borderRadius: 12, border: '1px solid #e2e8f0', padding: large ? 24 : 18 }}>
+    <div style={{ background: 'var(--bg-card)', borderRadius: 12, border: '1px solid var(--border-subtle)', padding: large ? 24 : 18 }}>
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16, gap: 12, flexWrap: 'wrap' }}>
         <h3 style={{ margin: 0, fontFamily: 'Space Grotesk, sans-serif', fontSize: large ? 18 : 16, fontWeight: 600, color: 'var(--txt-primary)' }}>
@@ -104,7 +104,7 @@ export default function ClientCaseSelector({
               width: '100%',
               padding: large ? '12px 14px 12px 40px' : '8px 10px 8px 32px',
               borderRadius: 8,
-              border: '1px solid #cbd5e1',
+              border: '1px solid var(--border-strong)',
               fontSize: large ? 15 : 12.5,
               boxSizing: 'border-box',
             }}
@@ -129,9 +129,9 @@ export default function ClientCaseSelector({
                   fontSize: large ? 14 : 11.5,
                   fontWeight: 700,
                   cursor: 'pointer',
-                  border: `1px solid ${active ? accentColor : '#cbd5e1'}`,
-                  background: active ? accentBg : '#fff',
-                  color: active ? accentColor : '#475569',
+                  border: `1px solid ${active ? accentColor : 'var(--border-strong)'}`,
+                  background: active ? accentBg : 'var(--bg-card)',
+                  color: active ? accentColor : 'var(--txt-muted)',
                 }}
               >
                 {f.label}
@@ -162,9 +162,9 @@ export default function ClientCaseSelector({
               <div
                 key={client.key}
                 style={{
-                  border: `1.5px solid ${isOpen ? accentColor : '#e2e8f0'}`,
+                  border: `1.5px solid ${isOpen ? accentColor : 'var(--border-subtle)'}`,
                   borderRadius: 10,
-                  background: '#fff',
+                  background: 'var(--bg-card)',
                 }}
               >
                 {/* Client Header Row (Click to toggle dropdown of cases) */}
@@ -178,7 +178,7 @@ export default function ClientCaseSelector({
                     justifyContent: 'space-between',
                     gap: large ? 12 : 10,
                     padding: large ? '15px 18px' : '11px 12px',
-                    background: isOpen ? accentBg : '#f8fafc',
+                    background: isOpen ? accentBg : 'var(--bg-subtle)',
                     border: 'none',
                     borderRadius: isOpen ? '9px 9px 0 0' : 9,
                     cursor: 'pointer',
@@ -229,7 +229,7 @@ export default function ClientCaseSelector({
 
                 {/* Dropdown List of Cases for this Client */}
                 {isOpen && (
-                  <div className="ui-dropdown-reveal" style={{ padding: large ? 12 : 8, display: 'flex', flexDirection: 'column', gap: large ? 10 : 7, borderTop: '1px solid #e2e8f0' }}>
+                  <div className="ui-dropdown-reveal" style={{ padding: large ? 12 : 8, display: 'flex', flexDirection: 'column', gap: large ? 10 : 7, borderTop: '1px solid var(--border-subtle)' }}>
                     {client.cases.map((c) => {
                       const isSelected = selectedCaseId === c.id;
                       return (
@@ -240,8 +240,8 @@ export default function ClientCaseSelector({
                             padding: large ? '14px 16px' : '10px 12px',
                             borderRadius: 8,
                             cursor: 'pointer',
-                            border: `1.5px solid ${isSelected ? accentColor : '#cbd5e1'}`,
-                            background: isSelected ? accentBg : '#fff',
+                            border: `1.5px solid ${isSelected ? accentColor : 'var(--border-strong)'}`,
+                            background: isSelected ? accentBg : 'var(--bg-card)',
                           }}
                         >
                           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>

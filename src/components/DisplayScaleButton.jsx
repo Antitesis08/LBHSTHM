@@ -126,7 +126,7 @@ export default function DisplayScaleButton() {
             className="ui-modal-card"
             style={{
               width: 'min(100%, 480px)',
-              background: '#FCF9F4',
+              background: 'var(--bg-subtle)',
               border: '1px solid #C8C0AE',
               borderRadius: 16,
               overflow: 'hidden',
@@ -137,10 +137,10 @@ export default function DisplayScaleButton() {
             {/* Header */}
             <div
               style={{
-                background: '#1F4E42',
+                background: 'var(--brand-primary)',
                 color: 'var(--txt-on-dark)',
                 padding: '18px 20px',
-                borderBottom: '2px solid #D8C28A',
+                borderBottom: '2px solid var(--brand-gold)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
@@ -208,8 +208,8 @@ export default function DisplayScaleButton() {
                         textAlign: 'left',
                         padding: '13px 15px',
                         borderRadius: 12,
-                        border: isActive ? '2px solid #1F4E42' : '1px solid #D5CEC0',
-                        background: isActive ? '#EDF5F2' : '#FFFFFF',
+                        border: isActive ? '2px solid var(--brand-primary)' : '1px solid #D5CEC0',
+                        background: isActive ? 'var(--bg-selected)' : 'var(--bg-card)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center',
@@ -222,9 +222,9 @@ export default function DisplayScaleButton() {
                           width: 44,
                           height: 44,
                           borderRadius: 10,
-                          background: isActive ? '#1F4E42' : '#F4F1E8',
-                          color: isActive ? '#F2EEE3' : '#0F2A24',
-                          border: isActive ? '1px solid #1F4E42' : '1px solid #DDD6C8',
+                          background: isActive ? 'var(--brand-primary)' : 'var(--bg-subtle)',
+                          color: isActive ? 'var(--txt-on-dark)' : 'var(--txt-primary)',
+                          border: isActive ? '1px solid var(--brand-primary)' : '1px solid #DDD6C8',
                           display: 'grid',
                           placeItems: 'center',
                           fontWeight: 800,
@@ -246,8 +246,8 @@ export default function DisplayScaleButton() {
                                 fontWeight: 700,
                                 padding: '2px 8px',
                                 borderRadius: 999,
-                                background: isActive ? '#1F4E42' : '#F3EFE4',
-                                color: isActive ? '#F2EEE3' : '#4B5B53',
+                                background: isActive ? 'var(--brand-primary)' : '#F3EFE4',
+                                color: isActive ? 'var(--txt-on-dark)' : '#4B5B53',
                                 border: isActive ? 'none' : '1px solid #DCD4C4',
                               }}
                             >
@@ -264,8 +264,8 @@ export default function DisplayScaleButton() {
                           width: 24,
                           height: 24,
                           borderRadius: 999,
-                          background: isActive ? '#1F4E42' : 'transparent',
-                          border: isActive ? '1px solid #1F4E42' : '1.5px solid #C8C0AE',
+                          background: isActive ? 'var(--brand-primary)' : 'transparent',
+                          border: isActive ? '1px solid var(--brand-primary)' : '1.5px solid #C8C0AE',
                           color: 'var(--txt-on-dark)',
                           display: 'grid',
                           placeItems: 'center',
@@ -282,9 +282,9 @@ export default function DisplayScaleButton() {
               {/* Live Preview Box */}
               <div
                 style={{
-                  background: '#FFFFFF',
+                  background: 'var(--bg-card)',
                   border: '1px solid #DDD6C8',
-                  borderLeft: '3.5px solid #1F4E42',
+                  borderLeft: '3.5px solid var(--brand-primary)',
                   borderRadius: 10,
                   padding: '12px 14px',
                 }}

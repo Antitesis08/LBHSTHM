@@ -1,20 +1,24 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import { UploadCloud, FileCheck2, X } from 'lucide-react';
+import { UploadCloud, FileCheck2, Eye, X } from 'lucide-react';
 
 /**
- * PdfDropzoneInput — Dropzone unggah PDF bergaya Google Drive versi Forest Cream.
- * - Mendukung klik tombol "Jelajah File" maupun Drag & Drop langsung.
- * - Tanpa pengulangan judul/keterangan (cukup ikon awan + tombol Jelajah + 1 baris instruksi tarik file).
- * - Saat file sudah dipilih: berubah menjadi kartu pasif dengan tombol X untuk membatalkan.
+ * PdfDropzoneInput — Dropzone unggah berkas Forest Cream + kartu file terpilih Biru Slate.
+ * - Mendukung klik tombol "Jelajah" maupun Drag & Drop langsung.
+ * - Mendukung PDF (default) maupun multi-format kuitansi via props `accept` & `formatLabel`.
+ * - Saat file sudah dipilih: berubah menjadi kartu Biru Slate (.ui-file-picked-card) dengan tombol X batal (+ tombol Preview opsional).
  */
 export default function PdfDropzoneInput({
   file = null,
   onChange,
   onClear,
+  onPreview,
   disabled = false,
   required = false,
+  accept = 'application/pdf,.pdf',
+  formatLabel = 'PDF',
+  readyText = '',
 }) {
   const inputRef = useRef(null);
   const [dragging, setDragging] = useState(false);
@@ -69,7 +73,7 @@ export default function PdfDropzoneInput({
     <input
       ref={inputRef}
       type="file"
-      accept="application/pdf,.pdf"
+      accept={accept}
       required={required && !hasFile}
       disabled={disabled}
       onChange={handleInputChange}
@@ -91,7 +95,7 @@ export default function PdfDropzoneInput({
               width: 38,
               height: 38,
               borderRadius: 10,
-              background: '#1E3A5F',
+              background: 'var(--status-info-solid)',
               color: 'var(--txt-on-dark)',
               display: 'grid',
               placeItems: 'center',
@@ -114,32 +118,49 @@ export default function PdfDropzoneInput({
               {file.name}
             </div>
             <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-info)', opacity: 0.85, marginTop: 2 }}>
-              PDF siap diunggah ({sizeKb} KB)
+              {readyText || `${formatLabel === 'PDF' ? 'PDF' : 'Berkas'} siap diunggah (${sizeKb} KB)`}
             </div>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={handleClear}
-          disabled={disabled}
-          title="Batalkan file terpilih"
-          aria-label="Batalkan file terpilih"
-          style={{
-            width: 32,
-            height: 32,
-            borderRadius: 8,
-            border: '1.5px solid #FCA5A5',
-            background: '#FEF2F2',
-            color: 'var(--txt-danger)',
-            display: 'grid',
-            placeItems: 'center',
-            cursor: disabled ? 'not-allowed' : 'pointer',
-            flexShrink: 0,
-          }}
-        >
-          <X size={16} strokeWidth={2.2} />
-        </button>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          {typeof onPreview === 'function' && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                onPreview(file);
+              }}
+              disabled={disabled}
+              className="ui-preview-btn"
+              style={{ padding: '6px 11px', fontSize: 'var(--fs-xs)' }}
+            >
+              <Eye size={13} /> Preview
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleClear}
+            disabled={disabled}
+            title="Batalkan file terpilih"
+            aria-label="Batalkan file terpilih"
+            style={{
+              width: 32,
+              height: 32,
+              borderRadius: 8,
+              border: '1.5px solid var(--status-danger-border)',
+              background: 'var(--status-danger-bg)',
+              color: 'var(--txt-danger)',
+              display: 'grid',
+              placeItems: 'center',
+              cursor: disabled ? 'not-allowed' : 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <X size={16} strokeWidth={2.2} />
+          </button>
+        </div>
 
         {hiddenInput}
       </div>
@@ -157,10 +178,10 @@ export default function PdfDropzoneInput({
         alignItems: 'center',
         justifyContent: 'center',
         gap: 10,
-        padding: '24px 18px',
+        padding: '22px 18px',
         borderRadius: 12,
-        border: `1.5px dashed ${dragging ? '#1F4E42' : '#8EB1A3'}`,
-        background: dragging ? '#E6F0EC' : '#FAF8F2',
+        border: `1.5px dashed ${dragging ? 'var(--brand-primary)' : 'var(--border-brand)'}`,
+        background: dragging ? 'var(--bg-tint-green)' : 'var(--bg-subtle)',
         cursor: disabled ? 'not-allowed' : 'pointer',
         opacity: disabled ? 0.65 : 1,
         textAlign: 'center',
@@ -169,18 +190,18 @@ export default function PdfDropzoneInput({
     >
       <span
         style={{
-          width: 48,
-          height: 48,
+          width: 46,
+          height: 46,
           borderRadius: 999,
-          background: dragging ? '#1F4E42' : '#E6F0EC',
-          color: dragging ? '#F2EEE3' : '#1F4E42',
+          background: dragging ? 'var(--brand-primary)' : 'var(--bg-tint-green)',
+          color: dragging ? 'var(--txt-on-dark)' : 'var(--txt-brand)',
           display: 'grid',
           placeItems: 'center',
-          border: '1px solid #B5CEC4',
+          border: '1px solid var(--border-brand)',
           transition: 'background-color 150ms ease, color 150ms ease',
         }}
       >
-        <UploadCloud size={24} strokeWidth={1.85} />
+        <UploadCloud size={22} strokeWidth={1.85} />
       </span>
 
       <span
@@ -188,9 +209,9 @@ export default function PdfDropzoneInput({
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',
-          padding: '8px 20px',
+          padding: '7px 20px',
           borderRadius: 999,
-          background: '#1F4E42',
+          background: 'var(--brand-primary)',
           color: 'var(--txt-on-dark)',
           fontSize: 'var(--fs-sm)',
           fontWeight: 700,
@@ -201,7 +222,7 @@ export default function PdfDropzoneInput({
       </span>
 
       <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', lineHeight: 1.4 }}>
-        atau tarik file <strong style={{ color: 'var(--txt-primary)' }}>PDF</strong> ke sini untuk diunggah
+        atau tarik file <strong style={{ color: 'var(--txt-primary)' }}>{formatLabel}</strong> ke sini untuk diunggah
       </span>
 
       {hiddenInput}

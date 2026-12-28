@@ -20,18 +20,18 @@ import {
 import DrawerQuickNav from './DrawerQuickNav';
 
 const STATUS_META = {
-  DIAJUKAN: { label: 'Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
-  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
-  DIVERIFIKASI: { label: 'Diverifikasi', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#C5DAF0' },
-  DITUGASKAN: { label: 'Ditugaskan', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
-  PROSES: { label: 'Sedang Diproses', bg: '#F0F6FC', color: 'var(--txt-info)', border: '#C5DAF0' },
-  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' },
-  SELESAI: { label: 'Selesai', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
-  DITOLAK: { label: 'Ditolak', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
+  DIAJUKAN: { label: 'Diajukan', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' },
+  MENUNGGU_DOKUMEN: { label: 'Perlu Revisi Berkas', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' },
+  DIVERIFIKASI: { label: 'Diverifikasi', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' },
+  DITUGASKAN: { label: 'Ditugaskan', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' },
+  PROSES: { label: 'Sedang Diproses', bg: 'var(--status-info-bg)', color: 'var(--txt-info)', border: 'var(--status-info-border)' },
+  MENUNGGU_VERIFIKASI_SEKRETARIS: { label: 'Verifikasi Akhir', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' },
+  SELESAI: { label: 'Selesai', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' },
+  DITOLAK: { label: 'Ditolak', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' },
 };
 
 function getStatusBadge(status) {
-  return STATUS_META[status] || { label: status || '-', bg: '#FAF6F0', color: 'var(--txt-secondary)', border: '#CFC4B2' };
+  return STATUS_META[status] || { label: status || '-', bg: 'var(--bg-subtle)', color: 'var(--txt-secondary)', border: 'var(--border-strong)' };
 }
 
 function getUserName(item) {
@@ -308,9 +308,9 @@ export default function GroupedCaseAccordion({
                             fontWeight: 600,
                             padding: '4px 10px',
                             borderRadius: 6,
-                            background: isAssigned ? '#ECFDF3' : '#FDF8EC',
-                            color: isAssigned ? '#166534' : '#7A5312',
-                            border: `1px solid ${isAssigned ? '#A7D7B8' : '#E5D2A3'}`,
+                            background: isAssigned ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
+                            color: isAssigned ? 'var(--txt-success)' : 'var(--txt-warning)',
+                            border: `1px solid ${isAssigned ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
                             lineHeight: 1.35,
                           }}
                         >
@@ -319,7 +319,7 @@ export default function GroupedCaseAccordion({
                               width: 6,
                               height: 6,
                               borderRadius: '50%',
-                              background: isAssigned ? '#15803D' : '#D97706',
+                              background: isAssigned ? 'var(--status-success-solid)' : '#D97706',
                               flexShrink: 0,
                             }}
                           />
@@ -664,9 +664,9 @@ export default function GroupedCaseAccordion({
                                 gap: 7,
                                 padding: '8px 15px',
                                 borderRadius: 8,
-                                background: '#1F4E42',
+                                background: 'var(--brand-primary)',
                                 color: 'var(--txt-on-dark)',
-                                border: '1px solid #1F4E42',
+                                border: '1px solid var(--brand-primary)',
                                 fontSize: 'var(--fs-sm)',
                                 fontWeight: 600,
                                 textDecoration: 'none',
@@ -729,9 +729,9 @@ export default function GroupedCaseAccordion({
                                       fontWeight: 600,
                                       padding: '4px 10px',
                                       borderRadius: 6,
-                                      background: isAssigned ? '#ECFDF3' : '#FDF8EC',
-                                      color: isAssigned ? '#166534' : '#7A5312',
-                                      border: `1px solid ${isAssigned ? '#A7D7B8' : '#E5D2A3'}`,
+                                      background: isAssigned ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
+                                      color: isAssigned ? 'var(--txt-success)' : 'var(--txt-warning)',
+                                      border: `1px solid ${isAssigned ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
                                       lineHeight: 1.35,
                                     }}
                                   >
@@ -740,7 +740,7 @@ export default function GroupedCaseAccordion({
                                         width: 6,
                                         height: 6,
                                         borderRadius: '50%',
-                                        background: isAssigned ? '#15803D' : '#D97706',
+                                        background: isAssigned ? 'var(--status-success-solid)' : '#D97706',
                                         flexShrink: 0,
                                       }}
                                     />

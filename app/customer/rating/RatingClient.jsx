@@ -114,7 +114,7 @@ export default function RatingClient({ initialCases }) {
                   borderRadius: 10,
                   border: '1.5px solid var(--card-border)',
                   fontSize: 'var(--fs-base)',
-                  background: '#fff',
+                  background: 'var(--bg-card)',
                   color: 'var(--txt-primary)',
                   marginBottom: 20,
                 }}
@@ -175,7 +175,7 @@ export default function RatingClient({ initialCases }) {
                   lineHeight: 1.6,
                   boxSizing: 'border-box',
                   marginBottom: 18,
-                  background: '#fff',
+                  background: 'var(--bg-card)',
                   color: 'var(--txt-primary)',
                 }}
               />
@@ -228,9 +228,9 @@ export default function RatingClient({ initialCases }) {
                         fontWeight: 600,
                         padding: '6px 12px',
                         borderRadius: 999,
-                        background: '#ECFDF3',
+                        background: 'var(--status-success-bg)',
                         color: 'var(--txt-success)',
-                        border: '1px solid #A7D7B8',
+                        border: '1px solid var(--status-success-border)',
                         whiteSpace: 'nowrap',
                       }}
                     >
@@ -243,9 +243,9 @@ export default function RatingClient({ initialCases }) {
                         fontWeight: 600,
                         padding: '5px 10px',
                         borderRadius: 999,
-                        background: '#FDF8EC',
+                        background: 'var(--status-warning-bg)',
                         color: 'var(--txt-warning)',
-                        border: '1px solid #D8C28A',
+                        border: '1px solid var(--brand-gold)',
                       }}
                     >
                       Menunggu Penilaian

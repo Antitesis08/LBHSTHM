@@ -1271,8 +1271,9 @@
   .ui-drawer-quicknav{display:none}
 }
 
-/* Global 11-Token Semantic Text Color System (Forest Cream + Warm Cream — High Contrast) */
+/* Global 35-Token Semantic Color System (Forest Cream + Warm Cream — High Contrast) */
 :root{
+  /* 1. Text Tokens (11) */
   --txt-primary:#0F2A24;
   --txt-secondary:#1B2E28;
   --txt-muted:#364942;
@@ -1284,6 +1285,39 @@
   --txt-danger:#991B1B;
   --txt-info:#1E3A5F;
   --txt-gold-accent:#D8C28A;
+
+  /* 2. Chrome, Brand & Button Tokens (6) */
+  --bg-sidebar:#0F2A24;
+  --bg-sidebar-active:#173B32;
+  --bg-sidebar-footer:#0B201B;
+  --brand-primary:#1F4E42;
+  --brand-primary-hover:#173B32;
+  --brand-gold:#D8C28A;
+
+  /* 3. Surface, Card & Canvas Tokens (5) */
+  --bg-canvas:#F6EFE6;
+  --bg-card:#FFFFFF;
+  --bg-subtle:#FAF8F2;
+  --bg-tint-green:#E6F0EC;
+  --bg-selected:#EDF5F2;
+
+  /* 4. Border Tokens (3) */
+  --border-subtle:#DFDAD0;
+  --border-strong:#C8BBAE;
+  --border-brand:#B5CEC4;
+
+  /* 5. Status, Badge & Upload Tokens (10) */
+  --status-success-bg:#ECFDF3;
+  --status-success-border:#A7D7B8;
+  --status-success-solid:#15803D;
+  --status-warning-bg:#FDF8EC;
+  --status-warning-border:#E5D2A3;
+  --status-danger-bg:#FEF2F2;
+  --status-danger-border:#FCA5A5;
+  --status-danger-solid:#991B1B;
+  --status-info-bg:#EFF6FF;
+  --status-info-border:#93C5FD;
+  --status-info-solid:#1E3A5F;
 }
 
 /* Global 8-Token Typography Scale (Kecil / Sedang / Besar — Text-Only Scaling) */

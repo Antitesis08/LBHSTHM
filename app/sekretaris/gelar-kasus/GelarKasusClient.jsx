@@ -43,12 +43,12 @@ function getInitials(name = '') {
 
 function getStatusPill(status) {
   if (status === 'DIAJUKAN') {
-    return { label: 'Baru Diajukan', bg: '#FDF8EC', color: 'var(--txt-warning)', border: '#E5D2A3' };
+    return { label: 'Baru Diajukan', bg: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: 'var(--status-warning-border)' };
   }
   if (status === 'MENUNGGU_DOKUMEN') {
-    return { label: 'Menunggu Perbaikan', bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' };
+    return { label: 'Menunggu Perbaikan', bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' };
   }
-  return { label: 'Sudah Divalidasi', bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' };
+  return { label: 'Sudah Divalidasi', bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' };
 }
 
 export default function GelarKasusClient({ cases = [] }) {
@@ -302,8 +302,8 @@ export default function GelarKasusClient({ cases = [] }) {
               gap: 6,
               padding: '7px 14px',
               borderRadius: 999,
-              background: '#FEF2F2',
-              border: '1px solid #FCA5A5',
+              background: 'var(--status-danger-bg)',
+              border: '1px solid var(--status-danger-border)',
               color: 'var(--txt-danger)',
               fontSize: 'var(--fs-xs)',
               fontWeight: 700,
@@ -392,9 +392,9 @@ export default function GelarKasusClient({ cases = [] }) {
                     justifyContent: 'space-between',
                     gap: 12,
                     padding: '14px 18px',
-                    background: isOpen ? '#F4F1E8' : '#FAF8F2',
+                    background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-subtle)',
                     border: 'none',
-                    borderBottom: isOpen ? '1px solid #DFDAD0' : 'none',
+                    borderBottom: isOpen ? '1px solid var(--border-subtle)' : 'none',
                     cursor: 'pointer',
                     textAlign: 'left',
                   }}
@@ -405,8 +405,8 @@ export default function GelarKasusClient({ cases = [] }) {
                         width: 28,
                         height: 28,
                         borderRadius: 8,
-                        background: '#FFFFFF',
-                        border: '1px solid #D4CEC2',
+                        background: 'var(--bg-card)',
+                        border: '1px solid var(--border-subtle)',
                         display: 'grid',
                         placeItems: 'center',
                         color: 'var(--txt-brand)',
@@ -420,7 +420,7 @@ export default function GelarKasusClient({ cases = [] }) {
                         width: 34,
                         height: 34,
                         borderRadius: 9,
-                        background: '#1F4E42',
+                        background: 'var(--brand-primary)',
                         color: 'var(--txt-on-dark)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 800,
@@ -492,7 +492,7 @@ export default function GelarKasusClient({ cases = [] }) {
                                       fontWeight: 700,
                                       padding: '2px 8px',
                                       borderRadius: 6,
-                                      background: '#F4EFE4',
+                                      background: 'var(--bg-subtle)',
                                       color: 'var(--txt-warning)',
                                     }}
                                   >
@@ -639,7 +639,7 @@ export default function GelarKasusClient({ cases = [] }) {
                 style={{
                   padding: 14,
                   borderRadius: 11,
-                  background: '#FAF8F2',
+                  background: 'var(--bg-subtle)',
                   border: '1px solid #E2DDD1',
                   fontSize: 'var(--fs-sm)',
                   color: 'var(--txt-primary)',
@@ -697,9 +697,9 @@ export default function GelarKasusClient({ cases = [] }) {
                                 gap: 10,
                                 flexWrap: 'wrap',
                                 padding: '10px 12px',
-                                background: isFlagged ? '#FEF2F2' : '#FAF8F2',
+                                background: isFlagged ? 'var(--status-danger-bg)' : 'var(--bg-subtle)',
                                 borderRadius: 9,
-                                border: `1.5px solid ${isFlagged ? '#FCA5A5' : '#E2DDD1'}`,
+                                border: `1.5px solid ${isFlagged ? 'var(--status-danger-border)' : '#E2DDD1'}`,
                               }}
                             >
                               <label style={{ display: 'flex', alignItems: 'center', gap: 10, cursor: isAlreadySentToKepala ? 'default' : 'pointer', minWidth: 0, flex: 1 }}>
@@ -711,11 +711,11 @@ export default function GelarKasusClient({ cases = [] }) {
                                     style={{ accentColor: '#991B1B', width: 17, height: 17, flexShrink: 0 }}
                                   />
                                 )}
-                                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: isFlagged ? '#991B1B' : '#0F2A24', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 600, color: isFlagged ? 'var(--txt-danger)' : 'var(--txt-primary)', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>
                                   {d.fileName}
                                 </span>
                                 {isFlagged && (
-                                  <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#991B1B', color: 'var(--txt-on-dark)', flexShrink: 0 }}>
+                                  <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: 'var(--status-danger-solid)', color: 'var(--txt-on-dark)', flexShrink: 0 }}>
                                     Perlu Revisi
                                   </span>
                                 )}
@@ -729,7 +729,7 @@ export default function GelarKasusClient({ cases = [] }) {
 
                     {/* Berkas Wajib yang Belum Dilampirkan */}
                     {!isAlreadySentToKepala && (
-                      <div style={{ marginTop: 6, paddingTop: 12, borderTop: '1px dashed #D4CEC2' }}>
+                      <div style={{ marginTop: 6, paddingTop: 12, borderTop: '1px dashed var(--border-subtle)' }}>
                         <div style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-muted)', marginBottom: 8 }}>
                           Tandai jika ada berkas wajib yang kurang:
                         </div>
@@ -748,9 +748,9 @@ export default function GelarKasusClient({ cases = [] }) {
                                   padding: '6px 10px',
                                   borderRadius: 8,
                                   cursor: 'pointer',
-                                  background: checked ? '#FEF2F2' : '#FFFFFF',
-                                  color: checked ? '#991B1B' : '#25332C',
-                                  border: `1.5px solid ${checked ? '#FCA5A5' : '#D4CEC2'}`,
+                                  background: checked ? 'var(--status-danger-bg)' : 'var(--bg-card)',
+                                  color: checked ? 'var(--txt-danger)' : '#25332C',
+                                  border: `1.5px solid ${checked ? 'var(--status-danger-border)' : 'var(--border-subtle)'}`,
                                 }}
                               >
                                 <input
@@ -801,9 +801,9 @@ export default function GelarKasusClient({ cases = [] }) {
                           minWidth: 210,
                           padding: '10px 13px',
                           borderRadius: 9,
-                          border: '1.5px solid #B5CEC4',
+                          border: '1.5px solid var(--border-brand)',
                           fontSize: 'var(--fs-sm)',
-                          background: '#FFFFFF',
+                          background: 'var(--bg-card)',
                           color: 'var(--txt-primary)',
                         }}
                       />
@@ -815,7 +815,7 @@ export default function GelarKasusClient({ cases = [] }) {
                           padding: '10px 16px',
                           borderRadius: 9,
                           border: 'none',
-                          background: '#1F4E42',
+                          background: 'var(--brand-primary)',
                           color: 'var(--txt-on-dark)',
                           fontSize: 'var(--fs-sm)',
                           fontWeight: 700,
@@ -857,8 +857,8 @@ export default function GelarKasusClient({ cases = [] }) {
                         style={{
                           padding: '12px 14px',
                           borderRadius: 10,
-                          background: '#ECFDF3',
-                          border: '1.5px solid #A7D7B8',
+                          background: 'var(--status-success-bg)',
+                          border: '1.5px solid var(--status-success-border)',
                           color: 'var(--txt-success)',
                           fontSize: 'var(--fs-sm)',
                           fontWeight: 700,
@@ -882,7 +882,7 @@ export default function GelarKasusClient({ cases = [] }) {
                               <motion.span
                                 layoutId="sekretaris-validasi-decision-tab"
                                 className="cust-tab-pill-bg"
-                                style={{ background: '#991B1B' }}
+                                style={{ background: 'var(--status-danger-solid)' }}
                                 transition={
                                   prefersReducedMotion
                                     ? { duration: 0 }
@@ -928,17 +928,17 @@ export default function GelarKasusClient({ cases = [] }) {
                                 width: '100%',
                                 padding: '10px 12px',
                                 borderRadius: 9,
-                                border: '1.5px solid #FCA5A5',
+                                border: '1.5px solid var(--status-danger-border)',
                                 fontSize: 'var(--fs-sm)',
                                 fontWeight: 400,
                                 lineHeight: 1.55,
                                 color: 'var(--txt-primary)',
                                 fontFamily: 'inherit',
-                                background: '#FFFFFF',
+                                background: 'var(--bg-card)',
                                 boxSizing: 'border-box',
                               }}
                             />
-                            <div style={{ fontSize: 'var(--fs-xs)', color: returnNotes.trim().length < 10 ? '#991B1B' : '#15803D' }}>
+                            <div style={{ fontSize: 'var(--fs-xs)', color: returnNotes.trim().length < 10 ? 'var(--txt-danger)' : 'var(--txt-success)' }}>
                               Minimal 10 karakter ({returnNotes.trim().length} karakter) · Hanya huruf, angka, titik (.), dan koma (,).
                             </div>
                             <button
@@ -953,7 +953,7 @@ export default function GelarKasusClient({ cases = [] }) {
                                 padding: '11px 18px',
                                 borderRadius: 10,
                                 border: 'none',
-                                background: '#991B1B',
+                                background: 'var(--status-danger-solid)',
                                 color: 'var(--txt-on-dark)',
                                 fontSize: 'var(--fs-sm)',
                                 fontWeight: 700,
@@ -973,18 +973,18 @@ export default function GelarKasusClient({ cases = [] }) {
                                 gap: 6,
                                 padding: '11px 13px',
                                 borderRadius: 9,
-                                background: '#FAF8F2',
-                                border: '1px solid #DFDAD0',
+                                background: 'var(--bg-subtle)',
+                                border: '1px solid var(--border-subtle)',
                                 fontSize: 'var(--fs-xs)',
                               }}
                             >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: selectedCase.invitationNumber ? '#166534' : '#7A5312', fontWeight: 600 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: selectedCase.invitationNumber ? 'var(--txt-success)' : 'var(--txt-warning)', fontWeight: 600 }}>
                                 {selectedCase.invitationNumber ? <CheckCircle2 size={14} /> : <AlertCircle size={14} />}
                                 {selectedCase.invitationNumber
                                   ? `Nomor Surat Undangan tersimpan (${selectedCase.invitationNumber})`
                                   : 'Simpan Nomor Surat Undangan pada Langkah 2 terlebih dahulu'}
                               </div>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: flaggedFiles.length === 0 ? '#166534' : '#991B1B', fontWeight: 600 }}>
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 7, color: flaggedFiles.length === 0 ? 'var(--txt-success)' : 'var(--txt-danger)', fontWeight: 600 }}>
                                 {flaggedFiles.length === 0 ? <CheckCircle2 size={14} /> : <XCircle size={14} />}
                                 {flaggedFiles.length === 0
                                   ? 'Tidak ada berkas yang ditandai perlu revisi'
@@ -1004,7 +1004,7 @@ export default function GelarKasusClient({ cases = [] }) {
                                 padding: '12px 18px',
                                 borderRadius: 10,
                                 border: 'none',
-                                background: !selectedCase.invitationNumber || flaggedFiles.length > 0 ? '#9CA8A2' : '#1F4E42',
+                                background: !selectedCase.invitationNumber || flaggedFiles.length > 0 ? '#9CA8A2' : 'var(--brand-primary)',
                                 color: 'var(--txt-on-dark)',
                                 fontSize: 'var(--fs-base)',
                                 fontWeight: 700,

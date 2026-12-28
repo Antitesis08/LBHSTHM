@@ -102,7 +102,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
     border: '1.5px solid var(--card-border)',
     fontSize: 'var(--fs-sm)',
     boxSizing: 'border-box',
-    background: '#FFFFFF',
+    background: 'var(--bg-card)',
     color: 'var(--txt-primary)',
   };
 
@@ -127,7 +127,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
           flexWrap: 'wrap',
           padding: 14,
           borderRadius: 10,
-          background: '#FBF8F3',
+          background: 'var(--bg-subtle)',
           border: '1px solid var(--card-border)',
         }}
       >
@@ -200,8 +200,8 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
                   height: 34,
                   padding: '0 12px',
                   borderRadius: 8,
-                  border: '1px solid #FCA5A5',
-                  background: '#FEF2F2',
+                  border: '1px solid var(--status-danger-border)',
+                  background: 'var(--status-danger-bg)',
                   color: 'var(--txt-danger)',
                   fontSize: 'var(--fs-xs)',
                   fontWeight: 600,
@@ -240,7 +240,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
       {/* Riwayat Pendidikan */}
       <div
         style={{
-          background: '#FBF8F3',
+          background: 'var(--bg-subtle)',
           border: '1px solid var(--card-border)',
           borderRadius: 10,
           padding: 14,
@@ -262,8 +262,8 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
               gap: 5,
               padding: '6px 11px',
               borderRadius: 7,
-              border: '1px solid #A7D7B8',
-              background: '#ECFDF3',
+              border: '1px solid var(--status-success-border)',
+              background: 'var(--status-success-bg)',
               color: 'var(--txt-success)',
               fontSize: 'var(--fs-xs)',
               fontWeight: 600,
@@ -312,8 +312,8 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
               style={{
                 padding: '9px 10px',
                 borderRadius: 8,
-                border: '1px solid #FCA5A5',
-                background: '#FEF2F2',
+                border: '1px solid var(--status-danger-border)',
+                background: 'var(--status-danger-bg)',
                 color: 'var(--txt-danger)',
                 cursor: 'pointer',
                 display: 'inline-flex',
@@ -367,7 +367,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
                 onClick={() => toggleSpecialization(item)}
                 style={{
                   border: active ? '1.5px solid var(--forest-deep)' : '1.5px solid var(--card-border)',
-                  background: active ? 'var(--forest-deep)' : '#FFFFFF',
+                  background: active ? 'var(--forest-deep)' : 'var(--bg-card)',
                   color: active ? 'var(--cream-text)' : 'var(--ink-secondary)',
                   borderRadius: 8,
                   padding: '6px 12px',
@@ -390,11 +390,11 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
           gap: 10,
           padding: '11px 14px',
           borderRadius: 9,
-          background: showOnLanding ? '#ECFDF3' : '#FBF8F3',
-          border: `1px solid ${showOnLanding ? '#A7D7B8' : 'var(--card-border)'}`,
+          background: showOnLanding ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
+          border: `1px solid ${showOnLanding ? 'var(--status-success-border)' : 'var(--card-border)'}`,
           fontSize: 'var(--fs-sm)',
           fontWeight: 600,
-          color: showOnLanding ? '#166534' : 'var(--ink)',
+          color: showOnLanding ? 'var(--txt-success)' : 'var(--ink)',
           cursor: 'pointer',
         }}
       >
@@ -415,9 +415,9 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
             borderRadius: 8,
             fontSize: 'var(--fs-sm)',
             fontWeight: 600,
-            background: /berhasil/i.test(message) ? '#ECFDF3' : '#FEF2F2',
-            border: `1px solid ${/berhasil/i.test(message) ? '#A7D7B8' : '#FCA5A5'}`,
-            color: /berhasil/i.test(message) ? '#166534' : '#991B1B',
+            background: /berhasil/i.test(message) ? 'var(--status-success-bg)' : 'var(--status-danger-bg)',
+            border: `1px solid ${/berhasil/i.test(message) ? 'var(--status-success-border)' : 'var(--status-danger-border)'}`,
+            color: /berhasil/i.test(message) ? 'var(--txt-success)' : 'var(--txt-danger)',
           }}
         >
           {message}

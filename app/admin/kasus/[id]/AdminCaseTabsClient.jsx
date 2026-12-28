@@ -84,14 +84,14 @@ export default function AdminCaseTabsClient({
               gap: 12,
             }}
           >
-            <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
+            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--card-border)' }}>
               <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Bentuk Layanan</div>
               <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)', marginTop: 4 }}>
                 {caseData.serviceType ? caseData.serviceType.replaceAll('_', ' ') : 'Menunggu Penetapan Rapat'}
               </div>
             </div>
 
-            <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
+            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--card-border)' }}>
               <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Kategori &amp; Bidang</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 5 }}>
                 <span
@@ -100,9 +100,9 @@ export default function AdminCaseTabsClient({
                     fontWeight: 600,
                     padding: '3px 9px',
                     borderRadius: 6,
-                    background: caseData.isProBono ? '#ECFDF3' : '#FFFFFF',
-                    color: caseData.isProBono ? '#166534' : 'var(--ink)',
-                    border: `1px solid ${caseData.isProBono ? '#A7D7B8' : 'var(--card-border)'}`,
+                    background: caseData.isProBono ? 'var(--status-success-bg)' : 'var(--bg-card)',
+                    color: caseData.isProBono ? 'var(--txt-success)' : 'var(--ink)',
+                    border: `1px solid ${caseData.isProBono ? 'var(--status-success-border)' : 'var(--card-border)'}`,
                   }}
                 >
                   {caseData.isProBono ? 'Pro Bono' : 'Reguler'}
@@ -114,9 +114,9 @@ export default function AdminCaseTabsClient({
                       fontWeight: 600,
                       padding: '3px 9px',
                       borderRadius: 6,
-                      background: '#EFF6FF',
+                      background: 'var(--status-info-bg)',
                       color: 'var(--txt-info)',
-                      border: '1px solid #BFDBFE',
+                      border: '1px solid var(--status-info-border)',
                     }}
                   >
                     {caseData.caseCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
@@ -129,7 +129,7 @@ export default function AdminCaseTabsClient({
                       fontWeight: 600,
                       padding: '3px 9px',
                       borderRadius: 6,
-                      background: '#FFFFFF',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-secondary)',
                       border: '1px solid var(--card-border)',
                     }}
@@ -144,7 +144,7 @@ export default function AdminCaseTabsClient({
               </div>
             </div>
 
-            <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
+            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--card-border)' }}>
               <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Tim Advokat / Petugas</div>
               <div style={{ marginTop: 5 }}>
                 <span
@@ -156,9 +156,9 @@ export default function AdminCaseTabsClient({
                     fontWeight: 600,
                     padding: '3px 10px',
                     borderRadius: 6,
-                    background: hasAdvocate ? '#ECFDF3' : '#FDF8EC',
-                    color: hasAdvocate ? '#166534' : '#7A5312',
-                    border: `1px solid ${hasAdvocate ? '#A7D7B8' : '#E5D2A3'}`,
+                    background: hasAdvocate ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
+                    color: hasAdvocate ? 'var(--txt-success)' : 'var(--txt-warning)',
+                    border: `1px solid ${hasAdvocate ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
                   }}
                 >
                   <span
@@ -166,7 +166,7 @@ export default function AdminCaseTabsClient({
                       width: 6,
                       height: 6,
                       borderRadius: '50%',
-                      background: hasAdvocate ? '#15803D' : '#D97706',
+                      background: hasAdvocate ? 'var(--status-success-solid)' : '#D97706',
                       flexShrink: 0,
                     }}
                   />
@@ -175,9 +175,9 @@ export default function AdminCaseTabsClient({
               </div>
             </div>
 
-            <div style={{ padding: '12px 14px', borderRadius: 10, background: '#FBF8F3', border: '1px solid var(--card-border)' }}>
+            <div style={{ padding: '12px 14px', borderRadius: 10, background: 'var(--bg-subtle)', border: '1px solid var(--card-border)' }}>
               <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontWeight: 600 }}>Tahapan Progres</div>
-              <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: caseData.litigationStage ? '#1F4E42' : 'var(--muted)', marginTop: 5 }}>
+              <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: caseData.litigationStage ? 'var(--txt-brand)' : 'var(--muted)', marginTop: 5 }}>
                 {caseData.litigationStage || 'Belum memasuki tahapan persidangan'}
               </div>
             </div>
@@ -189,7 +189,7 @@ export default function AdminCaseTabsClient({
             </div>
             <div
               style={{
-                background: '#FBF8F3',
+                background: 'var(--bg-subtle)',
                 padding: '14px 16px',
                 borderRadius: 9,
                 border: '1px solid var(--card-border)',
@@ -206,8 +206,8 @@ export default function AdminCaseTabsClient({
           {caseData.rejectionReason && (
             <div
               style={{
-                background: '#FEF2F2',
-                border: '1px solid #FCA5A5',
+                background: 'var(--status-danger-bg)',
+                border: '1px solid var(--status-danger-border)',
                 padding: '12px 14px',
                 borderRadius: 9,
                 color: 'var(--txt-danger)',
@@ -236,7 +236,7 @@ export default function AdminCaseTabsClient({
               </div>
               <div
                 style={{
-                  background: '#FBF8F3',
+                  background: 'var(--bg-subtle)',
                   padding: '12px 14px',
                   borderRadius: 9,
                   border: '1px solid var(--card-border)',
@@ -266,7 +266,7 @@ export default function AdminCaseTabsClient({
                       alignItems: 'flex-start',
                       flexWrap: 'wrap',
                       gap: 10,
-                      background: '#FBF8F3',
+                      background: 'var(--bg-subtle)',
                       padding: '11px 14px',
                       borderRadius: 9,
                       border: '1px solid var(--card-border)',

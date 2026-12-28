@@ -102,12 +102,12 @@ export default function PengawasLaporanClient({ reports = [] }) {
                       <td>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                           {r.sentToPembina && (
-                            <span style={{ padding: '3px 9px', borderRadius: 6, background: '#EDF5F0', border: '1px solid #B8D4C4', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
+                            <span style={{ padding: '3px 9px', borderRadius: 6, background: 'var(--bg-tint-green)', border: '1px solid var(--border-brand)', color: 'var(--txt-primary)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                               Ketua Pembina STHM
                             </span>
                           )}
                           {r.sentToKepala && (
-                            <span style={{ padding: '3px 9px', borderRadius: 6, background: '#FDF8EC', border: '1px solid #E5D2A3', color: 'var(--txt-warning)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
+                            <span style={{ padding: '3px 9px', borderRadius: 6, background: 'var(--status-warning-bg)', border: '1px solid var(--status-warning-border)', color: 'var(--txt-warning)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                               Kepala LKBH STHM
                             </span>
                           )}

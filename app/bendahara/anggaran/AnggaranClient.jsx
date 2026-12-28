@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   Wallet,
   Send,
@@ -21,6 +22,7 @@ import {
 } from 'lucide-react';
 import PageBreadcrumbs from '../../../src/components/PageBreadcrumbs';
 import ReceiptPreviewModal from '../../../src/components/ReceiptPreviewModal';
+import PdfDropzoneInput from '../../../src/components/PdfDropzoneInput';
 import { showToast } from '../../../src/components/GlobalToast';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../lib/inputSanitizer';
 
@@ -38,10 +40,10 @@ const formatRupiah = (val) =>
   }).format(val || 0);
 
 const STATUS_META = {
-  DISALURKAN: { label: 'Dana Disalurkan', bg: '#eff6ff', border: '#bfdbfe', color: '#1d4ed8' },
-  MENUNGGU_VERIFIKASI: { label: 'Menunggu Verifikasi', bg: '#fffbeb', border: '#fcd34d', color: '#b45309' },
-  PERLU_REVISI: { label: 'Perlu Revisi Petugas', bg: '#fef2f2', border: '#fca5a5', color: '#b91c1c' },
-  TERVERIFIKASI: { label: 'Terverifikasi & Selesai', bg: '#f0fdf4', border: '#86efac', color: '#15803d' },
+  DISALURKAN: { label: 'Dana Disalurkan', bg: 'var(--status-info-bg)', border: 'var(--status-info-border)', color: 'var(--txt-info)' },
+  MENUNGGU_VERIFIKASI: { label: 'Menunggu Verifikasi', bg: 'var(--status-warning-bg)', border: 'var(--status-warning-border)', color: 'var(--txt-warning)' },
+  PERLU_REVISI: { label: 'Perlu Revisi Petugas', bg: 'var(--status-danger-bg)', border: 'var(--status-danger-border)', color: 'var(--txt-danger)' },
+  TERVERIFIKASI: { label: 'Terverifikasi & Selesai', bg: 'var(--status-success-bg)', border: 'var(--status-success-border)', color: 'var(--txt-success)' },
 };
 
 export default function AnggaranClient({
@@ -51,6 +53,7 @@ export default function AnggaranClient({
   readOnly = false,
 }) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [fundings, setFundings] = useState(initialFundings);
   const [balance, setBalance] = useState(initialBalance);
   const [activeTab, setActiveTab] = useState(
@@ -316,9 +319,9 @@ export default function AnggaranClient({
               gap: 6,
               padding: '10px 15px',
               borderRadius: 9,
-              border: '1px solid #cbd5e1',
-              background: '#ffffff',
-              color: '#0f172a',
+              border: '1px solid var(--border-strong)',
+              background: 'var(--bg-card)',
+              color: 'var(--txt-primary)',
               textDecoration: 'none',
               fontSize: 13.5,
               fontWeight: 600,
@@ -345,9 +348,9 @@ export default function AnggaranClient({
           style={{
             padding: '12px 16px',
             borderRadius: 10,
-            background: '#fffbeb',
-            border: '1px solid #fcd34d',
-            color: '#92400e',
+            background: 'var(--status-warning-bg)',
+            border: '1px solid var(--status-warning-border)',
+            color: 'var(--txt-warning)',
             fontSize: 14,
             display: 'flex',
             alignItems: 'center',
@@ -369,87 +372,94 @@ export default function AnggaranClient({
           gap: 14,
         }}
       >
-        <div className="ui-card" style={{ padding: '16px 18px', borderLeft: '4px solid #15803d' }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#64748b' }}>Saldo Kas Tersedia</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: balance.netBalance > 0 ? '#14532d' : '#b91c1c', marginTop: 4 }}>
+        <div className="ui-card" style={{ padding: '16px 18px', borderLeft: '4px solid var(--status-success-solid)' }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--txt-muted)' }}>Saldo Kas Tersedia</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: balance.netBalance > 0 ? 'var(--txt-brand)' : 'var(--txt-danger)', marginTop: 4 }}>
             {formatRupiah(balance.netBalance)}
           </div>
         </div>
-        <div className="ui-card" style={{ padding: '16px 18px', borderLeft: '4px solid #1d4ed8' }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#64748b' }}>Total Dana Disalurkan</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: '#0f172a', marginTop: 4 }}>
+        <div className="ui-card" style={{ padding: '16px 18px', borderLeft: '4px solid var(--status-info-solid)' }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--txt-muted)' }}>Total Dana Disalurkan</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--txt-primary)', marginTop: 4 }}>
             {formatRupiah(summary.totalDisbursed)}
           </div>
         </div>
         <div className="ui-card" style={{ padding: '16px 18px', borderLeft: '4px solid #d97706' }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#64748b' }}>Menunggu Verifikasi</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: '#b45309', marginTop: 4 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--txt-muted)' }}>Menunggu Verifikasi</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--txt-warning)', marginTop: 4 }}>
             {summary.totalPending} Laporan
           </div>
         </div>
         <div className="ui-card" style={{ padding: '16px 18px', borderLeft: '4px solid #0f766e' }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: '#64748b' }}>Sisa Dana Dikembalikan</div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: '#0f766e', marginTop: 4 }}>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--txt-muted)' }}>Sisa Dana Dikembalikan</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--txt-brand)', marginTop: 4 }}>
             {formatRupiah(summary.totalRefunded)}
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-        <button
-          type="button"
-          onClick={() => setActiveTab('penyaluran')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '10px 18px',
-            borderRadius: 10,
-            fontSize: 14.5,
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: `1.5px solid ${activeTab === 'penyaluran' ? '#14532d' : '#cbd5e1'}`,
-            background: activeTab === 'penyaluran' ? '#14532d' : '#ffffff',
-            color: activeTab === 'penyaluran' ? '#ffffff' : '#334155',
-          }}
-        >
-          <Send size={16} /> Penyaluran Dana ke Petugas ({fundings.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('verifikasi')}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: 8,
-            padding: '10px 18px',
-            borderRadius: 10,
-            fontSize: 14.5,
-            fontWeight: 700,
-            cursor: 'pointer',
-            border: `1.5px solid ${activeTab === 'verifikasi' ? '#14532d' : '#cbd5e1'}`,
-            background: activeTab === 'verifikasi' ? '#14532d' : '#ffffff',
-            color: activeTab === 'verifikasi' ? '#ffffff' : '#334155',
-          }}
-        >
-          <ClipboardCheck size={16} /> Verifikasi Laporan Petugas
-          {summary.totalPending > 0 && (
-            <span
-              style={{
-                padding: '2px 8px',
-                borderRadius: 999,
-                background: '#dc2626',
-                color: '#ffffff',
-                fontSize: 12,
-                fontWeight: 800,
-              }}
-            >
-              {summary.totalPending}
-            </span>
-          )}
-        </button>
+      {/* Animated Sliding Tabs */}
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <div className="cust-tabs-bar" role="tablist" aria-label="Navigasi Anggaran Kasus" style={{ margin: 0 }}>
+          {[
+            { key: 'penyaluran', label: `Penyaluran Dana ke Petugas (${fundings.length})`, icon: Send, badge: 0 },
+            { key: 'verifikasi', label: 'Verifikasi Laporan Petugas', icon: ClipboardCheck, badge: summary.totalPending },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setActiveTab(tab.key)}
+                className={`cust-tab-btn${active ? ' is-active' : ''}`}
+                style={{ position: 'relative' }}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="bendahara-anggaran-tab"
+                    transition={
+                      prefersReducedMotion
+                        ? { duration: 0 }
+                        : { type: 'spring', stiffness: 460, damping: 36 }
+                    }
+                    style={{
+                      position: 'absolute',
+                      inset: 0,
+                      borderRadius: 999,
+                      background: 'var(--brand-primary)',
+                      zIndex: 0,
+                    }}
+                  />
+                )}
+                <Icon size={15} style={{ position: 'relative', zIndex: 1 }} />
+                <span style={{ position: 'relative', zIndex: 1 }}>{tab.label}</span>
+                {tab.badge > 0 && (
+                  <span
+                    style={{
+                      position: 'relative',
+                      zIndex: 1,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      padding: '1px 7px',
+                      borderRadius: 999,
+                      background: 'var(--status-danger-solid)',
+                      color: 'var(--txt-on-dark)',
+                      fontSize: 'var(--fs-2xs)',
+                      fontWeight: 700,
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* TAB 1: PENYALURAN DANA */}
@@ -458,8 +468,8 @@ export default function AnggaranClient({
           <div
             style={{
               padding: '16px 20px',
-              background: '#f8fafc',
-              borderBottom: '1px solid #e2e8f0',
+              background: 'var(--bg-subtle)',
+              borderBottom: '1px solid var(--border-subtle)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -468,10 +478,10 @@ export default function AnggaranClient({
             }}
           >
             <div>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: '#0f172a' }}>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--txt-primary)' }}>
                 Riwayat Penyaluran Dana Pembiayaan Perkara
               </h2>
-              <p style={{ margin: '3px 0 0', fontSize: 13.5, color: '#64748b' }}>
+              <p style={{ margin: '3px 0 0', fontSize: 13.5, color: 'var(--txt-muted)' }}>
                 Setiap penyaluran wajib melampirkan bukti kuitansi dan terhubung langsung ke dashboard petugas penerima.
               </p>
             </div>
@@ -492,7 +502,7 @@ export default function AnggaranClient({
               <tbody>
                 {fundings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} style={{ padding: 36, textAlign: 'center', color: '#64748b', fontSize: 14.5 }}>
+                    <td colSpan={6} style={{ padding: 36, textAlign: 'center', color: 'var(--txt-muted)', fontSize: 14.5 }}>
                       Belum ada penyaluran dana perkara. Klik tombol &ldquo;Salurkan Dana Perkara&rdquo; untuk memulai.
                     </td>
                   </tr>
@@ -505,17 +515,17 @@ export default function AnggaranClient({
                           {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(f.disbursedAt))}
                         </td>
                         <td>
-                          <div style={{ fontWeight: 700, color: '#0f172a' }}>
+                          <div style={{ fontWeight: 700, color: 'var(--txt-primary)' }}>
                             {f.case?.code} — {f.case?.title}
                           </div>
-                          <div style={{ fontSize: 12.5, color: '#475569', marginTop: 2 }}>
+                          <div style={{ fontSize: 12.5, color: 'var(--txt-muted)', marginTop: 2 }}>
                             {f.stageLabel} · {f.purpose}
                           </div>
                         </td>
                         <td>
                           <div style={{ fontWeight: 600 }}>{f.recipient?.name}</div>
                         </td>
-                        <td style={{ textAlign: 'right', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap' }}>
+                        <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--txt-primary)', whiteSpace: 'nowrap' }}>
                           {formatRupiah(f.amount)}
                         </td>
                         <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
@@ -535,9 +545,9 @@ export default function AnggaranClient({
                               gap: 5,
                               padding: '5px 11px',
                               borderRadius: 7,
-                              border: '1px solid #86efac',
-                              background: '#f0fdf4',
-                              color: '#14532d',
+                              border: '1px solid var(--status-success-border)',
+                              background: 'var(--status-success-bg)',
+                              color: 'var(--txt-brand)',
                               fontSize: 13,
                               fontWeight: 700,
                               cursor: 'pointer',
@@ -593,9 +603,9 @@ export default function AnggaranClient({
                   fontSize: 13.5,
                   fontWeight: 700,
                   cursor: 'pointer',
-                  border: `1.5px solid ${statusFilter === pill.key ? '#14532d' : '#cbd5e1'}`,
-                  background: statusFilter === pill.key ? '#f0fdf4' : '#ffffff',
-                  color: statusFilter === pill.key ? '#14532d' : '#475569',
+                  border: `1.5px solid ${statusFilter === pill.key ? 'var(--brand-primary)' : 'var(--border-strong)'}`,
+                  background: statusFilter === pill.key ? 'var(--status-success-bg)' : 'var(--bg-card)',
+                  color: statusFilter === pill.key ? 'var(--txt-brand)' : 'var(--txt-muted)',
                 }}
               >
                 {pill.label}
@@ -604,7 +614,7 @@ export default function AnggaranClient({
           </div>
 
           {filteredFundings.length === 0 ? (
-            <div className="ui-card" style={{ padding: 36, textAlign: 'center', color: '#64748b', fontSize: 15 }}>
+            <div className="ui-card" style={{ padding: 36, textAlign: 'center', color: 'var(--txt-muted)', fontSize: 15 }}>
               Tidak ada laporan pembiayaan pada kategori status ini.
             </div>
           ) : (
@@ -623,7 +633,7 @@ export default function AnggaranClient({
                   style={{
                     padding: 0,
                     overflow: 'hidden',
-                    border: `1.5px solid ${f.status === 'MENUNGGU_VERIFIKASI' ? '#f59e0b' : '#cbd5e1'}`,
+                    border: `1.5px solid ${f.status === 'MENUNGGU_VERIFIKASI' ? '#f59e0b' : 'var(--border-strong)'}`,
                   }}
                 >
                   <button
@@ -632,7 +642,7 @@ export default function AnggaranClient({
                     style={{
                       width: '100%',
                       textAlign: 'left',
-                      background: isOpen ? '#f8fafc' : '#ffffff',
+                      background: isOpen ? 'var(--bg-subtle)' : 'var(--bg-card)',
                       padding: '16px 20px',
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -644,7 +654,7 @@ export default function AnggaranClient({
                   >
                     <div>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                        <span style={{ fontSize: 16, fontWeight: 800, color: '#0f172a' }}>
+                        <span style={{ fontSize: 16, fontWeight: 800, color: 'var(--txt-primary)' }}>
                           {f.case?.code} — {f.case?.title}
                         </span>
                         <span
@@ -661,23 +671,23 @@ export default function AnggaranClient({
                           {meta.label}
                         </span>
                       </div>
-                      <div style={{ fontSize: 13.5, color: '#475569', marginTop: 4 }}>
+                      <div style={{ fontSize: 13.5, color: 'var(--txt-muted)', marginTop: 4 }}>
                         Petugas: <strong>{f.recipient?.name}</strong> · Tahap: {f.stageLabel} · {(f.expenses || []).length} kuitansi pengeluaran
                       </div>
                     </div>
 
                     <div style={{ display: 'flex', alignItems: 'center', gap: 18 }}>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 12, color: '#64748b' }}>Disalurkan</div>
-                        <div style={{ fontSize: 15, fontWeight: 800, color: '#0f172a' }}>{formatRupiah(f.amount)}</div>
+                        <div style={{ fontSize: 12, color: 'var(--txt-muted)' }}>Disalurkan</div>
+                        <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--txt-primary)' }}>{formatRupiah(f.amount)}</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 12, color: '#64748b' }}>Dilaporkan</div>
-                        <div style={{ fontSize: 15, fontWeight: 800, color: '#1d4ed8' }}>{formatRupiah(totalSpent)}</div>
+                        <div style={{ fontSize: 12, color: 'var(--txt-muted)' }}>Dilaporkan</div>
+                        <div style={{ fontSize: 15, fontWeight: 800, color: 'var(--txt-info)' }}>{formatRupiah(totalSpent)}</div>
                       </div>
                       <div style={{ textAlign: 'right' }}>
-                        <div style={{ fontSize: 12, color: '#64748b' }}>{deficit > 0 ? 'Kekurangan' : 'Sisa Dana'}</div>
-                        <div style={{ fontSize: 15, fontWeight: 800, color: deficit > 0 ? '#b91c1c' : '#15803d' }}>
+                        <div style={{ fontSize: 12, color: 'var(--txt-muted)' }}>{deficit > 0 ? 'Kekurangan' : 'Sisa Dana'}</div>
+                        <div style={{ fontSize: 15, fontWeight: 800, color: deficit > 0 ? 'var(--txt-danger)' : 'var(--txt-success)' }}>
                           {formatRupiah(deficit > 0 ? deficit : remaining)}
                         </div>
                       </div>
@@ -685,9 +695,9 @@ export default function AnggaranClient({
                   </button>
 
                   {isOpen && (
-                    <div style={{ padding: '18px 20px', borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <div style={{ padding: '18px 20px', borderTop: '1px solid var(--border-subtle)', display: 'flex', flexDirection: 'column', gap: 16 }}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                        <div style={{ fontSize: 14, color: '#334155' }}>
+                        <div style={{ fontSize: 14, color: 'var(--txt-secondary)' }}>
                           <strong>Keperluan Awal:</strong> {f.purpose}
                         </div>
                         <button
@@ -706,9 +716,9 @@ export default function AnggaranClient({
                             gap: 6,
                             padding: '7px 12px',
                             borderRadius: 8,
-                            border: '1px solid #93c5fd',
-                            background: '#eff6ff',
-                            color: '#1d4ed8',
+                            border: '1px solid var(--status-info-border)',
+                            background: 'var(--status-info-bg)',
+                            color: 'var(--txt-info)',
                             fontSize: 13.5,
                             fontWeight: 700,
                             cursor: 'pointer',
@@ -719,7 +729,7 @@ export default function AnggaranClient({
                       </div>
 
                       {f.verificationNotes && (
-                        <div style={{ padding: '11px 14px', borderRadius: 9, background: '#f8fafc', border: '1px solid #cbd5e1', fontSize: 14, color: '#1e293b' }}>
+                        <div style={{ padding: '11px 14px', borderRadius: 9, background: 'var(--bg-subtle)', border: '1px solid var(--border-strong)', fontSize: 14, color: 'var(--txt-primary)' }}>
                           <strong>Catatan:</strong> {f.verificationNotes}
                         </div>
                       )}
@@ -741,7 +751,7 @@ export default function AnggaranClient({
                           <tbody>
                             {(f.expenses || []).length === 0 ? (
                               <tr>
-                                <td colSpan={5} style={{ padding: 20, textAlign: 'center', color: '#64748b' }}>
+                                <td colSpan={5} style={{ padding: 20, textAlign: 'center', color: 'var(--txt-muted)' }}>
                                   Belum ada rincian pengeluaran yang dicatat petugas (100% dana tersisa).
                                 </td>
                               </tr>
@@ -763,8 +773,8 @@ export default function AnggaranClient({
                                     {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(exp.expenseDate))}
                                   </td>
                                   <td>
-                                    <div style={{ fontWeight: 700, color: '#0f172a' }}>{exp.category}</div>
-                                    <div style={{ fontSize: 13, color: '#475569' }}>{exp.description}</div>
+                                    <div style={{ fontWeight: 700, color: 'var(--txt-primary)' }}>{exp.category}</div>
+                                    <div style={{ fontSize: 13, color: 'var(--txt-muted)' }}>{exp.description}</div>
                                   </td>
                                   <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
                                     {exp.receiptUrl ? (
@@ -784,9 +794,9 @@ export default function AnggaranClient({
                                           gap: 5,
                                           padding: '5px 10px',
                                           borderRadius: 7,
-                                          border: '1px solid #86efac',
-                                          background: '#f0fdf4',
-                                          color: '#14532d',
+                                          border: '1px solid var(--status-success-border)',
+                                          background: 'var(--status-success-bg)',
+                                          color: 'var(--txt-brand)',
                                           fontSize: 13,
                                           fontWeight: 700,
                                           cursor: 'pointer',
@@ -795,7 +805,7 @@ export default function AnggaranClient({
                                         <Eye size={14} /> Lihat
                                       </button>
                                     ) : (
-                                      <span style={{ color: '#b91c1c', fontSize: 12.5 }}>Tidak ada</span>
+                                      <span style={{ color: 'var(--txt-danger)', fontSize: 12.5 }}>Tidak ada</span>
                                     )}
                                   </td>
                                   <td style={{ textAlign: 'right', fontWeight: 700, whiteSpace: 'nowrap' }}>
@@ -810,8 +820,8 @@ export default function AnggaranClient({
 
                       {/* Refund info if already verified */}
                       {f.status === 'TERVERIFIKASI' && f.refundAmount > 0 && (
-                        <div style={{ padding: '12px 16px', borderRadius: 10, background: '#f0fdf4', border: '1px solid #86efac', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                          <div style={{ fontSize: 14, color: '#14532d', fontWeight: 700 }}>
+                        <div style={{ padding: '12px 16px', borderRadius: 10, background: 'var(--status-success-bg)', border: '1px solid var(--status-success-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                          <div style={{ fontSize: 14, color: 'var(--txt-brand)', fontWeight: 700 }}>
                             Sisa Dana Dikembalikan ke Buku Kas: {formatRupiah(f.refundAmount)}
                           </div>
                           {f.refundReceiptUrl && (
@@ -831,8 +841,8 @@ export default function AnggaranClient({
                                 gap: 6,
                                 padding: '6px 12px',
                                 borderRadius: 8,
-                                background: '#14532d',
-                                color: '#ffffff',
+                                background: 'var(--brand-primary)',
+                                color: 'var(--txt-on-dark)',
                                 fontSize: 13,
                                 fontWeight: 700,
                                 cursor: 'pointer',
@@ -846,8 +856,8 @@ export default function AnggaranClient({
 
                       {/* Top-up shortcut if deficit */}
                       {!readOnly && deficit > 0 && (
-                        <div style={{ padding: '12px 16px', borderRadius: 10, background: '#fef2f2', border: '1px solid #fca5a5', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                          <div style={{ fontSize: 14, color: '#991b1b', fontWeight: 600 }}>
+                        <div style={{ padding: '12px 16px', borderRadius: 10, background: 'var(--status-danger-bg)', border: '1px solid var(--status-danger-border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                          <div style={{ fontSize: 14, color: 'var(--txt-danger)', fontWeight: 600 }}>
                             Pengeluaran petugas melebihi dana yang disalurkan sebesar <strong>{formatRupiah(deficit)}</strong>.
                           </div>
                           <button
@@ -864,8 +874,8 @@ export default function AnggaranClient({
                             style={{
                               padding: '8px 14px',
                               borderRadius: 8,
-                              background: '#b91c1c',
-                              color: '#ffffff',
+                              background: 'var(--status-danger-solid)',
+                              color: 'var(--txt-on-dark)',
                               fontSize: 13.5,
                               fontWeight: 700,
                               cursor: 'pointer',
@@ -878,50 +888,38 @@ export default function AnggaranClient({
 
                       {/* Verification controls */}
                       {!readOnly && f.status === 'MENUNGGU_VERIFIKASI' && (
-                        <div style={{ padding: '16px 18px', borderRadius: 12, background: '#f8fafc', border: '1px solid #cbd5e1', display: 'flex', flexDirection: 'column', gap: 14 }}>
-                          <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+                        <div style={{ padding: '16px 18px', borderRadius: 12, background: 'var(--bg-subtle)', border: '1px solid var(--border-strong)', display: 'flex', flexDirection: 'column', gap: 14 }}>
+                          <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--txt-primary)' }}>
                             Tindakan Verifikasi Bendahara
                           </div>
 
-                          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 600, color: '#1e293b' }}>
+                          <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 600, color: 'var(--txt-primary)' }}>
                             Catatan Verifikasi (Wajib diisi jika mengembalikan untuk revisi)
                             <textarea
                               rows={3}
                               value={verifyNotes}
                               onChange={(e) => setVerifyNotes(filterSafeTextInput(e.target.value, notify))}
                               placeholder="Tuliskan hasil pemeriksaan kuitansi atau bagian yang perlu diperbaiki petugas..."
-                              style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid #94a3b8', fontSize: 14, background: '#ffffff' }}
+                              style={{ width: '100%', padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 14, background: 'var(--bg-card)' }}
                             />
                           </label>
 
                           {remaining > 0 && (
-                            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 600, color: '#14532d' }}>
-                              Unggah Bukti Kuitansi Pengembalian Sisa Dana {formatRupiah(remaining)} (Wajib untuk Setujui)
-                              <div
-                                style={{
-                                  border: `1.5px dashed ${refundReceiptFile ? '#16a34a' : '#b45309'}`,
-                                  borderRadius: 10,
-                                  padding: '12px 14px',
-                                  background: refundReceiptFile ? '#f0fdf4' : '#fffbeb',
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  gap: 6,
-                                }}
-                              >
-                                <input
-                                  type="file"
-                                  accept=".jpg,.jpeg,.png,.webp,.pdf"
-                                  onChange={(e) => setRefundReceiptFile(e.target.files?.[0] || null)}
-                                  style={{ fontSize: 13.5 }}
-                                />
-                                <span style={{ fontSize: 12.5, color: refundReceiptFile ? '#166534' : '#64748b', display: 'flex', alignItems: 'center', gap: 6 }}>
-                                  <Upload size={14} />
-                                  {refundReceiptFile
-                                    ? `${refundReceiptFile.name} (${Math.max(1, Math.round(refundReceiptFile.size / 1024))} KB)`
-                                    : 'Otomatis dicatat sebagai Dana Masuk di Buku Kas setelah disetujui (JPG, PNG, WEBP, atau PDF, maks. 5 MB).'}
-                                </span>
-                              </div>
-                            </label>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                              <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                                Unggah Bukti Kuitansi Pengembalian Sisa Dana {formatRupiah(remaining)} (Wajib untuk Setujui)
+                              </span>
+                              <PdfDropzoneInput
+                                file={refundReceiptFile}
+                                onChange={(e) => setRefundReceiptFile(e.target.files?.[0] || null)}
+                                disabled={verifying}
+                                accept=".jpg,.jpeg,.png,.webp,.pdf"
+                                formatLabel="JPG, PNG, WEBP, atau PDF"
+                              />
+                              <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                                Otomatis dicatat sebagai Dana Masuk di Buku Kas setelah disetujui (maks. 5 MB).
+                              </span>
+                            </div>
                           )}
 
                           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
@@ -935,9 +933,9 @@ export default function AnggaranClient({
                                 gap: 7,
                                 padding: '10px 18px',
                                 borderRadius: 9,
-                                border: '1.5px solid #dc2626',
-                                background: '#fef2f2',
-                                color: '#b91c1c',
+                                border: '1.5px solid var(--status-danger-solid)',
+                                background: 'var(--status-danger-bg)',
+                                color: 'var(--txt-danger)',
                                 fontSize: 14,
                                 fontWeight: 700,
                                 cursor: verifying ? 'wait' : 'pointer',
@@ -956,8 +954,8 @@ export default function AnggaranClient({
                                 gap: 7,
                                 padding: '10px 18px',
                                 borderRadius: 9,
-                                background: '#14532d',
-                                color: '#ffffff',
+                                background: 'var(--brand-primary)',
+                                color: 'var(--txt-on-dark)',
                                 fontSize: 14,
                                 fontWeight: 700,
                                 cursor: verifying ? 'wait' : 'pointer',
@@ -970,7 +968,7 @@ export default function AnggaranClient({
                       )}
 
                       {f.status === 'DISALURKAN' && (
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: '#1d4ed8', fontWeight: 600 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, color: 'var(--txt-info)', fontWeight: 600 }}>
                           <Clock size={16} /> Menunggu petugas mencatat pengeluaran dan mengirimkan laporan beserta bukti kuitansi.
                         </div>
                       )}
@@ -1008,7 +1006,7 @@ export default function AnggaranClient({
               aria-modal="true"
               aria-label="Salurkan Dana Pembiayaan Perkara"
               style={{
-                background: '#ffffff',
+                background: 'var(--bg-card)',
                 borderRadius: 16,
                 width: 'min(100%, 600px)',
                 maxHeight: '90vh',
@@ -1021,8 +1019,8 @@ export default function AnggaranClient({
               <div
                 style={{
                   padding: '16px 22px',
-                  background: '#14532d',
-                  color: '#ffffff',
+                  background: 'var(--brand-primary)',
+                  color: 'var(--txt-on-dark)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -1032,14 +1030,14 @@ export default function AnggaranClient({
                   <h3 style={{ margin: 0, fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Wallet size={20} color="#fde047" /> Salurkan Dana Pembiayaan Perkara
                   </h3>
-                  <div style={{ fontSize: 13, color: '#d1fae5', marginTop: 2 }}>
+                  <div style={{ fontSize: 13, color: 'var(--txt-on-dark-muted)', marginTop: 2 }}>
                     Saldo Kas Tersedia: <strong>{formatRupiah(balance.netBalance)}</strong>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setShowDisburseModal(false)}
-                  style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(255,255,255,0.14)', color: '#ffffff', display: 'grid', placeItems: 'center', cursor: 'pointer' }}
+                  style={{ width: 36, height: 36, borderRadius: 8, background: 'rgba(255,255,255,0.14)', color: 'var(--txt-on-dark)', display: 'grid', placeItems: 'center', cursor: 'pointer' }}
                 >
                   <X size={20} />
                 </button>
@@ -1051,7 +1049,7 @@ export default function AnggaranClient({
                   <select
                     value={disburseForm.caseId}
                     onChange={(e) => setDisburseForm({ ...disburseForm, caseId: e.target.value, recipientId: '' })}
-                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #94a3b8', fontSize: 14 }}
+                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 14 }}
                   >
                     <option value="">-- Pilih Perkara yang Memiliki Petugas --</option>
                     {cases.map((c) => (
@@ -1068,7 +1066,7 @@ export default function AnggaranClient({
                     value={disburseForm.recipientId}
                     disabled={!selectedCaseForDisburse}
                     onChange={(e) => setDisburseForm({ ...disburseForm, recipientId: e.target.value })}
-                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #94a3b8', fontSize: 14 }}
+                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 14 }}
                   >
                     <option value="">-- Pilih Petugas pada Tim Perkara --</option>
                     {(selectedCaseForDisburse?.advocates || []).map((adv) => (
@@ -1085,7 +1083,7 @@ export default function AnggaranClient({
                     <select
                       value={disburseForm.stageLabel}
                       onChange={(e) => setDisburseForm({ ...disburseForm, stageLabel: e.target.value })}
-                      style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #94a3b8', fontSize: 14 }}
+                      style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 14 }}
                     >
                       <option value="Tahap Awal">Tahap Awal</option>
                       <option value="Tahap Lanjutan">Tahap Lanjutan</option>
@@ -1099,7 +1097,7 @@ export default function AnggaranClient({
                       type="date"
                       value={disburseForm.disbursedAt}
                       onChange={(e) => setDisburseForm({ ...disburseForm, disbursedAt: e.target.value })}
-                      style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #94a3b8', fontSize: 14 }}
+                      style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 14 }}
                     />
                   </label>
                 </div>
@@ -1112,7 +1110,7 @@ export default function AnggaranClient({
                     placeholder="Contoh: 1.500.000"
                     value={formatNominalInput(disburseForm.amount)}
                     onChange={(e) => setDisburseForm({ ...disburseForm, amount: parseNominalDigits(e.target.value) })}
-                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #94a3b8', fontSize: 15, fontWeight: 700 }}
+                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 15, fontWeight: 700 }}
                   />
                 </label>
 
@@ -1123,43 +1121,31 @@ export default function AnggaranClient({
                     placeholder="Jelaskan keperluan pembiayaan perkara untuk petugas..."
                     value={disburseForm.purpose}
                     onChange={(e) => setDisburseForm({ ...disburseForm, purpose: filterSafeTextInput(e.target.value, notify) })}
-                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid #94a3b8', fontSize: 14 }}
+                    style={{ padding: '10px 12px', borderRadius: 8, border: '1.5px solid var(--border-strong)', fontSize: 14 }}
                   />
                 </label>
 
-                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 14, fontWeight: 600 }}>
-                  Unggah Bukti Kuitansi Penyerahan Dana (Wajib)
-                  <div
-                    style={{
-                      border: `1.5px dashed ${disburseReceipt ? '#16a34a' : '#b45309'}`,
-                      borderRadius: 10,
-                      padding: '12px 14px',
-                      background: disburseReceipt ? '#f0fdf4' : '#fffbeb',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: 6,
-                    }}
-                  >
-                    <input
-                      type="file"
-                      accept=".jpg,.jpeg,.png,.webp,.pdf"
-                      onChange={(e) => setDisburseReceipt(e.target.files?.[0] || null)}
-                      style={{ fontSize: 13.5 }}
-                    />
-                    <span style={{ fontSize: 12.5, color: disburseReceipt ? '#166534' : '#64748b', display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <Upload size={14} />
-                      {disburseReceipt
-                        ? `${disburseReceipt.name} (${Math.max(1, Math.round(disburseReceipt.size / 1024))} KB)`
-                        : 'Format JPG, PNG, WEBP, atau PDF (maksimal 5 MB).'}
-                    </span>
-                  </div>
-                </label>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-primary)' }}>
+                    Unggah Bukti Kuitansi Penyerahan Dana (Wajib)
+                  </span>
+                  <PdfDropzoneInput
+                    file={disburseReceipt}
+                    onChange={(e) => setDisburseReceipt(e.target.files?.[0] || null)}
+                    disabled={disbursing}
+                    accept=".jpg,.jpeg,.png,.webp,.pdf"
+                    formatLabel="JPG, PNG, WEBP, atau PDF"
+                  />
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                    Format JPG, PNG, WEBP, atau PDF (maksimal 5 MB).
+                  </span>
+                </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
                   <button
                     type="button"
                     onClick={() => setShowDisburseModal(false)}
-                    style={{ padding: '10px 16px', borderRadius: 9, border: '1px solid #cbd5e1', background: '#ffffff', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
+                    style={{ padding: '10px 16px', borderRadius: 9, border: '1px solid var(--border-strong)', background: 'var(--bg-card)', fontSize: 14, fontWeight: 600, cursor: 'pointer' }}
                   >
                     Batal
                   </button>
@@ -1172,8 +1158,8 @@ export default function AnggaranClient({
                       gap: 7,
                       padding: '10px 18px',
                       borderRadius: 9,
-                      background: '#14532d',
-                      color: '#ffffff',
+                      background: 'var(--brand-primary)',
+                      color: 'var(--txt-on-dark)',
                       fontSize: 14,
                       fontWeight: 700,
                       cursor: disbursing ? 'wait' : 'pointer',

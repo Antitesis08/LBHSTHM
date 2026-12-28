@@ -57,7 +57,7 @@ export default function ReceiptPreviewModal({
       <div
         className="ui-modal-card"
         style={{
-          background: '#ffffff',
+          background: 'var(--bg-card)',
           borderRadius: 16,
           width: 'min(100%, 880px)',
           maxHeight: '90vh',
@@ -65,14 +65,14 @@ export default function ReceiptPreviewModal({
           flexDirection: 'column',
           overflow: 'hidden',
           boxShadow: '0 24px 64px rgba(15, 23, 42, 0.32)',
-          border: '1px solid #cbd5e1',
+          border: '1px solid var(--border-strong)',
         }}
       >
         <div
           style={{
             padding: '16px 20px',
-            background: '#14532d',
-            color: '#ffffff',
+            background: 'var(--brand-primary)',
+            color: 'var(--txt-on-dark)',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
@@ -86,7 +86,7 @@ export default function ReceiptPreviewModal({
               <div
                 style={{
                   fontSize: 12.5,
-                  color: '#d1fae5',
+                  color: 'var(--txt-on-dark-muted)',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
@@ -108,7 +108,7 @@ export default function ReceiptPreviewModal({
                 padding: '8px 12px',
                 borderRadius: 8,
                 background: 'rgba(255,255,255,0.14)',
-                color: '#ffffff',
+                color: 'var(--txt-on-dark)',
                 textDecoration: 'none',
                 fontSize: 13,
                 fontWeight: 600,
@@ -126,7 +126,7 @@ export default function ReceiptPreviewModal({
                 padding: '8px 12px',
                 borderRadius: 8,
                 background: '#eab308',
-                color: '#0f172a',
+                color: 'var(--txt-primary)',
                 textDecoration: 'none',
                 fontSize: 13,
                 fontWeight: 700,
@@ -143,7 +143,7 @@ export default function ReceiptPreviewModal({
                 height: 36,
                 borderRadius: 8,
                 background: 'rgba(255,255,255,0.14)',
-                color: '#ffffff',
+                color: 'var(--txt-on-dark)',
                 display: 'grid',
                 placeItems: 'center',
                 cursor: 'pointer',
@@ -158,7 +158,7 @@ export default function ReceiptPreviewModal({
           style={{
             flex: 1,
             overflow: 'auto',
-            background: '#f1f5f9',
+            background: 'var(--bg-subtle)',
             padding: 16,
             display: 'flex',
             alignItems: 'center',
@@ -173,9 +173,9 @@ export default function ReceiptPreviewModal({
               style={{
                 width: '100%',
                 height: '68vh',
-                border: '1px solid #cbd5e1',
+                border: '1px solid var(--border-strong)',
                 borderRadius: 10,
-                background: '#ffffff',
+                background: 'var(--bg-card)',
               }}
             />
           ) : (
@@ -188,7 +188,7 @@ export default function ReceiptPreviewModal({
                 objectFit: 'contain',
                 borderRadius: 10,
                 boxShadow: '0 8px 28px rgba(15, 23, 42, 0.14)',
-                background: '#ffffff',
+                background: 'var(--bg-card)',
               }}
             />
           )}

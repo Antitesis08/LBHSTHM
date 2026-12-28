@@ -172,8 +172,8 @@ export default function PengawasDashboardClient({ metrics, cases }) {
               gap: 6,
               padding: '7px 12px',
               borderRadius: 999,
-              background: '#ECFDF3',
-              border: '1px solid #A7D7B8',
+              background: 'var(--status-success-bg)',
+              border: '1px solid var(--status-success-border)',
               color: 'var(--txt-success)',
               fontSize: 'var(--fs-xs)',
               fontWeight: 600,
@@ -252,7 +252,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                 style={{
                   textAlign: 'left',
                   border: `1.5px solid ${hasViolation ? '#F3C6C6' : 'var(--card-border)'}`,
-                  borderLeft: `4px solid ${hasViolation ? '#DC2626' : '#15803D'}`,
+                  borderLeft: `4px solid ${hasViolation ? 'var(--status-danger-solid)' : 'var(--status-success-solid)'}`,
                   background: 'var(--paper)',
                   borderRadius: 12,
                   padding: '16px 18px',
@@ -273,9 +273,9 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                       fontWeight: 600,
                       padding: '3px 9px',
                       borderRadius: 6,
-                      background: hasViolation ? '#FEF2F2' : '#ECFDF3',
-                      color: hasViolation ? '#991B1B' : '#166534',
-                      border: `1px solid ${hasViolation ? '#FCA5A5' : '#A7D7B8'}`,
+                      background: hasViolation ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
+                      color: hasViolation ? 'var(--txt-danger)' : 'var(--txt-success)',
+                      border: `1px solid ${hasViolation ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
                     }}
                   >
                     {hasViolation ? `${item.nonCompliant.length} Temuan` : '100% Patuh'}
@@ -416,9 +416,9 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                             borderRadius: 8,
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            background: sendResult.type === 'error' ? '#FEF2F2' : '#ECFDF3',
-                            color: sendResult.type === 'error' ? '#991B1B' : '#166534',
-                            border: `1px solid ${sendResult.type === 'error' ? '#FCA5A5' : '#A7D7B8'}`,
+                            background: sendResult.type === 'error' ? 'var(--status-danger-bg)' : 'var(--status-success-bg)',
+                            color: sendResult.type === 'error' ? 'var(--txt-danger)' : 'var(--txt-success)',
+                            border: `1px solid ${sendResult.type === 'error' ? 'var(--status-danger-border)' : 'var(--status-success-border)'}`,
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'center',
@@ -495,8 +495,8 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                           style={{
                             padding: 16,
                             borderRadius: 12,
-                            background: '#ECFDF3',
-                            border: '1px solid #A7D7B8',
+                            background: 'var(--status-success-bg)',
+                            border: '1px solid var(--status-success-border)',
                             color: 'var(--txt-success)',
                             fontSize: 'var(--fs-sm)',
                             fontWeight: 600,
@@ -515,7 +515,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                             style={{
                               background: 'var(--paper)',
                               border: '1px solid #F3C6C6',
-                              borderLeft: '4px solid #DC2626',
+                              borderLeft: '4px solid var(--status-danger-solid)',
                               borderRadius: 10,
                               padding: '13px 15px',
                               boxShadow: 'var(--card-shadow)',
@@ -523,7 +523,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                           >
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
                               <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>{c.code}</span>
-                              <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 600, padding: '2px 8px', borderRadius: 6, background: '#FDF8EC', color: 'var(--txt-warning)', border: '1px solid #E5D2A3' }}>
+                              <span style={{ fontSize: 'var(--fs-2xs)', fontWeight: 600, padding: '2px 8px', borderRadius: 6, background: 'var(--status-warning-bg)', color: 'var(--txt-warning)', border: '1px solid var(--status-warning-border)' }}>
                                 {c.status.replaceAll('_', ' ')}
                               </span>
                             </div>
@@ -533,7 +533,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
                             <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 3 }}>
                               Pemohon: {c.client?.name || '-'} · Petugas: {c.consultant?.user?.name || 'Belum ditugaskan'}
                             </div>
-                            <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 7, background: '#FEF2F2', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
+                            <div style={{ marginTop: 8, padding: '6px 10px', borderRadius: 7, background: 'var(--status-danger-bg)', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600 }}>
                               <AlertTriangle size={12} style={{ display: 'inline', marginRight: 5, verticalAlign: 'middle' }} />
                               {c.issue}
                             </div>

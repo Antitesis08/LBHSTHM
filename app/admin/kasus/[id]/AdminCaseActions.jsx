@@ -17,6 +17,7 @@ import {
   Users,
 } from 'lucide-react';
 import FileActionButtons from '../../../../src/components/FileActionButtons';
+import PdfDropzoneInput from '../../../../src/components/PdfDropzoneInput';
 import { showToast } from '../../../../src/components/GlobalToast';
 import { filterSafeTextInput, validateSafeText, showValidationAlert } from '../../../../lib/inputSanitizer';
 
@@ -753,7 +754,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     width: 24,
     height: 24,
     borderRadius: 7,
-    background: done ? '#15803D' : '#1F4E42',
+    background: done ? 'var(--status-success-solid)' : 'var(--brand-primary)',
     color: 'var(--txt-on-dark)',
     fontSize: 'var(--fs-xs)',
     fontWeight: 700,
@@ -778,8 +779,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
       );
     }
     const map = {
-      done: { bg: '#ECFDF3', color: 'var(--txt-success)', border: '#A7D7B8' },
-      locked: { bg: '#FEF2F2', color: 'var(--txt-danger)', border: '#FCA5A5' },
+      done: { bg: 'var(--status-success-bg)', color: 'var(--txt-success)', border: 'var(--status-success-border)' },
+      locked: { bg: 'var(--status-danger-bg)', color: 'var(--txt-danger)', border: 'var(--status-danger-border)' },
     };
     const s = map[tone] || map.done;
     return (
@@ -804,13 +805,13 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       {/* TAHAP 1: Kasus DIAJUKAN (Full-Width Spotlight) */}
       {caseData.status === 'DIAJUKAN' && (
-        <section className="ui-card" style={{ padding: 0, overflow: 'hidden', borderColor: '#1F4E42' }}>
+        <section className="ui-card" style={{ padding: 0, overflow: 'hidden', borderColor: 'var(--brand-primary)' }}>
           <div
             style={{
-              background: '#1F4E42',
+              background: 'var(--brand-primary)',
               color: 'var(--txt-on-dark)',
               padding: '15px 20px',
-              borderBottom: '2px solid #D8C28A',
+              borderBottom: '2px solid var(--brand-gold)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -863,8 +864,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     height: 42,
                     padding: '0 16px',
                     borderRadius: 10,
-                    border: '1.5px solid #FCA5A5',
-                    background: showRejectForm ? '#FFFFFF' : '#FEF2F2',
+                    border: '1.5px solid var(--status-danger-border)',
+                    background: showRejectForm ? 'var(--bg-card)' : 'var(--status-danger-bg)',
                     color: 'var(--txt-danger)',
                     fontSize: 'var(--fs-sm)',
                     fontWeight: 600,
@@ -881,8 +882,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                 style={{
                   padding: 16,
                   borderRadius: 10,
-                  background: '#FEF2F2',
-                  border: '1px solid #FCA5A5',
+                  background: 'var(--status-danger-bg)',
+                  border: '1px solid var(--status-danger-border)',
                   display: 'flex',
                   flexDirection: 'column',
                   gap: 8,
@@ -900,15 +901,15 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     width: '100%',
                     padding: '9px 11px',
                     borderRadius: 8,
-                    border: '1.5px solid #FCA5A5',
+                    border: '1.5px solid var(--status-danger-border)',
                     fontSize: 'var(--fs-sm)',
-                    background: '#FFFFFF',
+                    background: 'var(--bg-card)',
                     color: 'var(--txt-primary)',
                     boxSizing: 'border-box',
                   }}
                 />
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: rejectionReason.trim().length < 10 ? '#991B1B' : '#166534' }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: rejectionReason.trim().length < 10 ? 'var(--txt-danger)' : 'var(--txt-success)' }}>
                     Minimal 10 karakter ({rejectionReason.trim().length} karakter) · Huruf, angka, titik (.), koma (,).
                   </span>
                   <button
@@ -916,7 +917,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     onClick={handleReject}
                     disabled={loading}
                     style={{
-                      background: '#991B1B',
+                      background: 'var(--status-danger-solid)',
                       color: 'var(--txt-on-dark)',
                       border: 'none',
                       padding: '8px 16px',
@@ -940,7 +941,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
         <section className="ui-task-tray">
           <div className="ui-task-tray-head">
             <span className="ui-task-tray-label">
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#1F4E42' }} />
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--brand-primary)' }} />
               Tugas Pokok Kepala LKBH · Panel Penugasan Tim Perkara
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -950,7 +951,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   fontWeight: 700,
                   padding: '4px 11px',
                   borderRadius: 999,
-                  background: '#1F4E42',
+                  background: 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
                   fontVariantNumeric: 'tabular-nums',
                 }}
@@ -995,7 +996,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   Kategori Penanganan (Litigasi / Non-Litigasi)
                 </div>
                 {savedCategory ? (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 11px', borderRadius: 8, background: '#ECFDF3', border: '1px solid #A7D7B8' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 11px', borderRadius: 8, background: 'var(--status-success-bg)', border: '1px solid var(--status-success-border)' }}>
                     <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-success)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                       <CheckCircle2 size={14} /> {savedCategory === 'LITIGASI' ? 'Litigasi' : 'Non-Litigasi'}
                     </span>
@@ -1003,7 +1004,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                       type="button"
                       disabled={loading}
                       onClick={() => handleSaveCategory(null)}
-                      style={{ padding: '4px 9px', borderRadius: 6, border: '1px solid #FCA5A5', background: '#FFFFFF', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer' }}
+                      style={{ padding: '4px 9px', borderRadius: 6, border: '1px solid var(--status-danger-border)', background: 'var(--bg-card)', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer' }}
                     >
                       Ubah
                     </button>
@@ -1027,9 +1028,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             cursor: 'pointer',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            background: draftCategory === opt.value ? '#ECFDF3' : '#FBF8F3',
-                            border: `1.5px solid ${draftCategory === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
-                            color: draftCategory === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                            background: draftCategory === opt.value ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
+                            border: `1.5px solid ${draftCategory === opt.value ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                            color: draftCategory === opt.value ? 'var(--txt-brand)' : 'var(--ink-secondary)',
                           }}
                         >
                           <input
@@ -1053,7 +1054,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   Bidang Hukum Perkara
                 </div>
                 {savedLawField ? (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 11px', borderRadius: 8, background: '#ECFDF3', border: '1px solid #A7D7B8' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap', padding: '8px 11px', borderRadius: 8, background: 'var(--status-success-bg)', border: '1px solid var(--status-success-border)' }}>
                     <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-success)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                       <CheckCircle2 size={14} /> {formatLawFieldLabel(savedLawField)}
                     </span>
@@ -1061,7 +1062,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                       type="button"
                       disabled={loading}
                       onClick={() => handleSaveLawField(null)}
-                      style={{ padding: '4px 9px', borderRadius: 6, border: '1px solid #FCA5A5', background: '#FFFFFF', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer' }}
+                      style={{ padding: '4px 9px', borderRadius: 6, border: '1px solid var(--status-danger-border)', background: 'var(--bg-card)', color: 'var(--txt-danger)', fontSize: 'var(--fs-xs)', fontWeight: 600, cursor: 'pointer' }}
                     >
                       Ubah
                     </button>
@@ -1086,9 +1087,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             cursor: 'pointer',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            background: draftLawField === opt.value ? '#ECFDF3' : '#FBF8F3',
-                            border: `1.5px solid ${draftLawField === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
-                            color: draftLawField === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                            background: draftLawField === opt.value ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
+                            border: `1.5px solid ${draftLawField === opt.value ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                            color: draftLawField === opt.value ? 'var(--txt-brand)' : 'var(--ink-secondary)',
                           }}
                         >
                           <input
@@ -1114,7 +1115,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                           borderRadius: 8,
                           border: '1.5px solid var(--card-border)',
                           fontSize: 'var(--fs-xs)',
-                          background: '#FFFFFF',
+                          background: 'var(--bg-card)',
                           color: 'var(--txt-primary)',
                           boxSizing: 'border-box',
                         }}
@@ -1184,8 +1185,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   style={{
                     padding: '13px 14px',
                     borderRadius: 9,
-                    background: '#FEF2F2',
-                    border: '1px solid #FCA5A5',
+                    background: 'var(--status-danger-bg)',
+                    border: '1px solid var(--status-danger-border)',
                     color: 'var(--txt-danger)',
                     fontSize: 'var(--fs-xs)',
                     lineHeight: 1.6,
@@ -1225,8 +1226,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                       gap: 6,
                       padding: '8px 12px',
                       borderRadius: 7,
-                      background: '#FFFFFF',
-                      border: '1.5px solid #FCA5A5',
+                      background: 'var(--bg-card)',
+                      border: '1.5px solid var(--status-danger-border)',
                       color: 'var(--txt-danger)',
                       fontWeight: 700,
                       fontSize: 'var(--fs-xs)',
@@ -1243,15 +1244,15 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     style={{
                       padding: '10px 12px',
                       borderRadius: 8,
-                      background: '#ECFDF3',
-                      border: '1px solid #86EFAC',
+                      background: 'var(--status-success-bg)',
+                      border: '1px solid var(--status-success-border)',
                       display: 'flex',
                       flexDirection: 'column',
                       gap: 8,
                     }}
                   >
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
-                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: '#166534', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-success)', display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                         <FileText size={14} color="#15803D" /> {caseData.sprinNumber ? `SPRIN: ${caseData.sprinNumber}` : 'PDF SPRIN Final'}
                       </span>
                       <span
@@ -1260,9 +1261,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                           fontWeight: 700,
                           padding: '2px 8px',
                           borderRadius: 999,
-                          background: '#DCFCE7',
-                          color: '#166534',
-                          border: '1px solid #86EFAC',
+                          background: 'var(--status-success-bg)',
+                          color: 'var(--txt-success)',
+                          border: '1px solid var(--status-success-border)',
                         }}
                       >
                         Final — Bertanda Tangan Ketua STHM
@@ -1277,7 +1278,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     />
                   </div>
 
-                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 'var(--fs-xs)', fontWeight: 600, color: attachSuratTugas ? '#166534' : 'var(--ink-secondary)', cursor: 'pointer' }}>
+                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: 7, fontSize: 'var(--fs-xs)', fontWeight: 600, color: attachSuratTugas ? 'var(--txt-success)' : 'var(--ink-secondary)', cursor: 'pointer' }}>
                     <input
                       type="checkbox"
                       checked={attachSuratTugas}
@@ -1304,9 +1305,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
                             cursor: 'pointer',
-                            border: `1px solid ${petugasFilter === tab.key ? '#1F4E42' : 'var(--card-border)'}`,
-                            background: petugasFilter === tab.key ? '#1F4E42' : '#FFFFFF',
-                            color: petugasFilter === tab.key ? '#F2EEE3' : 'var(--ink-secondary)',
+                            border: `1px solid ${petugasFilter === tab.key ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                            background: petugasFilter === tab.key ? 'var(--brand-primary)' : 'var(--bg-card)',
+                            color: petugasFilter === tab.key ? 'var(--txt-on-dark)' : 'var(--ink-secondary)',
                           }}
                         >
                           {tab.label}
@@ -1333,8 +1334,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                               gap: 8,
                               padding: '8px 10px',
                               borderRadius: 8,
-                              border: `1.5px solid ${checked ? '#1F4E42' : 'var(--card-border)'}`,
-                              background: checked ? '#ECFDF3' : '#FFFFFF',
+                              border: `1.5px solid ${checked ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                              background: checked ? 'var(--status-success-bg)' : 'var(--bg-card)',
                               cursor: attachSuratTugas ? 'pointer' : 'not-allowed',
                               opacity: attachSuratTugas ? 1 : 0.6,
                               fontSize: 'var(--fs-xs)',
@@ -1359,9 +1360,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                                       fontWeight: 700,
                                       padding: '1px 7px',
                                       borderRadius: 999,
-                                      background: '#DCFCE7',
-                                      color: '#166534',
-                                      border: '1px solid #86EFAC',
+                                      background: 'var(--status-success-bg)',
+                                      color: 'var(--txt-success)',
+                                      border: '1px solid var(--status-success-border)',
                                     }}
                                   >
                                     Sesuai Bidang
@@ -1430,8 +1431,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     gap: 8,
                     padding: '10px 12px',
                     borderRadius: 9,
-                    background: '#ECFDF3',
-                    border: '1px solid #A7D7B8',
+                    background: 'var(--status-success-bg)',
+                    border: '1px solid var(--status-success-border)',
                   }}
                 >
                   <div style={{ minWidth: 0 }}>
@@ -1447,9 +1448,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     disabled={loading}
                     onClick={handleCancelParalegal}
                     style={{
-                      background: '#FFFFFF',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-danger)',
-                      border: '1px solid #FCA5A5',
+                      border: '1px solid var(--status-danger-border)',
                       padding: '4px 10px',
                       borderRadius: 6,
                       fontSize: 'var(--fs-xs)',
@@ -1471,7 +1472,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                       borderRadius: 8,
                       border: '1.5px solid var(--card-border)',
                       fontSize: 'var(--fs-xs)',
-                      background: '#FFFFFF',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-primary)',
                     }}
                   >
@@ -1505,7 +1506,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   style={{
                     padding: '8px 11px',
                     borderRadius: 8,
-                    background: '#FBF8F3',
+                    background: 'var(--bg-subtle)',
                     border: '1px solid var(--card-border)',
                     fontSize: 'var(--fs-xs)',
                     color: 'var(--txt-secondary)',
@@ -1526,7 +1527,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
         <section className="ui-task-tray">
           <div className="ui-task-tray-head">
             <span className="ui-task-tray-label">
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#1F4E42' }} />
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--brand-primary)' }} />
               Tugas &amp; Penugasan Tim Perkara
             </span>
           </div>
@@ -1556,7 +1557,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     style={
                       showReassign
                         ? {
-                            background: '#FFFFFF',
+                            background: 'var(--bg-card)',
                             border: '1px solid var(--card-border)',
                             height: 32,
                             padding: '0 12px',
@@ -1580,7 +1581,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   style={{
                     padding: '3px 9px',
                     borderRadius: 6,
-                    background: '#FBF8F3',
+                    background: 'var(--bg-subtle)',
                     border: '1px solid var(--card-border)',
                     color: 'var(--txt-secondary)',
                     fontWeight: 600,
@@ -1592,7 +1593,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   style={{
                     padding: '3px 9px',
                     borderRadius: 6,
-                    background: '#FBF8F3',
+                    background: 'var(--bg-subtle)',
                     border: '1px solid var(--card-border)',
                     color: 'var(--txt-secondary)',
                     fontWeight: 600,
@@ -1613,14 +1614,14 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                         gap: 6,
                         padding: '5px 10px',
                         borderRadius: 7,
-                        background: '#ECFDF3',
+                        background: 'var(--status-success-bg)',
                         color: 'var(--txt-success)',
-                        border: '1px solid #A7D7B8',
+                        border: '1px solid var(--status-success-border)',
                         fontSize: 'var(--fs-xs)',
                         fontWeight: 600,
                       }}
                     >
-                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#15803D' }} />
+                      <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--status-success-solid)' }} />
                       {name}
                     </span>
                   ))
@@ -1634,7 +1635,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   style={{
                     padding: '9px 12px',
                     borderRadius: 8,
-                    background: '#FBF8F3',
+                    background: 'var(--bg-subtle)',
                     border: '1px solid var(--card-border)',
                     display: 'flex',
                     justifyContent: 'space-between',
@@ -1680,9 +1681,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             cursor: 'pointer',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            background: editCategory === opt.value ? '#ECFDF3' : '#FBF8F3',
-                            border: `1.5px solid ${editCategory === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
-                            color: editCategory === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                            background: editCategory === opt.value ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
+                            border: `1.5px solid ${editCategory === opt.value ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                            color: editCategory === opt.value ? 'var(--txt-brand)' : 'var(--ink-secondary)',
                           }}
                         >
                           <input
@@ -1721,9 +1722,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             cursor: 'pointer',
                             fontSize: 'var(--fs-xs)',
                             fontWeight: 600,
-                            background: editLawField === opt.value ? '#ECFDF3' : '#FBF8F3',
-                            border: `1.5px solid ${editLawField === opt.value ? '#1F4E42' : 'var(--card-border)'}`,
-                            color: editLawField === opt.value ? '#1F4E42' : 'var(--ink-secondary)',
+                            background: editLawField === opt.value ? 'var(--status-success-bg)' : 'var(--bg-subtle)',
+                            border: `1.5px solid ${editLawField === opt.value ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                            color: editLawField === opt.value ? 'var(--txt-brand)' : 'var(--ink-secondary)',
                           }}
                         >
                           <input
@@ -1753,7 +1754,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                             borderRadius: 8,
                             border: '1.5px solid var(--card-border)',
                             fontSize: 'var(--fs-xs)',
-                            background: '#FFFFFF',
+                            background: 'var(--bg-card)',
                             color: 'var(--txt-primary)',
                             boxSizing: 'border-box',
                           }}
@@ -1787,8 +1788,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                               gap: 8,
                               padding: '8px 10px',
                               borderRadius: 8,
-                              border: `1.5px solid ${checked ? '#1F4E42' : 'var(--card-border)'}`,
-                              background: checked ? '#ECFDF3' : '#FFFFFF',
+                              border: `1.5px solid ${checked ? 'var(--brand-primary)' : 'var(--card-border)'}`,
+                              background: checked ? 'var(--status-success-bg)' : 'var(--bg-card)',
                               cursor: 'pointer',
                               fontSize: 'var(--fs-xs)',
                               fontWeight: 600,
@@ -1811,9 +1812,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                                       fontWeight: 700,
                                       padding: '1px 7px',
                                       borderRadius: 999,
-                                      background: '#DCFCE7',
-                                      color: '#166534',
-                                      border: '1px solid #86EFAC',
+                                      background: 'var(--status-success-bg)',
+                                      color: 'var(--txt-success)',
+                                      border: '1px solid var(--status-success-border)',
                                     }}
                                   >
                                     Sesuai Bidang
@@ -1877,8 +1878,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                   gap: 10,
                   padding: '10px 13px',
                   borderRadius: 9,
-                  background: '#ECFDF3',
-                  border: '1px solid #A7D7B8',
+                  background: 'var(--status-success-bg)',
+                  border: '1px solid var(--status-success-border)',
                 }}
               >
                 <div>
@@ -1895,9 +1896,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     disabled={loading}
                     onClick={handleCancelParalegal}
                     style={{
-                      background: '#FFFFFF',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-danger)',
-                      border: '1px solid #FCA5A5',
+                      border: '1px solid var(--status-danger-border)',
                       padding: '5px 11px',
                       borderRadius: 7,
                       fontSize: 'var(--fs-xs)',
@@ -1920,7 +1921,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     borderRadius: 8,
                     border: '1.5px solid var(--card-border)',
                     fontSize: 'var(--fs-xs)',
-                    background: '#FFFFFF',
+                    background: 'var(--bg-card)',
                     color: 'var(--txt-primary)',
                   }}
                 >
@@ -1956,7 +1957,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                 style={{
                   padding: '9px 12px',
                   borderRadius: 8,
-                  background: '#FBF8F3',
+                  background: 'var(--bg-subtle)',
                   border: '1px solid var(--card-border)',
                   fontSize: 'var(--fs-xs)',
                   color: 'var(--txt-secondary)',
@@ -1996,21 +1997,21 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
               aria-modal="true"
               aria-label="ACC Kasus dan Penerbitan Legal Opinion"
               style={{
-                background: '#FCF9F4',
+                background: 'var(--bg-subtle)',
                 borderRadius: 14,
                 width: '100%',
                 maxWidth: 540,
                 overflow: 'hidden',
-                border: '1.5px solid #C8BBAE',
+                border: '1.5px solid var(--border-strong)',
                 boxShadow: '0 24px 48px rgba(15, 42, 36, 0.28)',
               }}
             >
               <div
                 style={{
-                  background: '#1F4E42',
+                  background: 'var(--brand-primary)',
                   color: 'var(--txt-on-dark)',
                   padding: '16px 20px',
-                  borderBottom: '2px solid #D8C28A',
+                  borderBottom: '2px solid var(--brand-gold)',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -2049,9 +2050,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                       width: '100%',
                       padding: '9px 11px',
                       borderRadius: 8,
-                      border: '1.5px solid #C8BBAE',
+                      border: '1.5px solid var(--border-strong)',
                       fontSize: 'var(--fs-sm)',
-                      background: '#FFFFFF',
+                      background: 'var(--bg-card)',
                       fontWeight: 600,
                       color: 'var(--txt-primary)',
                     }}
@@ -2076,30 +2077,26 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                       width: '100%',
                       padding: '9px 11px',
                       borderRadius: 8,
-                      border: '1.5px solid #C8BBAE',
+                      border: '1.5px solid var(--border-strong)',
                       fontSize: 'var(--fs-sm)',
-                      background: '#FFFFFF',
+                      background: 'var(--bg-card)',
                       color: 'var(--txt-primary)',
                       boxSizing: 'border-box',
                     }}
                   />
                 </label>
 
-                <div style={{ padding: '12px 14px', background: '#FFFFFF', borderRadius: 9, border: '1.5px dashed #C8BBAE' }}>
-                  <label style={{ display: 'block', fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)' }}>
                     Atau Unggah Berkas PDF Legal Opinion Mandiri (Opsional)
-                  </label>
-                  <input
-                    type="file"
-                    accept=".pdf"
+                  </span>
+                  <PdfDropzoneInput
+                    file={customLoFile}
                     onChange={(e) => setCustomLoFile(e.target.files?.[0] || null)}
-                    style={{ fontSize: 'var(--fs-xs)' }}
+                    disabled={loading}
+                    accept="application/pdf,.pdf"
+                    formatLabel="PDF"
                   />
-                  {customLoFile && (
-                    <span style={{ display: 'block', fontSize: 'var(--fs-xs)', color: 'var(--txt-success)', fontWeight: 600, marginTop: 4 }}>
-                      File dipilih: {customLoFile.name}
-                    </span>
-                  )}
                 </div>
 
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 4 }}>
@@ -2108,8 +2105,8 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     onClick={() => setShowAccModal(false)}
                     disabled={loading}
                     style={{
-                      background: '#FFFFFF',
-                      border: '1px solid #C8BBAE',
+                      background: 'var(--bg-card)',
+                      border: '1px solid var(--border-strong)',
                       padding: '9px 15px',
                       borderRadius: 8,
                       cursor: 'pointer',
@@ -2125,9 +2122,9 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
                     onClick={handleAccAndGenerateLO}
                     disabled={loading}
                     style={{
-                      background: '#1F4E42',
+                      background: 'var(--brand-primary)',
                       color: 'var(--txt-on-dark)',
-                      border: '1px solid #1F4E42',
+                      border: '1px solid var(--brand-primary)',
                       padding: '9px 18px',
                       borderRadius: 8,
                       cursor: loading ? 'wait' : 'pointer',

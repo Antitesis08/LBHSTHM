@@ -93,19 +93,19 @@ export default async function ConsultantDashboardPage() {
           alignItems: 'center',
           flexWrap: 'wrap',
           gap: 14,
-          borderLeft: '4px solid #15803d',
-          background: '#f0fdf4',
+          borderLeft: '4px solid var(--status-success-solid)',
+          background: 'var(--status-success-bg)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ width: 42, height: 42, borderRadius: 10, background: '#14532d', color: '#fde047', display: 'grid', placeItems: 'center' }}>
+          <div style={{ width: 42, height: 42, borderRadius: 10, background: 'var(--brand-primary)', color: '#fde047', display: 'grid', placeItems: 'center' }}>
             <Wallet size={20} />
           </div>
           <div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+            <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--txt-primary)' }}>
               Pembiayaan Perkara Diterima ({fundings.length} Penyaluran)
             </div>
-            <div style={{ fontSize: 13.5, color: '#14532d', marginTop: 2 }}>
+            <div style={{ fontSize: 13.5, color: 'var(--txt-brand)', marginTop: 2 }}>
               Total diterima: <strong>{formatRupiah(totalFundingReceived)}</strong>
               {pendingFundingCount > 0 ? ` · ${pendingFundingCount} perlu laporan / revisi pengeluaran` : ''}
             </div>
@@ -119,8 +119,8 @@ export default async function ConsultantDashboardPage() {
             gap: 6,
             padding: '9px 15px',
             borderRadius: 8,
-            background: '#14532d',
-            color: '#ffffff',
+            background: 'var(--brand-primary)',
+            color: 'var(--txt-on-dark)',
             textDecoration: 'none',
             fontSize: 13.5,
             fontWeight: 700,
