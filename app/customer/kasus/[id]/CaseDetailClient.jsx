@@ -159,10 +159,18 @@ export default function CaseDetailClient({ caseData, user, role }) {
     };
 
     pollUnreadMessages();
-    const intervalId = window.setInterval(pollUnreadMessages, 6000);
+    const intervalId = window.setInterval(() => {
+      if (document.hidden) return;
+      pollUnreadMessages();
+    }, 15000);
+    const onVisibility = () => {
+      if (!document.hidden) pollUnreadMessages();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       cancelled = true;
       window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [chatStorageKey, currentCase.id, currentCase.consultantId, currentCase.consultant, user?.id, activeTab, markChatAsRead]);
 

@@ -10,8 +10,15 @@ export async function GET() {
   const [notifications, unreadCount] = await Promise.all([
     prisma.notification.findMany({
       where: { userId: user.id },
+      select: {
+        id: true,
+        title: true,
+        body: true,
+        isRead: true,
+        createdAt: true,
+      },
       orderBy: { createdAt: 'desc' },
-      take: 100,
+      take: 50,
     }),
     prisma.notification.count({
       where: { userId: user.id, isRead: false },

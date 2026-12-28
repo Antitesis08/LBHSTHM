@@ -51,9 +51,17 @@ export default function ChatThread({ caseId, user, role, onMessagesRead }) {
   useEffect(() => {
     fetchMessages();
     const interval = window.setInterval(() => {
+      if (document.hidden) return;
       fetchMessages();
     }, 8000);
-    return () => window.clearInterval(interval);
+    const onVisibility = () => {
+      if (!document.hidden) fetchMessages();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, [caseId]);
 
   useEffect(() => {

@@ -57,8 +57,18 @@ export default function TimItDashboardClient({ initialUsers = [], roleCountMap =
   };
 
   useEffect(() => {
-    const timer = setInterval(refreshSessions, 10000);
-    return () => clearInterval(timer);
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      refreshSessions();
+    }, 30000);
+    const onVisibility = () => {
+      if (!document.hidden) refreshSessions();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
   }, []);
 
   const onlineUsers = useMemo(() => users.filter((u) => u.isOnline), [users]);

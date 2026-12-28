@@ -338,11 +338,19 @@ export default function TopNavbar({ role, userName }) {
     fetchBadges();
     const handleRefresh = () => fetchBadges();
     window.addEventListener('lbh:refresh-badges', handleRefresh);
-    const intervalId = setInterval(fetchBadges, 30000);
+    const intervalId = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      fetchBadges();
+    }, 60000);
+    const onVisibility = () => {
+      if (!document.hidden) fetchBadges();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
       cancelled = true;
       window.removeEventListener('lbh:refresh-badges', handleRefresh);
+      document.removeEventListener('visibilitychange', onVisibility);
       clearInterval(intervalId);
     };
   }, [pathname, role]);

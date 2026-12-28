@@ -155,7 +155,6 @@ export default function NotificationBell() {
         });
         if (hasNew) {
           window.dispatchEvent(new Event('lbh:refresh-badges'));
-          router.refresh();
         }
       } catch {
         // Silent retry on next poll
@@ -163,12 +162,20 @@ export default function NotificationBell() {
     }
 
     fetchNotifications();
-    const timer = setInterval(fetchNotifications, 10000);
+    const timer = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      fetchNotifications();
+    }, 30000);
+    const onVisibility = () => {
+      if (!document.hidden) fetchNotifications();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
       active = false;
       clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [router]);
+  }, []);
 
   const visibleNotifications = useMemo(() => {
     if (filterTab === 'UNREAD') return notifications.filter((n) => !n.isRead);
