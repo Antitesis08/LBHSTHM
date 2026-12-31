@@ -103,7 +103,7 @@ export default function DisplayScaleButton() {
 
       {open && (
         <div
-          className="ui-modal-backdrop"
+          className="ui-modal-backdrop ui-scale-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="display-scale-title"
@@ -119,17 +119,20 @@ export default function DisplayScaleButton() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: 20,
+            padding: 16,
           }}
         >
           <div
-            className="ui-modal-card"
+            className="ui-modal-card ui-scale-modal-card"
             style={{
               width: 'min(100%, 480px)',
+              maxHeight: 'calc(100dvh - 24px)',
               background: 'var(--bg-subtle)',
               border: '1px solid #C8C0AE',
               borderRadius: 16,
               overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column',
               boxShadow: '0 24px 60px rgba(15, 42, 36, 0.28)',
               fontFamily: "'Poppins', sans-serif",
             }}
@@ -137,9 +140,10 @@ export default function DisplayScaleButton() {
             {/* Header */}
             <div
               style={{
-                background: 'var(--brand-primary)',
+                flexShrink: 0,
+                background: '#1F4E42',
                 color: 'var(--txt-on-dark)',
-                padding: '18px 20px',
+                padding: '16px 18px',
                 borderBottom: '2px solid var(--brand-gold)',
                 display: 'flex',
                 justifyContent: 'space-between',
@@ -176,9 +180,10 @@ export default function DisplayScaleButton() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Tutup pengaturan"
+                className="ui-modal-close-btn"
                 style={{
-                  width: 34,
-                  height: 34,
+                  width: 44,
+                  height: 44,
                   borderRadius: 8,
                   border: '1px solid rgba(242, 238, 227, 0.25)',
                   background: 'rgba(255, 255, 255, 0.1)',
@@ -189,12 +194,23 @@ export default function DisplayScaleButton() {
                   flexShrink: 0,
                 }}
               >
-                <X size={17} />
+                <X size={18} />
               </button>
             </div>
 
             {/* Body */}
-            <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div
+              style={{
+                padding: 18,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 12,
+                flex: 1,
+                minHeight: 0,
+                overflowY: 'auto',
+                WebkitOverflowScrolling: 'touch',
+              }}
+            >
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {SCALE_OPTIONS.map((opt) => {
                   const isActive = scale === opt.id;
@@ -235,7 +251,7 @@ export default function DisplayScaleButton() {
                         {opt.short}
                       </span>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 2 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginBottom: 2 }}>
                           <span style={{ fontSize: 'var(--fs-base)', fontWeight: 700, color: 'var(--txt-primary)' }}>
                             {opt.label}
                           </span>
@@ -246,7 +262,8 @@ export default function DisplayScaleButton() {
                                 fontWeight: 700,
                                 padding: '2px 8px',
                                 borderRadius: 999,
-                                background: isActive ? 'var(--brand-primary)' : '#F3EFE4',
+                                whiteSpace: 'nowrap',
+                                background: isActive ? '#1F4E42' : '#F3EFE4',
                                 color: isActive ? 'var(--txt-on-dark)' : '#4B5B53',
                                 border: isActive ? 'none' : '1px solid #DCD4C4',
                               }}
@@ -301,13 +318,15 @@ export default function DisplayScaleButton() {
             {/* Footer */}
             <div
               style={{
-                padding: '14px 20px',
+                flexShrink: 0,
+                padding: '12px 18px',
                 borderTop: '1px solid #E5DFD2',
                 background: '#F5F1E7',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 gap: 10,
+                flexWrap: 'wrap',
               }}
             >
               <button
@@ -319,6 +338,7 @@ export default function DisplayScaleButton() {
                   display: 'inline-flex',
                   alignItems: 'center',
                   gap: 6,
+                  minHeight: 44,
                   padding: '8px 14px',
                   fontSize: 'var(--fs-xs)',
                   opacity: scale === 'md' ? 0.5 : 1,
@@ -332,7 +352,7 @@ export default function DisplayScaleButton() {
                 type="button"
                 onClick={() => setOpen(false)}
                 className="btn-primary"
-                style={{ padding: '8px 20px', fontSize: 'var(--fs-sm)' }}
+                style={{ minHeight: 44, padding: '8px 20px', fontSize: 'var(--fs-sm)', background: '#1F4E42', borderColor: '#1F4E42' }}
               >
                 Selesai
               </button>

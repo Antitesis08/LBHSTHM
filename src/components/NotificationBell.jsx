@@ -291,8 +291,8 @@ export default function NotificationBell() {
               style={{
                 width: '94vw',
                 maxWidth: 740,
-                height: '82vh',
-                maxHeight: '86vh',
+                height: '82dvh',
+                maxHeight: '88dvh',
                 background: 'var(--bg-card)',
                 borderRadius: 14,
                 overflow: 'hidden',
@@ -362,9 +362,8 @@ export default function NotificationBell() {
                     type="button"
                     onClick={closeModal}
                     aria-label="Tutup Notifikasi"
+                    className="notif-modal-close"
                     style={{
-                      width: 32,
-                      height: 32,
                       borderRadius: 8,
                       border: 'none',
                       background: 'rgba(255,255,255,0.14)',
@@ -393,17 +392,18 @@ export default function NotificationBell() {
                   flexWrap: 'wrap',
                 }}
               >
-                <div style={{ display: 'flex', gap: 6 }}>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
                   <button
                     type="button"
                     onClick={() => setFilterTab('ALL')}
+                    className="notif-filter-btn"
                     style={{
                       padding: '6px 12px',
                       borderRadius: 999,
                       fontSize: 'var(--fs-xs)',
                       fontWeight: 700,
-                      border: `1px solid ${filterTab === 'ALL' ? 'var(--brand-primary)' : 'var(--border-strong)'}`,
-                      background: filterTab === 'ALL' ? 'var(--brand-primary)' : 'var(--bg-card)',
+                      border: `1px solid ${filterTab === 'ALL' ? '#1F4E42' : 'var(--border-strong)'}`,
+                      background: filterTab === 'ALL' ? '#1F4E42' : 'var(--bg-card)',
                       color: filterTab === 'ALL' ? 'var(--txt-on-dark)' : 'var(--txt-secondary)',
                       cursor: 'pointer',
                     }}
@@ -413,6 +413,7 @@ export default function NotificationBell() {
                   <button
                     type="button"
                     onClick={() => setFilterTab('UNREAD')}
+                    className="notif-filter-btn"
                     style={{
                       padding: '6px 12px',
                       borderRadius: 999,
@@ -720,7 +721,7 @@ export default function NotificationBell() {
     <>
       <button
         type="button"
-        className="icon-button notification"
+        className="icon-button notification notif-bell-btn"
         aria-label="Buka Pusat Notifikasi"
         title="Buka Pusat Notifikasi"
         onClick={() => {
@@ -735,8 +736,6 @@ export default function NotificationBell() {
           background: 'var(--bg-card)',
           border: '1px solid var(--border-strong)',
           borderRadius: 8,
-          width: 36,
-          height: 36,
           display: 'inline-flex',
           alignItems: 'center',
           justifyContent: 'center',

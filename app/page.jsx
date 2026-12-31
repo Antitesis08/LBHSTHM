@@ -197,9 +197,35 @@ export default function Home() {
           <a href="#beranda" onClick={() => setMobileOpen(false)}>Beranda</a>
           <a href="#visi-misi" onClick={() => setMobileOpen(false)}>Visi &amp; Misi</a>
           <a href="#layanan" onClick={() => setMobileOpen(false)}>Layanan</a>
-          <a href="#petugas" onClick={() => setMobileOpen(false)}>Petugas</a>
+          {officerList.length > 0 && (
+            <a href="#petugas" onClick={() => setMobileOpen(false)}>Petugas</a>
+          )}
           <a href="#kegiatan" onClick={() => setMobileOpen(false)}>Kegiatan</a>
           <a href="#kontak" onClick={() => setMobileOpen(false)}>Kontak</a>
+          <div className="public-mobile-actions">
+            <button
+              type="button"
+              className="button secondary full"
+              onClick={() => {
+                setMobileOpen(false);
+                setMode('login');
+                setAuthOpen(true);
+              }}
+            >
+              Masuk
+            </button>
+            <button
+              type="button"
+              className="button gold full"
+              onClick={() => {
+                setMobileOpen(false);
+                setMode('register');
+                setAuthOpen(true);
+              }}
+            >
+              Ajukan Bantuan Hukum <ArrowUpRight size={16} strokeWidth={1.75} />
+            </button>
+          </div>
         </nav>
         <div className="public-actions">
           <button
@@ -487,7 +513,7 @@ export default function Home() {
           <p className="eyebrow">Tautan</p>
           <a href="#visi-misi">Visi &amp; Misi</a>
           <a href="#layanan">Layanan</a>
-          <a href="#petugas">Profil Petugas</a>
+          {officerList.length > 0 && <a href="#petugas">Profil Petugas</a>}
           <a href="#kegiatan">Riwayat Kegiatan</a>
         </div>
       </footer>
@@ -505,7 +531,12 @@ export default function Home() {
                 <p className="eyebrow">Akses portal LKBH</p>
                 <h2>{mode === 'register' ? 'Daftar akun' : 'Masuk ke portal'}</h2>
               </div>
-              <button type="button" className="icon-button" onClick={() => setAuthOpen(false)}>
+              <button
+                type="button"
+                className="icon-button auth-modal-close"
+                aria-label="Tutup jendela akses"
+                onClick={() => setAuthOpen(false)}
+              >
                 <X size={18} strokeWidth={1.75} />
               </button>
             </div>

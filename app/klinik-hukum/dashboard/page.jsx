@@ -195,7 +195,7 @@ export default async function KlinikHukumDashboardPage() {
           </Link>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', gap: 14 }}>
           <div style={{ border: '1.5px solid var(--status-success-border)', background: 'var(--status-success-bg)', borderRadius: 12, padding: 14 }}>
             <div style={{ fontSize: 'var(--fs-sm)', fontWeight: 700, color: 'var(--txt-success)', marginBottom: 10, display: 'flex', alignItems: 'center', gap: 6 }}>
               <UserCheck size={16} /> Mahasiswa Sedang Aktif ({activePractitioners.length})
@@ -251,7 +251,7 @@ export default async function KlinikHukumDashboardPage() {
         <h2 style={{ fontSize: 'var(--fs-md)', fontWeight: 700, margin: 0, color: 'var(--txt-primary)' }}>
           Modul Operasional SOP Klinik Hukum (SOP-KH-01 s.d. SOP-KH-07)
         </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))', gap: 14 }}>
           {modules.map((m) => {
             const Icon = m.icon;
             return (
@@ -366,7 +366,7 @@ export default async function KlinikHukumDashboardPage() {
             padding: 18,
             background: '#FAF6F4',
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
             gap: 12,
           }}
         >

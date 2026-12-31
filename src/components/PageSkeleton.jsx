@@ -43,19 +43,10 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
 
         {/* Table Card Skeleton */}
         <div className="ui-table-card">
-          <div
-            style={{
-              background: 'var(--forest-deep)',
-              borderBottom: '2px solid var(--gold-cream)',
-              padding: '14px 18px',
-              display: 'grid',
-              gridTemplateColumns: '2fr 1.2fr 1fr 0.8fr',
-              gap: 16,
-            }}
-          >
+          <div className="ui-skel-table-head">
             <span className="ui-skel-dark" style={{ width: '65%', height: 14 }} />
-            <span className="ui-skel-dark" style={{ width: '55%', height: 14 }} />
-            <span className="ui-skel-dark" style={{ width: '60%', height: 14 }} />
+            <span className="ui-skel-dark ui-skel-col-md" style={{ width: '55%', height: 14 }} />
+            <span className="ui-skel-dark ui-skel-col-md" style={{ width: '60%', height: 14 }} />
             <span className="ui-skel-dark" style={{ width: '70%', height: 14, marginLeft: 'auto' }} />
           </div>
 
@@ -63,22 +54,18 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
             {[0, 1, 2, 3, 4, 5].map((row) => (
               <div
                 key={row}
+                className="ui-skel-table-row"
                 style={{
-                  padding: '16px 18px',
                   borderBottom: row < 5 ? '1px solid var(--line)' : 'none',
                   background: row % 2 === 1 ? 'var(--surface-subtle)' : 'var(--paper)',
-                  display: 'grid',
-                  gridTemplateColumns: '2fr 1.2fr 1fr 0.8fr',
-                  gap: 16,
-                  alignItems: 'center',
                 }}
               >
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                   <span className="ui-skel" style={{ width: '82%', height: 15 }} />
                   <span className="ui-skel" style={{ width: '54%', height: 12 }} />
                 </div>
-                <span className="ui-skel" style={{ width: '75%', height: 14 }} />
-                <span className="ui-skel ui-skel-pill" style={{ width: 96, height: 24 }} />
+                <span className="ui-skel ui-skel-col-md" style={{ width: '75%', height: 14 }} />
+                <span className="ui-skel ui-skel-pill ui-skel-col-md" style={{ width: 96, height: 24 }} />
                 <span className="ui-skel" style={{ width: 88, height: 32, marginLeft: 'auto' }} />
               </div>
             ))}
@@ -108,9 +95,13 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
         </div>
 
         {/* Stepper Card */}
-        <div className="ui-card" style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 12 }}>
+        <div className="ui-card ui-skel-stepper-grid">
           {[0, 1, 2, 3, 4].map((i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            <div
+              key={i}
+              className={i >= 3 ? 'ui-skel-col-md' : undefined}
+              style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}
+            >
               <span className="ui-skel ui-skel-circle" style={{ width: 32, height: 32 }} />
               <span className="ui-skel" style={{ width: '75%', height: 12 }} />
             </div>
@@ -174,7 +165,7 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
       </div>
 
       {/* Section Title + Case Cards Skeleton */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
         <span className="ui-skel" style={{ width: 190, height: 22 }} />
         <span className="ui-skel" style={{ width: 150, height: 36, borderRadius: 9 }} />
       </div>
@@ -182,8 +173,8 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
       {[0, 1].map((idx) => (
         <div key={idx} className="ui-card" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 280px' }}>
-              <div style={{ display: 'flex', gap: 8 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, flex: '1 1 240px' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                 <span className="ui-skel" style={{ width: 120, height: 24 }} />
                 <span className="ui-skel" style={{ width: 110, height: 24 }} />
               </div>
@@ -191,9 +182,13 @@ export default function PageSkeleton({ variant = 'dashboard' }) {
             </div>
             <span className="ui-skel" style={{ width: 124, height: 38, borderRadius: 8 }} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: 10, paddingTop: 12, borderTop: '1px solid var(--line)' }}>
+          <div className="ui-skel-stepper-grid" style={{ paddingTop: 12, borderTop: '1px solid var(--line)' }}>
             {[0, 1, 2, 3, 4].map((s) => (
-              <div key={s} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+              <div
+                key={s}
+                className={s >= 3 ? 'ui-skel-col-md' : undefined}
+                style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}
+              >
                 <span className="ui-skel ui-skel-circle" style={{ width: 28, height: 28 }} />
                 <span className="ui-skel" style={{ width: '70%', height: 11 }} />
               </div>

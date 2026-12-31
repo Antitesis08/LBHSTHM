@@ -126,43 +126,40 @@ export default function CustomerCasesList({ cases = [] }) {
         </div>
       )}
 
-      {/* Numbered Forest Cream Table with Embedded 7-Node Timeline Sub-Row per Case */}
-      <div className="ui-table-card">
-        <div className="ui-table-wrap">
-          <table className="ui-table ui-table-no-zebra">
-            <thead>
-              <tr>
-                <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
-                <th style={{ minWidth: 270 }}>Kode &amp; Judul Perkara</th>
-                <th style={{ minWidth: 190 }}>Petugas Pendamping</th>
-                <th style={{ minWidth: 165, textAlign: 'center' }}>Status</th>
-                <th style={{ minWidth: 170, textAlign: 'center' }}>Aksi</th>
-              </tr>
-            </thead>
-            <tbody>
-              {cases.length === 0 ? (
+      {/* Empty States Rendered Outside Table (Zero Horizontal Clipping on Mobile) */}
+      {cases.length === 0 ? (
+        <div className="ui-table-card" style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+          <FolderOpen size={28} style={{ display: 'block', margin: '0 auto 10px', opacity: 0.55 }} />
+          <div style={{ fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6, fontSize: 'var(--fs-base)' }}>
+            Belum ada permohonan bantuan hukum
+          </div>
+          <div style={{ fontSize: 'var(--fs-xs)', marginBottom: 16, lineHeight: 1.55, maxWidth: 420, marginInline: 'auto' }}>
+            Ajukan permohonan baru untuk mendapatkan pendampingan pro bono dari LKBH STHM.
+          </div>
+          <Link href="/customer/pengajuan" className="btn-primary">
+            <FilePlus2 size={15} /> Ajukan Bantuan Hukum
+          </Link>
+        </div>
+      ) : filteredCases.length === 0 ? (
+        <div className="ui-table-card" style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--txt-muted)', fontSize: 'var(--fs-sm)' }}>
+          Tidak ada perkara yang cocok dengan filter pencarian Anda.
+        </div>
+      ) : (
+        <div className="ui-table-card">
+          {/* Desktop Table (> 640px) */}
+          <div className="ui-table-wrap ui-desktop-table-wrap">
+            <table className="ui-table ui-table-no-zebra">
+              <thead>
                 <tr>
-                  <td colSpan={5} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
-                    <FolderOpen size={28} style={{ display: 'block', margin: '0 auto 10px', opacity: 0.55 }} />
-                    <div style={{ fontWeight: 600, color: 'var(--txt-primary)', marginBottom: 6 }}>
-                      Belum ada permohonan bantuan hukum
-                    </div>
-                    <div style={{ fontSize: 'var(--fs-xs)', marginBottom: 14 }}>
-                      Ajukan permohonan baru untuk mendapatkan pendampingan pro bono dari LKBH STHM.
-                    </div>
-                    <Link href="/customer/pengajuan" className="btn-primary">
-                      <FilePlus2 size={15} /> Ajukan Bantuan Hukum
-                    </Link>
-                  </td>
+                  <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
+                  <th style={{ minWidth: 270 }}>Kode &amp; Judul Perkara</th>
+                  <th style={{ minWidth: 190 }}>Petugas Pendamping</th>
+                  <th style={{ minWidth: 165, textAlign: 'center' }}>Status</th>
+                  <th style={{ minWidth: 170, textAlign: 'center' }}>Aksi</th>
                 </tr>
-              ) : filteredCases.length === 0 ? (
-                <tr>
-                  <td colSpan={5} style={{ padding: '36px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
-                    Tidak ada perkara yang cocok dengan filter pencarian Anda.
-                  </td>
-                </tr>
-              ) : (
-                filteredCases.map((c, idx) => {
+              </thead>
+              <tbody>
+                {filteredCases.map((c, idx) => {
                   const badge = statusBadge(c.status, c.hasRating);
                   const needsAction = isActionNeeded(c);
                   const needsRating = c.status === 'SELESAI' && !c.hasRating;
@@ -309,12 +306,107 @@ export default function CustomerCasesList({ cases = [] }) {
                       )}
                     </Fragment>
                   );
-                })
-              )}
-            </tbody>
-          </table>
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Stacked Case Cards (<= 640px) */}
+          <div className="ui-mobile-card-list">
+            {filteredCases.map((c, idx) => {
+              const badge = statusBadge(c.status, c.hasRating);
+              const needsAction = isActionNeeded(c);
+              const needsRating = c.status === 'SELESAI' && !c.hasRating;
+              return (
+                <div key={`mob-cust-${c.id}`} className="ui-mobile-case-card">
+                  <div className="ui-mobile-case-top">
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)', fontVariantNumeric: 'tabular-nums' }}>
+                        #{idx + 1}
+                      </span>
+                      <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
+                        {c.code}
+                      </span>
+                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                        {c.createdLabel}
+                      </span>
+                    </div>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 5,
+                        fontSize: 'var(--fs-xs)',
+                        fontWeight: 700,
+                        padding: '3px 9px',
+                        borderRadius: 999,
+                        background: badge.bg,
+                        color: badge.color,
+                        border: `1px solid ${badge.border}`,
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {badge.label}
+                    </span>
+                  </div>
+
+                  <div style={{ fontWeight: 700, fontSize: 'var(--fs-base)', color: 'var(--txt-primary)', lineHeight: 1.4 }}>
+                    {c.title}
+                  </div>
+
+                  <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)' }}>
+                    <strong>Petugas:</strong>{' '}
+                    {c.consultant
+                      ? `${c.consultant.name} (${c.consultant.type === 'ADVOKAT' ? 'Advokat' : 'Pengacara Publik'})`
+                      : 'Menunggu penugasan petugas'}
+                  </div>
+
+                  <div
+                    style={{
+                      background: 'var(--bg-subtle)',
+                      border: '1px solid #D5C8B7',
+                      borderRadius: 10,
+                      padding: '10px 10px',
+                    }}
+                  >
+                    <CaseStepper
+                      status={c.status}
+                      consultant={null}
+                      hasRating={c.hasRating}
+                      showRatingPrompt={false}
+                    />
+                  </div>
+
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    <Link
+                      href={`/customer/kasus/${c.id}`}
+                      className="ui-table-detail-btn ui-mobile-full-cta"
+                      style={{ textDecoration: 'none' }}
+                    >
+                      <Eye size={15} />
+                      <span>Lihat Detail Perkara</span>
+                      {needsAction && <span className="ui-btn-action-dot" aria-label="Perlu Tindak Lanjut" />}
+                    </Link>
+                    {needsRating && (
+                      <Link
+                        href="/customer/rating"
+                        className="ui-download-btn ui-mobile-full-cta"
+                        style={{
+                          background: 'var(--status-warning-bg)',
+                          color: 'var(--txt-warning)',
+                          borderColor: 'var(--brand-gold)',
+                        }}
+                      >
+                        <Star size={14} /> Isi Rating Kepuasan
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }

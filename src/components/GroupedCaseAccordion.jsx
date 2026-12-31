@@ -16,6 +16,8 @@ import {
   Calendar,
   FileText,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import DrawerQuickNav from './DrawerQuickNav';
 
@@ -254,128 +256,236 @@ export default function GroupedCaseAccordion({
   };
 
   const renderCasesTable = (items) => (
-    <div className="ui-table-wrap">
-      <table className="ui-table">
-        <thead>
-          <tr>
-            <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
-            <th style={{ minWidth: 300 }}>Kode &amp; Perkara</th>
-            <th style={{ minWidth: 185 }}>Petugas</th>
-            <th style={{ minWidth: 165 }}>Status</th>
-            <th style={{ textAlign: 'center', width: 132 }}>Aksi</th>
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((item, idx) => {
-            const badge = getStatusBadge(item.status);
-            const needsAction = isCasePending(item, pendingMode);
-            const rightSummary = renderRightSummary ? renderRightSummary(item) : null;
+    <>
+      <div className="ui-table-wrap ui-desktop-table-wrap">
+        <table className="ui-table">
+          <thead>
+            <tr>
+              <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
+              <th style={{ minWidth: 300 }}>Kode &amp; Perkara</th>
+              <th style={{ minWidth: 185 }}>Petugas</th>
+              <th style={{ minWidth: 165 }}>Status</th>
+              <th style={{ textAlign: 'center', width: 132 }}>Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item, idx) => {
+              const badge = getStatusBadge(item.status);
+              const needsAction = isCasePending(item, pendingMode);
+              const rightSummary = renderRightSummary ? renderRightSummary(item) : null;
 
-            const isRowSelected = selectedCaseId ? selectedCaseId === item.id : markedRowId === item.id;
-            return (
-              <tr key={item.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === item.id ? null : item.id))}>
-                <td className="ui-table-num">{idx + 1}</td>
+              const isRowSelected = selectedCaseId ? selectedCaseId === item.id : markedRowId === item.id;
+              return (
+                <tr key={item.id} className={`is-clickable${isRowSelected ? ' is-selected' : ''}`} onClick={() => setMarkedRowId((prev) => (prev === item.id ? null : item.id))}>
+                  <td className="ui-table-num">{idx + 1}</td>
 
-                <td style={{ maxWidth: 460 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
-                    <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
-                      {item.code}
-                    </span>
-                    {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
-                    {item.createdAt && (
-                      <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
-                        {formatDate(item.createdAt)}
+                  <td style={{ maxWidth: 460 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginBottom: 5 }}>
+                      <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
+                        {item.code}
                       </span>
-                    )}
-                  </div>
-                  <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
-                    {item.title}
-                  </div>
-                </td>
+                      {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
+                      {item.createdAt && (
+                        <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                          {formatDate(item.createdAt)}
+                        </span>
+                      )}
+                    </div>
+                    <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
+                      {item.title}
+                    </div>
+                  </td>
 
-                <td>
-                  {(() => {
-                    const consultantLabel = getConsultantName(item);
-                    const isAssigned = consultantLabel !== 'Belum ditugaskan';
-                    return (
-                      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
-                        <span
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: 6,
-                            fontSize: 'var(--fs-xs)',
-                            fontWeight: 600,
-                            padding: '4px 10px',
-                            borderRadius: 6,
-                            background: isAssigned ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
-                            color: isAssigned ? 'var(--txt-success)' : 'var(--txt-warning)',
-                            border: `1px solid ${isAssigned ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
-                            lineHeight: 1.35,
-                          }}
-                        >
+                  <td>
+                    {(() => {
+                      const consultantLabel = getConsultantName(item);
+                      const isAssigned = consultantLabel !== 'Belum ditugaskan';
+                      return (
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 4 }}>
                           <span
                             style={{
-                              width: 6,
-                              height: 6,
-                              borderRadius: '50%',
-                              background: isAssigned ? 'var(--status-success-solid)' : '#D97706',
-                              flexShrink: 0,
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: 6,
+                              fontSize: 'var(--fs-xs)',
+                              fontWeight: 600,
+                              padding: '4px 10px',
+                              borderRadius: 6,
+                              background: isAssigned ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
+                              color: isAssigned ? 'var(--txt-success)' : 'var(--txt-warning)',
+                              border: `1px solid ${isAssigned ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
+                              lineHeight: 1.35,
                             }}
-                          />
-                          {consultantLabel}
-                        </span>
-                        {item.sprinNumber && (
-                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
-                            {item.sprinNumber}
+                          >
+                            <span
+                              style={{
+                                width: 6,
+                                height: 6,
+                                borderRadius: '50%',
+                                background: isAssigned ? 'var(--status-success-solid)' : '#D97706',
+                                flexShrink: 0,
+                              }}
+                            />
+                            {consultantLabel}
                           </span>
-                        )}
-                      </div>
-                    );
-                  })()}
-                </td>
+                          {item.sprinNumber && (
+                            <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                              {item.sprinNumber}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })()}
+                  </td>
 
-                <td>
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5 }}>
-                    <span
-                      style={{
-                        fontSize: 'var(--fs-xs)',
-                        fontWeight: 600,
-                        padding: '4px 10px',
-                        borderRadius: 6,
-                        background: badge.bg,
-                        color: badge.color,
-                        border: `1px solid ${badge.border}`,
-                        whiteSpace: 'nowrap',
-                      }}
-                    >
-                      {badge.label}
-                    </span>
-                    {rightSummary && (
-                      <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
-                        {rightSummary}
+                  <td>
+                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 5 }}>
+                      <span
+                        style={{
+                          fontSize: 'var(--fs-xs)',
+                          fontWeight: 600,
+                          padding: '4px 10px',
+                          borderRadius: 6,
+                          background: badge.bg,
+                          color: badge.color,
+                          border: `1px solid ${badge.border}`,
+                          whiteSpace: 'nowrap',
+                        }}
+                      >
+                        {badge.label}
                       </span>
-                    )}
-                  </div>
-                </td>
+                      {rightSummary && (
+                        <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
+                          {rightSummary}
+                        </span>
+                      )}
+                    </div>
+                  </td>
 
-                <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCaseId(item.id)}
-                    className="ui-table-detail-btn"
-                    title={needsAction ? 'Perlu Aksi' : 'Lihat Detail'}
-                  >
-                    <Eye size={14} strokeWidth={1.85} /> Detail
-                    {needsAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
-                  </button>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </div>
+                  <td style={{ textAlign: 'center', whiteSpace: 'nowrap' }}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCaseId(item.id)}
+                      className="ui-table-detail-btn"
+                      title={needsAction ? 'Perlu Aksi' : 'Lihat Detail'}
+                    >
+                      <Eye size={14} strokeWidth={1.85} /> Detail
+                      {needsAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+                    </button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Mobile Card List (<= 640px) — Zero Horizontal Scroll */}
+      <div className="ui-mobile-card-list">
+        {items.map((item, idx) => {
+          const badge = getStatusBadge(item.status);
+          const needsAction = isCasePending(item, pendingMode);
+          const rightSummary = renderRightSummary ? renderRightSummary(item) : null;
+          const consultantLabel = getConsultantName(item);
+          const isAssigned = consultantLabel !== 'Belum ditugaskan';
+          const isRowSelected = selectedCaseId ? selectedCaseId === item.id : markedRowId === item.id;
+
+          return (
+            <div
+              key={`mob-${item.id}`}
+              className={`ui-mobile-case-card${isRowSelected ? ' is-selected' : ''}`}
+              onClick={() => setMarkedRowId((prev) => (prev === item.id ? null : item.id))}
+            >
+              <div className="ui-mobile-case-top">
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', minWidth: 0 }}>
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)', fontVariantNumeric: 'tabular-nums' }}>
+                    #{idx + 1}
+                  </span>
+                  <span className="cust-case-code" style={{ fontSize: 'var(--fs-xs)', padding: '2px 8px' }}>
+                    {item.code}
+                  </span>
+                  {isRowSelected && <span className="ui-row-selected-pill">Dipilih</span>}
+                </div>
+                <span
+                  style={{
+                    fontSize: 'var(--fs-xs)',
+                    fontWeight: 600,
+                    padding: '3px 9px',
+                    borderRadius: 6,
+                    background: badge.bg,
+                    color: badge.color,
+                    border: `1px solid ${badge.border}`,
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {badge.label}
+                </span>
+              </div>
+
+              <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.45 }}>
+                {item.title}
+              </div>
+
+              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontSize: 'var(--fs-xs)',
+                    fontWeight: 600,
+                    padding: '3px 9px',
+                    borderRadius: 6,
+                    background: isAssigned ? 'var(--status-success-bg)' : 'var(--status-warning-bg)',
+                    color: isAssigned ? 'var(--txt-success)' : 'var(--txt-warning)',
+                    border: `1px solid ${isAssigned ? 'var(--status-success-border)' : 'var(--status-warning-border)'}`,
+                  }}
+                >
+                  <span
+                    style={{
+                      width: 6,
+                      height: 6,
+                      borderRadius: '50%',
+                      background: isAssigned ? 'var(--status-success-solid)' : '#D97706',
+                      flexShrink: 0,
+                    }}
+                  />
+                  {consultantLabel}
+                </span>
+                {item.createdAt && (
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                    {formatDate(item.createdAt)}
+                  </span>
+                )}
+                {item.sprinNumber && (
+                  <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                    {item.sprinNumber}
+                  </span>
+                )}
+                {rightSummary && (
+                  <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 600, color: 'var(--txt-primary)', fontVariantNumeric: 'tabular-nums' }}>
+                    {rightSummary}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedCaseId(item.id);
+                }}
+                className="ui-table-detail-btn ui-mobile-full-cta"
+                title={needsAction ? 'Perlu Aksi' : 'Lihat Detail'}
+              >
+                <Eye size={15} strokeWidth={1.85} /> Lihat Detail
+                {needsAction && <span className="ui-btn-action-dot" aria-label="Perlu Aksi" />}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 
   return (
@@ -637,12 +747,43 @@ export default function GroupedCaseAccordion({
                       <h3 style={{ margin: 0, fontFamily: 'Poppins, sans-serif', fontSize: 'var(--fs-lg)', fontWeight: 600, color: 'var(--txt-on-dark)', lineHeight: 1.35 }}>
                         {selectedCase.title}
                       </h3>
-                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', marginTop: 4 }}>
-                        Pemohon: <strong style={{ color: 'var(--txt-on-dark)', fontWeight: 500 }}>{getUserName(selectedCase)}</strong>
+                      <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-on-dark-muted)', marginTop: 4 }}>
+                        Pemohon: <strong style={{ color: 'var(--txt-on-dark)', fontWeight: 600 }}>{getUserName(selectedCase)}</strong>
                         {getUserEmail(selectedCase) ? ` · ${getUserEmail(selectedCase)}` : ''}
                       </div>
                     </div>
                   </div>
+
+                  {/* Mobile Case Quick-Nav Bar (<= 640px) */}
+                  {orderedCases.length > 1 && selectedCaseIndex >= 0 && (
+                    <div className="ui-drawer-mobile-quicknav">
+                      <button
+                        type="button"
+                        disabled={selectedCaseIndex <= 0}
+                        onClick={() => {
+                          const prev = orderedCases[selectedCaseIndex - 1];
+                          if (prev) setSelectedCaseId(prev.id);
+                        }}
+                        className="ui-drawer-mobile-nav-btn"
+                      >
+                        <ChevronLeft size={16} /> Sebelumnya
+                      </button>
+                      <span className="ui-drawer-mobile-nav-count">
+                        {selectedCaseIndex + 1} / {orderedCases.length}
+                      </span>
+                      <button
+                        type="button"
+                        disabled={selectedCaseIndex >= orderedCases.length - 1}
+                        onClick={() => {
+                          const next = orderedCases[selectedCaseIndex + 1];
+                          if (next) setSelectedCaseId(next.id);
+                        }}
+                        className="ui-drawer-mobile-nav-btn"
+                      >
+                        Berikutnya <ChevronRight size={16} />
+                      </button>
+                    </div>
+                  )}
 
                   {/* Drawer Body */}
                   <div className="ui-case-drawer-body">

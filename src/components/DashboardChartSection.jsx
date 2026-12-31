@@ -384,15 +384,7 @@ export default function DashboardChartSection({ title, charts = [], highlights =
       )}
 
       <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns:
-            charts.length >= 2
-              ? 'repeat(auto-fit, minmax(280px, 1fr))'
-              : 'minmax(280px, 1.6fr) minmax(200px, 1fr)',
-          gap: 16,
-          alignItems: 'stretch',
-        }}
+        className={charts.length >= 2 ? 'ui-chart-grid-multi' : 'ui-chart-grid-single'}
       >
         {charts.map((chart) => (
           <SingleChartCard key={`${chart.title}-${fontScale}`} chart={chart} fontScale={fontScale} />

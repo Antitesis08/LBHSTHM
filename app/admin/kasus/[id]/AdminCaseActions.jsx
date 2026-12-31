@@ -973,7 +973,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 290px), 1fr))',
               gap: 14,
               alignItems: 'stretch',
             }}
@@ -1535,7 +1535,7 @@ export default function AdminCaseActions({ caseData, consultants, paralegals = [
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(310px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 310px), 1fr))',
               gap: 14,
               alignItems: 'stretch',
             }}

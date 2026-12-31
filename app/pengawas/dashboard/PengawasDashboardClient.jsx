@@ -240,7 +240,7 @@ export default function PengawasDashboardClient({ metrics, cases }) {
           </div>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 14 }}>
           {sopMatrix.map((item) => {
             const hasViolation = item.nonCompliant.length > 0;
             return (

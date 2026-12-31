@@ -151,7 +151,7 @@ export default function SuratUndanganPreviewModal({
           borderRadius: 14,
           maxWidth: 860,
           width: '100%',
-          maxHeight: 'calc(100vh - 40px)',
+          maxHeight: 'calc(100dvh - 24px)',
           display: 'flex',
           flexDirection: 'column',
           overflow: 'hidden',
@@ -191,19 +191,8 @@ export default function SuratUndanganPreviewModal({
         </div>
 
         {canPrintPhysical && (
-          <div
-            style={{
-              padding: '10px 18px',
-              background: '#FAF6F0',
-              borderBottom: '1px solid #DDD5C7',
-              display: 'grid',
-              gridTemplateColumns: '1fr auto 1fr',
-              alignItems: 'center',
-              gap: 10,
-              flexShrink: 0,
-            }}
-          >
-            <div />
+          <div className="surat-undangan-toolbar">
+            <div className="surat-undangan-toolbar-spacer" />
             <div className="cust-tabs-bar" style={{ margin: 0 }}>
               <button
                 type="button"
@@ -248,13 +237,13 @@ export default function SuratUndanganPreviewModal({
                 <span>Versi Cetak (TTD Basah)</span>
               </button>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+            <div className="surat-undangan-toolbar-print">
               {activeMode === 'cetak' && (
                 <button
                   type="button"
                   onClick={handlePrint}
                   className="btn-primary"
-                  style={{ minHeight: 36, padding: '6px 14px', fontSize: 'var(--fs-xs)', borderRadius: 9 }}
+                  style={{ minHeight: 40, padding: '6px 14px', fontSize: 'var(--fs-xs)', borderRadius: 9, background: '#1F4E42', borderColor: '#1F4E42' }}
                 >
                   <Printer size={14} /> Cetak Surat
                 </button>
@@ -263,27 +252,15 @@ export default function SuratUndanganPreviewModal({
           </div>
         )}
 
-        <div style={{ padding: '20px 24px', overflowY: 'auto' }}>
-          <div
-            style={{
-              background: '#FFFFFF',
-              borderRadius: 8,
-              border: '1px solid #DFDAD0',
-              boxShadow: '0 4px 16px rgba(15, 42, 36, 0.08)',
-              padding: '28px 34px',
-              fontFamily: "'Times New Roman', serif",
-              color: 'var(--txt-primary)',
-              fontSize: 'var(--fs-base)',
-              lineHeight: 1.6,
-            }}
-          >
+        <div className="surat-undangan-scroll">
+          <div className="surat-undangan-paper">
           <div style={{ textAlign: 'center', borderBottom: '3px double #0f172a', paddingBottom: 10, marginBottom: 16 }}>
             <div style={{ fontSize: 'var(--fs-base)', fontWeight: 700 }}>SEKOLAH TINGGI HUKUM MILITER (STHM) DITKUMAD</div>
             <div style={{ fontSize: 'var(--fs-md)', fontWeight: 800 }}>LEMBAGA KONSULTASI DAN BANTUAN HUKUM (LKBH STHM)</div>
             <div style={{ fontSize: 'var(--fs-xs)', fontStyle: 'italic' }}>Jl. Matraman Raya No. 126, Jakarta Timur — &ldquo;Viyata Wira Casana&rdquo;</div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', rowGap: 4, marginBottom: 14 }}>
+          <div className="surat-undangan-meta">
             <div>Nomor</div>
             <div>: <strong>{data.invitationNumber || '(Belum ditetapkan Sekretaris)'}</strong></div>
             <div>Klasifikasi</div>
@@ -304,7 +281,7 @@ export default function SuratUndanganPreviewModal({
             Dengan hormat, sehubungan dengan permohonan bantuan hukum perkara <strong>{data.caseCode} — {data.caseTitle}</strong> atas nama Pemohon/Klien <strong>{data.clientName}</strong>, bersama ini kami mengundang Bapak/Ibu untuk menghadiri Rapat Gelar Kasus pada:
           </p>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '160px 1fr', rowGap: 5, margin: '10px 0 14px 16px' }}>
+          <div className="surat-undangan-detail">
             <div>Hari / Tanggal</div>
             <div>: {data.dayDateStr || '-'}</div>
             <div>Waktu</div>

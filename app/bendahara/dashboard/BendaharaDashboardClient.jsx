@@ -475,36 +475,35 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
             )}
           </div>
 
-          <div className="ui-table-card">
-            <div className="ui-table-wrap">
-              <table className="ui-table">
-                <thead>
-                  <tr>
-                    <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
-                    <th style={{ minWidth: 120 }}>Tanggal</th>
-                    <th style={{ textAlign: 'center', width: 110 }}>Tipe</th>
-                    <th style={{ minWidth: 240 }}>Kategori &amp; Uraian</th>
-                    <th style={{ textAlign: 'center', width: 140 }}>Bukti</th>
-                    <th style={{ textAlign: 'right', minWidth: 155 }}>Nominal</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleRecords.length === 0 ? (
+          {visibleRecords.length === 0 ? (
+            <div className="ui-table-card" style={{ padding: '40px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
+              <ReceiptText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
+              <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
+                Tidak ada transaksi pada filter atau periode ini.
+              </div>
+              {hasActiveFilters && (
+                <button type="button" onClick={resetFilters} className="ui-filter-toggle" style={{ marginTop: 12 }}>
+                  <RotateCcw size={13} /> Tampilkan Semua Transaksi
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="ui-table-card">
+              {/* Desktop Ledger Table (> 640px) */}
+              <div className="ui-table-wrap ui-desktop-table-wrap">
+                <table className="ui-table">
+                  <thead>
                     <tr>
-                      <td colSpan={6} style={{ padding: '44px 20px', textAlign: 'center', color: 'var(--txt-muted)' }}>
-                        <ReceiptText size={26} style={{ display: 'block', margin: '0 auto 8px', opacity: 0.55 }} />
-                        <div style={{ fontSize: 'var(--fs-base)', fontWeight: 500 }}>
-                          Tidak ada transaksi pada filter atau periode ini.
-                        </div>
-                        {hasActiveFilters && (
-                          <button type="button" onClick={resetFilters} className="ui-filter-toggle" style={{ marginTop: 12 }}>
-                            <RotateCcw size={13} /> Tampilkan Semua Transaksi
-                          </button>
-                        )}
-                      </td>
+                      <th className="ui-table-num" style={{ color: 'var(--txt-on-dark)' }}>No</th>
+                      <th style={{ minWidth: 120 }}>Tanggal</th>
+                      <th style={{ textAlign: 'center', width: 110 }}>Tipe</th>
+                      <th style={{ minWidth: 240 }}>Kategori &amp; Uraian</th>
+                      <th style={{ textAlign: 'center', width: 140 }}>Bukti</th>
+                      <th style={{ textAlign: 'right', minWidth: 155 }}>Nominal</th>
                     </tr>
-                  ) : (
-                    visibleRecords.map((r, idx) => {
+                  </thead>
+                  <tbody>
+                    {visibleRecords.map((r, idx) => {
                       const isIncome = r.type === 'INCOME';
                       return (
                         <tr key={r.id}>
@@ -557,7 +556,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                                   border: '1px solid var(--status-success-border)',
                                   background: 'var(--status-success-bg)',
                                   color: 'var(--txt-brand)',
-                                  fontSize: 12.5,
+                                  fontSize: 'var(--fs-xs)',
                                   fontWeight: 700,
                                   cursor: 'pointer',
                                 }}
@@ -565,7 +564,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                                 <Eye size={13} /> Lihat
                               </button>
                             ) : (
-                              <span style={{ fontSize: 12, color: 'var(--txt-muted)' }}>Belum ada</span>
+                              <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>Belum ada</span>
                             )}
                           </td>
                           <td
@@ -583,12 +582,105 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                           </td>
                         </tr>
                       );
-                    })
-                  )}
-                </tbody>
-              </table>
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Ledger Card List (<= 640px) */}
+              <div className="ui-mobile-card-list">
+                {visibleRecords.map((r, idx) => {
+                  const isIncome = r.type === 'INCOME';
+                  return (
+                    <div key={`mob-tx-${r.id}`} className="ui-mobile-case-card">
+                      <div className="ui-mobile-case-top">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                          <span style={{ fontSize: 'var(--fs-xs)', fontWeight: 700, color: 'var(--txt-brand)', fontVariantNumeric: 'tabular-nums' }}>
+                            #{idx + 1}
+                          </span>
+                          <span
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              fontSize: 'var(--fs-xs)',
+                              fontWeight: 600,
+                              padding: '2px 9px',
+                              borderRadius: 6,
+                              background: isIncome ? 'var(--status-success-bg)' : 'var(--status-danger-bg)',
+                              color: isIncome ? 'var(--txt-success)' : 'var(--txt-danger)',
+                              border: `1px solid ${isIncome ? 'var(--status-success-border)' : 'var(--status-danger-border)'}`,
+                            }}
+                          >
+                            {isIncome ? 'Masuk' : 'Keluar'}
+                          </span>
+                          <span style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)', fontVariantNumeric: 'tabular-nums' }}>
+                            {new Intl.DateTimeFormat('id-ID', { dateStyle: 'medium' }).format(new Date(r.date))}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div
+                        style={{
+                          fontWeight: 700,
+                          fontSize: 'var(--fs-md)',
+                          fontVariantNumeric: 'tabular-nums',
+                          color: isIncome ? 'var(--txt-success)' : 'var(--txt-danger)',
+                        }}
+                      >
+                        {isIncome ? '+ ' : '- '}
+                        {formatRupiah(r.amount)}
+                      </div>
+
+                      <div>
+                        <div style={{ fontWeight: 600, color: 'var(--txt-primary)', fontSize: 'var(--fs-sm)', lineHeight: 1.4 }}>
+                          {r.category}
+                        </div>
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-secondary)', marginTop: 3, lineHeight: 1.5 }}>
+                          {r.description}
+                        </div>
+                      </div>
+
+                      {r.proofUrl ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewReceipt({
+                              title: `Bukti Kuitansi — ${r.category}`,
+                              fileUrl: r.proofUrl,
+                              fileName: r.proofName || '',
+                              mimeType: r.proofMime || '',
+                            })
+                          }
+                          className="ui-mobile-full-cta"
+                          style={{
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 6,
+                            minHeight: 44,
+                            padding: '8px 12px',
+                            borderRadius: 8,
+                            border: '1px solid var(--status-success-border)',
+                            background: 'var(--status-success-bg)',
+                            color: 'var(--txt-brand)',
+                            fontSize: 'var(--fs-xs)',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                          }}
+                        >
+                          <Eye size={14} /> Lihat Bukti Kuitansi
+                        </button>
+                      ) : (
+                        <div style={{ fontSize: 'var(--fs-xs)', color: 'var(--txt-muted)' }}>
+                          Bukti kuitansi: Belum ada
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </section>
       </div>
 
@@ -621,7 +713,7 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                 borderRadius: 14,
                 maxWidth: 560,
                 width: '100%',
-                maxHeight: '90vh',
+                maxHeight: '90dvh',
                 display: 'flex',
                 flexDirection: 'column',
                 overflow: 'hidden',
@@ -793,11 +885,12 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                   }
                 />
 
-                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 10, marginTop: 2 }}>
+                <div className="ui-modal-footer-actions">
                   <button
                     type="button"
                     onClick={() => setIsTxModalOpen(false)}
                     style={{
+                      minHeight: 44,
                       padding: '9px 15px',
                       borderRadius: 8,
                       border: '1px solid var(--border-strong)',
@@ -816,11 +909,13 @@ export default function BendaharaDashboardClient({ initialRecords, summary, read
                     style={{
                       display: 'inline-flex',
                       alignItems: 'center',
+                      justifyContent: 'center',
                       gap: 7,
+                      minHeight: 44,
                       padding: '9px 18px',
                       borderRadius: 8,
-                      border: '1px solid var(--brand-primary)',
-                      background: 'var(--brand-primary)',
+                      border: '1px solid #1F4E42',
+                      background: '#1F4E42',
                       color: 'var(--txt-on-dark)',
                       fontSize: 'var(--fs-sm)',
                       fontWeight: 600,

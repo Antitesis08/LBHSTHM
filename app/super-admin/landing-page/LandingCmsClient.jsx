@@ -1043,7 +1043,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                           {(officer.education || []).map((ed, eduIdx) => (
                             <div
                               key={`reg-edu-${idx}-${eduIdx}`}
-                              style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.5fr 0.9fr auto', gap: 8, alignItems: 'center' }}
+                              className="ui-edu-row-grid"
                             >
                               <input
                                 type="text"
@@ -1333,7 +1333,7 @@ export default function LandingCmsClient({ initialContent, initialRegisteredOffi
                     {(officer.education || []).map((ed, eduIdx) => (
                       <div
                         key={`edu-${idx}-${eduIdx}`}
-                        style={{ display: 'grid', gridTemplateColumns: '1.1fr 1.5fr 0.9fr auto', gap: 8, alignItems: 'center' }}
+                        className="ui-edu-row-grid"
                       >
                         <input
                           type="text"

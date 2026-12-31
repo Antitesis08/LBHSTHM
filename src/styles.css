@@ -213,7 +213,7 @@
 }
 .portal-content > div,.portal-content > .portal-page-enter > div,.portal-content > .portal-page-enter > main,.portal-content > .portal-page-enter > section{max-width:100% !important;margin-left:0 !important;margin-right:0 !important;width:100% !important;box-sizing:border-box}
 .portal-content > .portal-page-enter > div[style*="max-width"],.portal-content > .portal-page-enter > main[style*="max-width"]{padding-left:0 !important;padding-right:0 !important;padding-top:4px !important}
-@media(max-width:900px){.portal-shell{flex-direction:column}.portal-sidebar{display:none}.portal-mobile-bar{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;height:60px;padding:0 16px;background:var(--forest-deep);color:var(--txt-on-dark);border-bottom:2px solid var(--gold-cream)}.portal-content{padding:16px 16px 56px}}
+@media(max-width:900px){.portal-shell{flex-direction:column}.portal-sidebar{display:none}.portal-mobile-bar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:100;height:64px;padding:0 12px;background:var(--forest-deep);color:var(--txt-on-dark);border-bottom:2px solid var(--gold-cream)}.portal-content{padding:16px 16px 84px}}
 
 /* Smooth Keyframes (Enter / Exit / Interactive Micro-motion) */
 @keyframes pageFadeSlideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -400,11 +400,11 @@
 .display-scale-fab:hover{background:#2A6556}
 .display-scale-fab:active{transform:scale(0.97)}
 .display-scale-fab-pill{position:absolute;top:-5px;right:-6px;min-width:22px;height:18px;padding:0 5px;border-radius:999px;background:#D8C28A;color:var(--txt-primary);font-size:var(--fs-2xs);font-weight:800;line-height:18px;text-align:center;border:1.5px solid #0F2A24;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
-@media(max-width:900px){.role-guide-fab{top:68px;right:16px;width:40px;height:40px}.display-scale-fab{bottom:18px;right:16px;width:40px;height:40px}}
+@media(max-width:900px){.role-guide-fab{display:none}.display-scale-fab{bottom:16px;right:16px;width:44px;height:44px}}
 
-.role-guide-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,0.56);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:20px}
-.role-guide-modal{background:var(--paper);border:1px solid var(--line);border-radius:16px;width:min(100%,840px);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.22)}
-.role-guide-head{padding:20px 24px;background:var(--olive-deep);border-bottom:2px solid var(--gold);color:var(--txt-on-dark);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.role-guide-backdrop{position:fixed;inset:0;z-index:1200;background:rgba(15,23,42,0.56);backdrop-filter:blur(2px);display:flex;align-items:center;justify-content:center;padding:16px}
+.role-guide-modal{background:var(--paper);border:1px solid var(--line);border-radius:16px;width:min(100%,840px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 20px 50px rgba(15,23,42,0.22)}
+.role-guide-head{padding:20px 24px;background:#1F4E42;border-bottom:2px solid var(--gold);color:var(--txt-on-dark);display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .role-guide-head-icon{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.1);color:var(--txt-gold-accent);display:grid;place-items:center;flex-shrink:0}
 .role-guide-eyebrow{display:block;font-size:var(--fs-xs);font-weight:500;color:var(--txt-gold-accent);margin-bottom:4px}
 .role-guide-title{margin:0;font-family:var(--font-poppins), 'Poppins',sans-serif;font-size:var(--fs-lg);font-weight:600;color:var(--txt-on-dark);line-height:1.25}
@@ -427,8 +427,8 @@
 .role-guide-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:var(--fs-base);color:var(--txt-secondary)}
 .role-guide-tips{display:flex;align-items:flex-start;gap:12px;background:#f0f6fc;border:1px solid #c5daf0;color:var(--txt-info);border-radius:12px;padding:16px;font-size:var(--fs-base)}
 .role-guide-foot{padding:16px 24px;border-top:1px solid var(--line);background:var(--surface-subtle);display:flex;justify-content:flex-end}
-.role-guide-confirm{background:var(--olive-deep);color:var(--txt-on-dark);font-weight:600;font-size:var(--fs-base);padding:10px 20px;border-radius:8px;cursor:pointer}
-.role-guide-confirm:hover{background:var(--olive)}
+.role-guide-confirm{background:#1F4E42;color:var(--txt-on-dark);font-weight:600;font-size:var(--fs-base);min-height:44px;padding:10px 20px;border-radius:8px;cursor:pointer}
+.role-guide-confirm:hover{background:#173B32}
 
 /* Shared Portal Primitives (4px grid, calm institutional style) */
 .portal-breadcrumb-bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;padding:12px 16px;background:var(--paper);border:1px solid var(--line);border-radius:12px}
@@ -1359,4 +1359,422 @@ html[data-font-scale="lg"]{
   .portal-shell{zoom:0.84;min-height:calc(100vh / 0.84)}
   .portal-sidebar{height:calc(100vh / 0.84)}
   .ui-case-drawer{zoom:0.88;height:100%}
+}
+
+/* ==========================================================================
+   Mobile UI/UX Top 5 Fixes (#1-#10, #13) — Non-Destructive Desktop Preservation
+   ========================================================================== */
+
+/* #1 Profile Grid & 4-Col Education Row */
+.cust-profile-grid.is-consultant-profile{
+  grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);
+}
+@media(max-width:860px){
+  .cust-profile-grid.is-consultant-profile{grid-template-columns:1fr}
+}
+.ui-edu-row-grid{
+  display:grid;
+  grid-template-columns:1.1fr 1.5fr 0.9fr auto;
+  gap:8px;
+  align-items:center;
+}
+@media(max-width:640px){
+  .ui-edu-row-grid{
+    grid-template-columns:1fr;
+    padding:12px;
+    border:1px solid var(--border-subtle);
+    border-radius:10px;
+    background:var(--bg-subtle);
+  }
+  .ui-edu-delete-btn{
+    width:100%;
+    min-height:44px;
+  }
+}
+
+/* #2 DashboardChartSection Responsive Grids (Single & Multi Chart) */
+.ui-chart-grid-multi{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
+  gap:16px;
+  align-items:stretch;
+}
+.ui-chart-grid-single{
+  display:grid;
+  grid-template-columns:minmax(0,1.6fr) minmax(220px,1fr);
+  gap:16px;
+  align-items:stretch;
+}
+@media(max-width:760px){
+  .ui-chart-grid-single{grid-template-columns:1fr}
+}
+
+/* #3 Landing Page Mobile Nav Actions & Tap Targets (Desktop untouched) */
+.public-mobile-actions{display:none}
+.auth-modal-close{min-width:44px;min-height:44px;width:44px;height:44px;display:grid;place-items:center}
+@media(max-width:860px){
+  .public-menu{min-width:44px;min-height:44px;width:44px;height:44px}
+  .public-nav nav a{min-height:44px;display:flex;align-items:center;padding:10px 12px;border-radius:8px}
+  .public-mobile-actions{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    margin-top:8px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+  }
+  .public-mobile-actions .button{
+    min-height:44px;
+    width:100%;
+    font-size:var(--fs-sm);
+    margin-top:0;
+  }
+  .public-footer a:not(.public-brand){
+    min-height:44px;
+    display:inline-flex;
+    align-items:center;
+    margin:0;
+  }
+}
+
+/* #4 DisplayScale Modal Height Fallback */
+.ui-scale-modal-card{
+  max-height:calc(100vh - 24px);
+  max-height:calc(100dvh - 24px);
+}
+
+/* #5 Surat Undangan Preview Modal Responsive Layout */
+.surat-undangan-toolbar{
+  padding:10px 18px;
+  background:#FAF6F0;
+  border-bottom:1px solid #DDD5C7;
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  gap:10px;
+  flex-shrink:0;
+}
+.surat-undangan-toolbar-print{display:flex;justify-content:flex-end}
+.surat-undangan-scroll{padding:20px 24px;overflow-y:auto;flex:1;min-height:0}
+.surat-undangan-paper{
+  background:#FFFFFF;
+  border-radius:8px;
+  border:1px solid #DFDAD0;
+  box-shadow:0 4px 16px rgba(15,42,36,0.08);
+  padding:28px 34px;
+  font-family:'Times New Roman',serif;
+  color:var(--txt-primary);
+  font-size:var(--fs-base);
+  line-height:1.6;
+}
+.surat-undangan-meta{
+  display:grid;
+  grid-template-columns:120px 1fr;
+  row-gap:4px;
+  margin-bottom:14px;
+}
+.surat-undangan-detail{
+  display:grid;
+  grid-template-columns:160px 1fr;
+  row-gap:5px;
+  margin:10px 0 14px 16px;
+}
+@media(max-width:680px){
+  .surat-undangan-toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+    padding:10px 12px;
+    gap:8px;
+  }
+  .surat-undangan-toolbar-spacer{display:none}
+  .surat-undangan-toolbar-print{width:100%;justify-content:center}
+  .surat-undangan-scroll{padding:12px}
+  .surat-undangan-paper{padding:16px 14px;font-size:var(--fs-sm)}
+  .surat-undangan-meta,
+  .surat-undangan-detail{
+    grid-template-columns:1fr;
+    margin-left:0;
+    row-gap:2px;
+  }
+  .surat-undangan-meta > div:nth-child(odd),
+  .surat-undangan-detail > div:nth-child(odd){
+    font-weight:700;
+    margin-top:6px;
+  }
+}
+
+/* #6 Mobile Top Bar Actions (Guide ? + Bell) */
+.mobile-bar-actions{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-shrink:0;
+}
+.mobile-guide-btn{
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  border-radius:8px;
+  border:1px solid rgba(216,194,138,0.45);
+  background:var(--forest-surface);
+  color:var(--txt-gold-accent);
+  cursor:pointer;
+  flex-shrink:0;
+  transition:background-color 150ms var(--ease-out);
+}
+.mobile-guide-btn:hover{background:#214E43}
+
+/* #7 Standardized 44x44px Touch Targets on Mobile */
+.notif-bell-btn{width:36px;height:36px}
+.notif-modal-close{width:34px;height:34px}
+.ui-toast-close{width:34px;height:34px}
+.demo-roles-count{white-space:nowrap}
+.ui-modal-footer-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:2px}
+@media(max-width:480px){
+  .ui-modal-footer-actions{flex-direction:column-reverse}
+  .ui-modal-footer-actions > button{width:100%;justify-content:center}
+}
+@media(max-width:900px){
+  .mobile-menu-btn{width:44px;height:44px}
+  .notif-bell-btn{width:44px;height:44px}
+  .notif-modal-close{width:44px;height:44px}
+  .notif-filter-btn{min-height:44px;padding:8px 14px !important}
+  .ui-toast-close{width:44px;height:44px}
+  .sidebar-close-btn{width:44px;height:44px}
+  .portal-nav-link{min-height:44px;padding:10px 12px}
+  .sidebar-profile-btn,.sidebar-logout-btn{min-height:44px}
+  .role-guide-close{width:44px;height:44px}
+  .ui-case-drawer-close{width:44px;height:44px}
+  .cust-tab-btn{min-height:44px}
+  .ui-table-detail-btn,.ui-filter-toggle,.ui-filter-select,.ui-filter-search input{min-height:44px}
+  .btn-primary,.btn-secondary,.cust-primary-cta{min-height:44px}
+  .modal input,.modal select,.modal textarea{min-height:44px}
+  .modal .button.full{min-height:44px}
+  .auth-switch button{min-height:44px;padding:8px 6px;display:inline-flex;align-items:center}
+  .auth-input,.auth-google-btn,.auth-submit-btn{min-height:44px;height:auto}
+  .auth-switch-btn,.auth-back-link{min-height:44px;display:inline-flex;align-items:center}
+}
+
+/* #8 Responsive Desktop Table vs Mobile Stacked Card List */
+.ui-desktop-table-wrap{display:block}
+.ui-mobile-card-list{display:none}
+@media(max-width:640px){
+  .ui-desktop-table-wrap{display:none}
+  .ui-mobile-card-list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    padding:12px;
+    background:var(--bg-subtle);
+  }
+  .ui-mobile-case-card{
+    background:var(--bg-card);
+    border:1.5px solid var(--card-border);
+    border-radius:12px;
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    box-shadow:var(--card-shadow);
+  }
+  .ui-mobile-case-card.is-selected{
+    background:#EDF5F2;
+    border-color:#1F4E42;
+    box-shadow:inset 3.5px 0 0 #1F4E42;
+  }
+  .ui-mobile-case-top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .ui-mobile-full-cta{
+    width:100%;
+    justify-content:center;
+    min-height:44px;
+  }
+}
+
+/* #9 Slide-Over Drawer Full-Width Mobile & Quick-Nav Bar */
+.ui-drawer-mobile-quicknav{display:none}
+@media(max-width:640px){
+  .ui-case-drawer{width:100vw;border-left:none}
+  .ui-case-drawer-head{padding:16px 14px}
+  .ui-case-drawer-body{padding:16px 14px 28px}
+  .ui-drawer-mobile-quicknav{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    padding:8px 14px;
+    background:#FAF6F0;
+    border-bottom:1px solid var(--card-border);
+    flex-shrink:0;
+  }
+  .ui-drawer-mobile-nav-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    min-height:44px;
+    padding:6px 12px;
+    border-radius:8px;
+    border:1px solid var(--card-border);
+    background:#FFFFFF;
+    color:var(--txt-brand);
+    font-size:var(--fs-xs);
+    font-weight:600;
+    cursor:pointer;
+  }
+  .ui-drawer-mobile-nav-btn:disabled{opacity:0.4;cursor:not-allowed}
+  .ui-drawer-mobile-nav-count{
+    font-size:var(--fs-xs);
+    font-weight:700;
+    color:var(--txt-primary);
+    font-variant-numeric:tabular-nums;
+  }
+}
+
+/* #10 Neraca Signature Grid (Mobile Stack, Print 2-Col) */
+.ui-neraca-sig-grid{
+  padding:22px 28px;
+  border-top:1.5px solid var(--card-border);
+  background:var(--bg-subtle);
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:24px;
+  font-size:var(--fs-sm);
+  color:var(--txt-secondary);
+}
+@media(max-width:540px){
+  .ui-neraca-sig-grid{grid-template-columns:1fr;padding:16px;gap:18px}
+  .ui-neraca-sig-grid > div{text-align:left !important}
+}
+@media print{
+  .ui-neraca-sig-grid{grid-template-columns:1fr 1fr !important}
+}
+
+/* #13 Prevent iOS Safari Auto-Zoom on Input Focus (<16px) & Ensure 44px Input Height */
+@media(max-width:768px){
+  .auth-input,
+  .portal-content input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .portal-content select,
+  .portal-content textarea,
+  .modal input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  .modal select,
+  .modal textarea,
+  [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  [role="dialog"] select,
+  [role="dialog"] textarea,
+  .ui-filter-search input,
+  .ui-filter-select{
+    font-size:max(16px,var(--fs-base));
+    min-height:44px;
+  }
+}
+
+/* ==========================================================================
+   Minor Mobile Polish (#11, #14, #15)
+   ========================================================================== */
+
+/* #11 Dynamic Viewport Height (dvh) Fallbacks & Compact Mobile Card Padding */
+.portal-shell,
+.auth-shell,
+.public-site{
+  min-height:100vh;
+  min-height:100dvh;
+}
+.auth-card{
+  max-height:calc(100vh - 32px);
+  max-height:calc(100dvh - 32px);
+}
+.ui-file-preview-card{
+  height:88vh;
+  height:88dvh;
+  max-height:calc(100vh - 20px);
+  max-height:calc(100dvh - 20px);
+}
+@media(max-width:640px){
+  .portal-content{padding:14px 12px 84px}
+  .ui-card,
+  .cust-case-card,
+  .cust-summary-card,
+  .cust-upload-card,
+  .cust-confirm-files-card{
+    padding:14px;
+  }
+  .ui-task-tray{padding:12px}
+  .ui-task-card-body{padding:12px}
+}
+
+/* #14 Disable Fixed Background on Mobile/iOS & Mobile PDF Helper Strip */
+@media(max-width:900px){
+  .portal-main{background-attachment:scroll}
+  .ui-file-preview-action{min-height:44px}
+}
+.ui-pdf-mobile-hint{display:none}
+@media(max-width:768px){
+  .ui-pdf-mobile-hint{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    padding:8px 14px;
+    background:#FAF6F0;
+    border-bottom:1px solid var(--border-subtle);
+    font-size:var(--fs-xs);
+    color:var(--txt-secondary);
+    flex-shrink:0;
+  }
+  .ui-pdf-mobile-hint a{
+    display:inline-flex;
+    align-items:center;
+    min-height:44px;
+    padding:4px 12px;
+    border-radius:8px;
+    background:#1F4E42;
+    color:var(--txt-on-dark);
+    font-weight:600;
+    text-decoration:none;
+    white-space:nowrap;
+  }
+}
+
+/* #15 Responsive Skeleton Loader Grids */
+.ui-skel-table-head{
+  background:var(--forest-deep);
+  border-bottom:2px solid var(--gold-cream);
+  padding:14px 18px;
+  display:grid;
+  grid-template-columns:2fr 1.2fr 1fr 0.8fr;
+  gap:16px;
+}
+.ui-skel-table-row{
+  padding:16px 18px;
+  display:grid;
+  grid-template-columns:2fr 1.2fr 1fr 0.8fr;
+  gap:16px;
+  align-items:center;
+}
+.ui-skel-stepper-grid{
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:12px;
+}
+@media(max-width:640px){
+  .ui-skel-table-head,
+  .ui-skel-table-row{
+    grid-template-columns:1fr auto;
+    padding:12px 14px;
+    gap:10px;
+  }
+  .ui-skel-stepper-grid{
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+  }
+  .ui-skel-col-md{display:none !important}
 }

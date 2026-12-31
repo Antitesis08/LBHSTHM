@@ -277,12 +277,7 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
         {education.map((ed, idx) => (
           <div
             key={`my-edu-${idx}`}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.1fr 1.5fr 0.9fr auto',
-              gap: 8,
-              alignItems: 'center',
-            }}
+            className="ui-edu-row-grid"
           >
             <input
               type="text"
@@ -309,6 +304,8 @@ export default function ConsultantProfileForm({ profile, embedded = false }) {
               type="button"
               onClick={() => removeEdu(idx)}
               title="Hapus baris pendidikan"
+              aria-label="Hapus baris pendidikan"
+              className="ui-edu-delete-btn"
               style={{
                 padding: '9px 10px',
                 borderRadius: 8,

@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { ROLE_LABELS, getRoleHome, isAdvocateRole } from '../../lib/roles';
 import NotificationBell from './NotificationBell';
+import RoleUserGuideButton from './RoleUserGuideButton';
 
 const cachedBadgesByRole = new Map();
 
@@ -520,7 +521,8 @@ export default function TopNavbar({ role, userName }) {
             <div className="mobile-brand-sub">Sekolah Tinggi Hukum Militer</div>
           </div>
         </Link>
-        <div style={{ marginLeft: 'auto' }}>
+        <div className="mobile-bar-actions">
+          <RoleUserGuideButton role={role} variant="mobile-bar" />
           <NotificationBell />
         </div>
       </header>

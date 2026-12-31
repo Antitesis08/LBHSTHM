@@ -116,12 +116,11 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
       }}
     >
       <div
-        className={`ui-modal-card${closing ? ' is-closing' : ''}`}
+        className={`ui-modal-card ui-file-preview-card${closing ? ' is-closing' : ''}`}
         onMouseDown={(e) => e.stopPropagation()}
         style={{
           width: '95vw',
           maxWidth: 980,
-          height: '88vh',
           background: 'var(--bg-card)',
           borderRadius: 14,
           overflow: 'hidden',
@@ -179,12 +178,13 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
             {resolvedUrl && !isBlob && (
               <>
                 <a
                   href={resolvedUrl}
                   download={resolvedName || true}
+                  className="ui-file-preview-action"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -204,6 +204,7 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
                   href={resolvedUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  className="ui-file-preview-action"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -225,12 +226,11 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
               type="button"
               onClick={handleClose}
               aria-label="Tutup Pratinjau"
+              className="notif-modal-close"
               style={{
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                width: 32,
-                height: 32,
                 borderRadius: 8,
                 border: '1px solid rgba(242, 238, 227, 0.24)',
                 background: 'rgba(242, 238, 227, 0.12)',
@@ -242,6 +242,16 @@ export default function FilePreviewModal({ open, onClose, fileUrl, docId, fileNa
             </button>
           </div>
         </div>
+
+        {/* Mobile PDF Fallback Helper Strip (<= 768px) */}
+        {!loading && !error && !nonPreviewable && !showAsImage && resolvedUrl && !isBlob && (
+          <div className="ui-pdf-mobile-hint">
+            <span>Pratinjau PDF di sebagian browser HP terbatas.</span>
+            <a href={resolvedUrl} target="_blank" rel="noopener noreferrer">
+              Buka di Tab Baru
+            </a>
+          </div>
+        )}
 
         {/* Viewer Body */}
         <div

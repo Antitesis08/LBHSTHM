@@ -286,7 +286,7 @@ export default function NeracaClient({ records = [] }) {
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))',
               gap: 0,
             }}
           >
@@ -512,18 +512,7 @@ export default function NeracaClient({ records = [] }) {
           </div>
 
           {/* Blok Pengesahan Lampiran F */}
-          <div
-            style={{
-              padding: '22px 28px',
-              borderTop: '1.5px solid var(--card-border)',
-              background: 'var(--bg-subtle)',
-              display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
-              gap: 24,
-              fontSize: 'var(--fs-sm)',
-              color: 'var(--txt-secondary)',
-            }}
-          >
+          <div className="ui-neraca-sig-grid">
             <div>
               <div>Mengetahui,</div>
               <div style={{ fontWeight: 700, color: 'var(--txt-primary)', marginBottom: 48 }}>

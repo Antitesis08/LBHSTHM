@@ -31,10 +31,7 @@ export default async function ConsultantProfilePage() {
         </div>
       </div>
 
-      <div
-        className="cust-profile-grid"
-        style={{ gridTemplateColumns: 'minmax(0, 1.45fr) minmax(290px, 1fr)' }}
-      >
+      <div className="cust-profile-grid is-consultant-profile">
         <ConsultantProfileForm profile={profile} embedded />
         <AccountSecurityForm user={profile.user} />
       </div>

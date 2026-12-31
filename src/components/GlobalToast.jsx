@@ -168,12 +168,11 @@ export default function GlobalToast() {
               type="button"
               onClick={dismissCurrent}
               aria-label="Tutup notifikasi"
+              className="ui-toast-close"
               style={{
                 position: 'absolute',
-                top: 12,
-                right: 12,
-                width: 30,
-                height: 30,
+                top: 10,
+                right: 10,
                 borderRadius: 8,
                 border: '1px solid var(--border-subtle)',
                 background: 'var(--bg-card)',
@@ -183,7 +182,7 @@ export default function GlobalToast() {
                 cursor: 'pointer',
               }}
             >
-              <X size={15} />
+              <X size={16} />
             </button>
 
             {/* Ikon Semantik Besar dengan Animasi Halo Tipis Berulang */}
@@ -261,7 +260,7 @@ export default function GlobalToast() {
               style={{
                 marginTop: 8,
                 width: '100%',
-                minHeight: 40,
+                minHeight: 44,
                 padding: '9px 18px',
                 borderRadius: 10,
                 border: 'none',
