@@ -845,8 +845,8 @@ html.lenis body {
 .landing-root .lp-line-mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.08em;
-  margin-bottom: -0.08em;
+  padding-bottom: 0.26em;
+  margin-bottom: -0.26em;
 }
 .landing-root .lp-line-inner {
   display: block;
@@ -856,6 +856,7 @@ html.lenis body {
   font-style: italic;
   font-weight: 500;
   color: var(--lp-brass-bright);
+  padding-right: 0.06em;
 }
 .landing-root .lp-hero-lead {
   margin: clamp(22px, 2.8vw, 34px) 0 clamp(28px, 3.2vw, 40px);
@@ -928,14 +929,22 @@ html.lenis body {
   max-width: 440px;
 }
 .landing-root .lp-pledge-crest {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   border: 1px solid var(--lp-rule-dark-strong);
-  background: rgba(6, 17, 14, 0.72);
-  display: grid;
-  place-items: center;
+  background: rgba(6, 17, 14, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px;
   flex-shrink: 0;
+}
+.landing-root .lp-pledge-logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
 }
 .landing-root .lp-hero-pledge strong {
   display: block;
@@ -945,7 +954,7 @@ html.lenis body {
   color: var(--lp-ink-light);
   line-height: 1.18;
 }
-.landing-root .lp-hero-pledge span {
+.landing-root .lp-hero-pledge > div > span {
   display: block;
   margin-top: 3px;
   font-size: calc(13px * var(--fs-scale, 1));

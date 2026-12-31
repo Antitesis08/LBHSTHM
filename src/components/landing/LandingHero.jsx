@@ -189,10 +189,11 @@ export default function LandingHero({ landing, sealRef, onOpenAuth, onAnchorClic
                 <Image
                   src="/img/logo_LKBH-removebg-preview.png"
                   alt=""
-                  width={26}
-                  height={26}
-                  sizes="26px"
+                  width={30}
+                  height={30}
+                  sizes="30px"
                   quality={85}
+                  className="lp-pledge-logo"
                 />
               </span>
               <div>
