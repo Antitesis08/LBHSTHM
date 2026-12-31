@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { formatTelHref } from './landingData';
 import MagneticWrap from './MagneticWrap';
@@ -84,14 +83,12 @@ export default function LandingNav({
             href="#beranda"
             onClick={(e) => onAnchorClick(e, '#beranda')}
           >
-            <Image
+            <img
               src="/img/logo_LKBH-removebg-preview.png"
               alt="Logo LKBH STHM"
               width={42}
               height={42}
-              sizes="42px"
-              quality={85}
-              priority
+              decoding="async"
               className="lp-brand-logo"
             />
             <span className="lp-brand-text">
@@ -163,13 +160,11 @@ export default function LandingNav({
         <div className="lp-container lp-drawer-shell">
           <div className="lp-drawer-top">
             <div className="lp-brand">
-              <Image
+              <img
                 src="/img/logo_LKBH-removebg-preview.png"
                 alt=""
                 width={38}
                 height={38}
-                sizes="38px"
-                quality={85}
                 className="lp-brand-logo"
               />
               <span className="lp-brand-text">

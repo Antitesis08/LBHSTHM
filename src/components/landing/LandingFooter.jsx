@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { formatTelHref } from './landingData';
 
@@ -26,13 +25,13 @@ export default function LandingFooter({
               onClick={(e) => onAnchorClick(e, '#beranda')}
               data-cursor="ATAS"
             >
-              <Image
+              <img
                 src="/img/logo_LKBH-removebg-preview.png"
                 alt="Logo LKBH STHM"
-                width={42}
-                height={42}
-                sizes="42px"
-                quality={85}
+                width={46}
+                height={46}
+                loading="lazy"
+                decoding="async"
                 className="lp-brand-logo"
               />
               <span className="lp-brand-text">

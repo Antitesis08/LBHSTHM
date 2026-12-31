@@ -57,46 +57,6 @@ export default function LandingExperience({
     };
   }, []);
 
-  // Delegated pointer-tracked 1px brass hairline sheen on dark architectural slabs (wide desktop only)
-  useEffect(() => {
-    if (typeof window === 'undefined' || !rootRef.current) return undefined;
-    const fineDesktop = window.matchMedia('(min-width: 1024px) and (hover: hover) and (pointer: fine)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (!fineDesktop.matches || reducedMotion.matches) return undefined;
-
-    const rootEl = rootRef.current;
-    let activeCard = null;
-
-    const handlePointerMove = (event) => {
-      const targetCard =
-        event.target instanceof Element ? event.target.closest('[data-sheen-card]') : null;
-      if (activeCard && activeCard !== targetCard) {
-        activeCard.style.setProperty('--mx', '-999px');
-        activeCard.style.setProperty('--my', '-999px');
-      }
-      activeCard = targetCard;
-      if (!targetCard) return;
-      const rect = targetCard.getBoundingClientRect();
-      targetCard.style.setProperty('--mx', `${(event.clientX - rect.left).toFixed(1)}px`);
-      targetCard.style.setProperty('--my', `${(event.clientY - rect.top).toFixed(1)}px`);
-    };
-
-    const handlePointerLeave = () => {
-      if (activeCard) {
-        activeCard.style.setProperty('--mx', '-999px');
-        activeCard.style.setProperty('--my', '-999px');
-        activeCard = null;
-      }
-    };
-
-    rootEl.addEventListener('pointermove', handlePointerMove, { passive: true });
-    rootEl.addEventListener('pointerleave', handlePointerLeave);
-    return () => {
-      rootEl.removeEventListener('pointermove', handlePointerMove);
-      rootEl.removeEventListener('pointerleave', handlePointerLeave);
-    };
-  }, []);
-
   // Scroll chrome updates (navbar polarity + scroll progress bar + seal rotation)
   useEffect(() => {
     function syncScrollChrome() {
@@ -288,28 +248,47 @@ export default function LandingExperience({
             if (visionStage && visionProgress) {
               gsap.fromTo(
                 visionProgress,
-                { scaleX: 0.1 },
+                { scaleX: 0.08 },
                 {
                   scaleX: 1,
                   ease: 'none',
                   scrollTrigger: {
                     trigger: visionStage,
-                    start: 'top 64%',
-                    end: 'bottom 60%',
-                    scrub: 0.3,
+                    start: 'top 62%',
+                    end: 'bottom 70%',
+                    scrub: 0.35,
+                  },
+                }
+              );
+            }
+
+            // Services stage subtle clip-path aperture unfold on desktop
+            const servicesStage = rootRef.current.querySelector('[data-services-stage]');
+            if (servicesStage) {
+              gsap.fromTo(
+                servicesStage,
+                { clipPath: 'inset(0% 2.8% 0% 2.8% round 4px)' },
+                {
+                  clipPath: 'inset(0% 0% 0% 0% round 0px)',
+                  ease: 'none',
+                  scrollTrigger: {
+                    trigger: servicesStage,
+                    start: 'top bottom',
+                    end: 'top 30%',
+                    scrub: 0.45,
                   },
                 }
               );
             }
           });
 
-          // Track active mission chapter tightly at eye level across all viewports
+          // Track active mission chapter on scroll across all viewports
           gsap.utils.toArray('[data-mission-item]').forEach((item) => {
             const index = Number(item.getAttribute('data-mission-item')) || 0;
             ScrollTrigger.create({
               trigger: item,
-              start: 'top 66%',
-              end: 'bottom 34%',
+              start: 'top 58%',
+              end: 'bottom 42%',
               onEnter: () => setActiveMissionIdx(index),
               onEnterBack: () => setActiveMissionIdx(index),
             });

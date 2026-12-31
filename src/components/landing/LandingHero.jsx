@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import MagneticWrap from './MagneticWrap';
 
@@ -18,10 +17,6 @@ function splitHeadlineLines(text = '') {
 export default function LandingHero({ landing, sealRef, onOpenAuth, onAnchorClick }) {
   const hasHeroBg = Boolean(landing.heroBackgroundUrl && landing.heroBackgroundUrl.trim());
   const titleLines = splitHeadlineLines(landing.heroTitle);
-  const heroBgPos =
-    landing.heroBackgroundPosition && landing.heroBackgroundPosition !== 'center top'
-      ? landing.heroBackgroundPosition
-      : '78% 18%';
 
   return (
     <section className="lp-hero" id="beranda" aria-label="Beranda LKBH STHM">
@@ -29,15 +24,14 @@ export default function LandingHero({ landing, sealRef, onOpenAuth, onAnchorClic
         <div className="lp-hero-media" aria-hidden="true">
           <img
             src={landing.heroBackgroundUrl}
-            alt=""
-            width={596}
-            height={335}
+            alt="Gedung dan patung hukum Sekolah Tinggi Hukum Militer Ditkumad"
+            width={1600}
+            height={1000}
             fetchPriority="high"
             decoding="async"
             className="lp-hero-img"
-            style={{ objectPosition: heroBgPos }}
+            style={{ objectPosition: landing.heroBackgroundPosition || 'center top' }}
           />
-          <div className="lp-hero-media-veil" />
         </div>
       )}
 
@@ -186,14 +180,11 @@ export default function LandingHero({ landing, sealRef, onOpenAuth, onAnchorClic
           <div className="lp-hero-colophon-row">
             <div className="lp-hero-pledge">
               <span className="lp-pledge-crest" aria-hidden="true">
-                <Image
+                <img
                   src="/img/logo_LKBH-removebg-preview.png"
                   alt=""
-                  width={30}
-                  height={30}
-                  sizes="30px"
-                  quality={85}
-                  className="lp-pledge-logo"
+                  width={26}
+                  height={26}
                 />
               </span>
               <div>

@@ -129,71 +129,6 @@ html.lenis body {
   will-change: transform;
 }
 
-.landing-root .lp-sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* Mechanical vertical odometer counter */
-.landing-root .lp-folio-roll {
-  display: inline-flex;
-  align-items: center;
-  margin-right: 0.3em;
-}
-.landing-root .lp-folio-window {
-  display: block;
-  height: 1.2em;
-  line-height: 1.2em;
-  overflow: hidden;
-}
-.landing-root .lp-folio-track {
-  display: flex;
-  flex-direction: column;
-  transition: transform 380ms var(--lp-ease);
-  will-change: transform;
-}
-.landing-root .lp-folio-digit {
-  display: block;
-  height: 1.2em;
-  line-height: 1.2em;
-}
-
-/* Surgical pointer-tracked 1px brass hairline sheen on dark editorial plates */
-.landing-root [data-sheen-card] {
-  position: relative;
-}
-.landing-root [data-sheen-card]::after {
-  content: '';
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    260px circle at var(--mx, -999px) var(--my, -999px),
-    rgba(231, 212, 163, 0.72),
-    rgba(216, 194, 138, 0.16) 44%,
-    transparent 70%
-  );
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  pointer-events: none;
-  z-index: 4;
-}
-@media (max-width: 1023px), (hover: none), (pointer: coarse) {
-  .landing-root [data-sheen-card]::after {
-    display: none;
-  }
-}
-
 /* Skip Link */
 .landing-root .lp-skip-link {
   position: fixed;
@@ -736,7 +671,7 @@ html.lenis body {
 }
 
 /* ==========================================================================
-   SECTION 1: MONUMENTAL ARCHITECTURAL HERO (BORDERLESS CHIAROSCURO STAGE)
+   SECTION 1: MONUMENTAL ARCHITECTURAL HERO (NOCTURNAL FOREST)
    ========================================================================== */
 .landing-root .lp-hero {
   position: relative;
@@ -750,14 +685,8 @@ html.lenis body {
 }
 .landing-root .lp-hero-media {
   position: absolute;
-  top: -4%;
-  bottom: -4%;
-  right: 0;
-  width: min(52vw, 720px);
-  overflow: hidden;
+  inset: -8% 0;
   z-index: 0;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.72) 26%, #000 52%, #000 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, rgba(0, 0, 0, 0.72) 26%, #000 52%, #000 100%);
   will-change: transform;
 }
 .landing-root .lp-hero-img {
@@ -765,23 +694,17 @@ html.lenis body {
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: contrast(1.08) saturate(0.84) brightness(0.92);
+  filter: contrast(1.06) saturate(0.86);
   will-change: transform;
-}
-.landing-root .lp-hero-media-veil {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, #071410 0%, rgba(7, 20, 16, 0.86) 24%, rgba(7, 20, 16, 0.24) 64%, rgba(7, 20, 16, 0.42) 100%),
-    linear-gradient(180deg, rgba(7, 20, 16, 0.72) 0%, rgba(7, 20, 16, 0.08) 28%, rgba(7, 20, 16, 0.14) 66%, #071410 100%);
 }
 .landing-root .lp-hero-scrim {
   position: absolute;
   inset: 0;
   z-index: 1;
   background:
-    radial-gradient(ellipse 46% 68% at 79% 44%, rgba(216, 194, 138, 0.09) 0%, rgba(7, 20, 16, 0.04) 52%, rgba(7, 20, 16, 0.52) 100%);
-  pointer-events: none;
+    radial-gradient(ellipse 52% 72% at 77% 44%, rgba(216, 194, 138, 0.08) 0%, rgba(7, 20, 16, 0.25) 48%, rgba(6, 17, 14, 0.88) 100%),
+    linear-gradient(102deg, rgba(6, 17, 14, 0.94) 0%, rgba(7, 20, 16, 0.84) 44%, rgba(7, 20, 16, 0.38) 72%, rgba(6, 17, 14, 0.56) 100%),
+    linear-gradient(180deg, rgba(6, 17, 14, 0.32) 0%, rgba(6, 17, 14, 0) 24%, rgba(6, 17, 14, 0.92) 100%);
 }
 .landing-root .lp-hero-frame {
   position: absolute;
@@ -845,8 +768,8 @@ html.lenis body {
 .landing-root .lp-line-mask {
   display: block;
   overflow: hidden;
-  padding-bottom: 0.26em;
-  margin-bottom: -0.26em;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
 }
 .landing-root .lp-line-inner {
   display: block;
@@ -856,7 +779,6 @@ html.lenis body {
   font-style: italic;
   font-weight: 500;
   color: var(--lp-brass-bright);
-  padding-right: 0.06em;
 }
 .landing-root .lp-hero-lead {
   margin: clamp(22px, 2.8vw, 34px) 0 clamp(28px, 3.2vw, 40px);
@@ -929,22 +851,14 @@ html.lenis body {
   max-width: 440px;
 }
 .landing-root .lp-pledge-crest {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid var(--lp-rule-dark-strong);
-  background: rgba(6, 17, 14, 0.78);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 7px;
+  background: rgba(6, 17, 14, 0.72);
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-}
-.landing-root .lp-pledge-logo {
-  width: 30px;
-  height: 30px;
-  object-fit: contain;
-  display: block;
 }
 .landing-root .lp-hero-pledge strong {
   display: block;
@@ -954,7 +868,7 @@ html.lenis body {
   color: var(--lp-ink-light);
   line-height: 1.18;
 }
-.landing-root .lp-hero-pledge > div > span {
+.landing-root .lp-hero-pledge span {
   display: block;
   margin-top: 3px;
   font-size: calc(13px * var(--fs-scale, 1));
@@ -1136,14 +1050,14 @@ html.lenis body {
   letter-spacing: -0.01em;
   color: var(--lp-ink-dark);
 }
-.landing-root .lp-scrub-paragraph::first-letter {
+.landing-root .lp-dropcap {
   float: left;
   font-family: var(--lp-font-display), Georgia, serif;
-  font-size: 3.2em;
-  line-height: 0.76;
+  font-size: 3.35em;
+  line-height: 0.78;
   font-weight: 600;
   color: var(--lp-ground-dark);
-  padding: 2px 6px 0 0;
+  padding: 4px 10px 0 0;
 }
 .landing-root .lp-scrub-word {
   will-change: opacity;
@@ -1228,8 +1142,6 @@ html.lenis body {
   color: var(--lp-ink-light-soft);
 }
 .landing-root .lp-monolith-counter {
-  display: inline-flex;
-  align-items: center;
   color: var(--lp-brass-bright);
 }
 .landing-root .lp-monolith-track {
@@ -1268,7 +1180,7 @@ html.lenis body {
 }
 .landing-root .lp-mission-item {
   position: relative;
-  padding: clamp(28px, 3.6vw, 48px) 0;
+  padding: clamp(32px, 4.2vw, 56px) 0;
   transition: opacity 280ms var(--lp-ease-out);
 }
 .landing-root .lp-mission-rule {
@@ -1356,18 +1268,15 @@ html.lenis body {
 }
 
 /* ==========================================================================
-   SECTION 4: BIDANG LAYANAN — COMPACT NOCTURNAL LEDGER + STICKY DOSSIER
+   SECTION 4: BIDANG LAYANAN — KINETIC LEDGER + STICKY DOSSIER (DEEP FOREST)
    ========================================================================== */
 .landing-root .lp-services-shell {
-  background: var(--lp-ground-obsidian);
+  background: var(--lp-ground-parchment);
 }
 .landing-root .lp-services {
   background: var(--lp-ground-dark);
   color: var(--lp-ink-light);
-  padding: clamp(56px, 5.8vw, 84px) 0;
-}
-.landing-root .lp-services .lp-rule {
-  margin-bottom: clamp(24px, 3vw, 38px);
+  will-change: clip-path;
 }
 .landing-root .lp-services-inner {
   position: relative;
@@ -1378,18 +1287,16 @@ html.lenis body {
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: clamp(24px, 3vw, 36px);
+  margin-bottom: clamp(36px, 4.5vw, 56px);
 }
 .landing-root .lp-services-lead {
-  margin: 12px 0 0;
+  margin: 16px 0 0;
   max-width: 560px;
-  font-size: calc(15px * var(--fs-scale, 1));
-  line-height: 1.65;
+  font-size: calc(15.5px * var(--fs-scale, 1));
+  line-height: 1.7;
   color: var(--lp-ink-light-soft);
 }
 .landing-root .lp-services-count {
-  display: inline-flex;
-  align-items: center;
   color: var(--lp-brass);
   white-space: nowrap;
 }
@@ -1397,7 +1304,7 @@ html.lenis body {
 .landing-root .lp-services-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: clamp(24px, 3.4vw, 48px);
+  gap: clamp(28px, 3.8vw, 52px);
   align-items: start;
 }
 
@@ -1413,10 +1320,10 @@ html.lenis body {
   color: inherit;
   border: 0;
   border-bottom: 1px solid var(--lp-rule-dark);
-  padding: clamp(16px, 1.85vw, 23px) 16px;
+  padding: clamp(24px, 2.8vw, 34px) 16px;
   display: grid;
-  grid-template-columns: 48px minmax(0, 1.25fr) minmax(0, 0.85fr) auto;
-  gap: 16px;
+  grid-template-columns: 52px minmax(0, 1.25fr) minmax(0, 0.85fr) auto;
+  gap: 18px;
   align-items: center;
   text-align: left;
   transition: border-color 260ms var(--lp-ease-out);
@@ -1428,29 +1335,18 @@ html.lenis body {
   background: linear-gradient(90deg, rgba(216, 194, 138, 0.1) 0%, rgba(20, 51, 42, 0.96) 36%, rgba(20, 51, 42, 1) 100%);
   transform: scaleY(0);
   transform-origin: bottom center;
-  transition: transform 360ms var(--lp-ease);
+  transition: transform 380ms var(--lp-ease);
   pointer-events: none;
 }
-@media (min-width: 1081px) {
-  .landing-root .lp-ledger-row.is-active .lp-ledger-wipe,
-  .landing-root .lp-ledger-row:hover .lp-ledger-wipe,
-  .landing-root .lp-ledger-row:focus-visible .lp-ledger-wipe {
-    transform: scaleY(1);
-  }
-  .landing-root .lp-ledger-row.is-active,
-  .landing-root .lp-ledger-row:hover,
-  .landing-root .lp-ledger-row:focus-visible {
-    border-bottom-color: var(--lp-rule-dark-strong);
-  }
-  .landing-root .lp-ledger-row.is-active .lp-ledger-num,
-  .landing-root .lp-ledger-row:hover .lp-ledger-num {
-    transform: translateX(4px);
-  }
-  .landing-root .lp-ledger-row.is-active .lp-ledger-title,
-  .landing-root .lp-ledger-row:hover .lp-ledger-title {
-    transform: translateX(10px);
-    color: var(--lp-brass-bright);
-  }
+.landing-root .lp-ledger-row.is-active .lp-ledger-wipe,
+.landing-root .lp-ledger-row:hover .lp-ledger-wipe,
+.landing-root .lp-ledger-row:focus-visible .lp-ledger-wipe {
+  transform: scaleY(1);
+}
+.landing-root .lp-ledger-row.is-active,
+.landing-root .lp-ledger-row:hover,
+.landing-root .lp-ledger-row:focus-visible {
+  border-bottom-color: var(--lp-rule-dark-strong);
 }
 
 .landing-root .lp-ledger-num,
@@ -1464,6 +1360,10 @@ html.lenis body {
   color: var(--lp-brass);
   transition: transform 280ms var(--lp-ease);
 }
+.landing-root .lp-ledger-row.is-active .lp-ledger-num,
+.landing-root .lp-ledger-row:hover .lp-ledger-num {
+  transform: translateX(4px);
+}
 .landing-root .lp-ledger-main {
   display: flex;
   flex-direction: column;
@@ -1472,12 +1372,17 @@ html.lenis body {
 }
 .landing-root .lp-ledger-title {
   font-family: var(--lp-font-display), Georgia, serif;
-  font-size: calc(clamp(24px, 2.35vw, 34px) * var(--fs-scale, 1));
+  font-size: calc(clamp(26px, 2.6vw, 38px) * var(--fs-scale, 1));
   font-weight: 600;
   line-height: 1.08;
   letter-spacing: -0.02em;
   color: var(--lp-ink-light);
   transition: transform 320ms var(--lp-ease), color 220ms var(--lp-ease-out);
+}
+.landing-root .lp-ledger-row.is-active .lp-ledger-title,
+.landing-root .lp-ledger-row:hover .lp-ledger-title {
+  transform: translateX(10px);
+  color: var(--lp-brass-bright);
 }
 .landing-root .lp-ledger-mobile-desc {
   display: none;
@@ -1507,15 +1412,15 @@ html.lenis body {
 .landing-root .lp-service-dossier {
   grid-column: 9 / 13;
   position: sticky;
-  top: 96px;
+  top: 104px;
 }
 .landing-root .lp-service-dossier-card {
   background: var(--lp-surface-dark);
   border: 1px solid var(--lp-rule-dark-strong);
-  padding: clamp(22px, 2.2vw, 30px);
+  padding: clamp(24px, 2.6vw, 34px);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
   animation: lpDossierFade 320ms var(--lp-ease);
 }
 @keyframes lpDossierFade {
@@ -1714,101 +1619,6 @@ html.lenis body {
   color: var(--lp-ink-dark-soft);
 }
 
-/* Content-Adaptive Compact Architectural Roster (when bios are concise) */
-.landing-root .lp-officer-roster {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
-  border-top: 1px solid var(--lp-rule-light-strong);
-  border-bottom: 1px solid var(--lp-rule-light);
-}
-.landing-root .lp-roster-item {
-  padding: clamp(26px, 3vw, 38px) clamp(20px, 2.4vw, 32px);
-  border-right: 1px solid var(--lp-rule-light);
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-  background: var(--lp-surface-linen);
-  transition: background-color 240ms var(--lp-ease-out);
-}
-.landing-root .lp-roster-item:first-child {
-  padding-left: 0;
-}
-.landing-root .lp-roster-item:last-child {
-  border-right: 0;
-}
-.landing-root .lp-roster-head {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-.landing-root .lp-roster-seal {
-  width: 60px;
-  height: 60px;
-  flex-shrink: 0;
-  background: var(--lp-ground-dark);
-  border: 1px solid rgba(216, 194, 138, 0.42);
-  display: grid;
-  place-items: center;
-  overflow: hidden;
-}
-.landing-root .lp-roster-photo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.landing-root .lp-roster-initials {
-  font-family: var(--lp-font-display), Georgia, serif;
-  font-size: calc(25px * var(--fs-scale, 1));
-  font-weight: 500;
-  color: var(--lp-brass-bright);
-  line-height: 1;
-}
-.landing-root .lp-roster-meta {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-.landing-root .lp-roster-division {
-  font-size: calc(13px * var(--fs-scale, 1));
-  color: var(--lp-ink-dark-muted);
-}
-.landing-root .lp-roster-name {
-  margin: 0;
-  font-family: var(--lp-font-display), Georgia, serif;
-  font-size: calc(clamp(25px, 2.15vw, 31px) * var(--fs-scale, 1));
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--lp-ink-dark);
-  flex: 1;
-}
-.landing-root .lp-roster-foot {
-  padding-top: 16px;
-  border-top: 1px solid var(--lp-rule-light);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.landing-root .lp-roster-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  padding: 0 4px;
-  background: none;
-  border: 0;
-  color: var(--lp-brass-ink);
-  transition: color 200ms var(--lp-ease-out), transform 220ms var(--lp-ease);
-}
-.landing-root .lp-roster-cta:hover {
-  color: var(--lp-ink-dark);
-  transform: translateX(3px);
-}
-
 /* ==========================================================================
    SECTION 6: RIWAYAT KEGIATAN — ASYMMETRIC GAZETTE SPREAD (WARM PARCHMENT)
    ========================================================================== */
@@ -1820,7 +1630,7 @@ html.lenis body {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: clamp(28px, 4vw, 52px);
-  align-items: stretch;
+  align-items: start;
 }
 .landing-root .lp-gazette-lead {
   grid-column: 1 / 8;
@@ -1910,29 +1720,7 @@ html.lenis body {
   grid-column: 8 / 13;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  height: 100%;
   border-top: 1px solid var(--lp-rule-light-strong);
-}
-.landing-root .lp-gazette-items {
-  display: flex;
-  flex-direction: column;
-}
-.landing-root .lp-gazette-colophon {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 1px solid var(--lp-rule-light);
-}
-.landing-root .lp-gazette-colophon-tag {
-  display: block;
-  color: var(--lp-brass-ink);
-  margin-bottom: 6px;
-}
-.landing-root .lp-gazette-colophon p {
-  margin: 0;
-  font-size: calc(13px * var(--fs-scale, 1));
-  line-height: 1.65;
-  color: var(--lp-ink-dark-muted);
 }
 .landing-root .lp-gazette-item {
   padding: 28px 0;
@@ -2465,8 +2253,7 @@ html.lenis body {
   text-transform: uppercase;
 }
 @media (max-width: 1023px), (hover: none), (pointer: coarse) {
-  .landing-root .lp-cursor,
-  .landing-root [data-sheen-card]::after {
+  .landing-root .lp-cursor {
     display: none !important;
   }
 }
@@ -2530,17 +2317,6 @@ html.lenis body {
   }
   .landing-root .lp-officer-details {
     grid-column: 1 / 13;
-  }
-  .landing-root .lp-officer-roster {
-    grid-template-columns: 1fr;
-  }
-  .landing-root .lp-roster-item {
-    padding: 24px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--lp-rule-light);
-  }
-  .landing-root .lp-roster-item:last-child {
-    border-bottom: 0;
   }
 
   .landing-root .lp-drawer-nav,
@@ -2613,30 +2389,13 @@ html.lenis body {
   .landing-root .lp-hero {
     min-height: auto;
   }
-  .landing-root .lp-hero-media {
-    top: 0;
-    bottom: auto;
-    right: 0;
-    width: 100%;
-    height: 44%;
-    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
-  }
-  .landing-root .lp-hero-img {
-    object-position: 86% 14% !important;
-  }
-  .landing-root .lp-hero-media-veil {
-    background:
-      linear-gradient(90deg, rgba(7, 20, 16, 0.92) 0%, rgba(7, 20, 16, 0.56) 52%, rgba(7, 20, 16, 0.28) 100%),
-      linear-gradient(180deg, rgba(7, 20, 16, 0.44) 0%, rgba(7, 20, 16, 0.2) 38%, #071410 100%);
-  }
   .landing-root .lp-hero-frame {
     display: none;
   }
   .landing-root .lp-hero-inner {
-    padding-top: 28px;
-    padding-bottom: 52px;
-    gap: 24px;
+    padding-top: 30px;
+    padding-bottom: 56px;
+    gap: 28px;
   }
   .landing-root .lp-hero-colophon-row {
     padding-right: 0;
@@ -2649,7 +2408,7 @@ html.lenis body {
     line-height: 0.96;
   }
   .landing-root .lp-hero-lead {
-    margin: 18px 0 24px;
+    margin: 18px 0 26px;
     font-size: calc(15px * var(--fs-scale, 1));
   }
   .landing-root .lp-hero-actions {
@@ -2665,8 +2424,6 @@ html.lenis body {
   }
   .landing-root .lp-hero-anchor {
     margin-left: 0;
-    align-self: center;
-    width: auto;
     justify-content: center;
   }
   .landing-root .lp-hero-colophon-row {
@@ -2676,27 +2433,27 @@ html.lenis body {
   }
 
   .landing-root .lp-section {
-    padding: 46px 0;
+    padding: 56px 0;
   }
   .landing-root .lp-rule {
-    margin-bottom: 24px;
+    margin-bottom: 28px;
   }
-  .landing-root .lp-scrub-paragraph::first-letter {
-    font-size: 2.75em;
-    padding: 2px 6px 0 0;
+  .landing-root .lp-dropcap {
+    font-size: 2.8em;
+    padding: 2px 8px 0 0;
   }
   .landing-root .lp-mission-row {
     grid-template-columns: 44px minmax(0, 1fr);
     gap: 14px;
   }
   .landing-root .lp-mission-item {
-    padding: 20px 0;
+    padding: 24px 0;
   }
 
   .landing-root .lp-ledger-row {
     grid-template-columns: 1fr auto;
-    gap: 6px 12px;
-    padding: 18px 0;
+    gap: 8px 12px;
+    padding: 20px 6px;
   }
   .landing-root .lp-ledger-num {
     grid-column: 1;
@@ -2709,26 +2466,6 @@ html.lenis body {
   .landing-root .lp-ledger-main {
     grid-column: 1 / -1;
     grid-row: 2;
-  }
-
-  .landing-root .lp-officer-roster {
-    grid-template-columns: 1fr;
-  }
-  .landing-root .lp-roster-item {
-    padding: 20px 0;
-    border-right: 0;
-    border-bottom: 1px solid var(--lp-rule-light);
-    gap: 14px;
-  }
-  .landing-root .lp-roster-item:last-child {
-    border-bottom: 0;
-  }
-  .landing-root .lp-roster-seal {
-    width: 52px;
-    height: 52px;
-  }
-  .landing-root .lp-roster-initials {
-    font-size: calc(22px * var(--fs-scale, 1));
   }
 
   .landing-root .lp-officer-portrait-col,
@@ -2749,7 +2486,7 @@ html.lenis body {
   }
 
   .landing-root .lp-footer {
-    padding-bottom: 92px;
+    padding-bottom: 84px;
   }
   .landing-root .lp-footer-col,
   .landing-root .lp-footer-col:last-child {
@@ -2795,8 +2532,7 @@ html.lenis body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .landing-root .lp-cursor,
-  .landing-root [data-sheen-card]::after {
+  .landing-root .lp-cursor {
     display: none !important;
   }
 }
